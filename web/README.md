@@ -666,7 +666,8 @@ the sheet's name) and names the sentence that wrote the cell.
 Save, Ctrl+S or the bar's Save, writes the running game to a file of yours,
 a cartridge that opens at its frame, and Open, Ctrl+O, opens one (`ENGINE.5`),
 going on as the game went, its next frame making the writes its Write sheet
-asked for (`ENGINE.30`'s decision 13).
+asked for (`ENGINE.30`'s decision 13), on the sheet that was shown when you
+saved it, which the file names in a comment after its manifest (`ENGINE.50`).
 Where the cartridge loaded reads a file (`CART.16`'s second slice; the
 specification's section 3.11), as Afterlife reads a reel, a `.prolog`, Open
 offers that kind of file beside a cartridge, `A .prolog file` and `An Alonzo
@@ -698,7 +699,9 @@ PM.` with Restore and Discard, `restore` and `discard` in the palette.
 Restore opens the work at that frame, paused, its cartridge in the picker as
 Your work on Sand, restored; Discard drops it from the browser. A page keeps
 a run's work from its first act, a key, a press, an edit or a command, and
-never a game only watched; at most eight runs a page, the oldest dropped and
+never a game only watched, unless the cartridge says its clock is play,
+`(autosave watched)` at version 10, when every frame it steps is kept as an
+act is (`ENGINE.53`); at most eight runs a page, the oldest dropped and
 said; and a save written leaves nothing unsaved. Where the page is hosted it
 keeps work by default, Autosave on. From a file it keeps none until you say
 so: the line says why at your first act, any page opened from a file on your

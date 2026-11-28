@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds three hundred and forty-eight mutant pages through tools/build_web.ps1 and runs
+-Control builds three hundred and fifty-three mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -875,8 +875,15 @@ $stillFloors = @{ frames = 90; equal = 91; stills = 84; decided = 90; boundaries
 # column header, the tab strip and the Ledger's C5 counted nowhere (3); the person's 4 tabs and the Camera's 2
 # shows; the person's Desk kept at the 19 frames the Camera holds still; the replay, version 4's, played to all
 # 90 frames; the value row's opening and its empty first value; and the still card kept at version 3.
+# 2026-11-25, ENGINE.50, "exact" at the owner's word at its hand test: a save opened on the sheet shown when it was saved,
+# its comment's: the card saved at frame 25 on the Ledger the person showed (savedShown 1); the Desk's tab clicked and
+# saved before another frame, on the Desk where its Input!B19 says the Ledger (savedTab 1); saved at frame 55 on the Desk
+# before the Ledger its Camera names (savedOverCamera 1); and an older save, its comment taken out, on its Input!B19's
+# Ledger (olderInput 1), on its Camera's Ledger before its B19's Desk (olderCamera 1), and its B19 emptied on the Desk,
+# the first visible (olderNone 1).
 $viewsFloors = @{ frames = 90; opened = 1; held = 80; values = 80; screen = 10; hidden = 70; inputs = 90; pressed = 1; unpressed = 3; tabs = 4; shows = 2; kept = 19;
-                  replayed = 1; replayFrames = 90; replayInputs = 90; valueRow = 1; unmoved = 1; older = 1; texts = 5000 }
+                  replayed = 1; replayFrames = 90; replayInputs = 90; valueRow = 1; unmoved = 1; older = 1; texts = 5000;
+                  savedShown = 1; savedTab = 1; savedOverCamera = 1; olderInput = 1; olderCamera = 1; olderNone = 1 }
 # 2026-10-15, ENGINE.19: the twenty-two cases' counts unchanged, new counts beside them: inputsKept in every case the
 # loop's model runs (rate30 28, yield 9, memory 10), and the grid case's patches, the double's frames 2, 4, 6 to 8 and
 # 10 to 12 (8) and the grid card's (20). A twenty-third, changes, on both pages, its counts a function of its plan: the
@@ -1202,18 +1209,23 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # clipboard's needing none, take it to three hundred and thirty-two (156 applicable without); FE's and EE's anchors
 # moved with the lines they break, Delete's row and the unsettled sentence, and CZ's and DB's words with what they
 # fail by, Ctrl+Z the page's undo.
+# 2026-11-25, ENGINE.50 and ENGINE.53: PG, a save opened on its first visible sheet, the views case's, and PH, a frame
+# of a cartridge that says (autosave watched) no work, the keep case's, each over the module, take it to three hundred
+# and thirty-four (156 applicable without). The same day, at ENGINE.50's hand test: PI, a run's first act at rate 0 no
+# act, the keep case's, and PJ and PK, the sheet a save names as shown unread and unwritten, the views case's, PG's
+# words moving to an older save's, each over the module, take it to three hundred and thirty-seven (156 without).
 # 2026-11-25, CART.17's first slice: Cycles the fourteenth cartridge, so mutant AP's words moved, the picker in
 # reverse offering Cycles second, after the empty sheet; tried alone, its page built and the empty case run.
 # 2026-11-26, at the owner's word at ENGINE.30's first slice's hand test: PL, a cell's own row written as it
-# opened, the palette's, needing no module, takes it to three hundred and thirty-three (157 applicable without).
+# opened, the palette's, needing no module, takes it to three hundred and thirty-eight (157 applicable without).
 # 2026-11-26, ENGINE.30's second slice: PM to PQ, the watch case's over the module, and PR, needing none, take it to
-# three hundred and thirty-nine (158 applicable without). 2026-11-26, after its hand test: PS, a watch that reads
-# nothing said nowhere, over the module, takes it to three hundred and forty (158 applicable without).
+# three hundred and forty-four (158 applicable without). 2026-11-26, after its hand test: PS, a watch that reads
+# nothing said nowhere, over the module, takes it to three hundred and forty-five (158 applicable without).
 # 2026-11-26, CART.17's second look, the owner's word that both Enter keys are Enter: PT, the keypad's Enter holding no
-# button, and PU, running no command, the commands case's over the module, take it to three hundred and forty-two
+# button, and PU, running no command, the commands case's over the module, take it to three hundred and forty-seven
 # (158 applicable without).
 # 2026-11-26, ENGINE.30's third slice: QA to QE, the look case's over the module, and QF, needing none, take it to
-# three hundred and forty-eight (159 applicable without).
+# three hundred and fifty-three (159 applicable without).
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -1342,7 +1354,12 @@ $saveFloors = @{ saves = 10; opened = 10; seeds = 10; resumed = 10; compared = 4
 # 2026-11-24, ENGINE.30's decision 13: a keyframe at the first frame at rest where a derived write waits and a person has
 # acted, the input card's 11 and Kairos's 144, the tab dying there and at the next frame at rest: restores and held 761,
 # keyframes 1,301, a restore owing the derived writes the run owes (owing 3) and the frame after each held (owed 2).
-$keepFloors = @{ cartridges = 8; frames = 52032; restores = 761; held = 761; owing = 3; owed = 2; keyframes = 1301; session = 8; watched = 1; saved = 1; discarded = 1; tabs = 2; stale = 2; torn = 1; capped = 1; refused = 1; typed = 1; switched = 1; typedSaved = 1; draftsRound = 1; draftsLoaded = 1 }
+# 2026-11-25, ENGINE.53: version 10's (autosave watched), Kairos written to version 10 and saying it: a run watched 60
+# frames kept and restored where it stood (watchedKept 1); saved, its record dropped, and kept again at the next frame
+# (watchedSaved 1); and the save opened and watched 60 frames, kept and restored where it stood (watchedOpened 1); the
+# two restores among restores and held (763). Since ENGINE.50's hand test the same day: the settle card's save opened at
+# rate 0 and its first act, the command spill, kept and restored where it stood (firstAct 1), restores and held 764.
+$keepFloors = @{ cartridges = 8; frames = 52032; restores = 764; held = 764; owing = 3; owed = 2; keyframes = 1301; session = 8; watched = 1; watchedKept = 1; watchedSaved = 1; watchedOpened = 1; firstAct = 1; saved = 1; discarded = 1; tabs = 2; stale = 2; torn = 1; capped = 1; refused = 1; typed = 1; switched = 1; typedSaved = 1; draftsRound = 1; draftsLoaded = 1 }
 # 2026-11-21, CART.16's second slice: the thirty-fifth case, file, a file opened, edited and saved (docs/SPEC.md section
 # 3.11). Pure, the host's and the page's: where two files part, line for line and line ends and all, ten pairs
 # (changes 10) and the words of each difference, a long line cut (words 9); a file's kind by its name, compared without
@@ -1485,7 +1502,7 @@ $gameFloors = @(
     @{ Case = 'widths'; Min = @{}; WithModule = $widthsFloors },
     @{ Case = 'modes'; Min = $modesPageFloors; WithModule = $modesGameFloors },
     @{ Case = 'save'; Min = @{}; WithModule = @{ saves = 1; opened = 1; seeds = 1; resumed = 1 } },
-    @{ Case = 'keep'; Min = @{}; WithModule = @{ cartridges = 1; restores = 1; held = 1; watched = 1; saved = 1; discarded = 1; tabs = 2; stale = 2; torn = 1; capped = 1; refused = 1; typed = 1; switched = 1; typedSaved = 1; draftsRound = 1; draftsLoaded = 1 } },
+    @{ Case = 'keep'; Min = @{}; WithModule = @{ cartridges = 1; restores = 1; held = 1; watched = 1; watchedKept = 1; watchedSaved = 1; watchedOpened = 1; firstAct = 1; saved = 1; discarded = 1; tabs = 2; stale = 2; torn = 1; capped = 1; refused = 1; typed = 1; switched = 1; typedSaved = 1; draftsRound = 1; draftsLoaded = 1 } },
     @{ Case = 'clipboard'; Min = $clipboardPageFloors; WithModule = $clipboardGameFloors },
     @{ Case = 'file'; Min = $filePageFloors; WithModule = $fileGameFloors },
     @{ Case = 'undo'; Min = @{}; WithModule = $undoFloors },
@@ -2829,6 +2846,22 @@ if ($Control) {
                Want = 'case palette.*palette: Delete over the selection .*writes "\(cell ' },
             @{ L = 'pf'; Name = 'a paste''s empty field the empty text'; File = 'template'; Case = 'clipboard'; Anchor = 'row: one.kind === ''empty'' ? ''(empty '' + at + vlaString(whole) + '')'' : ''(cell '' + at + vlaString(whole) + '' '' + one.spelled + '')'''; With = 'row: ''(cell '' + at + vlaString(whole) + '' '' + one.spelled + '')'''
                Want = 'case clipboard.*clipboard: one empty field over C5:E7 writes "\(cell ' },
+            # PG (ENGINE.50), the views case's over the module: an older save opened on its first visible sheet, its Input!B19
+            # unread. PH (ENGINE.53), the keep case's over the module: a frame of a cartridge that says (autosave watched) no
+            # work, so that a run of it watched keeps nothing. Since ENGINE.50's hand test, 2026-11-25: PI, the keep case's,
+            # a run's first act at rate 0 no act, so that a save opened and acted in keeps nothing; PJ, the views case's, the
+            # sheet a save names as shown unread, a tab clicked before the save opened where its Input!B19 says; and PK, the
+            # views case's, that sheet unwritten.
+            @{ L = 'pg'; Name = 'an older save opened on its first visible sheet'; File = 'host'; Module = $true; Case = 'views'; Anchor = '    if (name === null && this.frame > 0) name = this._savedSheet();'; With = '    // an older save opened on its first visible sheet, by the control'
+               Want = 'case views.*views, an older save at frame 25: it opened on Desk, where the Ledger' },
+            @{ L = 'pi'; Name = 'a run''s first act at rate 0 no act'; File = 'host'; Module = $true; Case = 'keep'; Anchor = '    if (!act.load) this._acted();'; With = '    // a run''s first act at rate 0 no act, by the control'
+               Want = 'case keep.*first act: the save opened and its first act, the command spill, ran, not acted' },
+            @{ L = 'pj'; Name = 'the sheet a save names as shown unread'; File = 'host'; Module = $true; Case = 'views'; Anchor = '    var name = this._shownAtSave(), list = this._sheets();'; With = '    var name = null, list = this._sheets();   // the sheet a save names as shown unread, by the control'
+               Want = 'case views.*views, a save at frame 25 after a tab clicked: it opened on Ledger' },
+            @{ L = 'pk'; Name = 'the sheet shown at a save unwritten'; File = 'host'; Module = $true; Case = 'views'; Anchor = '    if (this.cart.mode === ''grid'' && this._four()) out.push(SHOWN_AT_SAVE + quote(this._shown()) + ''\n'');'; With = '    // the sheet shown at a save unwritten, by the control'
+               Want = 'case views.*views, a save at frame 25: the save holds no line' },
+            @{ L = 'ph'; Name = 'a frame watched no work'; File = 'host'; Module = $true; Case = 'keep'; Anchor = '    if (this.cart.autosave === ''watched'') k.acted = true;   // a frame watched is work (ENGINE.53)'; With = '    // a frame watched no work, by the control'
+               Want = 'case keep.*watched, version 10: a run watched of a cartridge saying .autosave watched. kept 0 record' },
             # PL (ENGINE.30's first slice, the owner's word at its hand test), the palette's, needing no module: a cell's own
             # row, opened by Enter, F2 or a double click and entered as it opened, written as any row, an undo then taking back
             # a look.
@@ -3718,7 +3751,7 @@ if ($Control) {
         Write-Output ("control: the ladder's mutants in Seiyaku's hand: " + $ladderNote)
         Write-Output ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote)
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'three hundred and forty-eight' } else { 'one hundred and fifty-nine applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'three hundred and fifty-three' } else { 'one hundred and fifty-nine applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'

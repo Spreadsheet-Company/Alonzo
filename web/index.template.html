@@ -1328,7 +1328,8 @@
     else this.o.show(null, '');
   };
   // The run's work written (decision 3): a record built now, as the host and the boxes stand, and queued; nothing of a run
-  // no person acted or typed in, and a record kept dropped when a save leaves nothing unsaved. A page ticks before it puts
+  // no person acted or typed in, a frame of a cartridge that says (autosave watched) an act (version 10, ENGINE.53), and a
+  // record kept dropped when a save leaves nothing unsaved. A page ticks before it puts
   // a cartridge's texts in the boxes, so that the typing they held is the run's that typed it (ENGINE.40).
   WorkKeeper.prototype.tick = function () {
     if (this.refused || this.restoring !== null || this.run === null) return;
@@ -2245,7 +2246,7 @@
   GridClip.prototype.take = function (vp, cut) {
     var host = this.host, sheet = vp.sheet(), word = cut ? 'cut' : 'copied';
     if (!host.cart || !sheet) { host.sayAct('Nothing was ' + word + ': no cartridge is loaded.', true); return null; }
-    if (cut && host.sheetMode(sheet).read) { host.sayAct('Nothing was cut: ' + sheet + ' is a read-only sheet, named by the manifest\'s (read ...), and a cut empties its cells; a copy takes them (version 6, docs/SPEC.md section 7.2).', true); return null; }
+    if (cut && host.sheetMode(sheet).read) { host.sayAct('Nothing was cut: ' + sheet + ' is a read-only sheet, and a cut empties its cells; a copy takes them.', true); return null; }   // a player's words (ENGINE.52)
     var sel = vp.selection(), range = selectionCells(sel, sel.kind === 'cells' ? null : host.extentOf(sheet));
     if (!range) { host.sayAct('Nothing was ' + word + ': ' + sheet + ' holds no cells there.', true); return null; }
     var c = host.cellsOf(sheet, range);
@@ -4192,7 +4193,7 @@
     }
     if (lifeText.split('(rate 30)').length !== 2 || lifeText.split('(spec 2)').length !== 2) P.push('the anchors (rate 30) and (spec 2) are not in the cartridge exactly once');
     expectLoad(host.load(lifeText.replace('(rate 30)', ''), 'life.vla'), 'cart-manifest-invalid');
-    expectLoad(host.load(lifeText.replace('(spec 2)', '(spec 10)'), 'life.vla'), 'cart-spec-unsupported');
+    expectLoad(host.load(lifeText.replace('(spec 2)', '(spec 11)'), 'life.vla'), 'cart-spec-unsupported');
     expectLoad(host.loadBytes(new Uint8Array([0x28, 0xff, 0xfe, 0x29]), 'bad.vla'), 'is not UTF-8');
     var ok = host.load(lifeText, 'life.vla');
     if (!ok.ok) P.push('Life did not load: ' + ok.sentence);
@@ -4395,7 +4396,7 @@
       var D = new Driver({ exports: exports }), out = [];
       function load(text) { return D.call('alonzo_load', [], [text, 'life.vla']); }
       out.push(['a manifest without its rate', load(lifeText.replace('(rate 30)', ''))]);
-      out.push(['a (spec 10)', load(lifeText.replace('(spec 2)', '(spec 10)'))]);
+      out.push(['a (spec 11)', load(lifeText.replace('(spec 2)', '(spec 11)'))]);
       out.push(['bytes that are not UTF-8', D.call('alonzo_load', [], [new Uint8Array([0x28, 0xff, 0xfe, 0x29]), 'bad.vla'])]);
       var L = load(lifeText), m = /^\(cartridge (\d+) /.exec(L.text);
       if (!m) { P.push('Life did not load for the parity: ' + L.id + ' ' + L.text); return out; }
@@ -6111,13 +6112,15 @@
   // Input sheet of eighteen rows and its replay version 3's.
   function caseViews() {
     var P = [], k = { module: 0, frames: 0, opened: 0, held: 0, values: 0, screen: 0, hidden: 0, inputs: 0, pressed: 0, unpressed: 0, tabs: 0, shows: 0, kept: 0,
-                      replayed: 0, replayFrames: 0, replayInputs: 0, valueRow: 0, unmoved: 0, older: 0, texts: 0, wraps: 0, fills: 0, looks: 0, styles: 0, columns: 0, unvalued: 0 };
+                      replayed: 0, replayFrames: 0, replayInputs: 0, valueRow: 0, unmoved: 0, older: 0, texts: 0, wraps: 0, fills: 0, looks: 0, styles: 0, columns: 0, unvalued: 0,
+                      savedShown: 0, savedTab: 0, savedOverCamera: 0, olderInput: 0, olderCamera: 0, olderNone: 0 };
     var wasm = builtModule();
     if (!wasm) return { counters: k, problems: P };
     var bytes = bytesOfBase64(wasm);
     k.module = bytes.length;
     viewsRun(bytes, k, P);
     viewsValueRow(bytes, k, P);
+    viewsSaved(bytes, k, P);
     viewsOlder(bytes, k, P);
     return { counters: k, problems: P };
   }
@@ -6234,6 +6237,63 @@
       if (c.frame !== 1 || host.vp.sheet() !== 'Ledger' || c.shows !== 0) P.push('views, a value row, frame 1: the viewport shows ' + host.vp.sheet() + ' after ' + c.shows + ' show(s), where the empty first value names no sheet and moves nothing');
       else k.unmoved = 1;
     } finally { host.destroy(); stage.removeChild(box); }
+  }
+  // A save opened on the sheet shown when it was saved (ENGINE.50, "exact" at the owner's word, 2026-11-25), its comment's:
+  // the views card run to frame 25, the person's Ledger tab since frame 20 and its Camera naming none, saved and opened on
+  // a fresh host on the Ledger, where the card itself opens on the Desk (savedShown); the Desk's tab clicked then and
+  // saved before another frame, on the Desk, where its Input!B19 says the Ledger (savedTab); and the run saved at frame
+  // 55, the person's Desk since 50 and the Camera naming the Ledger since 40, on the Desk (savedOverCamera). An older save,
+  // its comment taken out: frame 25's on the Ledger its Input!B19 names (olderInput), frame 55's on the Ledger its Camera
+  // names before the Desk its B19 names (olderCamera), and frame 25's, its B19 emptied too, on the Desk, its first
+  // visible sheet (olderNone).
+  function viewsSaved(bytes, k, P) {
+    var stage = document.getElementById('stage'), boxCss = 'width:640px;height:300px;position:relative;background:#fff;', saves = {};
+    function hostIn(box) { var ex = HOST.instantiateSync(bytes), h = new HOST({ drive: 'manual', budget: 0, now: frozen, grid: box }); return h.attach(ex).ok ? h : null; }
+    function save(h, at) {
+      var s = h.saveText();
+      if (!s.ok) { P.push('views, a save at ' + at + ' was not written: ' + (s.words || 'it waited')); return false; }
+      saves[at] = s.text; return true;
+    }
+    var box = document.createElement('div'), host = null;
+    box.style.cssText = boxCss; stage.appendChild(box);
+    try {
+      host = hostIn(box);
+      if (!host || !host.load(VIEWS.text, VIEWS.file).ok) { P.push('views, a save: the card did not load'); return; }
+      var pt = viewPoints(host.vp), t = 1000;
+      host.start(); host.tick(t);
+      for (var f = 1; f <= 55; f++) {
+        if (f === 20 || f === 50) { var b = pt.tab(f === 20 ? 'Ledger' : 'Desk'); if (!b) { P.push('views, a save: no tab in the strip at frame ' + f); return; } b.click(); }
+        t += 1000 / 30; host.tick(t);
+        if (f === 25) {
+          if (!save(host, 'frame 25')) return;
+          var d = pt.tab('Desk');
+          if (!d) { P.push('views, a save: no tab Desk in the strip at frame 25'); return; }
+          d.click();
+          if (!save(host, 'frame 25 after a tab clicked')) return;
+        }
+        if (f === 55 && !save(host, 'frame 55')) return;
+      }
+    } finally { if (host) host.destroy(); stage.removeChild(box); }
+    // the sheet a save opens on, a fresh host's; and a save as one before this item, its comment taken out
+    function opened(text) {
+      var bx = document.createElement('div'), h = null;
+      bx.style.cssText = boxCss; stage.appendChild(bx);
+      try { h = hostIn(bx); return h && h.load(text, 'views-saved.vla').ok ? h.vp.sheet() || 'nothing' : 'no load'; } finally { if (h) h.destroy(); stage.removeChild(bx); }
+    }
+    function older(text) { return text.replace(/^; The sheet shown at this save: .*\n/m, ''); }
+    function held(name, text, line, want, count, why) {
+      if (line && text.indexOf(line) < 0) { P.push('views, ' + name + ': the save holds no line ' + line); return; }
+      var got = opened(text);
+      if (got === want) k[count]++; else P.push('views, ' + name + ': it opened on ' + got + ', where the ' + want + ', ' + why + ', is due');
+    }
+    var line = function (sheet) { return '; The sheet shown at this save: "' + sheet + '"\n'; };
+    held('a save at frame 25', saves['frame 25'], line('Ledger'), 'Ledger', 'savedShown', 'the sheet shown when it was saved');
+    held('a save at frame 25 after a tab clicked', saves['frame 25 after a tab clicked'], line('Desk'), 'Desk', 'savedTab', 'the sheet shown when it was saved, where its Input!B19 says the Ledger');
+    held('a save at frame 55', saves['frame 55'], line('Desk'), 'Desk', 'savedOverCamera', 'the sheet shown when it was saved, before the Ledger its Camera names');
+    var row = '(cell "Input" "B19" "Ledger")', old25 = older(saves['frame 25']);
+    held('an older save at frame 25', old25, row, 'Ledger', 'olderInput', 'its Input!B19\'s');
+    held('an older save at frame 55', older(saves['frame 55']), '(cell "Input" "B19" "Desk")', 'Ledger', 'olderCamera', 'its Camera\'s, before the Desk its Input!B19 names');
+    held('an older save at frame 25 naming no sheet', old25.replace(row, '(cell "Input" "B19" "")'), null, 'Desk', 'olderNone', 'its first visible sheet');
   }
   // The still card, written to version 3: opened on its Screen; its Board's tab clicked and a press over Board!B2
   // written as 0, 0 and 0, a version 3 cartridge's pointer being 0 off the Screen (ENGINE.14's decision 4); its
@@ -7820,7 +7880,7 @@
       var C = doubleHost();
       var wrong = [
         ['another cartridge\'s replay', CARTRIDGES.inputcard.replay, 'a replay plays only on the file it was recorded from'],
-        ['a later version\'s replay', text.replace('(spec 3)', '(spec 10)'), 'this host implements versions 1 to 9'],
+        ['a later version\'s replay', text.replace('(spec 3)', '(spec 11)'), 'this host implements versions 1 to 10'],
         ['a derived row', text.replace('(frame 1\n', '(frame 1\n  (derived "State" "B1" 1)\n'), 'holds a derived row'],
         ['frames out of order', text + '(frame 1)\n', 'frames are out of order'],
         ['a row outside a frame', text.replace('(frame 1\n', '(cell "State" "B1" 1)\n(frame 1\n'), 'outside a frame'],
@@ -10066,14 +10126,15 @@
         if (e.prevented && frame() === f0 && said() === x[3] && ext && VP.rangeText(ext) === 'A1:C3') k.edges++;
         else P.push('clipboard: a paste past an edge at ' + x[0] + '!' + x[1] + ' stepped ' + (frame() - f0) + ' frame(s), left Board\'s extent ' + (ext ? VP.rangeText(ext) : 'none') + ' and said ' + JSON.stringify(said()) + ', where none, A1:C3 and ' + JSON.stringify(x[3]) + ' are due');
       });
-      // a read-only sheet: a paste and a cut refused by its name, a copy taken; a game sheet: a value refused, a formula taken
+      // a read-only sheet: a paste and a cut refused by its name, in a player's words (ENGINE.52), a copy taken; a game
+      // sheet: a value refused, a formula taken
       at('Ledger', 'A1');
       var f1 = frame(), r1 = fire('paste', '5\r\n'), ledger = show(vals('Ledger', 'A1').A1);
-      if (r1.prevented && frame() === f1 && ledger === '"kept"' && /^The paste of one cell into Ledger!A1 was not written: Ledger is a read-only sheet/.test(said())) k.refused++;
-      else P.push('clipboard: a paste into the read-only Ledger stepped ' + (frame() - f1) + ' frame(s), left Ledger!A1 holding ' + ledger + ' and said ' + JSON.stringify(said()) + ', where it is refused by the sheet\'s name');
+      if (r1.prevented && frame() === f1 && ledger === '"kept"' && said() === 'The paste of one cell into Ledger!A1 was not written: Ledger is a read-only sheet.') k.refused++;
+      else P.push('clipboard: a paste into the read-only Ledger stepped ' + (frame() - f1) + ' frame(s), left Ledger!A1 holding ' + ledger + ' and said ' + JSON.stringify(said()) + ', where it is refused by the sheet\'s name in a player\'s words');
       var r2 = fire('cut');
-      if (!r2.prevented && /^Nothing was cut: Ledger is a read-only sheet/.test(said()) && !(clip.kept && clip.kept.cut)) k.refused++;
-      else P.push('clipboard: a cut on the read-only Ledger was ' + (r2.prevented ? 'taken' : 'left to the browser') + ' and said ' + JSON.stringify(said()) + ', where it is refused by the sheet\'s name');
+      if (!r2.prevented && said() === 'Nothing was cut: Ledger is a read-only sheet, and a cut empties its cells; a copy takes them.' && !(clip.kept && clip.kept.cut)) k.refused++;
+      else P.push('clipboard: a cut on the read-only Ledger was ' + (r2.prevented ? 'taken' : 'left to the browser') + ' and said ' + JSON.stringify(said()) + ', where it is refused by the sheet\'s name in a player\'s words');
       var r3 = fire('copy');
       if (r3.prevented && r3.text === 'kept\r\n') k.copied++; else P.push('clipboard: a copy of the read-only Ledger!A1 gave ' + JSON.stringify(r3.text) + ', where "kept\\r\\n" is due');
       at('Bench', 'A1');
@@ -11461,8 +11522,9 @@
       if (settleSaid(host, 'The edit (cell "Rules" "A1" 1) was not written: Rules is a read-only sheet, named by the manifest\'s (read ...); the cartridge\'s own rows still write it') === 1) k.fakeSaid++;
       else P.push('modes, the double: the refusal of a row into Rules was said ' + settleSaid(host, 'Rules is a read-only sheet, named by the manifest\'s (read ...)') + ' time(s) in other words, where once in its own is due');
       host.shownName = 'Rules'; host.readKey(); host.readKey();
-      if (host.counters().keysRead === 2 && settleSaid(host, 'Rules is a read-only sheet, named by the manifest\'s (read ...): a key there writes nothing') === 2) k.fakeSaid++;
-      else P.push('modes, the double: two keys on Rules made ' + host.counters().keysRead + ' refusal(s), where two, each said by the sheet\'s name, are due');
+      // in a player's words, the manifest's and the page's version an author's (ENGINE.52)
+      if (host.counters().keysRead === 2 && settleSaid(host, 'Rules is a read-only sheet: a key there writes nothing.') === 2 && settleSaid(host, 'Rules is a read-only sheet, named by') === 1) k.fakeSaid++;
+      else P.push('modes, the double: two keys on Rules made ' + host.counters().keysRead + ' refusal(s), said ' + settleSaid(host, 'Rules is a read-only sheet: a key there writes nothing.') + ' time(s) in a player\'s words, where two, each said by the sheet\'s name in a player\'s words, and the row\'s refusal alone in an author\'s, are due');
       // a stray key on a game sheet, one sentence for every such key (CART.9's fourth slice, decision 50)
       host.shownName = 'Tray';
       var strayWords = 'That key does nothing on Tray: it is not one of the game\'s keys. Commands lists them, and = opens a cell\'s formula.', strayFirst = host.strayKey();
@@ -11570,8 +11632,8 @@
       // a key on the read sheet, the page's refusal by its name: the count and the words
       pt.tab('Rules').click();
       host.readKey();
-      if (host.counters().keysRead === 1 && settleSaid(host, 'Rules is a read-only sheet, named by the manifest\'s (read ...): a key there writes nothing') === 1) k.keyRefused++;
-      else P.push('modes: a key on Rules made ' + host.counters().keysRead + ' refusal(s), where one by the sheet\'s name is due');
+      if (host.counters().keysRead === 1 && settleSaid(host, 'Rules is a read-only sheet: a key there writes nothing.') === 1) k.keyRefused++;
+      else P.push('modes: a key on Rules made ' + host.counters().keysRead + ' refusal(s), said ' + settleSaid(host, 'Rules is a read-only sheet: a key there writes nothing.') + ' time(s) in a player\'s words, where one by the sheet\'s name in a player\'s words is due');
       var refusals = host.sentences().filter(function (sn) { return sn.refusal && sn.text.indexOf('is a read-only sheet') < 0; });
       if (refusals.length) P.push('modes: the host was refused: ' + refusals[0].text);
     } finally { host.destroy(); stage.removeChild(box); }
@@ -11722,7 +11784,7 @@
   };
   WorkDouble.prototype.close = function () { for (var n in this.s.locks) if (this.s.locks[n] === this.tab) delete this.s.locks[n]; };
   function caseKeep() {
-    var P = [], k = { cartridges: 0, frames: 0, restores: 0, held: 0, owing: 0, owed: 0, keyframes: 0, writes: 0, session: 0, watched: 0, saved: 0, discarded: 0, tabs: 0, stale: 0, torn: 0, capped: 0, refused: 0, typed: 0, switched: 0, typedSaved: 0, draftsRound: 0, draftsLoaded: 0, store: 0 };
+    var P = [], k = { cartridges: 0, frames: 0, restores: 0, held: 0, owing: 0, owed: 0, keyframes: 0, writes: 0, session: 0, watched: 0, watchedKept: 0, watchedSaved: 0, watchedOpened: 0, firstAct: 0, saved: 0, discarded: 0, tabs: 0, stale: 0, torn: 0, capped: 0, refused: 0, typed: 0, switched: 0, typedSaved: 0, draftsRound: 0, draftsLoaded: 0, store: 0 };
     var wasm = builtModule(), notes = [];
     if (!wasm) return { counters: k, problems: P };
     // one instance of the module for every host of the case, each grid a handle of its own and unloaded when done, since a
@@ -11824,6 +11886,54 @@
         if (records(ww) === 0 && !Wh.keptActed()) k.watched++; else P.push('watched: a run no person acted in kept ' + records(ww) + ' record(s)');
         Wh.unload();
       }
+    }
+    // A run watched of a cartridge that says (autosave watched), version 10's (ENGINE.53): Kairos written to version 10 and
+    // saying it, its frames stepped and no act, kept and restored where it stood (watchedKept); saved, its record dropped,
+    // and kept again at the next frame watched (watchedSaved); and its save opened, a run of its own, and watched, a game's
+    // Save, Open and watch, kept and restored where it stood (watchedOpened).
+    if (CARTRIDGES.kairos) {
+      var t10 = CARTRIDGES.kairos.text.replace('(spec 3)', '(spec 10)').replace('(seed 1)', '(seed 1)\n  (autosave watched)');
+      var w10 = workWorld(), D10 = new WorkDouble(w10, 'a'), H10 = host(37), K10 = H10 && keeper(H10, D10);
+      if (t10.indexOf('(spec 10)') < 0 || t10.indexOf('(autosave watched)') < 0) P.push('watched, version 10: Kairos\'s manifest lacks the (spec 3) or the (seed 1) its copy is written from');
+      else if (!H10 || !H10.load(t10, 'kairos.vla').ok) P.push('watched, version 10: Kairos written to version 10 did not load' + (H10 ? ': ' + H10.sentences().slice(-1).map(function (x) { return x.text; }).join('') : ''));
+      else {
+        for (var g10 = 0; g10 < 60; g10++) { step(H10); K10.tick(); }
+        if (records(w10) === 1 && H10.keptActed() && closure('watched, version 10', H10, K10, w10)) k.watchedKept++;
+        else P.push('watched, version 10: a run watched of a cartridge saying (autosave watched) kept ' + records(w10) + ' record(s), ' + (H10.keptActed() ? 'acted' : 'not acted'));
+        var s10 = H10.saveText();
+        H10.save('person'); K10.saved();
+        var dropped10 = records(w10) === 0;
+        step(H10); K10.tick();
+        if (dropped10 && records(w10) === 1) k.watchedSaved++;
+        else P.push('watched, version 10: a save ' + (dropped10 ? 'dropped the record' : 'left a record standing') + ', and the frame watched after it left ' + records(w10) + ' record(s), where one is due');
+        if (!s10.ok || !H10.load(s10.text, s10.file).ok) P.push('watched, version 10: the save at frame ' + (s10.frame || 0) + ' did not open');
+        else {
+          var run10 = K10.run;
+          for (var o10 = 0; o10 < 60; o10++) { step(H10); K10.tick(); }
+          var own10 = Object.keys(w10.work).filter(function (x) { return w10.work[x].run === run10; }).length;
+          if (own10 === 1 && closure('watched, version 10, a save opened', H10, K10, w10)) k.watchedOpened++;
+          else P.push('watched, version 10: the save opened and watched for 60 frames kept ' + own10 + ' record(s) of its run, where one is due');
+        }
+        H10.unload();
+      }
+    }
+    // A save opened at rate 0 whose first act is a command (ENGINE.50's hand test, 2026-11-25): the settle card, version 6
+    // at rate 0, its command spill run, saved, and the save opened and spill run again, the opened run's first frame, whose
+    // rows the recorder logs whole: the act kept, one record of the run, and restored where it stood (firstAct). A save
+    // takes no load's act, so its first act is its run's first frame, which was taken for no person's.
+    var wf = workWorld(), DF = new WorkDouble(wf, 'a'), HF = host(37), KF = HF && keeper(HF, DF);
+    if (!HF || !HF.load(SETTLECARD.text, SETTLECARD.file).ok) P.push('first act: the settle card did not load');
+    else {
+      var rf = HF.command('spill'), sf = rf && rf.ok ? HF.saveText() : { ok: false };
+      if (!sf.ok || !HF.load(sf.text, sf.file).ok) P.push('first act: the settle card\'s save did not ' + (rf && rf.ok ? 'open' : 'come, its command refused'));
+      else {
+        var runF = KF.run, again = HF.command('spill');
+        KF.tick();
+        var ownF = Object.keys(wf.work).filter(function (x) { return wf.work[x].run === runF; }).length;
+        if (again && again.ok && HF.keptActed() && ownF === 1 && closure('first act', HF, KF, wf)) k.firstAct++;
+        else P.push('first act: the save opened and its first act, the command spill, ' + (again && again.ok ? 'ran' : 'was refused') + ', ' + (HF.keptActed() ? 'acted' : 'not acted') + ', and kept ' + ownF + ' record(s) of its run, where one, restored where it stood, is due');
+      }
+      HF.unload();
     }
     // On the empty sheet, at rate 0, where an edit is an act and a frame.
     // a module holds sixteen grids at once (grid-handle-limit): each sub-case's grids unloaded as the next begins

@@ -104,7 +104,11 @@ fn refused(line: u32, id: &str, slots: &[(&str, &str)]) -> LineRefusal {
 /// device, the Format sheet, a file's lines said as templates (`CART.16`'s second
 /// slice; `crate::lines`), a cartridge's written to it alone, so that a cartridge
 /// written to 1 to 8 loads and describes as it did, a sheet it names Format its own.
-pub const SPECS: [u32; 9] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+/// Version 10 adds a directive, `(autosave watched)`, a cartridge's word that a run of
+/// it a person only watches is work, which a page's Autosave keeps (`ENGINE.53`), a
+/// cartridge's written to it alone at a rate above 0 alone, and no sheet or row, so
+/// that a cartridge written to 1 to 9 loads and describes as it did.
+pub const SPECS: [u32; 10] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 /// The most settle steps an act takes, version 6's `(settle K)` (`CART.12`, decision
 /// 57): fifty times the deepest cascade the scoping measured, 1,315 frames.
 pub const MAX_SETTLE: u32 = 65_536;
@@ -123,8 +127,8 @@ pub const GRID_MAX: (u32, u32) = (80, 50);
 pub const LINE: u64 = 2_000_000;
 
 const REQUIRED: [&str; 5] = ["spec", "title", "rate", "screen", "seed"];
-const OPTIONAL: [&str; 8] = [
-    "author", "license", "notes", "settle", "bound", "game", "work", "read",
+const OPTIONAL: [&str; 9] = [
+    "author", "license", "notes", "settle", "bound", "game", "work", "read", "autosave",
 ];
 
 /// The Screen's mode: a byte a cell through the Palette, or the record.
@@ -182,6 +186,11 @@ pub struct Manifest {
     /// Each sheet the three name, with its directive's line and text, for the
     /// refusal of a sheet the rows hold not.
     keyed: Vec<(String, u32, String)>,
+    /// Version 10's `(autosave watched)` (`ENGINE.53`; section 7.9): whether a
+    /// run of the cartridge a person only watches, its frames stepped at its
+    /// rate, is work a page's Autosave keeps, as a run a person acted in is.
+    /// The page reads it; the engine reads, refuses and prints it.
+    pub autosave_watched: bool,
     /// Every directive as the manifest spells it, in its order.
     pub directives: Vec<String>,
 }
@@ -265,6 +274,8 @@ impl Manifest {
         let mut seed = Seed::Host;
         let mut settle: Option<(u32, u32, String)> = None;
         let mut bound: Option<(Vec<String>, u32, String)> = None;
+        // version 10's autosave (ENGINE.53), its line and its text
+        let mut autosave: Option<(u32, String)> = None;
         // SPEC.5's three, each its sheets, its line and its text
         let mut keyed: [Option<(Vec<String>, u32, String)>; 3] = [None, None, None];
         for item in directives {
@@ -394,6 +405,14 @@ impl Manifest {
                     let k = ["game", "work", "read"].iter().position(|h| *h == head).unwrap_or(0);
                     keyed[k] = Some((names, at, text.clone()));
                 }
+                "autosave" => match args {
+                    [Form::Sym(w)] if w == "watched" => autosave = Some((at, text.clone())),
+                    _ => {
+                        return Err(wrong(
+                            "(autosave ...) is watched, a run of the cartridge a person only watches kept as work",
+                        ))
+                    }
+                },
                 _ => match args {
                     [Form::Str(_)] => {}
                     _ => return Err(wrong(&format!("({head} ...) holds one text"))),
@@ -436,6 +455,23 @@ impl Manifest {
             Some((names, at, _)) => (names, at),
             None => (Vec::new(), 0),
         };
+        // Version 10's autosave (ENGINE.53): a (spec 10) cartridge's alone, and at
+        // a rate above 0 alone, where frames step with no person's act; at rate 0
+        // every frame is an act's, so a run is never only watched.
+        if let Some((at, text)) = &autosave {
+            if spec < 10 {
+                return Err(invalid(
+                    *at,
+                    &format!("gives {text}, a directive of version 10's, where the cartridge says (spec {spec})"),
+                ));
+            }
+            if rate == 0 {
+                return Err(invalid(
+                    *at,
+                    &format!("gives {text} with (rate 0): at rate 0 a frame steps at a person's act alone, so no run of the cartridge is only watched"),
+                ));
+            }
+        }
         // SPEC.5's three (version 6, amended in place while it was unreleased): a
         // (spec 6) cartridge's alone; game and work name a grid's sheets, a plane's
         // keys being its canvas's; and a work sheet, which a person types into,
@@ -499,6 +535,7 @@ impl Manifest {
             work,
             read,
             keyed: keyed_sheets,
+            autosave_watched: autosave.is_some(),
             directives: written,
         })
     }
@@ -1204,8 +1241,12 @@ fn check_clock(
 
 /// The engine's own sheets made in the draft (section 4.2): the Clock's
 /// three cells, the File's two, and the Input sheet when the cartridge holds
-/// none, each cell the draft's own put, its style kept where the rows wrote
-/// the cell and counted where it is new. Answers a save's frame, the whole number above 0 its rows wrote in
+/// none, or since `ENGINE.51` names it and writes no cell there, as a
+/// `(sheet "Input" hidden)` row does to hide its tab, as the Clock and the
+/// File are filled where a row names them; each cell the draft's own put, its
+/// style kept where the rows wrote the cell and counted where it is new. An
+/// Input sheet whose rows wrote a cell, a save's among them, is left as they
+/// wrote it. Answers a save's frame, the whole number above 0 its rows wrote in
 /// `Clock!B1`, or 0; and the rate the grid runs at, the manifest's, or since `ENGINE.5` a save's: the rate
 /// its rows wrote in `Clock!B2` where the Clock takes it, as a person's write does (0 alone for a cartridge
 /// that settles), so that a rate the person changed survives a save, as a seed the host chose does.
@@ -1242,7 +1283,10 @@ fn make_own_sheets(draft: &mut Draft, m: &Manifest, name: &str, size: usize) -> 
     draft.put(file, 2, 1, Content::Text("size".to_string()));
     draft.put(file, 2, 2, Content::Number(size as f64));
     draft.put(file, 3, 1, Content::Text("save".to_string()));
-    if draft.find_sheet("Input").is_none() {
+    if draft
+        .find_sheet("Input")
+        .map_or(true, |si| draft.cells(si).next().is_none())
+    {
         let input = draft.ensure_sheet("Input");
         // Version 4's nineteenth row, the sheet shown, and version 5's twentieth,
         // the command that runs, empty until the host's first write names one, as
@@ -2231,20 +2275,27 @@ mod tests {
 
     #[test]
     fn a_later_spec_is_refused_before_its_directives() {
-        let text = small(30).replacen("(spec 2)", "(spec 10)\n  (layers 2)", 1);
+        let text = small(30).replacen("(spec 2)", "(spec 11)\n  (layers 2)", 1);
         let r = load(&text).expect_err("a later page is refused");
         assert_eq!(r.refusal.id, "cart-spec-unsupported");
         assert_eq!(r.line, 2, "the spec's own line");
+        assert!(r.refusal.text.contains("(spec 11)"), "{}", r.refusal.text);
         assert!(r.refusal.text.contains("(spec 10)"), "{}", r.refusal.text);
-        assert!(r.refusal.text.contains("(spec 9)"), "{}", r.refusal.text);
         // Version 3 adds no row and no directive, version 4's rows and version 5's
         // sheet and row are their cartridges' alone, version 6's directive is its
         // own cartridges', version 7 adds nothing the engine reads, version 8's
-        // column is its own cartridges', and so is version 9's sheet: every
-        // page's loads alike.
+        // column is its own cartridges', and so are version 9's sheet and version
+        // 10's directive: every page's loads alike.
         for spec in [
-            "(spec 1)", "(spec 3)", "(spec 4)", "(spec 5)", "(spec 6)", "(spec 7)", "(spec 8)",
+            "(spec 1)",
+            "(spec 3)",
+            "(spec 4)",
+            "(spec 5)",
+            "(spec 6)",
+            "(spec 7)",
+            "(spec 8)",
             "(spec 9)",
+            "(spec 10)",
         ] {
             assert_eq!(
                 id_of(load(&small(30).replacen("(spec 2)", spec, 1))),
@@ -2640,6 +2691,74 @@ mod tests {
         assert_eq!(r.refusal.id, "cart-write-clock");
         assert!(r.refusal.text.contains("settles"), "{}", r.refusal.text);
         assert_eq!(c.write("(cell \"Clock\" \"B2\" 0)").expect("0"), 0);
+    }
+
+    /// Version 10's directive (`ENGINE.53`): `(autosave watched)` a (spec 10)
+    /// cartridge's alone, at a rate above 0 alone, its one word; read into the
+    /// manifest and printed by describe among the directives, for a page's
+    /// Autosave to keep a run of it a person only watches.
+    #[test]
+    fn version_ten_s_autosave_is_a_version_ten_cartridge_s_at_a_rate_alone() {
+        let good = small(30).replacen("(spec 2)", "(spec 10)", 1).replacen(
+            "(seed 1))",
+            "(seed 1)\n  (autosave watched))",
+            1,
+        );
+        let c = load(&good).expect("a (spec 10) cartridge at a rate saying it loads");
+        assert!(c.manifest().autosave_watched);
+        assert!(
+            c.describe().contains("(autosave watched)\n"),
+            "{}",
+            c.describe()
+        );
+        for (from, to, want) in [
+            ("(autosave watched)", "(autosave)", "where (autosave ...)"),
+            (
+                "(autosave watched)",
+                "(autosave acted)",
+                "where (autosave ...)",
+            ),
+            (
+                "(autosave watched)",
+                "(autosave \"watched\")",
+                "where (autosave ...)",
+            ),
+            (
+                "(autosave watched)",
+                "(autosave watched watched)",
+                "where (autosave ...)",
+            ),
+            (
+                "(autosave watched)",
+                "(autosave watched) (autosave watched)",
+                "gives (autosave ...) twice",
+            ),
+            (
+                "(spec 10)",
+                "(spec 9)",
+                "a directive of version 10's, where the cartridge says (spec 9)",
+            ),
+            (
+                "(rate 30)",
+                "(rate 0)",
+                "with (rate 0): at rate 0 a frame steps at a person's act alone",
+            ),
+        ] {
+            let text = text_of(load(&good.replacen(from, to, 1)));
+            assert!(
+                text.starts_with("cart-manifest-invalid") && text.contains(want),
+                "{from} -> {to}: {text}"
+            );
+        }
+        // A (spec 10) cartridge without it is a run watched as before, and its
+        // rows are version 9's: the same cells, described the same past its spec.
+        let without = load(&good.replacen("\n  (autosave watched)", "", 1)).expect("loads");
+        assert!(!without.manifest().autosave_watched);
+        let nine = load(&small(30).replacen("(spec 2)", "(spec 9)", 1)).expect("loads");
+        assert_eq!(
+            without.describe().replacen("(spec 10)", "(spec 9)", 1),
+            nine.describe()
+        );
     }
 
     /// Version 6's other directive (`CART.12`'s hand test): `(bound "<sheet>"
@@ -3156,6 +3275,28 @@ mod tests {
             "(cell \"Input\" \"A1\" \"jump\")"
         );
         assert!(cell_text(&own, "Input", "B1").is_empty(), "no cell made");
+        // An Input sheet a row names and no row writes, as a row hiding its tab
+        // names it, is filled as the engine fills its own, hidden as the row
+        // says, its cells the same count (ENGINE.51).
+        let hidden = load(&format!("{text}(sheet \"Input\" hidden)\n")).expect("loads");
+        assert_eq!(
+            cell_text(&hidden, "Input", "A18"),
+            "(cell \"Input\" \"A18\" \"code\")"
+        );
+        assert_eq!(
+            cell_text(&hidden, "Input", "E10"),
+            "(cell \"Input\" \"E10\" 0)"
+        );
+        assert_eq!(
+            cell_text(&hidden, "Input", "B17"),
+            "(cell \"Input\" \"B17\" \"\")"
+        );
+        let tabs = match hidden.view("grid", "Clock", Some("A1")) {
+            Ok(Viewed::Text(t)) => t,
+            other => panic!("the record: {other:?}"),
+        };
+        assert!(tabs.contains("(sheet \"Input\" hidden)\n"), "{tabs}");
+        assert_eq!(hidden.machine().loaded().cells, c.machine().loaded().cells);
         // A seed the host chooses leaves Clock!B3 empty, and describe says so.
         let host = load(&text.replacen("(seed 1)", "(seed host)", 1)).expect("loads");
         assert!(cell_text(&host, "Clock", "B3").is_empty());

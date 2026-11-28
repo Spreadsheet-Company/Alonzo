@@ -234,7 +234,7 @@
   var HISTORY_LINES = 2000;
   var MAX_SEED = 2147483646;         // the highest seed, so a Park and Miller cell never sticks at 0 (section 3.5)
   var MAX_RATE = 120;                // the highest rate, in frames a second (section 10)
-  var SPEC = 9;                      // the page's version this host implements; a replay's header names its
+  var SPEC = 10;                     // the page's version this host implements; a replay's header names its
                                      // cartridge's, 3 for a cartridge written to 1 to 3 (ENGINE.18, decision 7)
   var MAX_COMMANDS = 100;            // a Commands sheet's rows 2 to 101 (ENGINE.25; docs/SPEC.md section 3.10)
   var COMMANDS_WAITING = 16;         // the commands that may wait for their frames, one a frame: a seventeenth is said
@@ -247,6 +247,8 @@
                                      // keyframe costs at most a twentieth of the stepping and a restore plays about a
                                      // second of steps; Superposition's save of 176 ms, its steps 3.5 s (measured)
   var KEEP_FRAMES_CAP = 1048576;     // or once the frames kept since it pass 1 MiB of text
+  var SHOWN_AT_SAVE = '; The sheet shown at this save: ';   // a save's comment after its manifest, the sheet Open shows first (ENGINE.50)
+  var SHOWN_AT_SAVE_LINE = /^; The sheet shown at this save: "((?:[^"\\\r\n]|\\.)*)"\r?$/m;
   var PAST_STEPS_MS = 100;           // the look back (ENGINE.30's third slice, decision 3 again): a keyframe at rest once the
   var PAST_COST_TIMES = 20;          // steps since the last cost a tenth of a second, or twenty times its own cost if more, so
                                      // that keyframes cost a twentieth of the stepping at most and a stop is a load and that much
@@ -1057,7 +1059,7 @@
     if (!f) return this._answerFailed('The module answered the load with ' + r.text.trim() + ', not a cartridge row.');
     this.handle = num(f[1]);
     this.cartBytes = bytes; this.cartFile = name || '';
-    var c = this.cart = { title: str(f[2]), mode: sym(f[3]), w: num(f[4]), h: num(f[5]), rate: num(f[6]), seed: '', spec: 0, settle: 0, bound: [], game: [], work: [], read: [], devices: {}, budget: null, name: null, digest: null };
+    var c = this.cart = { title: str(f[2]), mode: sym(f[3]), w: num(f[4]), h: num(f[5]), rate: num(f[6]), seed: '', spec: 0, settle: 0, bound: [], game: [], work: [], read: [], autosave: null, devices: {}, budget: null, name: null, digest: null };
     this._describe();
     // A save resumes at its frame (docs/SPEC.md section 7.5; ENGINE.5): the host counts from the Clock's frame as loaded,
     // so that the frame said, the recorder's frames and a replay of the resumed run are the Clock's, and a replay of a
@@ -1142,6 +1144,7 @@
       else if (head === 'settle') c.settle = num(f[1]) || 0;   // version 6's settle, the most steps an act settles in (CART.12)
       else if (head === 'bound') { for (var b = 1; b < f.length; b++) if (str(f[b]) !== null) c.bound.push(str(f[b])); }   // version 6's bound sheets (CART.12's hand test)
       else if (head === 'game' || head === 'work' || head === 'read') { for (var g = 1; g < f.length; g++) if (str(f[g]) !== null) c[head].push(str(f[g])); }   // version 6's keyboard sheets (SPEC.5)
+      else if (head === 'autosave') c.autosave = sym(f[1]);   // version 10's word that a run watched is work, (autosave watched) (ENGINE.53)
       else if (head === 'device' && str(f[1])) c.devices[str(f[1]).toLowerCase()] = { range: str(f[2]), direction: sym(f[3]) };
       else if (head === 'budget') c.budget = { rate: num(f[1]), cells: num(f[2]), perSecond: num(f[3]), line: num(f[4]) };
     }
@@ -1458,6 +1461,9 @@
     }
     this.actKnown = want; this.commandRow = cmd; this.inputsLast = null;
     this._recordInputs(all.join('\n'));
+    // a person's act, kept as work (ENGINE.38) though it is the run's first frame, whose rows the recorder logs whole and
+    // so takes for no act: a save opened at rate 0 steps no load's act (ENGINE.50's hand test, 2026-11-25)
+    if (!act.load) this._acted();
     return true;
   };
   // A command's step at rate 0 (ENGINE.25): its name written into the twentieth row before it, the step following; the
@@ -1898,15 +1904,37 @@
     for (var i = 0; i < list.length; i++) if (list[i].name.toLowerCase() === want) return list[i].name;
     return null;
   };
-  // The sheet a grid cartridge opens on (decision 2). Written to version 4: the one its Camera's third row names
-  // at the load, a value or a formula's value row, else the first visible sheet of the record's sheet rows, the
-  // cartridge's own order, so that a hidden Screen is never opened on. Written to 1 to 3: its Screen, through
-  // the Camera's window, as before.
+  // The sheet a grid cartridge opens on (decision 2). Written to version 4: for a save, the sheet shown when it was
+  // saved, its comment's (ENGINE.50, the owner's word at its hand test, "exact"), so that a save opened and work
+  // restored over a keyframe open where they stood; else the one its Camera's third row names at the load, a value or
+  // a formula's value row; else, for an older save, a load past frame 0, the sheet its Input sheet's nineteenth row
+  // names, the one shown at its last frame; else the first visible sheet of the record's sheet rows, the cartridge's own
+  // order, so that a hidden Screen is never opened on. Written to 1 to 3: its Screen, through the Camera's window.
   Host.prototype._open = function () {
     if (!this._four()) { this._drawGrid(true); return; }
-    var name = this._cameraSheetName(this.cameraSheet), list = this._sheets();
+    var name = this._shownAtSave(), list = this._sheets();
+    if (name === null) name = this._cameraSheetName(this.cameraSheet);
+    if (name === null && this.frame > 0) name = this._savedSheet();
     for (var i = 0; name === null && i < list.length; i++) if (list[i].state === 'visible') name = list[i].name;
     this._showAt(name || 'Screen');
+  };
+  // The sheet a save names as shown when it was saved (ENGINE.50): its comment after the manifest, in the grid's own
+  // spelling; null for a cartridge that carries none, an older save among them, or names no sheet the grid holds. A
+  // hidden sheet counts: it was the one shown.
+  Host.prototype._shownAtSave = function () {
+    var b = this.cartBytes, m = b ? SHOWN_AT_SAVE_LINE.exec(dec.decode(b.subarray(0, Math.min(b.length, 65536)))) : null;
+    return m ? this._sheetNamed(unquote(m[1])) : null;
+  };
+  // The sheet an older save was shown at (ENGINE.50): its Input sheet's nineteenth row as loaded, the sheet the host
+  // named at the save's last frame, in the grid's own spelling; null where it names no sheet the grid holds, the empty
+  // text among them. A sheet hidden counts, as the Camera's and a replay's do: it was the one shown.
+  Host.prototype._savedSheet = function () {
+    var r = this.m.texts('alonzo_view', [this.handle], ['values', 'Input', 'B19']), forms = r.status === 0 ? VP().readForms(r.text) : [];
+    for (var i = 0; i < forms.length; i++) {
+      var f = forms[i];
+      if (Array.isArray(f) && (sym(f[0]) === 'cell' || sym(f[0]) === 'value') && str(f[2]) === 'B19') return this._sheetNamed(str(f[3]));
+    }
+    return null;
   };
   // A sheet the host shows itself, at the opening or for the Camera (decisions 2 and 5), as a tab clicked is
   // shown: the Screen through the Camera's window, as its tab gives it back, any other sheet through showSheet,
@@ -2510,7 +2538,7 @@
     for (i = 0; i < p.rows.length; i++) {
       x = p.rows[i];
       m = modes[x.sheet] || (modes[x.sheet] = this.sheetMode(x.sheet));
-      if (m.read) { this.c.editsRead++; this._answerRefused(what + ' was not written: ' + x.sheet + ' is a read-only sheet, named by the manifest\'s (read ...); the cartridge\'s own rows still write it (version 6, docs/SPEC.md section 7.2).'); return false; }
+      if (m.read) { this.c.editsRead++; this._answerRefused(what + ' was not written: ' + x.sheet + ' is a read-only sheet.'); return false; }   // a player's words (ENGINE.52)
       if (m.game && x.kind === 'value') { this._answerRefused(what + ' was not written: ' + x.sheet + ' is the game\'s, where a person writes a formula and no value, and ' + x.sheet + '!' + x.address + ' would hold a value (version 6, docs/SPEC.md section 7.2).'); return false; }
     }
     var past = this._pastEdge(p.sheet, p.range);
@@ -2941,9 +2969,10 @@
   Host.prototype.editsHere = function () { return !this.sheetMode(this._shown()).read; };
   // A person's key that would write a read-only sheet, refused by the sheet's name: a character typed on a cell, Delete,
   // Backspace, F2 or a double click there, the cells untouched and the log counting the repeats. It returns the sentence,
-  // the page's bar showing it at every press.
+  // the page's bar showing it at every press, in a player's words (ENGINE.52): the manifest and the page's version are
+  // an author's, said where an author writes a row (edit).
   Host.prototype.readKey = function () {
-    var name = this._shown(), text = name + ' is a read-only sheet, named by the manifest\'s (read ...): a key there writes nothing, and the cartridge\'s own rows still write it (version 6, docs/SPEC.md section 7.2).';
+    var name = this._shown(), text = name + ' is a read-only sheet: a key there writes nothing.';
     this.c.keysRead++;
     this._answerRefused(text);
     return text;
@@ -3189,7 +3218,9 @@
     if (!k.acted) { k.acted = true; k.version++; }
   };
   // A frame's rows, as the recorder logged them, kept as the frame since the keyframe it is; the last frame at rest, the
-  // one a restore lands on, since a restore plays to rest.
+  // one a restore lands on, since a restore plays to rest. A frame of a cartridge that says (autosave watched), version
+  // 10's, is work as an act is, though no person acted (ENGINE.53): its clock is play, so a run of it a person only
+  // watches is kept, a save opened and watched among them, and a save leaves nothing unsaved until its next frame.
   Host.prototype._keepFrame = function (n, rows) {
     var k = this.keep, f = n - k.off;
     if (rows.length) {
@@ -3198,6 +3229,7 @@
     }
     k.last = f; k.frames++;
     if (!this.settling) k.rested = f;
+    if (this.cart.autosave === 'watched') k.acted = true;   // a frame watched is work (ENGINE.53)
     k.version++;
   };
   // A keyframe due (decision 2): at the first rest past every keepEvery frames where a caller names it, the oracle; else
@@ -3229,15 +3261,16 @@
     if (!k || !k.acted || !this.handle || this.look || this.inFrame || this.settling ||(this.player && this.player.restore) || !k.frames) return false;
     return this._keyframe();
   };
-  // Whether a person acted in the run since its load, or since a save written with no act after it (decision 4); and the
-  // cartridge's name, its manifest's, as a page matches a run's kept work to a cartridge it loads.
+  // Whether a person acted in the run since its load, or since a save written with no act after it (decision 4), a frame
+  // of a cartridge that says (autosave watched) counting as an act (ENGINE.53); and the cartridge's name, its manifest's,
+  // as a page matches a run's kept work to a cartridge it loads.
   Host.prototype.keptActed = function () { return !!(this.keep && this.keep.acted); };
   Host.prototype.cartName = function () { return this.cart && this.cartBytes ? this._cartName() || '' : ''; };
   // The work kept, for a page to keep (decision 3): null with no cartridge, or when nothing moved since the version a page
   // last took, since; else { version, kf, acted, name, title, file, spec, seed, opens, frame, frames, keyframe }: the
   // frames' text to the last frame at rest, a replay's frames without its header, which restore() writes for the keyframe
   // it loads, and the keyframe's text when it is newer than since, else null. A page keeps nothing of a run no person
-  // acted in (decision 4).
+  // acted in (decision 4), unless its cartridge says (autosave watched), whose frames are work (ENGINE.53).
   Host.prototype.keptWork = function (since) {
     var k = this.keep;
     if (!k || !this.handle || !this.cart) return null;
@@ -3567,11 +3600,15 @@
   // rest, and a save inside a settle resumes otherwise (the replay law, engine/src/cartridge.rs). Named for the Clock's
   // frame, <name>-<frame>.vla, and never over section 10's file, which the engine refuses to load (cart-too-large).
   // Answers { ok, text, file, frame, bytes }, or { ok: false, wait: true } inside a frame or a settle, or a refusal.
+  // A grid cartridge's save written to version 4 names after its manifest, in a comment, the sheet shown when it was
+  // saved (ENGINE.50, the owner's word at its hand test, 2026-11-25), which Open shows first: every reader of the language
+  // skips a comment, so the grid loaded is the grid saved, and an older save, holding none, opens as before.
   Host.prototype.saveText = function () {
     if (!this.m || !this.handle || !this.cart) return { ok: false, words: 'There is nothing to save: no cartridge is loaded.' };
     if (this.look) return { ok: false, words: 'The save was not written: ' + this._lookingWhy() };   // the run's grid set aside (ENGINE.30)
     if (this.inFrame || this.settling) return { ok: false, wait: true };
     var loaded = dec.decode(this.cartBytes).replace(/\r\n/g, '\n'), out = [firstForm(loaded) + '\n'];
+    if (this.cart.mode === 'grid' && this._four()) out.push(SHOWN_AT_SAVE + quote(this._shown()) + '\n');
     var list = this._sheets(), named = {}, i;
     for (i = 0; i < list.length; i++) named[list[i].name] = true;
     for (i = 0; i < list.length; i++) {

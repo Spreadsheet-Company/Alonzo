@@ -98,7 +98,7 @@ Life written to (spec 6) bounding its Screen, (bound "Screen"), the grid
 card written to (spec 6), its Screen the game's and read and its Camera read,
 Life written to (spec 6), its Screen read, and Life written to (spec 8) with
 its Commands sheet's fifth column;
-fifty-seven mutants must each fail for its own reason, each
+sixty mutants must each fail for its own reason, each
 asserting its anchor once and proving it applied before the check is asked.
 Fifteen are of life.vla: a directive dropped, a rate of 121, a screen 321
 wide, a cell written twice, a cell outside the Screen, a Palette index out
@@ -106,13 +106,13 @@ of order, a color that is not #RRGGBB, NOW() in the rule, a sheet named
 Board.last, the header dropped, an unknown row kind, since ENGINE.37 a
 format saying nothing and a rule of no test, a formula into
 Input!B1, and the file renamed out of its folder's name, which the count
-must catch. Seven are SPEC.3's: a (spec 10) since CART.16's second slice made 9
+must catch. Seven are SPEC.3's: a (spec 11) since ENGINE.53 made 10
 a page this version reads, a macro left in a cartridge,
 an include before a cartridge's manifest, a source whose cartridge is gone,
 a banner naming a source that is not there, a stray .vla in a cartridge's
 folder, and a second library. Nine are ENGINE.3's, of the input card's
 replay and golden: a digest that is not the cartridge's, a replay named for
-another folder, a (spec 10), a seed of 0, frames out of order, a derived row,
+another folder, a (spec 11), a seed of 0, frames out of order, a derived row,
 a row outside a frame, a golden without its window row, and a golden whose
 replay is gone. Three are ENGINE.4's: the sound card's voice 2 written the
 wave "triangel", and Life given an Audio sheet whose voice 1 has the note
@@ -133,7 +133,9 @@ in plane mode, a read sheet no row holds, one named twice, a game directive
 naming none, and the grid card's Screen in game and in work. One is
 ENGINE.39's, version 8's column held to its layout: a cell of the Commands
 sheet outside A1:E101 at (spec 8). One is CART.16's, version 9's sheet held to
-its layout: a cell of the Format sheet outside A1:B105 at (spec 9).
+its layout: a cell of the Format sheet outside A1:B105 at (spec 9). Three are
+ENGINE.53's, version 10's directive held to a (spec 10) cartridge at a rate:
+(autosave watched) at (spec 9), at (rate 0), and (autosave acted).
 
 SINCE ENGINE.18 (2026-10-15; docs/REARVIEW.md, decision 1): (spec 4) is read,
 for a cartridge and for a replay's header, and version 4's two rows, the
@@ -176,6 +178,12 @@ for a cartridge and for a replay's header, and version 9's sheet, the Format
 sheet, a file's lines said as templates (A1:B105), is a (spec 9) cartridge's
 alone, a sheet of the cartridge's own before it; what its cells say, the
 file's type and the templates, the engine reads and its tests hold.
+
+SINCE ENGINE.53 (2026-11-25; docs/REARVIEW.md): (spec 10) is read, for a
+cartridge and for a replay's header, and version 10's directive, (autosave
+watched), a cartridge's word that a run of it a person only watches is work a
+page's Autosave keeps, is a (spec 10) cartridge's at a rate above 0 alone, as
+the engine reads it; version 10 adds no sheet and no row, its layouts version 9's.
 
 SINCE REPO.8 (2026-10-24): within one run a cartridge's verdict is kept by
 its path and its bytes, a replay's by its path, its bytes and its
@@ -427,7 +435,7 @@ $waves = @('square', 'triangle', 'sawtooth', 'sine')   # the OscillatorNode's ow
 
 # --- section 7 and section 3, as data ---
 $requiredDirectives = @('spec', 'title', 'rate', 'screen', 'seed')
-$optionalDirectives = @('author', 'license', 'notes', 'settle', 'bound', 'game', 'work', 'read')
+$optionalDirectives = @('author', 'license', 'notes', 'settle', 'bound', 'game', 'work', 'read', 'autosave')
 # Since ENGINE.37 the language's rows of KERNEL.58 (vla-lang 0.13.0) too: a conditional format, a merged range, and a
 # cell's lit row, a save's, as a value row is (section 7.5).
 $rowKinds = @('sheet', 'cell', 'formula', 'value', 'name', 'column', 'format', 'style', 'gridlines', 'sentence', 'table', 'refers', 'look', 'row', 'conditional', 'merge', 'lit')
@@ -598,7 +606,7 @@ function Test-Cartridge([string]$path) {
             switch -CaseSensitive ($dn) {
                 'spec' {
                     if ($args1 -ne 1 -or -not (Test-Whole $d.Items[1])) { $problems.Add("line $($d.Line): cart-manifest-invalid: (spec ...) holds one whole number") }
-                    elseif ([int]$d.Items[1].Text -gt 9 -or [int]$d.Items[1].Text -lt 1) { $problems.Add("line $($d.Line): cart-spec-unsupported: (spec $($d.Items[1].Text)); this version reads 1, 2, 3, 4, 5, 6, 7, 8 and 9") }
+                    elseif ([int]$d.Items[1].Text -gt 10 -or [int]$d.Items[1].Text -lt 1) { $problems.Add("line $($d.Line): cart-spec-unsupported: (spec $($d.Items[1].Text)); this version reads 1, 2, 3, 4, 5, 6, 7, 8, 9 and 10") }
                     else { $specN = [int]$d.Items[1].Text }
                 }
                 'title' { if ($args1 -ne 1 -or -not (Test-Kind $d.Items[1] 'string')) { $problems.Add("line $($d.Line): cart-manifest-invalid: (title `"...`") holds one text") } }
@@ -641,6 +649,12 @@ function Test-Cartridge([string]$path) {
                     }
                     $keyed[$dn] = $keyedNames
                 }
+                'autosave' {
+                    $parts = New-Object System.Collections.Generic.List[string]
+                    for ($ai = 0; $ai -lt $d.Items.Count; $ai++) { $parts.Add([string](Show-Datum $d.Items[$ai])) }
+                    $said = '(' + ($parts -join ' ') + ')'
+                    if ($args1 -ne 1 -or -not (Test-Sym $d.Items[1] 'watched')) { $problems.Add("line $($d.Line): cart-manifest-invalid: $said; (autosave ...) is watched, a run of the cartridge a person only watches kept as work") }
+                }
                 'license' {
                     if ($args1 -ne 1 -or -not (Test-Kind $d.Items[1] 'string')) { $problems.Add("line $($d.Line): cart-manifest-invalid: (license `"...`") holds one SPDX identifier") }
                     elseif ($d.Items[1].Value -cne '0BSD') { $problems.Add("line $($d.Line): cart-manifest-invalid: the license directive says $($d.Items[1].Value) and the header 0BSD") }
@@ -658,6 +672,13 @@ function Test-Cartridge([string]$path) {
         }
         # version 6's bound (CART.12's hand test): a (spec 6) cartridge's alone, at any rate
         if ($seen.ContainsKey('bound') -and $specN -lt 6) { $problems.Add("line $($seen['bound'].Line): cart-manifest-invalid: (bound ...) is a directive of version 6's, where the cartridge says (spec $specN)") }
+        # version 10's autosave (ENGINE.53): a (spec 10) cartridge's alone, at a rate above 0 alone
+        if ($seen.ContainsKey('autosave')) {
+            $al = $seen['autosave'].Line
+            if ($specN -lt 10) { $problems.Add("line $($al): cart-manifest-invalid: (autosave ...) is a directive of version 10's, where the cartridge says (spec $specN)") }
+            $ar = if ($seen.ContainsKey('rate')) { $seen['rate'] } else { $null }
+            if ($null -ne $ar -and $ar.Items.Count -eq 2 -and (Test-Whole $ar.Items[1]) -and [int]$ar.Items[1].Text -eq 0) { $problems.Add("line $($al): cart-manifest-invalid: (autosave ...) with (rate 0): at rate 0 a frame steps at a person's act alone, so no run of the cartridge is only watched") }
+        }
         # version 6's keyboard's sheets (SPEC.5): a (spec 6) cartridge's; game and work a grid's; no work sheet in another
         foreach ($kd in @('game', 'work', 'read')) {
             if (-not $seen.ContainsKey($kd)) { continue }
@@ -887,7 +908,7 @@ function Test-Replay([string]$path, [string]$name, [string]$cartridgePath) {
     foreach ($k in @('spec', 'cartridge', 'seed')) { if (-not $given.ContainsKey($k)) { $problems.Add("line $($h.Line): the header has no ($k ...), and a replay's header is $shape") } }
     if ($given.ContainsKey('spec')) {
         $s = $given['spec']
-        if (-not (Test-Whole $s) -or $s.Value -lt 1 -or $s.Value -gt 9) { $problems.Add("line $($h.Line): (spec $(Show-Datum $s)): a replay is written to the page's version 1, 2, 3, 4, 5, 6, 7, 8 or 9") }
+        if (-not (Test-Whole $s) -or $s.Value -lt 1 -or $s.Value -gt 10) { $problems.Add("line $($h.Line): (spec $(Show-Datum $s)): a replay is written to the page's version 1, 2, 3, 4, 5, 6, 7, 8, 9 or 10") }
     }
     if ($given.ContainsKey('cartridge')) {
         $c = $given['cartridge']
@@ -1094,7 +1115,12 @@ if ($Control) {
             @{ Name = 'a formula into Input!B1'; Append = '(formula "Input" "B1" "=1")'; Want = 'cart-device-cell-formula: Input!B1' },
             @{ Name = 'the file renamed out of its folder''s name'; Rename = 'life.txt'; Want = ("found {0} cartridge(s)" -f ($expectedCartridges - 1)) },
             @{ Name = 'Life written to (spec 3)'; Anchor = '(spec 2)'; With = '(spec 3)'; Want = '' },
-            @{ Name = 'a (spec 10)'; Anchor = '(spec 2)'; With = '(spec 10)'; Want = 'cart-spec-unsupported: (spec 10)' },
+            @{ Name = 'a (spec 11)'; Anchor = '(spec 2)'; With = '(spec 11)'; Want = 'cart-spec-unsupported: (spec 11)' },
+            # ENGINE.53: version 10's directive, (autosave watched), a (spec 10) cartridge's at a rate above 0 alone
+            @{ Name = 'Life written to (spec 10), saying (autosave watched)'; Anchor = '(spec 2)'; With = "(spec 10)`n  (autosave watched)"; Want = '' },
+            @{ Name = 'an autosave at (spec 9)'; Anchor = '(spec 2)'; With = "(spec 9)`n  (autosave watched)"; Want = '(autosave ...) is a directive of version 10''s, where the cartridge says (spec 9)' },
+            @{ Name = 'an autosave at rate 0'; Anchor = "(spec 2)`n  (title `"Life`")`n  (rate 30)"; With = "(spec 10)`n  (title `"Life`")`n  (rate 0)`n  (autosave watched)"; Want = '(autosave ...) with (rate 0): at rate 0 a frame steps at a person''s act alone' },
+            @{ Name = 'an autosave of another word'; Anchor = '(spec 2)'; With = "(spec 10)`n  (autosave acted)"; Want = '(autosave acted); (autosave ...) is watched' },
             # CART.12: version 6's directive, (settle K), a (spec 6) cartridge's at (rate 0) alone
             @{ Name = 'Life written to (spec 6) at rate 0, settling'; Anchor = "(spec 2)`n  (title `"Life`")`n  (rate 30)"; With = "(spec 6)`n  (title `"Life`")`n  (rate 0)`n  (settle 8)"; Want = '' },
             @{ Name = 'a settle at (spec 5)'; Anchor = "(spec 2)`n  (title `"Life`")`n  (rate 30)"; With = "(spec 5)`n  (title `"Life`")`n  (rate 0)`n  (settle 8)"; Want = '(settle ...) is a directive of version 6''s, where the cartridge says (spec 5)' },
@@ -1144,7 +1170,7 @@ if ($Control) {
             # ENGINE.3's second slice: the input card's replay and its golden
             @{ Name = 'a replay naming another digest'; File = 'inputcard/inputcard.replay.vla'; Pattern = '\(cartridge "[0-9A-F]{64}"\)'; With = ('(cartridge "' + ('0' * 64) + '")'); Want = 'a replay plays only on the file it was recorded from' },
             @{ Name = 'a replay named for another folder'; File = 'inputcard/inputcard.replay.vla'; Anchor = '(replay "inputcard"'; With = '(replay "life"'; Want = 'the header names life, and the replay stands in the folder of inputcard' },
-            @{ Name = 'a replay of a (spec 10)'; File = 'inputcard/inputcard.replay.vla'; Anchor = '(spec 3)'; With = '(spec 10)'; Want = '(spec 10): a replay is written to the page''s version 1, 2, 3, 4, 5, 6, 7, 8 or 9' },
+            @{ Name = 'a replay of a (spec 11)'; File = 'inputcard/inputcard.replay.vla'; Anchor = '(spec 3)'; With = '(spec 11)'; Want = '(spec 11): a replay is written to the page''s version 1, 2, 3, 4, 5, 6, 7, 8, 9 or 10' },
             @{ Name = 'a replay''s seed of 0'; File = 'inputcard/inputcard.replay.vla'; Pattern = '\(seed \d+\)\)'; With = '(seed 0))'; Want = '(seed 0): a seed is a whole number from 1 to 2147483646' },
             @{ Name = 'a replay''s frames out of order'; File = 'inputcard/inputcard.replay.vla'; Anchor = "(frame 3`n"; With = "(frame 30`n"; Want = 'follows (frame 30 ...), and a replay''s frames ascend from 1' },
             @{ Name = 'a derived row in a replay'; File = 'inputcard/inputcard.replay.vla'; Anchor = "(frame 1`n"; With = "(frame 1`n  (derived `"Tally`" `"B20`" 1)`n"; Want = 'a (derived ...) row: the host''s derived writes are re-derived' },
@@ -1204,7 +1230,7 @@ if ($Control) {
             else { $ok = $false; $verdicts.Add("$($mu.Name): PASSED but should fail") }
         }
         foreach ($v in $verdicts) { Write-Output ('control: ' + $v) }
-        if ($ok) { Write-Output 'OK: the check passes the clean copy, Life written to (spec 3), Life written to (spec 4) with its Camera''s third row, Life written to (spec 5) with its Commands sheet, Life written to (spec 4) with a sheet named Commands of its own, Life written to (spec 6) at rate 0, settling, Life written to (spec 6), its Screen bound, the grid card written to (spec 6), its sheets by mode, and Life written to (spec 6), its Screen read, and Life written to (spec 8) with its Commands sheet''s fifth column, Life written to (spec 9) with a file''s lines on its Format sheet, and Life written to (spec 8) with a sheet named Format of its own, and fails each of the fifty-seven mutants for its own reason, each proving it applied'; exit 0 }
+        if ($ok) { Write-Output 'OK: the check passes the clean copy, Life written to (spec 3), Life written to (spec 4) with its Camera''s third row, Life written to (spec 5) with its Commands sheet, Life written to (spec 4) with a sheet named Commands of its own, Life written to (spec 6) at rate 0, settling, Life written to (spec 6), its Screen bound, the grid card written to (spec 6), its sheets by mode, and Life written to (spec 6), its Screen read, and Life written to (spec 8) with its Commands sheet''s fifth column, Life written to (spec 9) with a file''s lines on its Format sheet, and Life written to (spec 8) with a sheet named Format of its own, and Life written to (spec 10), saying (autosave watched), and fails each of the sixty mutants for its own reason, each proving it applied'; exit 0 }
         Write-Output 'FAIL: the control did not behave as the header says'
         exit 1
     } finally {
