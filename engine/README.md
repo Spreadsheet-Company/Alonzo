@@ -191,6 +191,19 @@ turns kept, a wave's reach frame by frame, the same game played whether the
 room is searched at every frame or where it is read, and the house as an
 opponent, sixty rounds against each of two stand-ins.
 
+Fragments, `cartridges/fragments/`, is a generative piece patched from a rack
+of modules (`CART.5`), `cartridges/modular.vla`, each a tab of knobs and a
+block of the Patch sheet. It is held to the rack written by hand,
+`src/fragments.rs`, compiled for the tests alone, which keeps the Patch
+sheet's column as the cartridge does and computes every row of it from the
+frame before's in the order a signal runs through the modules. Two
+performances hold every frame to it, every row of the Patch sheet to the bit,
+the Audio sheet's four voices and the Roll: two minutes with a person at the
+knobs, a cable typed into a level and into a decay, a number past its bound,
+a word in a number's knob and a word that is no wave among them; and a minute
+under another seed. The hand's own tests hold the clock, the chords' turn,
+every voltage's range over ten minutes, and every voice sounding.
+
 Afterlife, `cartridges/afterlife/`, is a tool and no game (`CART.16`): a
 reel's Prolog facts in eight tabs, a tab a relation, a column an argument and
 a row a line of the file. Since its second slice the cartridge says the

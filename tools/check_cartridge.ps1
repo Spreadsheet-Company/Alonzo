@@ -376,9 +376,13 @@ if ($Root -eq '') { $Root = $repoRoot }
 # 2026-11-25, CART.17's first slice: Cycles, the fourteenth cartridge and the fourteenth source, the arcade's first
 # game against an opponent. No replay and no golden yet: its replay is its third slice's, recorded once its rules
 # settle; cargo test holds every frame of three sessions to the game and the Mind by hand.
-$expectedCartridges = 14
-$expectedSources = 14
-$expectedLibraries = 1
+# 2026-12-22, CART.5's first slice: Fragments, the fifteenth cartridge and the fifteenth source, a generative piece
+# for the Audio device patched from a rack of modules, a tab each; and modular.vla, the second library, the modules' own.
+# No replay and no golden yet: its replay is the owner's own performance, a later slice's; cargo test holds every
+# frame of two performances, a person at the knobs in one, to the rack by hand.
+$expectedCartridges = 15
+$expectedSources = 15
+$expectedLibraries = 2
 $expectedReplays = 8
 $expectedGoldens = 8
 # 2026-10-30, ENGINE.36: the grid card at 270 rows, row 9's four line feeds by (char 10) and their two style rows; the
@@ -430,7 +434,7 @@ $expectedGoldens = 8
 # The same day, at the owner's word ("The Arena should be larger"): Cycles 475 -> 531, its sheet 40 by 40 where 40 by 20
 # and a wave nine layers where seven: eight more hidden sheets, a sheet row and a fill each, and twenty more rows'
 # heights on the Arena and on the Layout.
-$rowFloors = @{ 'cartridges/life/life.vla' = 51; 'cartridges/gun/gun.vla' = 88; 'cartridges/testcard/testcard.vla' = 112; 'cartridges/inputcard/inputcard.vla' = 136; 'cartridges/soundcard/soundcard.vla' = 117; 'cartridges/sand/sand.vla' = 87; 'cartridges/gridcard/gridcard.vla' = 318; 'cartridges/kairos/kairos.vla' = 378; 'cartridges/brickwork/brickwork.vla' = 820; 'cartridges/superposition/superposition.vla' = 636; 'cartridges/seiyaku/seiyaku.vla' = 4111; 'cartridges/naught/naught.vla' = 1379; 'cartridges/afterlife/afterlife.vla' = 1593; 'cartridges/cycles/cycles.vla' = 531 }
+$rowFloors = @{ 'cartridges/life/life.vla' = 51; 'cartridges/gun/gun.vla' = 88; 'cartridges/testcard/testcard.vla' = 112; 'cartridges/inputcard/inputcard.vla' = 136; 'cartridges/soundcard/soundcard.vla' = 117; 'cartridges/sand/sand.vla' = 87; 'cartridges/gridcard/gridcard.vla' = 318; 'cartridges/kairos/kairos.vla' = 378; 'cartridges/brickwork/brickwork.vla' = 820; 'cartridges/superposition/superposition.vla' = 636; 'cartridges/seiyaku/seiyaku.vla' = 4111; 'cartridges/naught/naught.vla' = 1379; 'cartridges/afterlife/afterlife.vla' = 1593; 'cartridges/cycles/cycles.vla' = 531; 'cartridges/fragments/fragments.vla' = 1759 }
 $waves = @('square', 'triangle', 'sawtooth', 'sine')   # the OscillatorNode's own words, a voice's wave (docs/SPEC.md section 3.6)
 
 # --- section 7 and section 3, as data ---
@@ -1166,7 +1170,7 @@ if ($Control) {
             @{ Name = 'a source whose cartridge is gone'; Remove = 'gun/gun.vla'; Want = 'gun.source.vla: has no cartridge beside it' },
             @{ Name = 'a banner naming a source that is not there'; Anchor = 'from life.source.vla'; With = 'from lives.source.vla'; Want = 'names a source that is not there' },
             @{ Name = 'a stray .vla in a cartridge''s folder'; Add = 'life/notes.vla'; Want = 'life/notes.vla: neither a cartridge' },
-            @{ Name = 'a second library'; Add = 'extra.vla'; Want = 'found 2 library(ies)' },
+            @{ Name = 'a third library'; Add = 'extra.vla'; Want = 'found 3 library(ies)' },
             # ENGINE.3's second slice: the input card's replay and its golden
             @{ Name = 'a replay naming another digest'; File = 'inputcard/inputcard.replay.vla'; Pattern = '\(cartridge "[0-9A-F]{64}"\)'; With = ('(cartridge "' + ('0' * 64) + '")'); Want = 'a replay plays only on the file it was recorded from' },
             @{ Name = 'a replay named for another folder'; File = 'inputcard/inputcard.replay.vla'; Anchor = '(replay "inputcard"'; With = '(replay "life"'; Want = 'the header names life, and the replay stands in the folder of inputcard' },

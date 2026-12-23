@@ -3915,6 +3915,7 @@ mod tests {
                 "afterlife",
                 "brickwork",
                 "cycles",
+                "fragments",
                 "gridcard",
                 "gun",
                 "inputcard",
@@ -11216,5 +11217,228 @@ mod tests {
         );
         assert!(record_of(&c2, "Format").contains("(cell \"Format\" \"B4\" \"LF\")\n"));
         assert_eq!(c2.file_text().as_deref(), Ok("ONLY=1\n"));
+    }
+
+    // ---- CART.5: Fragments, a generative piece patched from a rack of modules ----
+
+    use crate::fragments as fr;
+
+    /// Fragments (CART.5): the patch, its modules' tabs and its Roll, read
+    /// from the repository at run time.
+    fn fragments() -> Option<String> {
+        crate::repository::read("fragments/fragments.vla")
+    }
+
+    /// A number as a record spells it, the shortest that reads back to the
+    /// same bits, or NaN for a cell that holds none.
+    fn spelled_number(v: Option<&String>) -> f64 {
+        v.and_then(|t| t.parse::<f64>().ok()).unwrap_or(f64::NAN)
+    }
+
+    /// One frame of Fragments held to the rack by hand: every row of the
+    /// Patch sheet the rack computes, a value to the bit, and the voices'
+    /// waves; the Audio sheet's four voices; and, when asked, every cell of
+    /// the Roll.
+    fn fragments_holds(c: &Cartridge, rack: &fr::Rack, roll: bool) {
+        let frame = rack.frame;
+        let patch = record_cells(c, "values", "Patch", "B1:B177");
+        for (row, want) in rack.patch_rows() {
+            let got = spelled_number(patch.get(&format!("B{row}")));
+            assert!(
+                got == want,
+                "frame {frame}: Patch!B{row} is {got}, and the rack's {want}"
+            );
+        }
+        let audio = record_cells(c, "values", "Audio", "B2:D5");
+        for (v, (wave, note, level)) in rack.voice_rows().iter().enumerate() {
+            let row = v + 2;
+            let wave_row = fr::VOICES + 2 + 5 * v;
+            assert_eq!(
+                patch.get(&format!("B{wave_row}")).map(String::as_str),
+                Some(*wave),
+                "frame {frame}: Patch!B{wave_row}, voice {}'s wave",
+                v + 1
+            );
+            assert_eq!(
+                audio.get(&format!("B{row}")).map(String::as_str),
+                Some(*wave),
+                "frame {frame}: Audio!B{row}"
+            );
+            let (n, l) = (
+                spelled_number(audio.get(&format!("C{row}"))),
+                spelled_number(audio.get(&format!("D{row}"))),
+            );
+            assert!(
+                n == *note && l == *level,
+                "frame {frame}: Audio!C{row}:D{row} is {n} and {l}, and the rack's {note} and {level}"
+            );
+        }
+        if roll {
+            let cells = record_cells(c, "values", "Roll", "B3:BM62");
+            for (r, line) in rack.roll.iter().enumerate() {
+                for (s, &want) in line.iter().enumerate() {
+                    let addr = address((r + fr::ROLL_TOP) as u32, (s + 2) as u32);
+                    let got = spelled_number(cells.get(&addr));
+                    assert!(
+                        got == f64::from(want),
+                        "frame {frame}: Roll!{addr} is {got}, and the rack's {want}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// What a person types into a knob at a frame: the row the page writes for
+    /// it, and what it leaves in the rack's knob.
+    struct FragmentsTyped {
+        frame: u32,
+        row: &'static str,
+        knob: fn(&mut fr::Knobs),
+    }
+
+    /// Fragments played over a cartridge's text for a number of frames, the
+    /// host's seed written at the load, what a person types written before its
+    /// frame, and every frame held to the rack by hand, the Roll whole at every
+    /// so many frames and at the last.
+    fn fragments_session(
+        text: &str,
+        seed: u64,
+        frames: u32,
+        typed: &[FragmentsTyped],
+        roll_every: u32,
+    ) -> fr::Rack {
+        let mut c = Cartridge::load(text, "fragments.vla", text.len()).expect("Fragments loads");
+        assert_eq!(
+            c.write(&format!("(cell \"Clock\" \"B3\" {seed})")),
+            Ok(1),
+            "the host's seed"
+        );
+        let mut rack = fr::Rack::load(seed);
+        for frame in 1..=frames {
+            for t in typed.iter().filter(|t| t.frame == frame) {
+                c.write(t.row)
+                    .unwrap_or_else(|e| panic!("frame {frame}: {}: {e:?}", t.row));
+                (t.knob)(&mut rack.knobs);
+            }
+            assert!(c.step(0).done, "frame {frame} completes");
+            rack.step();
+            fragments_holds(&c, &rack, frame % roll_every == 0 || frame == frames);
+        }
+        rack
+    }
+
+    /// Two minutes of Fragments as patched, and a person at the knobs, every
+    /// frame held to the rack by hand: a cable typed into the bells' level,
+    /// the tempo quickened, the chords transposed and then two of them alone
+    /// in use, a chance raised in the tracker, the drone's wave changed and
+    /// then given a word that is no wave, the loop locked, the weather's speed
+    /// typed past its bound, a word typed into a number's knob, a cable into a
+    /// decay, and the master turned down. Every voice sounds, and the Roll
+    /// draws each of them.
+    #[test]
+    fn a_performance_of_fragments_holds_every_frame_to_the_rack_by_hand() {
+        let Some(text) = fragments() else {
+            return;
+        };
+        let c = Cartridge::load(&text, "fragments.vla", text.len()).expect("Fragments loads");
+        assert_eq!(c.row(1), "(cartridge 1 \"Fragments\" grid 64 48 60)");
+        use fr::Knob::{Cable, Number, Word};
+        let typed = [
+            FragmentsTyped {
+                frame: 1500,
+                row: "(formula \"Voices\" \"D7\" \"=0.7*env_3\")",
+                knob: |k| k.voices[2][2] = Cable(|j| 0.7 * j.env[2]),
+            },
+            FragmentsTyped {
+                frame: 2000,
+                row: "(cell \"Tempo\" \"B4\" 6)",
+                knob: |k| k.tempo[0] = Number(6.0),
+            },
+            FragmentsTyped {
+                frame: 2500,
+                row: "(cell \"Harmony\" \"B6\" -3)",
+                knob: |k| k.harmony[2] = Number(-3.0),
+            },
+            FragmentsTyped {
+                frame: 3000,
+                row: "(cell \"Steps\" \"F11\" 100)",
+                knob: |k| k.grid[2][4] = Number(100.0),
+            },
+            FragmentsTyped {
+                frame: 3500,
+                row: "(cell \"Voices\" \"B5\" \"sawtooth\")",
+                knob: |k| k.voices[0][0] = Word("sawtooth"),
+            },
+            FragmentsTyped {
+                frame: 3600,
+                row: "(cell \"Voices\" \"B5\" \"sinus\")",
+                knob: |k| k.voices[0][0] = Word("sinus"),
+            },
+            FragmentsTyped {
+                frame: 4000,
+                row: "(cell \"Random\" \"B5\" 0)",
+                knob: |k| k.random[1] = Number(0.0),
+            },
+            FragmentsTyped {
+                frame: 4500,
+                row: "(cell \"Chaos\" \"B4\" 5)",
+                knob: |k| k.chaos[0] = Number(5.0),
+            },
+            FragmentsTyped {
+                frame: 5000,
+                row: "(cell \"LFOs\" \"C5\" \"fast\")",
+                knob: |k| k.lfos[1][0] = Word("fast"),
+            },
+            FragmentsTyped {
+                frame: 5500,
+                row: "(formula \"Envelopes\" \"D7\" \"=0.5+lfo_4\")",
+                knob: |k| k.envelopes[2][2] = Cable(|j| 0.5 + j.lfo[3]),
+            },
+            FragmentsTyped {
+                frame: 6000,
+                row: "(cell \"Harmony\" \"B5\" 2)",
+                knob: |k| k.harmony[1] = Number(2.0),
+            },
+            FragmentsTyped {
+                frame: 6500,
+                row: "(cell \"Voices\" \"B10\" 0.5)",
+                knob: |k| k.master = Number(0.5),
+            },
+        ];
+        let rack = fragments_session(&text, 12345, 7200, &typed, 97);
+        assert_eq!(rack.waves[0], "sine", "a word that is no wave plays a sine");
+        assert_eq!(rack.now[fr::CHAOS + 1], 0.02, "the speed held at its bound");
+        assert_eq!(
+            rack.now[fr::LFOS + 8],
+            10.0,
+            "a word in a number's knob, its fallback"
+        );
+        let mut drawn = [0usize; 4];
+        for row in &rack.roll {
+            for &code in row {
+                if code > 0 {
+                    drawn[code as usize / 10 - 1] += 1;
+                }
+            }
+        }
+        assert!(
+            drawn.iter().all(|&n| n > 0),
+            "the Roll draws every voice: {drawn:?}"
+        );
+    }
+
+    /// Another seed, another performance, no hand at the knobs: a minute held
+    /// frame by frame, its notes not the first seed's.
+    #[test]
+    fn another_seed_plays_another_performance() {
+        let Some(text) = fragments() else {
+            return;
+        };
+        let a = fragments_session(&text, 2_147_483_646, 3600, &[], 211);
+        let mut b = fr::Rack::load(12345);
+        for _ in 0..3600 {
+            b.step();
+        }
+        assert_ne!(a.roll, b.roll, "two seeds, two performances");
     }
 }

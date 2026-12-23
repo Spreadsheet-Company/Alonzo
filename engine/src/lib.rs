@@ -85,6 +85,12 @@ mod brickwork;
 #[cfg(test)]
 mod cycles;
 
+/// Fragments by hand (`CART.5`), the reference the engine's tests hold the
+/// generative piece's patch, its four voices and its Roll to, frame by frame,
+/// compiled for the tests alone.
+#[cfg(test)]
+mod fragments;
+
 /// Superposition by hand (`CART.12`), the reference the engine's tests hold
 /// the large board's frames to, compiled for the tests alone; the native
 /// runner and the playtest session include the same file by its path.
