@@ -13227,3 +13227,39 @@ Committed at that word, the slice as he tested it and no more: Cycles' own files
 4. *The pad glided through every chord tone* when its pitch followed the weather directly, the Roll a staircase. The patch holds noise at the pad's gate instead, a rack's own answer; the weather moved to its level. Said so that a patch of a person's meets it knowingly.
 
 **Its hand test, 2026-12-22.** The owner: "Tests pass; commit." Of the look: "Everything feels a little small, so maybe we consider upsizing each tab?", which the second slice's sitting answers first, since a replay pins the cartridge's bytes. Committed at his word, apart from the work uncommitted beside it, which it touches only at the registrations both make.
+
+### Its second slice, the replay, and the size: scoped and built 2026-12-22
+
+*At the owner's word after the first slice's hand test: "Tests pass; commit. Everything feels a little small, so maybe we consider upsizing each tab? Proceed with scoping and implementing slice 2". The size comes first, since a replay pins its cartridge's bytes and the owner's performance is to be recorded on the cartridge as it will stand.*
+
+**The size.** One number of the patch, `(parameter rack-zoom 1.25)`, every size a panel draws said at 100% in `modular.vla` and drawn at it, a type, a row's height and a column's width, as Buffet's zoom is one number of its source (Buffet's `FRONT.8`); a multiple of 0.05, so that each type is a whole number of twentieths of a point. Measured in headless Chrome on every tab at the five windows of the owner's earlier tables, each zoom built and loaded by the page's own Build and Load (*measurement*; the Patch sheet, 177 rows, scrolls down at every size and is left out):
+
+| the zoom | scrolls sideways | scrolls down |
+|---|---|---|
+| 100% | none | the Roll at 1,280 by 585, the Harmony at 1,280 |
+| 115% | none | the Roll and the Harmony to 1,366 by 633 |
+| 125% | none | the Roll to 1,536 by 729, the Harmony to 1,366 |
+| 135% | the Roll and the Steps at 1,280 | the Roll and the Harmony to 1,536, the Random at 1,280 |
+| 150% | the Roll and the Steps to 1,366 | the same, and further |
+
+So 125%, the largest at which no tab scrolls sideways at any window, the owner's rule of Buffet's second look; and the Roll's sixty note rows stay 8 pixels at every zoom, its columns, its title and its voices' line growing, so that its five octaves scroll down only at 1,280 by 585, 83 pixels, as they did at 100%. The Steps grid's margin column, which held nothing, is a gutter now.
+
+**The decisions, as built.**
+1. *The golden is the Patch sheet's record at the replay's last frame*, every knob as its circuit read it, every state cell and every jack, where the filing named a log of the four voices' last 32 frames, the sound card's shape. The patch bay already holds the voices and everything they come from, the weather and the loop carry any difference of a frame onward, and it costs no sheet; both hands hold the voices at every frame besides.
+2. *The hands read a cable's formula.* A performance's rows hold the cables a person typed, `=0.6*env_3`, so `engine/src/fragments.rs` and its twin, `cartridges/fragments/fragments.hand.js`, each read one as the formula syntax does: numbers and jacks, a sum and a product left to right, a sign, parentheses, and `MIN`, `MAX` and `ABS`, a quotient by 0 or a name no jack has a value no number holds, as `ISNUMBER` reads an error. A formula they read not, a reference to a cell, a comparison, a power, a text or another function, throws by its words where its knob is read, so a performance that uses one fails the replay case by name rather than passing wrongly, and the reader grows then.
+3. *A unit is computed when a cable first asks for its jack*, a module or a channel of one, so that a cable may read any jack the machine's graph lets it, the weather's speed from an oscillator the signal's order reaches after it; a circle is refused by name, as the language refuses one. The hands keep the cartridge's cells: each knob as the person left it, written by a replay's rows as the page writes them, a range's every cell, an emptied cell, the Clock's seed.
+4. *The replay, the owner's performance.* The machinery was built and held over a stand-in the page's own recorder made in headless Chrome, eight knobs turned through the drawer's Write box while it played; the owner then recorded his own at the slice's hand test, which replaced it: 16,443 frames, about four and a half minutes, twenty knobs turned by hand among the pointer's moves (the replay's header lists them), a word that is no shape typed into an oscillator, a tone of 21, attacks of 15 and 25 seconds and a tempo of 2 frames a step among them. He: "The final result of the replay actually doesn't sound bad, even though my edits were random."
+5. *It is held three ways.* Natively, the replay law plays it to its golden with the rack by hand holding every frame (`FragmentsHand`, every row of the Patch sheet to the bit, the voices, and the Roll at every 64th frame), pinned at its twenty knobs over 16,443 frames, and the resume law saves it at half and three quarters of its frames and plays the saves on beside it. On the page, the loop oracle's replay case plays it to its golden and its recording with the JS hand holding every frame, 3,778,350 cells. And the loop check's control breaks the JS hand two ways, each failing the case by name at the frame the replay first meets it: QO, a person's row reaching the rack a frame late, at the owner's first knob turned, frame 1,936; QP, a glide's step unbounded, at the pad's first glide, frame 289.
+
+**Built 2026-12-22.**
+- *The size:* `modular.vla` 52 sizes at the zoom; the patch's Roll and Patch sheet's; 1,759 rows, the count unchanged; every panel rendered at 1,280 by 720 and read.
+- *The hands:* `engine/src/fragments.rs` rewritten, a knob a cell, the cable's reader, the units; its tests six, the reader's and a cable read in any order among them. The JS hand 464 lines, its twin, run under Node and over the replay.
+- *The performances:* the first slice's two minutes now type fifteen rows, a `MAX`, a paste of one value over a range and an emptied cell among them, the weather's speed patched from the fourth oscillator; every frame held.
+- *The replay and its golden:* `cartridges/fragments/fragments.replay.vla`, the owner's 16,443 frames, 456 rows the hand reads, the pointer's and his twenty knobs; `fragments.golden.vla`, the Patch sheet's record over A1:C177. Natively 150 tests and the doc test; on the page the replay case holds 3,778,350 cells over the 16,443 frames. The stand-in's numbers, for the record: 4,178 frames, 959,860 cells, QO at 582 and QP at 73.
+- *The checks:* `check_cartridge` nine replays and nine goldens; the loop check's replay case seven hands, nine replays, goldens and recordings, and Fragments' four counts as floors; its control QO and QP; `run_checks` 13 of 13.
+
+**Found, not minted.**
+5. *Two jacks of one unit read through a cable are a circle to the hands* where the machine, which computes cell by cell, finds none: the loop's noise held at its first trigger cabled into its second trigger's knob, say. The replay case says so by name. Splitting the loop and the noise into units of their own mends it, `~hours`.
+6. *The Roll scrolls down 83 pixels at 1,280 by 585*, at 100% as at 125%: its title and its voices' line over five octaves of 8-pixel rows. The voices' line beside the title, or four octaves, would fit it.
+
+**Its hand test, 2026-12-22.** The owner: "Saved; 125% feels right, commit slice 2." His performance replaced the stand-in, its golden, the floors and the mutants' frames written again from it, and the slice was committed at his word, apart from the work uncommitted beside it.

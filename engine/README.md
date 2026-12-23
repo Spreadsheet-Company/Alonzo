@@ -202,7 +202,11 @@ the Audio sheet's four voices and the Roll: two minutes with a person at the
 knobs, a cable typed into a level and into a decay, a number past its bound,
 a word in a number's knob and a word that is no wave among them; and a minute
 under another seed. The hand's own tests hold the clock, the chords' turn,
-every voltage's range over ten minutes, and every voice sounding.
+every voltage's range over ten minutes, and every voice sounding. Since its
+second slice the hand keeps the knobs' cells, reads a cable's formula itself,
+and computes a module when a cable first asks for its jack, so the replay law
+holds Fragments' replay to it frame by frame, as the page's twin,
+`fragments.hand.js`, holds it in the loop oracle's replay case.
 
 Afterlife, `cartridges/afterlife/`, is a tool and no game (`CART.16`): a
 reel's Prolog facts in eight tabs, a tab a relation, a column an argument and

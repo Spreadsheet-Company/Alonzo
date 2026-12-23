@@ -34,6 +34,12 @@
 ;
 ; The looks a module draws its panel and its block with are format indices 1 to 14, which
 ; rack-looks writes once; a patch keeps its own looks from 20.
+;
+; The zoom. The page draws a grid at its cells' own sizes and never zooms one (Alonzo's
+; ENGINE.14, decision 9), so a rack's zoom is its own: every size a panel draws, a type, a
+; row's height and a column's width, is said here at 100% and drawn at rack-zoom, a number a
+; patch states once, before its first module, as (parameter rack-zoom 1.25), a multiple of
+; 0.05, so that each type it gives is a whole number of twentieths of a point.
 
 ; ---- the looks: a panel of the family's night, and the Patch sheet's ---------------------
 ; A panel is a card of midnight plum: its labels lilac, its title white, a knob white on a
@@ -43,20 +49,20 @@
 
 (defmacro (rack-looks)
   "the formats every module draws its panel and its block with, 1 to 14"
-  (format 1 "2E2645" general nowrap (font 11 "C9B8F2"))                          ; a label
-  (format 2 "2E2645" general nowrap (font bold 16 "FFFFFF") (align left middle))  ; a module's name
-  (format 3 "2E2645" general nowrap (font italic 11 "B7A3EC") (align left top))   ; what it does
-  (format 4 "3B3159" general nowrap (font bold 12 "FFFFFF") (align center middle) (border (left thin "2E2645") (right thin "2E2645") (top thin "2E2645") (bottom thin "2E2645")))   ; a knob
-  (format 5 "2E2645" general nowrap (font 10 "9E8FCB"))                          ; what a knob takes
-  (format 6 "2E2645" general nowrap (font bold 11 "A080E0") (align center middle)); a column's head
-  (format 7 "2E2645" general nowrap (font bold 11 "A080E0") (align center middle)); a jack's name
-  (format 8 "2E2645" general nowrap)                                             ; the card
-  (format 9 "2E2645" general nowrap (font bold 11 "A080E0"))                      ; a section's name
-  (format 10 "2E2645" general nowrap (font 11 "FFFFFF") (align right middle))     ; a value on the Patch sheet
-  (format 11 "2E2645" general nowrap (font bold 13 "FFFFFF"))                     ; a block's title on the Patch sheet
-  (format 12 "2E2645" general nowrap (font bold 11 "A080E0") (align left middle)) ; a jack on the Patch sheet
-  (format 13 "2E2645" "0.0000" nowrap (font 11 "FFFFFF") (align right middle))   ; a fraction on the Patch sheet
-  (format 14 "3B3159" "0.0##" nowrap (font bold 12 "C9B8F2") (align center middle) (border (left thin "2E2645") (right thin "2E2645") (top thin "2E2645") (bottom thin "2E2645"))))   ; a knob holding a cable
+  (format 1 "2E2645" general nowrap (font (*expand rack-zoom 11) "C9B8F2"))                          ; a label
+  (format 2 "2E2645" general nowrap (font bold (*expand rack-zoom 16) "FFFFFF") (align left middle))  ; a module's name
+  (format 3 "2E2645" general nowrap (font italic (*expand rack-zoom 11) "B7A3EC") (align left top))   ; what it does
+  (format 4 "3B3159" general nowrap (font bold (*expand rack-zoom 12) "FFFFFF") (align center middle) (border (left thin "2E2645") (right thin "2E2645") (top thin "2E2645") (bottom thin "2E2645")))   ; a knob
+  (format 5 "2E2645" general nowrap (font (*expand rack-zoom 10) "9E8FCB"))                          ; what a knob takes
+  (format 6 "2E2645" general nowrap (font bold (*expand rack-zoom 11) "A080E0") (align center middle)); a column's head
+  (format 7 "2E2645" general nowrap (font bold (*expand rack-zoom 11) "A080E0") (align center middle)); a jack's name
+  (format 8 "2E2645" general nowrap (font (*expand rack-zoom 11)))               ; the card
+  (format 9 "2E2645" general nowrap (font bold (*expand rack-zoom 11) "A080E0"))                      ; a section's name
+  (format 10 "2E2645" general nowrap (font (*expand rack-zoom 11) "FFFFFF") (align right middle))     ; a value on the Patch sheet
+  (format 11 "2E2645" general nowrap (font bold (*expand rack-zoom 13) "FFFFFF"))                     ; a block's title on the Patch sheet
+  (format 12 "2E2645" general nowrap (font bold (*expand rack-zoom 11) "A080E0") (align left middle)) ; a jack on the Patch sheet
+  (format 13 "2E2645" "0.0000" nowrap (font (*expand rack-zoom 11) "FFFFFF") (align right middle))   ; a fraction on the Patch sheet
+  (format 14 "3B3159" "0.0##" nowrap (font bold (*expand rack-zoom 12) "C9B8F2") (align center middle) (border (left thin "2E2645") (right thin "2E2645") (top thin "2E2645") (bottom thin "2E2645"))))   ; a knob holding a cable
 
 ; ---- a block's rows on the Patch sheet ---------------------------------------------------
 ; A block is rows of the Patch sheet from its first, at, the module's title; its row k is k
@@ -175,9 +181,9 @@
   (cell tab "A2" words)
   (style tab "A2" 3)
   (gridlines tab off)
-  (row tab 1 27 shown)
-  (row tab 2 20 shown)
-  (row tab 3 9 shown))
+  (row tab 1 (*expand rack-zoom 27) shown)
+  (row tab 2 (*expand rack-zoom 20) shown)
+  (row tab 3 (*expand rack-zoom 9) shown))
 
 (defmacro (knob-line tab line label setting takes)
   "a knob's line on a panel of one channel: its label in A, the knob in B, what it takes in C"
@@ -186,7 +192,7 @@
   (knob tab (&expand "B" line) setting)
   (cell tab (&expand "C" line) takes)
   (style tab (&expand "C" line) 5)
-  (row tab line 20 shown))
+  (row tab line (*expand rack-zoom 20) shown))
 
 (defmacro (word-line tab line label word takes)
   "a knob's line whose setting is a word, as written: a wave's or a shape's"
@@ -196,14 +202,14 @@
   (style tab (&expand "B" line) 4)
   (cell tab (&expand "C" line) takes)
   (style tab (&expand "C" line) 5)
-  (row tab line 20 shown))
+  (row tab line (*expand rack-zoom 20) shown))
 
 (defmacro (channel-heads tab line first label count)
   "the heads of a panel's channels, 1 to count, along a line from a column, its label in A"
   (cell tab (&expand "A" line) label)
   (style tab (&expand "A" line) 9)
   (heads-from tab line first 1 count)
-  (row tab line 20 shown))
+  (row tab line (*expand rack-zoom 20) shown))
 
 (defmacro (heads-from tab line c n count)
   "a channel's head and the heads after it, n to count, in tail position"
@@ -220,7 +226,7 @@
   (style tab (&expand "A" line) 1)
   (cell tab (address-expand line (+expand last-column 1)) takes)
   (style tab (address-expand line (+expand last-column 1)) 5)
-  (row tab line 20 shown))
+  (row tab line (*expand rack-zoom 20) shown))
 
 (defmacro (word-knob tab address word)
   "a knob whose setting is a word, as written: a wave's or a shape's"
@@ -235,13 +241,13 @@
     (begin
       (cell tab (address-expand line c) (&expand jack))
       (style tab (address-expand line c) 7)))
-  (row tab line 20 shown))
+  (row tab line (*expand rack-zoom 20) shown))
 
 (defmacro (panel-columns tab first-width others last-column last-width)
   "a panel's columns: A at its width, B to the last but one at another, the last at its own, each the card's"
-  (column tab "A" first-width shown 8)
-  (widths tab 2 (-expand last-column 1) others 8)
-  (column tab (column-letters-expand last-column) last-width shown 8))
+  (column tab "A" (*expand rack-zoom first-width) shown 8)
+  (widths tab 2 (-expand last-column 1) (*expand rack-zoom others) 8)
+  (column tab (column-letters-expand last-column) (*expand rack-zoom last-width) shown 8))
 
 ; ---- the clock ---------------------------------------------------------------------------
 ; The master clock, a tracker's speed: a pulse at the first frame of every step, its frames
@@ -253,7 +259,7 @@
   (panel tab "Tempo" "The master clock: a pulse at every step, and a downbeat at the first step of every bar.")
   (knob-line tab 4 "frames a step" frames-a-step "2 to 240: at 60 frames a second, 9 is 400 steps a minute")
   (knob-line tab 5 "steps a bar" steps-a-bar "1 to 16, the Steps grid's columns")
-  (cell tab "A7" "jacks") (style tab "A7" 9) (row tab 7 20 shown)
+  (cell tab "A7" "jacks") (style tab "A7" 9) (row tab 7 (*expand rack-zoom 20) shown)
   (labels tab "B8" (&expand pulse) (&expand step) (&expand steps) (&expand downbeat) (&expand bars))
   (style tab "B8:B12" 12)
   (labels tab "C8"
@@ -296,12 +302,12 @@
       (style tab (&expand "A" line) 1)
       (each-index (c chance chances 2)
         (cell tab (address-expand line c) chance))
-      (row tab line 24 shown)))
+      (row tab line (*expand rack-zoom 24) shown)))
   (style tab "B9:Q12" 4)
   (jacks-line tab 14 gates)
-  (column tab "A" 22 shown 8)
-  (widths tab 2 17 7 8)
-  (column tab "R" 12 shown 8)
+  (column tab "A" (*expand rack-zoom 22) shown 8)
+  (widths tab 2 17 (*expand rack-zoom 7) 8)
+  (column tab "R" (*expand rack-zoom 2) shown 8)
   (block-title at 0 "Steps")
   (block-knob at 1 "density" (ref tab "B4") 0 4 1)
   (block-trigger at 2 "clock in" (ref tab "B5"))
@@ -335,7 +341,7 @@
   (knob-line tab 7 "clock in" clock-in "a trigger: a clock at each 1")
   (knob-line tab 8 "hold 1 on" hold-1-on "a trigger: noise is held at each 1")
   (knob-line tab 9 "hold 2 on" hold-2-on "a trigger: noise is held at each 1")
-  (cell tab "A11" "jacks") (style tab "A11" 9) (row tab 11 20 shown)
+  (cell tab "A11" "jacks") (style tab "A11" 9) (row tab 11 (*expand rack-zoom 20) shown)
   (labels tab "B12" (&expand loop) (&expand moved) (&expand held-1) (&expand held-2) (&expand noise))
   (style tab "B12:B16" 12)
   (labels tab "C12"
@@ -394,7 +400,7 @@
   (knob-line tab 5 "sigma" sigma "0 to 50: Lorenz's is 10")
   (knob-line tab 6 "rho" rho "0 to 100: Lorenz's is 28")
   (knob-line tab 7 "beta" beta "0 to 10: Lorenz's is 8/3, 2.6667")
-  (cell tab "A9" "jacks") (style tab "A9" 9) (row tab 9 20 shown)
+  (cell tab "A9" "jacks") (style tab "A9" 9) (row tab 9 (*expand rack-zoom 20) shown)
   (labels tab "B10" (&expand x-jack) (&expand y-jack) (&expand z-jack))
   (style tab "B10:B12" 12)
   (labels tab "C10" "x, brought to 0 to 1" "y, brought to 0 to 1" "z, brought to 0 to 1")
@@ -443,9 +449,9 @@
       (knob tab (address-expand 7 c) lowest)
       (knob tab (address-expand 8 c) highest)))
   (jacks-line tab 10 jacks)
-  (column tab "A" 22 shown 8)
-  (widths tab 2 5 11 8)
-  (column tab "F" 36 shown 8)
+  (column tab "A" (*expand rack-zoom 22) shown 8)
+  (widths tab 2 5 (*expand rack-zoom 11) 8)
+  (column tab "F" (*expand rack-zoom 36) shown 8)
   (block-title at 0 "LFOs")
   (each-index (c jack jacks 1)
     (lfo-rows tab at (+expand 1 (*expand 7 (-expand c 1))) (column-letters-expand (+expand c 1)) c jack)))
@@ -496,31 +502,31 @@
       (style tab (&expand "A" line) 4)
       (each-index (c note notes 2)
         (cell tab (address-expand line c) note))
-      (row tab line 20 shown)))
+      (row tab line (*expand rack-zoom 20) shown)))
   (style tab "B10:I13" 4)
   (channel-heads tab 15 2 "quantizer" 3)
-  (cell tab "A16" "voltage in") (style tab "A16" 1) (row tab 16 20 shown)
+  (cell tab "A16" "voltage in") (style tab "A16" 1) (row tab 16 (*expand rack-zoom 20) shown)
   (each-index (c voltage voltages 2)
     (knob tab (address-expand 16 c) voltage))
   (cell tab "E16" "0 to 1: 0 is the chord's first tone, 1 its eighth") (style tab "E16" 5)
-  (cell tab "A18" "jacks") (style tab "A18" 9) (row tab 18 20 shown)
+  (cell tab "A18" "jacks") (style tab "A18" 9) (row tab 18 (*expand rack-zoom 20) shown)
   (cell tab "B18" (&expand chord-jack)) (style tab "B18" 7)
   (cell tab "C18" "the chord in play, 1 to 4") (style tab "C18" 5)
-  (cell tab "A19" "") (style tab "A19" 8) (row tab 19 20 shown)
+  (cell tab "A19" "") (style tab "A19" 8) (row tab 19 (*expand rack-zoom 20) shown)
   (each-index (c tone tones 2)
     (begin
       (cell tab (address-expand 19 c) (&expand tone))
       (style tab (address-expand 19 c) 7)))
   (cell tab "J19" "its eight tones") (style tab "J19" 5)
-  (cell tab "A20" "") (style tab "A20" 8) (row tab 20 20 shown)
+  (cell tab "A20" "") (style tab "A20" 8) (row tab 20 (*expand rack-zoom 20) shown)
   (each-index (c note quantized 2)
     (begin
       (cell tab (address-expand 20 c) (&expand note))
       (style tab (address-expand 20 c) 7)))
   (cell tab "E20" "each quantizer's note") (style tab "E20" 5)
-  (column tab "A" 22 shown 8)
-  (widths tab 2 9 7 8)
-  (column tab "J" 30 shown 8)
+  (column tab "A" (*expand rack-zoom 22) shown 8)
+  (widths tab 2 9 (*expand rack-zoom 7) 8)
+  (column tab "J" (*expand rack-zoom 30) shown 8)
   (block-title at 0 "Harmony")
   (block-whole at 1 "bars a chord" (ref tab "B4") 1 64 4)
   (block-whole at 2 "chords in use" (ref tab "B5") 1 4 4)
@@ -564,9 +570,9 @@
       (knob tab (address-expand 6 c) attack)
       (knob tab (address-expand 7 c) decay)))
   (jacks-line tab 9 jacks)
-  (column tab "A" 22 shown 8)
-  (widths tab 2 5 11 8)
-  (column tab "F" 36 shown 8)
+  (column tab "A" (*expand rack-zoom 22) shown 8)
+  (widths tab 2 5 (*expand rack-zoom 11) 8)
+  (column tab "F" (*expand rack-zoom 36) shown 8)
   (block-title at 0 "Envelopes")
   (each-index (c jack jacks 1)
     (envelope-rows tab at (+expand 1 (*expand 6 (-expand c 1))) (column-letters-expand (+expand c 1)) c jack)))
@@ -620,11 +626,11 @@
   (cell tab "A10" "master") (style tab "A10" 1)
   (knob tab "B10" master)
   (cell tab "F10" "0 to 1: every voice's level multiplied by it") (style tab "F10" 5)
-  (row tab 10 20 shown)
+  (row tab 10 (*expand rack-zoom 20) shown)
   (jacks-line tab 12 pitches)
-  (column tab "A" 22 shown 8)
-  (widths tab 2 5 11 8)
-  (column tab "F" 36 shown 8)
+  (column tab "A" (*expand rack-zoom 22) shown 8)
+  (widths tab 2 5 (*expand rack-zoom 11) 8)
+  (column tab "F" (*expand rack-zoom 36) shown 8)
   (block-title at 0 "Voices")
   (block-knob at 1 "master" (ref tab "B10") 0 1 0.8)
   (each-index (c jack pitches 1)

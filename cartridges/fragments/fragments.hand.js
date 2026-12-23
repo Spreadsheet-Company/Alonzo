@@ -1,0 +1,468 @@
+// SPDX-License-Identifier: 0BSD
+// SPDX-FileCopyrightText: 2026 Spreadsheet Company
+//
+// cartridges/fragments/fragments.hand.js - Fragments by hand (CART.5's second slice), the page's own, a third beside
+// the engine's module and the Rust one, engine/src/fragments.rs, of which it is the twin, line for line. A hand
+// (ENGINE.16): the builder writes this file into the page as the block hand-fragments, a script the page runs where
+// it stands, and it registers one constructor under its cartridge's name in window.AlonzoHands. The loop oracle's
+// replay case answers it each frame of Fragments' committed replay and holds the frame to what it answers: every row
+// of the Patch sheet it computes, the voices' waves, the Audio sheet's four voices, and the Roll whole at every 64th
+// frame.
+//
+// A knob is the cell a person types into, kept as the replay's rows leave it: a number, a word, or a cable, a formula
+// the hand reads itself, sums, differences, products and quotients of numbers and jacks, a sign, MIN, MAX and ABS; a
+// formula it reads not, a reference to a cell among them, throws by its words when its knob is read. A module is
+// computed when its first jack is asked for, so a cable may read any jack the machine's graph lets it. Every operation
+// is the formula's own, in its order, so the values are the machine's to the last bit.
+(function (hands) {
+  'use strict';
+  var MODULUS = 2147483647, MULTIPLIER = 16807, RATE = 60;
+  var TEMPO = 3, STEPS = 14, RANDOM = 27, CHAOS = 63, LFOS = 75, HARMONY = 105, ENVELOPES = 127, VOICES = 153, ROLL = 176;
+  var PATCH_ROWS = 178, ROLL_TOP = 3, ROLL_ROWS = 60, ROLL_STEPS = 64, STEPS_DICE = 2017, RANDOM_DICE = 7001;
+  var WAVES = ['sine', 'triangle', 'sawtooth', 'square'];
+  // The knobs' cells as the patch writes them: a number, a word ('...) or a formula (=...).
+  var PATCH = [
+    ['Tempo', 'B4', '9'], ['Tempo', 'B5', '16'],
+    ['Steps', 'B4', '=0.6+0.8*chaos_x'], ['Steps', 'B5', '=pulse'], ['Steps', 'B6', '=step'],
+    ['Random', 'B4', '8'], ['Random', 'B5', '=0.02+0.2*lfo_3'], ['Random', 'B6', '2'], ['Random', 'B7', '=pulse'],
+    ['Random', 'B8', '=gate_4'], ['Random', 'B9', '=gate_2'],
+    ['Chaos', 'B4', '0.0015'], ['Chaos', 'B5', '10'], ['Chaos', 'B6', '28'], ['Chaos', 'B7', '2.6667'],
+    ['LFOs', 'B5', '37'], ['LFOs', 'B6', "'sine"], ['LFOs', 'B7', '0'], ['LFOs', 'B8', '1'],
+    ['LFOs', 'C5', '13'], ['LFOs', 'C6', "'triangle"], ['LFOs', 'C7', '0.3'], ['LFOs', 'C8', '1'],
+    ['LFOs', 'D5', '61'], ['LFOs', 'D6', "'sine"], ['LFOs', 'D7', '0'], ['LFOs', 'D8', '1'],
+    ['LFOs', 'E5', '7'], ['LFOs', 'E6', "'ramp"], ['LFOs', 'E7', '0'], ['LFOs', 'E8', '1'],
+    ['Harmony', 'B4', '4'], ['Harmony', 'B5', '4'], ['Harmony', 'B6', '0'], ['Harmony', 'B7', '=downbeat'],
+    ['Harmony', 'B16', '=loop'], ['Harmony', 'C16', '=held_2'], ['Harmony', 'D16', '=held_1'],
+    ['Envelopes', 'B5', '=gate_1'], ['Envelopes', 'C5', '=gate_2'], ['Envelopes', 'D5', '=gate_3'], ['Envelopes', 'E5', '=gate_4'],
+    ['Envelopes', 'B6', '3'], ['Envelopes', 'B7', '9'], ['Envelopes', 'C6', '2.5'], ['Envelopes', 'C7', '7'],
+    ['Envelopes', 'D6', '0'], ['Envelopes', 'D7', '1.8'], ['Envelopes', 'E6', '0'], ['Envelopes', 'E7', '3.5'],
+    ['Voices', 'B5', "'triangle"], ['Voices', 'B6', '=tone_1-12'], ['Voices', 'B7', '=0.4*(0.3+0.35*lfo_1+0.35*env_1)'], ['Voices', 'B8', '0.1'],
+    ['Voices', 'C5', "'triangle"], ['Voices', 'C6', '=note_b'], ['Voices', 'C7', '=0.3*env_2*(0.6+0.4*chaos_y)'], ['Voices', 'C8', '0.08'],
+    ['Voices', 'D5', "'sine"], ['Voices', 'D6', '=note_a+12'], ['Voices', 'D7', '=0.42*env_3'], ['Voices', 'D8', '0'],
+    ['Voices', 'E5', "'triangle"], ['Voices', 'E6', '=note_c'], ['Voices', 'E7', '=0.22*env_4*lfo_2'], ['Voices', 'E8', '0'],
+    ['Voices', 'B10', '0.8']
+  ];
+  var GRID = [
+    [50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [70, 0, 0, 0, 0, 0, 0, 0, 25, 0, 0, 0, 0, 0, 0, 0],
+    [80, 0, 20, 0, 50, 0, 15, 10, 60, 0, 20, 0, 45, 10, 25, 0],
+    [0, 0, 15, 0, 0, 20, 0, 0, 0, 0, 15, 0, 0, 25, 0, 10]
+  ];
+  var CHORDS = [
+    [57, 60, 64, 69, 72, 76, 81, 84], [53, 60, 65, 69, 72, 77, 81, 84],
+    [48, 60, 64, 67, 72, 76, 79, 84], [55, 59, 62, 67, 71, 74, 79, 83]
+  ];
+
+  // ---- a cable's formula, read ----
+  function tokenize(s) {
+    var out = [], i = 0, ch, start, t;
+    while (i < s.length) {
+      ch = s.charAt(i);
+      if (ch === ' ') { i++; continue; }
+      if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(s.charAt(i + 1)))) {
+        start = i;
+        while (i < s.length && /[0-9.]/.test(s.charAt(i))) i++;
+        if (i < s.length && /[eE]/.test(s.charAt(i))) {
+          var j = i + 1;
+          if (j < s.length && /[+-]/.test(s.charAt(j))) j++;
+          if (j < s.length && /[0-9]/.test(s.charAt(j))) { i = j; while (i < s.length && /[0-9]/.test(s.charAt(i))) i++; }
+        }
+        t = s.slice(start, i);
+        if (!/^(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(t)) throw new Error(s + ': ' + t + ' is no number');
+        out.push({ num: Number(t) });
+        continue;
+      }
+      if (/[A-Za-z_]/.test(ch)) {
+        start = i;
+        while (i < s.length && /[A-Za-z0-9_.]/.test(s.charAt(i))) i++;
+        t = s.slice(start, i);
+        if (/^[A-Za-z]{1,3}[0-9]+$/.test(t)) throw new Error(s + ': the hand reads no reference to a cell, ' + t);
+        out.push({ name: t });
+        continue;
+      }
+      if ('+-*/(),'.indexOf(ch) >= 0) { out.push({ op: ch }); i++; continue; }
+      throw new Error(s + ': the hand reads no ' + JSON.stringify(ch));
+    }
+    return out;
+  }
+  function isOp(t, ops) { return !!t && t.op !== undefined && ops.indexOf(t.op) >= 0; }
+  function readCable(text) {
+    if (text.charAt(0) !== '=') throw new Error(text + ' is no formula');
+    var t = tokenize(text.slice(1)), at = { i: 0 };
+    var e = sum(t, at);
+    if (at.i !== t.length) throw new Error(text + ': the hand reads no ' + JSON.stringify(t[at.i]) + ' here');
+    return e;
+  }
+  function sum(t, at) {
+    var e = product(t, at);
+    while (isOp(t[at.i], '+-')) { var op = t[at.i].op; at.i++; e = { bin: op, a: e, b: product(t, at) }; }
+    return e;
+  }
+  function product(t, at) {
+    var e = sign(t, at);
+    while (isOp(t[at.i], '*/')) { var op = t[at.i].op; at.i++; e = { bin: op, a: e, b: sign(t, at) }; }
+    return e;
+  }
+  function sign(t, at) {
+    if (isOp(t[at.i], '-')) { at.i++; return { neg: sign(t, at) }; }
+    if (isOp(t[at.i], '+')) { at.i++; return sign(t, at); }
+    return atom(t, at);
+  }
+  function atom(t, at) {
+    var tok = t[at.i];
+    if (!tok) throw new Error('a formula that ends too soon');
+    at.i++;
+    if (tok.num !== undefined) return { num: tok.num };
+    if (tok.op === '(') {
+      var e = sum(t, at);
+      if (!isOp(t[at.i], ')')) throw new Error('a parenthesis left open');
+      at.i++;
+      return e;
+    }
+    if (tok.name !== undefined && isOp(t[at.i], '(')) {
+      var f = tok.name.toUpperCase();
+      if (['MIN', 'MAX', 'ABS'].indexOf(f) < 0) throw new Error('the hand reads no function ' + tok.name);
+      at.i++;
+      var args = [sum(t, at)];
+      while (isOp(t[at.i], ',')) { at.i++; args.push(sum(t, at)); }
+      if (!isOp(t[at.i], ')')) throw new Error(tok.name + '( left open');
+      at.i++;
+      return { call: f, args: args };
+    }
+    if (tok.name !== undefined) return { jack: tok.name.toLowerCase() };
+    throw new Error('the hand reads no ' + JSON.stringify(tok.op) + ' here');
+  }
+
+  // ---- cells and places ----
+  function colName(c) { var s = ''; while (c > 0) { var d = (c - 1) % 26; s = String.fromCharCode(65 + d) + s; c = Math.floor((c - 1) / 26); } return s; }
+  function address(row, column) { return colName(column) + row; }
+  function place(addr) {
+    var m = /^\$?([A-Za-z]+)\$?(\d+)$/.exec(addr);
+    if (!m) return null;
+    var c = 0, L = m[1].toUpperCase();
+    for (var i = 0; i < L.length; i++) c = c * 26 + (L.charCodeAt(i) - 64);
+    return [+m[2], c];
+  }
+  function key(sheet, addr) { return sheet.toLowerCase() + '!' + addr.replace(/\$/g, '').toUpperCase(); }
+  function modulo(n, d) { return n - d * Math.floor(n / d); }
+  function held(low, high, x) { return Math.max(low, Math.min(high, x)); }
+  function bit(b) { return b ? 1 : 0; }
+
+  // ---- the units a frame is computed in, each when its first jack is asked for ----
+  var TEMPO_UNIT = 0, CHAOS_UNIT = 1, LFO_UNIT = 2, STEPS_UNIT = 6, RANDOM_UNIT = 7, HARMONY_UNIT = 8, QUANTIZER_UNIT = 9;
+  var ENVELOPE_UNIT = 12, MASTER_UNIT = 16, VOICE_UNIT = 17, ROLL_UNIT = 21, UNITS = 22;
+  function unitName(u) {
+    if (u === TEMPO_UNIT) return 'the clock';
+    if (u === CHAOS_UNIT) return 'the weather';
+    if (u >= 2 && u <= 5) return 'oscillator ' + (u - LFO_UNIT + 1);
+    if (u === STEPS_UNIT) return 'the tracker';
+    if (u === RANDOM_UNIT) return 'the loop and the noise';
+    if (u === HARMONY_UNIT) return 'the chords';
+    if (u >= 9 && u <= 11) return 'quantizer ' + (u - QUANTIZER_UNIT + 1);
+    if (u >= 12 && u <= 15) return 'envelope ' + (u - ENVELOPE_UNIT + 1);
+    if (u === MASTER_UNIT) return 'the master';
+    if (u >= 17 && u <= 20) return 'voice ' + (u - VOICE_UNIT + 1);
+    return 'the Roll';
+  }
+  var JACKS = {
+    pulse: [TEMPO_UNIT, TEMPO + 4], step: [TEMPO_UNIT, TEMPO + 5], steps: [TEMPO_UNIT, TEMPO + 6], downbeat: [TEMPO_UNIT, TEMPO + 7], bars: [TEMPO_UNIT, TEMPO + 8],
+    chaos_x: [CHAOS_UNIT, CHAOS + 8], chaos_y: [CHAOS_UNIT, CHAOS + 9], chaos_z: [CHAOS_UNIT, CHAOS + 10],
+    loop: [RANDOM_UNIT, RANDOM + 31], loop_moved: [RANDOM_UNIT, RANDOM + 13], held_1: [RANDOM_UNIT, RANDOM + 32], held_2: [RANDOM_UNIT, RANDOM + 33], noise: [RANDOM_UNIT, RANDOM + 34],
+    chord: [HARMONY_UNIT, HARMONY + 6], note_a: [QUANTIZER_UNIT, HARMONY + 18], note_b: [QUANTIZER_UNIT + 1, HARMONY + 19], note_c: [QUANTIZER_UNIT + 2, HARMONY + 20],
+    playhead: [ROLL_UNIT, ROLL + 1]
+  };
+  for (var c4 = 0; c4 < 4; c4++) {
+    JACKS['lfo_' + (c4 + 1)] = [LFO_UNIT + c4, LFOS + 1 + 7 * c4 + 6];
+    JACKS['gate_' + (c4 + 1)] = [STEPS_UNIT, STEPS + 8 + c4];
+    JACKS['env_' + (c4 + 1)] = [ENVELOPE_UNIT + c4, ENVELOPES + 1 + 6 * c4 + 5];
+    JACKS['pitch_' + (c4 + 1)] = [VOICE_UNIT + c4, VOICES + 2 + 5 * c4 + 3];
+  }
+  for (var t8 = 0; t8 < 8; t8++) JACKS['tone_' + (t8 + 1)] = [HARMONY_UNIT, HARMONY + 7 + t8];
+
+  // ---- the rack ----
+  function FragmentsHand(seed) {
+    this.seed = seed; this.at = 0; this.cells = {}; this.rowsRead = 0; this.cables = 0;
+    this.now = []; this.was = []; this.waves = ['sine', 'sine', 'sine', 'sine']; this.roll = []; this.scope = []; this.status = [];
+    for (var r = 0; r < PATCH_ROWS; r++) { this.now.push(NaN); this.was.push(0); }
+    for (var n = 0; n < ROLL_ROWS; n++) { var line = []; for (var s = 0; s < ROLL_STEPS; s++) line.push(0); this.roll.push(line); this.scope.push(0); }
+    for (var i = 0; i < PATCH.length; i++) {
+      var p = PATCH[i], typed = p[2];
+      if (typed.charAt(0) === "'") this.cells[key(p[0], p[1])] = { text: typed.slice(1) };
+      else if (typed.charAt(0) === '=') this.cells[key(p[0], p[1])] = this.cable(typed);
+      else this.cells[key(p[0], p[1])] = { num: Number(typed) };
+    }
+    for (var g = 0; g < 4; g++) for (var cc = 0; cc < 16; cc++) this.cells[key('Steps', address(9 + g, 2 + cc))] = { num: GRID[g][cc] };
+    for (var k = 0; k < 4; k++) for (var tt = 0; tt < 8; tt++) this.cells[key('Harmony', address(10 + k, 2 + tt))] = { num: CHORDS[k][tt] };
+  }
+  // A formula kept with what the hand read in it, or why it read nothing.
+  FragmentsHand.prototype.cable = function (text) {
+    try { return { formula: text, expr: readCable(text) }; } catch (e) { return { formula: text, why: e.message }; }
+  };
+  // What a person wrote before a frame, as the replay holds it: each cell, formula or empty row's cells, a range's every
+  // cell, kept as its knob; the Clock's seed. Any other row, the Input sheet's, leaves the rack as it stands.
+  FragmentsHand.prototype.write = function (rows) {
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      if (!Array.isArray(row) || !row[0] || typeof row[1] !== 'string' || typeof row[2] !== 'string') continue;
+      var kind = row[0].sym, v = null, x = row[3];
+      if (kind === 'cell' && x !== undefined) {
+        if (x && typeof x === 'object' && x.num !== undefined) v = { num: +x.num };
+        else if (typeof x === 'string') v = { text: x };
+        else if (x && typeof x === 'object' && x.sym !== undefined) v = { text: x.sym };
+        else v = { text: '' };
+      } else if (kind === 'formula' && typeof x === 'string') { v = this.cable(x); this.cables++; }
+      else if (kind === 'empty' && x === undefined) v = { text: '' };
+      else continue;
+      this.rowsRead++;
+      if (row[1].toLowerCase() === 'clock' && row[2].toUpperCase() === 'B3') { if (v.num !== undefined) this.seed = v.num; continue; }
+      var ends = row[2].split(':'), a = place(ends[0]), b = place(ends[1] || ends[0]);
+      if (!a || !b) continue;
+      for (var r = Math.min(a[0], b[0]); r <= Math.max(a[0], b[0]); r++)
+        for (var c = Math.min(a[1], b[1]); c <= Math.max(a[1], b[1]); c++) this.cells[key(row[1], address(r, c))] = v;
+    }
+  };
+  FragmentsHand.prototype.start = function () { return this.at === 1; };
+  FragmentsHand.prototype.v = function (r) { return this.now[r]; };
+  FragmentsHand.prototype.last = function (r) { return this.was[r]; };
+  FragmentsHand.prototype.jack = function (name) {
+    var j = JACKS[name.toLowerCase()];
+    if (!j) return null;
+    this.ensure(j[0]);
+    return this.now[j[1]];
+  };
+  FragmentsHand.prototype.evalExpr = function (e) {
+    var v;
+    if (e.num !== undefined) v = e.num;
+    else if (e.jack !== undefined) v = this.jack(e.jack);
+    else if (e.neg !== undefined) { var x = this.evalExpr(e.neg); v = x === null ? null : -x; }
+    else if (e.bin !== undefined) {
+      var p = this.evalExpr(e.a), q = this.evalExpr(e.b);
+      if (p === null || q === null) v = null;
+      else if (e.bin === '+') v = p + q;
+      else if (e.bin === '-') v = p - q;
+      else if (e.bin === '*') v = p * q;
+      else v = q !== 0 ? p / q : null;
+    } else {
+      var vals = [];
+      for (var i = 0; i < e.args.length; i++) vals.push(this.evalExpr(e.args[i]));
+      if (vals.some(function (w) { return w === null; })) v = null;
+      else if (e.call === 'MIN') v = vals.reduce(function (m, w) { return Math.min(m, w); });
+      else if (e.call === 'MAX') v = vals.reduce(function (m, w) { return Math.max(m, w); });
+      else v = vals.length === 1 ? Math.abs(vals[0]) : null;
+    }
+    return v !== null && isFinite(v) ? v : null;
+  };
+  // ISNUMBER's reading of a knob's cell: its number, a cable's value, or null.
+  FragmentsHand.prototype.number = function (sheet, addr) {
+    var c = this.cells[key(sheet, addr)];
+    if (!c) return null;
+    if (c.num !== undefined) return c.num;
+    if (c.formula !== undefined) {
+      if (c.why) throw new Error(sheet + '!' + addr + ' holds ' + c.formula + ': ' + c.why);
+      return this.evalExpr(c.expr);
+    }
+    return null;
+  };
+  FragmentsHand.prototype.word = function (sheet, addr) { var c = this.cells[key(sheet, addr)]; return c && c.text !== undefined ? c.text : null; };
+  FragmentsHand.prototype.is = function (sheet, addr, w) { var x = this.word(sheet, addr); return x !== null && x.toLowerCase() === w; };
+  FragmentsHand.prototype.knob = function (sheet, addr, low, high, fallback) { var n = this.number(sheet, addr); return n === null ? fallback : held(low, high, n); };
+  FragmentsHand.prototype.whole = function (sheet, addr, low, high, fallback) { var n = this.number(sheet, addr); return n === null ? fallback : held(low, high, Math.floor(n)); };
+  FragmentsHand.prototype.trigger = function (sheet, addr) { var n = this.number(sheet, addr); return n === null ? 0 : n; };
+  FragmentsHand.prototype.dice = function (row, count, module) {
+    this.now[row] = this.start() ? modulo(this.seed * module, MODULUS) : modulo(this.last(row + count - 1) * MULTIPLIER, MODULUS);
+    for (var d = 1; d < count; d++) this.now[row + d] = modulo(this.v(row + d - 1) * MULTIPLIER, MODULUS);
+  };
+  FragmentsHand.prototype.die = function (row) { return this.v(row) / MODULUS; };
+  FragmentsHand.prototype.ensure = function (u) {
+    if (this.status[u] === 2) return;
+    if (this.status[u] === 1) throw new Error('a cable reads ' + unitName(u) + ' while it is being computed: a circle, or two of its own jacks the hand computes as one');
+    this.status[u] = 1;
+    if (u === TEMPO_UNIT) this.tempo();
+    else if (u === CHAOS_UNIT) this.chaos();
+    else if (u >= 2 && u <= 5) this.lfo(u - LFO_UNIT);
+    else if (u === STEPS_UNIT) this.steps();
+    else if (u === RANDOM_UNIT) this.random();
+    else if (u === HARMONY_UNIT) this.harmony();
+    else if (u >= 9 && u <= 11) this.quantizer(u - QUANTIZER_UNIT);
+    else if (u >= 12 && u <= 15) this.envelope(u - ENVELOPE_UNIT);
+    else if (u === MASTER_UNIT) this.master();
+    else if (u >= 17 && u <= 20) this.voice(u - VOICE_UNIT);
+    else this.rollUnit();
+    this.status[u] = 2;
+  };
+  FragmentsHand.prototype.step = function () {
+    this.at++;
+    var w = this.was; this.was = this.now; this.now = w;
+    for (var r = 0; r < PATCH_ROWS; r++) this.now[r] = NaN;
+    this.status = []; for (var u = 0; u < UNITS; u++) this.status.push(0);
+    for (var v = 0; v < UNITS; v++) this.ensure(v);
+  };
+  FragmentsHand.prototype.tempo = function () {
+    var b = TEMPO;
+    this.now[b + 1] = this.whole('Tempo', 'B4', 2, 240, 9);
+    this.now[b + 2] = this.whole('Tempo', 'B5', 1, 16, 16);
+    this.now[b + 3] = this.start() || this.last(b + 3) + 1 >= this.v(b + 1) ? 0 : this.last(b + 3) + 1;
+    this.now[b + 4] = bit(this.v(b + 3) === 0);
+    this.now[b + 5] = this.start() ? 1 : (this.v(b + 4) === 1 ? (this.last(b + 5) >= this.v(b + 2) ? 1 : this.last(b + 5) + 1) : this.last(b + 5));
+    this.now[b + 6] = this.start() ? 1 : this.last(b + 6) + this.v(b + 4);
+    this.now[b + 7] = bit(this.v(b + 4) === 1 && this.v(b + 5) === 1);
+    this.now[b + 8] = this.start() ? 1 : this.last(b + 8) + this.v(b + 7);
+    this.now[b + 9] = 3600 / this.v(b + 1);
+  };
+  FragmentsHand.prototype.chaos = function () {
+    var b = CHAOS;
+    this.now[b + 1] = this.knob('Chaos', 'B4', 0, 0.02, 0.0015);
+    this.now[b + 2] = this.knob('Chaos', 'B5', 0, 50, 10);
+    this.now[b + 3] = this.knob('Chaos', 'B6', 0, 100, 28);
+    this.now[b + 4] = this.knob('Chaos', 'B7', 0, 10, 2.6667);
+    var speed = this.v(b + 1), sigma = this.v(b + 2), rho = this.v(b + 3), beta = this.v(b + 4);
+    var x = this.last(b + 5), y = this.last(b + 6), z = this.last(b + 7);
+    if (this.start()) { this.now[b + 5] = 1 + modulo(this.seed, 1000) / 1000; this.now[b + 6] = 1; this.now[b + 7] = 20; }
+    else {
+      this.now[b + 5] = held(-100, 100, x + speed * sigma * (y - x));
+      this.now[b + 6] = held(-100, 100, y + speed * (x * (rho - z) - y));
+      this.now[b + 7] = held(-100, 100, z + speed * (x * y - beta * z));
+    }
+    this.now[b + 8] = held(0, 1, (this.v(b + 5) + 20) / 40);
+    this.now[b + 9] = held(0, 1, (this.v(b + 6) + 27) / 54);
+    this.now[b + 10] = held(0, 1, (this.v(b + 7) - 2) / 46);
+  };
+  FragmentsHand.prototype.lfo = function (c) {
+    var col = colName(c + 2), b = LFOS + 1 + 7 * c;
+    this.now[b] = this.knob('LFOs', col + 5, 0.1, 600, 10);
+    this.now[b + 1] = this.is('LFOs', col + 6, 'triangle') ? 2 : (this.is('LFOs', col + 6, 'ramp') ? 3 : (this.is('LFOs', col + 6, 'square') ? 4 : 1));
+    this.now[b + 2] = this.knob('LFOs', col + 7, 0, 1, 0);
+    this.now[b + 3] = this.knob('LFOs', col + 8, 0, 1, 1);
+    this.now[b + 4] = this.start() ? c / 4 : modulo(this.last(b + 4) + 1 / (RATE * this.v(b)), 1);
+    var p = this.v(b + 4);
+    this.now[b + 5] = 16 * p * (1 - p) / (5 - 4 * p * (1 - p));
+    var bump = this.v(b + 5), shape = this.v(b + 1), shaped;
+    if (shape === 2) shaped = 1 - Math.abs(2 * p - 1);
+    else if (shape === 3) shaped = p;
+    else if (shape === 4) shaped = p < 0.5 ? 0 : 1;
+    else shaped = bump * bump;
+    var low = this.v(b + 2), high = this.v(b + 3);
+    this.now[b + 6] = low + (high - low) * shaped;
+  };
+  FragmentsHand.prototype.steps = function () {
+    var b = STEPS;
+    this.now[b + 1] = this.knob('Steps', 'B4', 0, 4, 1);
+    this.now[b + 2] = this.trigger('Steps', 'B5');
+    this.now[b + 3] = this.whole('Steps', 'B6', 1, 16, 1);
+    this.dice(b + 4, 4, STEPS_DICE);
+    var column = this.v(b + 3);
+    for (var g = 0; g < 4; g++) {
+      var n = this.number('Steps', address(9 + g, 1 + column)), chance = n === null ? 0 : held(0, 100, n);
+      this.now[b + 8 + g] = bit(this.v(b + 2) === 1 && this.die(b + 4 + g) * 100 < chance * this.v(b + 1));
+    }
+  };
+  FragmentsHand.prototype.random = function () {
+    var b = RANDOM;
+    this.now[b + 1] = this.whole('Random', 'B4', 1, 16, 8);
+    this.now[b + 2] = this.knob('Random', 'B5', 0, 1, 0.1);
+    this.now[b + 3] = this.whole('Random', 'B6', 1, 16, 2);
+    this.now[b + 4] = this.trigger('Random', 'B7');
+    this.now[b + 5] = this.trigger('Random', 'B8');
+    this.now[b + 6] = this.trigger('Random', 'B9');
+    this.dice(b + 7, 5, RANDOM_DICE);
+    this.now[b + 12] = this.start() ? 0 : (this.v(b + 4) === 1 ? (this.last(b + 12) + 1 >= this.v(b + 3) ? 0 : this.last(b + 12) + 1) : this.last(b + 12));
+    this.now[b + 13] = bit(this.v(b + 4) === 1 && this.v(b + 12) === 0);
+    this.now[b + 14] = this.start() ? 1 : (this.v(b + 13) === 1 ? modulo(this.last(b + 14), this.v(b + 1)) + 1 : this.last(b + 14));
+    for (var i = 1; i <= 16; i++) {
+      var row = b + 14 + i;
+      if (this.start()) this.now[row] = modulo(this.seed * (7919 * i + 1), MODULUS) / MODULUS;
+      else if (this.v(b + 13) === 1 && this.v(b + 14) === i && this.die(b + 7) < this.v(b + 2)) this.now[row] = this.die(b + 8);
+      else this.now[row] = this.last(row);
+    }
+    this.now[b + 31] = this.v(b + 14 + this.v(b + 14));
+    this.now[b + 32] = this.start() ? 0.5 : (this.v(b + 5) === 1 ? this.die(b + 9) : this.last(b + 32));
+    this.now[b + 33] = this.start() ? 0.5 : (this.v(b + 6) === 1 ? this.die(b + 10) : this.last(b + 33));
+    this.now[b + 34] = this.die(b + 11);
+  };
+  FragmentsHand.prototype.harmony = function () {
+    var b = HARMONY;
+    this.now[b + 1] = this.whole('Harmony', 'B4', 1, 64, 4);
+    this.now[b + 2] = this.whole('Harmony', 'B5', 1, 4, 4);
+    this.now[b + 3] = this.whole('Harmony', 'B6', -24, 24, 0);
+    this.now[b + 4] = this.trigger('Harmony', 'B7');
+    this.now[b + 5] = this.start() ? 1 : (this.v(b + 4) === 1 ? (this.last(b + 5) >= this.v(b + 1) ? 1 : this.last(b + 5) + 1) : this.last(b + 5));
+    this.now[b + 6] = this.start() ? 1 : (this.v(b + 4) === 1 && this.v(b + 5) === 1 ? (this.last(b + 6) >= this.v(b + 2) ? 1 : this.last(b + 6) + 1) : this.last(b + 6));
+    var playing = this.v(b + 6);
+    for (var t = 0; t < 8; t++) {
+      var n = this.number('Harmony', address(9 + playing, 2 + t)), tone = n === null ? 60 : n;
+      this.now[b + 7 + t] = held(0, 127, tone + this.v(b + 3));
+    }
+  };
+  FragmentsHand.prototype.quantizer = function (q) {
+    this.ensure(HARMONY_UNIT);
+    var b = HARMONY;
+    this.now[b + 15 + q] = this.knob('Harmony', address(16, 2 + q), 0, 1, 0);
+    var at = 1 + Math.min(7, Math.floor(this.v(b + 15 + q) * 8));
+    this.now[b + 18 + q] = this.v(b + 6 + at);
+  };
+  FragmentsHand.prototype.envelope = function (c) {
+    var col = colName(c + 2), b = ENVELOPES + 1 + 6 * c, n;
+    this.now[b] = this.trigger('Envelopes', col + 5);
+    n = this.number('Envelopes', col + 6);
+    this.now[b + 1] = n === null ? 1 : Math.max(1, Math.floor(held(0, 30, n) * RATE + 0.5));
+    n = this.number('Envelopes', col + 7);
+    this.now[b + 2] = n === null ? 60 : Math.max(1, Math.floor(held(0, 60, n) * RATE + 0.5));
+    this.now[b + 3] = this.v(b) >= 0.5 ? 0 : (this.start() ? 1000000000 : Math.min(1000000000, this.last(b + 3) + 1));
+    var attack = this.v(b + 1), decay = this.v(b + 2), age = this.v(b + 3);
+    this.now[b + 4] = age < attack ? 1 : Math.max(0, 1 - (age - attack) / decay);
+    var before = this.start() ? 0 : this.last(b + 5);
+    this.now[b + 5] = age < attack ? before + (1 - before) / (attack - age) : this.v(b + 4) * this.v(b + 4);
+  };
+  FragmentsHand.prototype.master = function () { this.now[VOICES + 1] = this.knob('Voices', 'B10', 0, 1, 0.8); };
+  FragmentsHand.prototype.voice = function (c) {
+    this.ensure(MASTER_UNIT);
+    var col = colName(c + 2), r = VOICES + 2 + 5 * c, w = this.word('Voices', col + 5);
+    this.waves[c] = w !== null && WAVES.indexOf(w.toLowerCase()) >= 0 ? w : 'sine';
+    this.now[r + 1] = this.knob('Voices', col + 6, 0, 127, 60);
+    this.now[r + 2] = this.knob('Voices', col + 8, 0, 12, 0);
+    var pitch = this.v(r + 1), glide = this.v(r + 2);
+    if (this.start() || glide <= 0) this.now[r + 3] = pitch;
+    else { var last = this.last(r + 3); this.now[r + 3] = last + Math.max(0 - glide, Math.min(glide, pitch - last)); }
+    var n = this.number('Voices', col + 7);
+    this.now[r + 4] = (n === null ? 0 : held(0, 1, n)) * this.v(VOICES + 1);
+  };
+  FragmentsHand.prototype.rollUnit = function () {
+    for (var v = 0; v < 4; v++) this.ensure(VOICE_UNIT + v);
+    var steps = this.jack('steps');
+    this.now[ROLL + 1] = modulo(steps - 1, 64) + 1;
+    for (var r = 0; r < ROLL_ROWS; r++) {
+      var note = 95 - r, code = 0;
+      for (var k = 0; k < 4; k++) {
+        var vr = VOICES + 2 + 5 * k, sounds = this.now[vr + 3], level = this.now[vr + 4];
+        if (level >= 0.01 && Math.floor(sounds + 0.5) === note) code = Math.max(code, 10 * (k + 1) + Math.min(4, 1 + Math.floor(level * 8)));
+      }
+      this.scope[r] = code;
+    }
+    var head = this.now[ROLL + 1] - 1, first = this.at <= 1;
+    for (var rr = 0; rr < ROLL_ROWS; rr++)
+      for (var c = 0; c < ROLL_STEPS; c++) {
+        if (c === head) this.roll[rr][c] = this.scope[rr];
+        else if (first) this.roll[rr][c] = 0;
+      }
+  };
+  // One frame of the replay: its rows written into the knobs, the frame computed, and the cells the hand holds it to.
+  FragmentsHand.prototype.frame = function (n, rows) {
+    this.write(rows);
+    this.step();
+    if (this.at !== n) throw new Error('the hand is at frame ' + this.at + ', and the replay at ' + n);
+    var out = {}, r;
+    for (r = 1; r < PATCH_ROWS; r++) if (!isNaN(this.now[r])) out['Patch!B' + r] = this.now[r];
+    for (var v = 0; v < 4; v++) {
+      var vr = VOICES + 2 + 5 * v;
+      out['Patch!B' + vr] = this.waves[v];
+      out['Audio!B' + (v + 2)] = this.waves[v];
+      out['Audio!C' + (v + 2)] = this.now[vr + 3];
+      out['Audio!D' + (v + 2)] = this.now[vr + 4];
+    }
+    if (n % 64 === 0) for (r = 0; r < ROLL_ROWS; r++) for (var s = 0; s < ROLL_STEPS; s++) out['Roll!' + address(r + ROLL_TOP, s + 2)] = this.roll[r][s];
+    return { cells: out };
+  };
+  // The rows a person wrote that the hand read, and the cables among them: the case's fragmentsRows, fragmentsCables.
+  FragmentsHand.prototype.counts = function () { return { rows: this.rowsRead, cables: this.cables }; };
+  hands.fragments = FragmentsHand;
+})(window.AlonzoHands = window.AlonzoHands || {});

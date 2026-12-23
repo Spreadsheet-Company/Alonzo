@@ -1,0 +1,806 @@
+; SPDX-License-Identifier: 0BSD
+; The owner's performance, recorded 2026-12-22 on the page at 60 frames a second, the seed the page chose, at the
+; second slice's hand test, replacing the stand-in: 16,443 frames, about four and a half minutes, twenty knobs turned
+; by hand among the pointer's moves. The weather's sigma to 23 and its rho to 32; the first oscillator's shape typed
+; sawtooth, which an oscillator takes as its default, a sine; a tone of the first chord raised to 75; the first
+; oscillator's cycle to 5 seconds and its lowest to 0.4, the fourth's cycle to 77 seconds and its lowest to 0.5;
+; a tone of the second chord to 21 and one of the third to 43; the pad's attack to 15 seconds and the bells' to 25;
+; the drone's chance at steps 6 and 11 to 100; and the tempo through 25, 2, 4, 8 and 32 frames a step and back to 8.
+; Its golden is the Patch sheet's record at its last frame, every knob as its circuit read it, the circuits' state
+; and every jack.
+(replay "fragments" (spec 6) (cartridge "3BE2711CE93CED1C7DE726F951A56C74E14FD21E3A1A4DA2730B15D375B1B5EC") (seed 692809466))
+(frame 1
+  (cell "Input" "B1" 0)
+  (cell "Input" "C1" 0)
+  (cell "Input" "D1" 0)
+  (cell "Input" "E1" 0)
+  (cell "Input" "B2" 0)
+  (cell "Input" "C2" 0)
+  (cell "Input" "D2" 0)
+  (cell "Input" "E2" 0)
+  (cell "Input" "B3" 0)
+  (cell "Input" "C3" 0)
+  (cell "Input" "D3" 0)
+  (cell "Input" "E3" 0)
+  (cell "Input" "B4" 0)
+  (cell "Input" "C4" 0)
+  (cell "Input" "D4" 0)
+  (cell "Input" "E4" 0)
+  (cell "Input" "B5" 0)
+  (cell "Input" "C5" 0)
+  (cell "Input" "D5" 0)
+  (cell "Input" "E5" 0)
+  (cell "Input" "B6" 0)
+  (cell "Input" "C6" 0)
+  (cell "Input" "D6" 0)
+  (cell "Input" "E6" 0)
+  (cell "Input" "B7" 0)
+  (cell "Input" "C7" 0)
+  (cell "Input" "D7" 0)
+  (cell "Input" "E7" 0)
+  (cell "Input" "B8" 0)
+  (cell "Input" "C8" 0)
+  (cell "Input" "D8" 0)
+  (cell "Input" "E8" 0)
+  (cell "Input" "B9" 0)
+  (cell "Input" "C9" 0)
+  (cell "Input" "D9" 0)
+  (cell "Input" "E9" 0)
+  (cell "Input" "B10" 0)
+  (cell "Input" "C10" 0)
+  (cell "Input" "D10" 0)
+  (cell "Input" "E10" 0)
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0)
+  (cell "Input" "B13" 0)
+  (cell "Input" "B14" 0)
+  (cell "Input" "B15" 0)
+  (cell "Input" "B16" 0)
+  (cell "Input" "B17" "")
+  (cell "Input" "B18" "")
+  (cell "Input" "B19" "Roll")
+  (cell "Input" "B20" ""))
+(frame 8
+  (cell "Input" "B11" 8)
+  (cell "Input" "B12" 19))
+(frame 9
+  (cell "Input" "B11" 9)
+  (cell "Input" "B12" 16))
+(frame 10
+  (cell "Input" "B11" 10)
+  (cell "Input" "B12" 9))
+(frame 11
+  (cell "Input" "B11" 12)
+  (cell "Input" "B12" 5))
+(frame 12
+  (cell "Input" "B11" 13)
+  (cell "Input" "B12" 1))
+(frame 14
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 164
+  (cell "Input" "B11" 36)
+  (cell "Input" "B12" 1))
+(frame 165
+  (cell "Input" "B11" 38))
+(frame 166
+  (cell "Input" "B11" 39))
+(frame 167
+  (cell "Input" "B11" 40))
+(frame 168
+  (cell "Input" "B11" 41))
+(frame 169
+  (cell "Input" "B11" 42)
+  (cell "Input" "B12" 2))
+(frame 170
+  (cell "Input" "B11" 43)
+  (cell "Input" "B12" 3))
+(frame 172
+  (cell "Input" "B11" 44)
+  (cell "Input" "B12" 4))
+(frame 173
+  (cell "Input" "B11" 45))
+(frame 174
+  (cell "Input" "B11" 46)
+  (cell "Input" "B12" 5))
+(frame 175
+  (cell "Input" "B12" 6))
+(frame 176
+  (cell "Input" "B11" 47))
+(frame 177
+  (cell "Input" "B11" 48)
+  (cell "Input" "B12" 7))
+(frame 178
+  (cell "Input" "B11" 49)
+  (cell "Input" "B12" 8))
+(frame 180
+  (cell "Input" "B11" 50)
+  (cell "Input" "B12" 9))
+(frame 182
+  (cell "Input" "B11" 51))
+(frame 183
+  (cell "Input" "B12" 10))
+(frame 185
+  (cell "Input" "B11" 52)
+  (cell "Input" "B12" 11))
+(frame 187
+  (cell "Input" "B12" 12))
+(frame 189
+  (cell "Input" "B12" 13))
+(frame 190
+  (cell "Input" "B12" 14))
+(frame 192
+  (cell "Input" "B12" 15))
+(frame 193
+  (cell "Input" "B12" 16))
+(frame 194
+  (cell "Input" "B12" 17))
+(frame 195
+  (cell "Input" "B12" 19))
+(frame 196
+  (cell "Input" "B12" 21))
+(frame 197
+  (cell "Input" "B12" 22))
+(frame 198
+  (cell "Input" "B12" 24))
+(frame 199
+  (cell "Input" "B12" 25))
+(frame 201
+  (cell "Input" "B12" 26))
+(frame 215
+  (cell "Input" "B11" 51))
+(frame 217
+  (cell "Input" "B12" 27))
+(frame 218
+  (cell "Input" "B11" 50)
+  (cell "Input" "B12" 30))
+(frame 219
+  (cell "Input" "B11" 49)
+  (cell "Input" "B12" 32))
+(frame 220
+  (cell "Input" "B11" 48)
+  (cell "Input" "B12" 36))
+(frame 221
+  (cell "Input" "B11" 47)
+  (cell "Input" "B12" 40))
+(frame 222
+  (cell "Input" "B11" 43)
+  (cell "Input" "B12" 51))
+(frame 223
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 437
+  (cell "Input" "B19" "Tempo"))
+(frame 529
+  (cell "Input" "B19" "Steps"))
+(frame 608
+  (cell "Input" "B19" "Random"))
+(frame 769
+  (cell "Input" "B19" "Chaos"))
+(frame 811
+  (cell "Input" "B19" "LFOs"))
+(frame 845
+  (cell "Input" "B19" "Harmony"))
+(frame 879
+  (cell "Input" "B19" "Envelopes"))
+(frame 910
+  (cell "Input" "B19" "Voices"))
+(frame 933
+  (cell "Input" "B19" "Patch"))
+(frame 1022
+  (cell "Input" "B19" "Roll"))
+(frame 1177
+  (cell "Input" "B11" 65)
+  (cell "Input" "B12" 44))
+(frame 1179
+  (cell "Input" "B11" 64))
+(frame 1181
+  (cell "Input" "B11" 63)
+  (cell "Input" "B12" 43))
+(frame 1182
+  (cell "Input" "B11" 62))
+(frame 1183
+  (cell "Input" "B11" 61))
+(frame 1184
+  (cell "Input" "B11" 59))
+(frame 1185
+  (cell "Input" "B11" 58)
+  (cell "Input" "B12" 42))
+(frame 1186
+  (cell "Input" "B11" 57))
+(frame 1187
+  (cell "Input" "B11" 55))
+(frame 1188
+  (cell "Input" "B11" 54))
+(frame 1189
+  (cell "Input" "B11" 52))
+(frame 1190
+  (cell "Input" "B11" 51)
+  (cell "Input" "B12" 43))
+(frame 1191
+  (cell "Input" "B11" 50))
+(frame 1192
+  (cell "Input" "B11" 47)
+  (cell "Input" "B12" 44))
+(frame 1193
+  (cell "Input" "B11" 45)
+  (cell "Input" "B12" 45))
+(frame 1194
+  (cell "Input" "B11" 43)
+  (cell "Input" "B12" 46))
+(frame 1195
+  (cell "Input" "B11" 40)
+  (cell "Input" "B12" 47))
+(frame 1196
+  (cell "Input" "B11" 39)
+  (cell "Input" "B12" 48))
+(frame 1197
+  (cell "Input" "B11" 38))
+(frame 1198
+  (cell "Input" "B11" 36))
+(frame 1199
+  (cell "Input" "B11" 34)
+  (cell "Input" "B12" 47))
+(frame 1200
+  (cell "Input" "B11" 31)
+  (cell "Input" "B12" 46))
+(frame 1201
+  (cell "Input" "B11" 29)
+  (cell "Input" "B12" 45))
+(frame 1202
+  (cell "Input" "B11" 27)
+  (cell "Input" "B12" 44))
+(frame 1203
+  (cell "Input" "B12" 43))
+(frame 1240
+  (cell "Input" "B12" 44))
+(frame 1241
+  (cell "Input" "B12" 45))
+(frame 1242
+  (cell "Input" "B11" 26)
+  (cell "Input" "B12" 46))
+(frame 1243
+  (cell "Input" "B12" 48))
+(frame 1244
+  (cell "Input" "B12" 50))
+(frame 1245
+  (cell "Input" "B11" 25)
+  (cell "Input" "B12" 58))
+(frame 1246
+  (cell "Input" "B11" 24)
+  (cell "Input" "B12" 64))
+(frame 1247
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 1343
+  (cell "Input" "B19" "Tempo"))
+(frame 1495
+  (cell "Input" "B19" "Steps"))
+(frame 1554
+  (cell "Input" "B19" "Random"))
+(frame 1630
+  (cell "Input" "B19" "Chaos"))
+(frame 1793
+  (cell "Input" "B11" 2)
+  (cell "Input" "B12" 12))
+(frame 1794
+  (cell "Input" "B11" 1))
+(frame 1797
+  (cell "Input" "B12" 11))
+(frame 1800
+  (cell "Input" "B12" 10))
+(frame 1805
+  (cell "Input" "B12" 9))
+(frame 1811
+  (cell "Input" "B12" 8))
+(frame 1814
+  (cell "Input" "B11" 2)
+  (cell "Input" "B12" 7))
+(frame 1819
+  (cell "Input" "B12" 6))
+(frame 1828
+  (cell "Input" "B12" 5))
+(frame 1850
+  (cell "Input" "B13" 1))
+(frame 1855
+  (cell "Input" "B13" 0))
+(frame 1861
+  (cell "Input" "B11" 3))
+(frame 1863
+  (cell "Input" "B12" 6))
+(frame 1936
+  (cell "Chaos" "B5" 23))
+(frame 2087
+  (cell "Chaos" "B6" 32))
+(frame 2246
+  (cell "Input" "B12" 5))
+(frame 2247
+  (cell "Input" "B12" 4))
+(frame 2248
+  (cell "Input" "B12" 3))
+(frame 2249
+  (cell "Input" "B12" 2))
+(frame 2252
+  (cell "Input" "B12" 1))
+(frame 2264
+  (cell "Input" "B12" 2))
+(frame 2265
+  (cell "Input" "B12" 4))
+(frame 2266
+  (cell "Input" "B12" 7))
+(frame 2267
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 2353
+  (cell "Input" "B19" "LFOs"))
+(frame 2409
+  (cell "Input" "B11" 5)
+  (cell "Input" "B12" 10))
+(frame 2410
+  (cell "Input" "B12" 9))
+(frame 2411
+  (cell "Input" "B12" 7))
+(frame 2414
+  (cell "Input" "B12" 6))
+(frame 2426
+  (cell "Input" "B12" 5))
+(frame 2435
+  (cell "Input" "B12" 6))
+(frame 2442
+  (cell "Input" "B11" 4))
+(frame 2491
+  (cell "Input" "B11" 3))
+(frame 2539
+  (cell "Input" "B13" 1))
+(frame 2545
+  (cell "Input" "B13" 0))
+(frame 2567
+  (cell "Input" "B11" 4))
+(frame 2568
+  (cell "Input" "B12" 7))
+(frame 2577
+  (cell "Input" "B11" 5))
+(frame 2836
+  (cell "LFOs" "B6" "sawtooth"))
+(frame 2957
+  (cell "Input" "B12" 6))
+(frame 2959
+  (cell "Input" "B12" 5))
+(frame 2961
+  (cell "Input" "B12" 4))
+(frame 2962
+  (cell "Input" "B12" 3))
+(frame 2963
+  (cell "Input" "B12" 2))
+(frame 2965
+  (cell "Input" "B11" 4)
+  (cell "Input" "B12" 1))
+(frame 2973
+  (cell "Input" "B12" 2))
+(frame 2974
+  (cell "Input" "B11" 5)
+  (cell "Input" "B12" 3))
+(frame 2975
+  (cell "Input" "B12" 4))
+(frame 2977
+  (cell "Input" "B12" 5))
+(frame 2978
+  (cell "Input" "B12" 6))
+(frame 2981
+  (cell "Input" "B12" 7))
+(frame 2985
+  (cell "Input" "B12" 8))
+(frame 2989
+  (cell "Input" "B12" 9))
+(frame 2993
+  (cell "Input" "B12" 10))
+(frame 2996
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 3129
+  (cell "Input" "B19" "Harmony"))
+(frame 3159
+  (cell "Input" "B11" 4)
+  (cell "Input" "B12" 20))
+(frame 3160
+  (cell "Input" "B12" 18))
+(frame 3163
+  (cell "Input" "B12" 17))
+(frame 3164
+  (cell "Input" "B12" 16))
+(frame 3167
+  (cell "Input" "B12" 15))
+(frame 3171
+  (cell "Input" "B12" 14))
+(frame 3174
+  (cell "Input" "B12" 13))
+(frame 3177
+  (cell "Input" "B11" 3))
+(frame 3179
+  (cell "Input" "B12" 12))
+(frame 3211
+  (cell "Input" "B12" 11))
+(frame 3215
+  (cell "Input" "B11" 4))
+(frame 3217
+  (cell "Input" "B12" 10))
+(frame 3224
+  (cell "Input" "B12" 9))
+(frame 3252
+  (cell "Input" "B12" 10))
+(frame 3253
+  (cell "Input" "B11" 5))
+(frame 3281
+  (cell "Input" "B11" 4))
+(frame 3309
+  (cell "Input" "B13" 1))
+(frame 3315
+  (cell "Input" "B13" 0))
+(frame 3323
+  (cell "Input" "B11" 5))
+(frame 3325
+  (cell "Input" "B11" 6))
+(frame 3326
+  (cell "Input" "B11" 7))
+(frame 3327
+  (cell "Input" "B11" 9))
+(frame 3329
+  (cell "Input" "B11" 10))
+(frame 3553
+  (cell "Harmony" "D10" 75))
+(frame 3811
+  (cell "Input" "B19" "LFOs"))
+(frame 4372
+  (cell "LFOs" "B5" 5))
+(frame 4666
+  (cell "LFOs" "B7" 0.4))
+(frame 5007
+  (cell "LFOs" "E5" 77))
+(frame 5293
+  (cell "LFOs" "E7" 0.5))
+(frame 5412
+  (cell "Input" "B11" 6))
+(frame 5413
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 5560
+  (cell "Input" "B19" "Harmony"))
+(frame 5584
+  (cell "Input" "B11" 4)
+  (cell "Input" "B12" 16))
+(frame 5585
+  (cell "Input" "B11" 5)
+  (cell "Input" "B12" 10))
+(frame 5586
+  (cell "Input" "B12" 7))
+(frame 5587
+  (cell "Input" "B12" 6))
+(frame 5588
+  (cell "Input" "B12" 4))
+(frame 6128
+  (cell "Harmony" "F11" 21))
+(frame 6335
+  (cell "Harmony" "C12" 43))
+(frame 6433
+  (cell "Input" "B11" 4))
+(frame 6514
+  (cell "Input" "B12" 5))
+(frame 6518
+  (cell "Input" "B12" 6))
+(frame 6522
+  (cell "Input" "B12" 7))
+(frame 6525
+  (cell "Input" "B12" 8))
+(frame 6527
+  (cell "Input" "B12" 9))
+(frame 6530
+  (cell "Input" "B12" 10))
+(frame 6533
+  (cell "Input" "B12" 11))
+(frame 6535
+  (cell "Input" "B11" 3))
+(frame 6538
+  (cell "Input" "B12" 12))
+(frame 6548
+  (cell "Input" "B12" 13))
+(frame 6558
+  (cell "Input" "B12" 14))
+(frame 6564
+  (cell "Input" "B12" 15))
+(frame 6574
+  (cell "Input" "B12" 16))
+(frame 6581
+  (cell "Input" "B12" 17))
+(frame 6586
+  (cell "Input" "B12" 18))
+(frame 6596
+  (cell "Input" "B11" 4))
+(frame 6608
+  (cell "Input" "B11" 5))
+(frame 6612
+  (cell "Input" "B11" 6))
+(frame 6615
+  (cell "Input" "B11" 7))
+(frame 6616
+  (cell "Input" "B12" 19))
+(frame 6620
+  (cell "Input" "B11" 8))
+(frame 6623
+  (cell "Input" "B12" 20))
+(frame 6624
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 6742
+  (cell "Input" "B19" "Envelopes"))
+(frame 6825
+  (cell "Input" "B11" 3)
+  (cell "Input" "B12" 9))
+(frame 6829
+  (cell "Input" "B12" 8))
+(frame 6831
+  (cell "Input" "B12" 7))
+(frame 6836
+  (cell "Input" "B12" 6))
+(frame 6920
+  (cell "Input" "B13" 1))
+(frame 6925
+  (cell "Input" "B13" 0))
+(frame 6939
+  (cell "Input" "B11" 4))
+(frame 6941
+  (cell "Input" "B11" 5))
+(frame 6943
+  (cell "Input" "B11" 6))
+(frame 7175
+  (cell "Envelopes" "C6" 15))
+(frame 7390
+  (cell "Envelopes" "D6" 25))
+(frame 7643
+  (cell "Input" "B12" 7))
+(frame 7644
+  (cell "Input" "B12" 8))
+(frame 7645
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 7792
+  (cell "Input" "B19" "Voices"))
+(frame 7966
+  (cell "Input" "B19" "Steps"))
+(frame 8037
+  (cell "Input" "B11" 8)
+  (cell "Input" "B12" 14))
+(frame 8039
+  (cell "Input" "B11" 9))
+(frame 8043
+  (cell "Input" "B12" 13))
+(frame 8045
+  (cell "Input" "B12" 12))
+(frame 8046
+  (cell "Input" "B11" 10))
+(frame 8051
+  (cell "Input" "B12" 11))
+(frame 8053
+  (cell "Input" "B12" 10))
+(frame 8054
+  (cell "Input" "B11" 9))
+(frame 8056
+  (cell "Input" "B12" 9))
+(frame 8064
+  (cell "Input" "B11" 8))
+(frame 8080
+  (cell "Input" "B11" 7))
+(frame 8093
+  (cell "Input" "B13" 1))
+(frame 8098
+  (cell "Input" "B13" 0))
+(frame 8110
+  (cell "Input" "B11" 8))
+(frame 8113
+  (cell "Input" "B11" 9)
+  (cell "Input" "B12" 10))
+(frame 8115
+  (cell "Input" "B11" 10))
+(frame 8119
+  (cell "Input" "B11" 11))
+(frame 8240
+  (cell "Steps" "G9" 100))
+(frame 8404
+  (cell "Steps" "L9" 100))
+(frame 8477
+  (cell "Input" "B11" 10))
+(frame 8480
+  (cell "Input" "B11" 9))
+(frame 8482
+  (cell "Input" "B11" 8))
+(frame 8483
+  (cell "Input" "B11" 7))
+(frame 8484
+  (cell "Input" "B11" 6))
+(frame 8486
+  (cell "Input" "B11" 5))
+(frame 8489
+  (cell "Input" "B11" 4))
+(frame 8490
+  (cell "Input" "B12" 11))
+(frame 8512
+  (cell "Input" "B12" 10))
+(frame 8568
+  (cell "Input" "B11" 5))
+(frame 8569
+  (cell "Input" "B12" 11))
+(frame 8570
+  (cell "Input" "B12" 14))
+(frame 8571
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 8643
+  (cell "Input" "B19" "Random"))
+(frame 8749
+  (cell "Input" "B11" 3)
+  (cell "Input" "B12" 12))
+(frame 8750
+  (cell "Input" "B12" 9))
+(frame 8751
+  (cell "Input" "B12" 8))
+(frame 8752
+  (cell "Input" "B12" 7))
+(frame 8770
+  (cell "Input" "B11" 2))
+(frame 8774
+  (cell "Input" "B12" 6))
+(frame 8964
+  (cell "Input" "B12" 7))
+(frame 8966
+  (cell "Input" "B12" 8))
+(frame 8967
+  (cell "Input" "B11" 3)
+  (cell "Input" "B12" 10))
+(frame 8968
+  (cell "Input" "B12" 12))
+(frame 8969
+  (cell "Input" "B12" 15))
+(frame 8970
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 9059
+  (cell "Input" "B19" "Chaos"))
+(frame 9277
+  (cell "Input" "B19" "LFOs"))
+(frame 9362
+  (cell "Input" "B11" 5)
+  (cell "Input" "B12" 10))
+(frame 9364
+  (cell "Input" "B12" 9))
+(frame 9366
+  (cell "Input" "B12" 8))
+(frame 9370
+  (cell "Input" "B12" 7))
+(frame 9374
+  (cell "Input" "B12" 6))
+(frame 9386
+  (cell "Input" "B12" 5))
+(frame 9859
+  (cell "Input" "B11" 4))
+(frame 9941
+  (cell "Input" "B12" 6))
+(frame 9945
+  (cell "Input" "B12" 7))
+(frame 9947
+  (cell "Input" "B12" 8))
+(frame 9948
+  (cell "Input" "B12" 9))
+(frame 9949
+  (cell "Input" "B12" 10))
+(frame 9952
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 10032
+  (cell "Input" "B19" "Harmony"))
+(frame 12660
+  (cell "Input" "B11" 5)
+  (cell "Input" "B12" 20))
+(frame 12661
+  (cell "Input" "B12" 19))
+(frame 12662
+  (cell "Input" "B11" 4)
+  (cell "Input" "B12" 17))
+(frame 12663
+  (cell "Input" "B12" 16))
+(frame 12664
+  (cell "Input" "B11" 3)
+  (cell "Input" "B12" 15))
+(frame 12665
+  (cell "Input" "B12" 13))
+(frame 12668
+  (cell "Input" "B12" 12))
+(frame 12680
+  (cell "Input" "B12" 11))
+(frame 12685
+  (cell "Input" "B12" 10))
+(frame 12759
+  (cell "Input" "B11" 4))
+(frame 12763
+  (cell "Input" "B11" 5))
+(frame 12764
+  (cell "Input" "B12" 9))
+(frame 12767
+  (cell "Input" "B11" 6))
+(frame 12772
+  (cell "Input" "B11" 7))
+(frame 12775
+  (cell "Input" "B12" 10))
+(frame 12776
+  (cell "Input" "B12" 11))
+(frame 12777
+  (cell "Input" "B12" 13))
+(frame 12778
+  (cell "Input" "B12" 15))
+(frame 12779
+  (cell "Input" "B12" 19))
+(frame 12780
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 12863
+  (cell "Input" "B19" "Tempo"))
+(frame 12922
+  (cell "Input" "B11" 2)
+  (cell "Input" "B12" 12))
+(frame 12929
+  (cell "Input" "B12" 11))
+(frame 12933
+  (cell "Input" "B12" 10))
+(frame 12934
+  (cell "Input" "B12" 9))
+(frame 12935
+  (cell "Input" "B12" 8))
+(frame 12936
+  (cell "Input" "B12" 7))
+(frame 12940
+  (cell "Input" "B12" 6))
+(frame 12944
+  (cell "Input" "B12" 5))
+(frame 12958
+  (cell "Input" "B12" 4))
+(frame 13023
+  (cell "Input" "B13" 1))
+(frame 13029
+  (cell "Input" "B13" 0))
+(frame 13037
+  (cell "Input" "B11" 3)
+  (cell "Input" "B12" 3))
+(frame 13040
+  (cell "Input" "B12" 2))
+(frame 13058
+  (cell "Input" "B12" 3))
+(frame 13315
+  (cell "Tempo" "B4" 25))
+(frame 14099
+  (cell "Tempo" "B4" 2))
+(frame 14438
+  (cell "Tempo" "B4" 4))
+(frame 15086
+  (cell "Tempo" "B4" 8))
+(frame 15383
+  (cell "Tempo" "B4" 32))
+(frame 15633
+  (cell "Tempo" "B4" 8))
+(frame 15948
+  (cell "Input" "B12" 4))
+(frame 15950
+  (cell "Input" "B12" 5))
+(frame 15951
+  (cell "Input" "B12" 7))
+(frame 15952
+  (cell "Input" "B12" 8))
+(frame 15953
+  (cell "Input" "B12" 11))
+(frame 15954
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 16372
+  (cell "Input" "B11" 3)
+  (cell "Input" "B12" 1))
+(frame 16396
+  (cell "Input" "B11" 0)
+  (cell "Input" "B12" 0))
+(frame 16443)

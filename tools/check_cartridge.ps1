@@ -380,11 +380,13 @@ if ($Root -eq '') { $Root = $repoRoot }
 # for the Audio device patched from a rack of modules, a tab each; and modular.vla, the second library, the modules' own.
 # No replay and no golden yet: its replay is the owner's own performance, a later slice's; cargo test holds every
 # frame of two performances, a person at the knobs in one, to the rack by hand.
+# 2026-12-22, CART.5's second slice: Fragments' replay, the owner's performance at its hand test, 16,443 frames and
+# twenty knobs turned; its golden the Patch sheet's record at its last frame: nine replays and nine goldens.
 $expectedCartridges = 15
 $expectedSources = 15
 $expectedLibraries = 2
-$expectedReplays = 8
-$expectedGoldens = 8
+$expectedReplays = 9
+$expectedGoldens = 9
 # 2026-10-30, ENGINE.36: the grid card at 270 rows, row 9's four line feeds by (char 10) and their two style rows; the
 # other ten's rows unchanged.
 # 2026-11-15, CART.9's fifth slice: Naught at 1,379 rows, the Lab's X, a level's error kind, fifteen rows and its header;

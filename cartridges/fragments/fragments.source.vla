@@ -67,6 +67,11 @@
 (camera 1 1)
 (cells "Camera" ("A3" "sheet") ("B3" "Roll"))
 
+; ---- the zoom --------------------------------------------------------------------------------
+; Every size the panels and the Roll draw, said at 100% and drawn at this one number, a multiple
+; of 0.05 (modular.vla's word on the zoom).
+(parameter rack-zoom 1.25)
+
 ; ---- the looks ------------------------------------------------------------------------------
 ; The panels' and the Patch sheet's, 1 to 12, the rack's own; then the Roll's from 20: the roll
 ; a field of midnight plum, each C a line a shade lighter, numbers hidden by the code ;;;, and
@@ -76,10 +81,10 @@
 (format 20 "2E2645" ";;;" nowrap)                    ; the roll's field
 (format 21 "362D52" ";;;" nowrap)                    ; the roll's line at each C
 (format 22 (fill "4C4175"))                          ; the playhead, over the field's empty cells
-(format 23 "2E2645" general nowrap (font bold 16 "FFFFFF") (align left middle))   ; the title
-(format 24 "2E2645" general nowrap (font 11 "C9B8F2") (align left middle))        ; the line beside it
-(format 25 "2E2645" general nowrap (font 8 "9E8FCB") (align right middle))        ; a C's name
-(format 26 "2E2645" general nowrap (font 10 "FFFFFF") (align left middle))        ; a voice's line under the roll
+(format 23 "2E2645" general nowrap (font bold (*expand rack-zoom 16) "FFFFFF") (align left middle))   ; the title
+(format 24 "2E2645" general nowrap (font (*expand rack-zoom 11) "C9B8F2") (align left middle))        ; the line beside it
+(format 25 "2E2645" general nowrap (font (*expand rack-zoom 8) "9E8FCB") (align right middle))        ; a C's name
+(format 26 "2E2645" general nowrap (font (*expand rack-zoom 10) "FFFFFF") (align left middle))        ; a voice's line under the roll
 (defmacro (voice-looks base colors)
   "a voice's four looks, its level's four steps from dim to full: the codes base+1 to base+4"
   (each-index (b color colors 1)
@@ -98,9 +103,9 @@
   ("C1" "jack"))
 (style "Patch" "A1:C1" 9)
 (on "Patch"
-  (column "A" 40 shown 8)
-  (column "B" 16 shown 8)
-  (column "C" 14 shown 8)
+  (column "A" (*expand rack-zoom 40) shown 8)
+  (column "B" (*expand rack-zoom 16) shown 8)
+  (column "C" (*expand rack-zoom 14) shown 8)
   (gridlines off))
 
 ; ---- the patch: a module a call, one argument a line ----------------------------------------
@@ -285,11 +290,13 @@
 (voice-line "AW64" "AX64" 5 44 "plucks")
 
 (on "Roll"
-  (column "A" 4 shown 25)
+  (column "A" (*expand rack-zoom 4) shown 25)
   (gridlines off)
-  (row 1 20 shown)
-  (row 2 6 shown)
-  (row 63 6 shown)
-  (row 64 15 shown))
-(widths "Roll" 2 65 2 20)
+  (row 1 (*expand rack-zoom 20) shown)
+  (row 2 3 shown)
+  (row 63 3 shown)
+  (row 64 (*expand rack-zoom 15) shown))
+(widths "Roll" 2 65 (*expand rack-zoom 2) 20)
+; The notes' rows, and the two thin rows round them, stay 8 pixels at every zoom, so that five
+; octaves fit a short window; the Roll's columns, its title and its voices' line grow.
 (heights "Roll" 3 62 6)
