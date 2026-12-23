@@ -4193,7 +4193,7 @@
     }
     if (lifeText.split('(rate 30)').length !== 2 || lifeText.split('(spec 2)').length !== 2) P.push('the anchors (rate 30) and (spec 2) are not in the cartridge exactly once');
     expectLoad(host.load(lifeText.replace('(rate 30)', ''), 'life.vla'), 'cart-manifest-invalid');
-    expectLoad(host.load(lifeText.replace('(spec 2)', '(spec 11)'), 'life.vla'), 'cart-spec-unsupported');
+    expectLoad(host.load(lifeText.replace('(spec 2)', '(spec 12)'), 'life.vla'), 'cart-spec-unsupported');
     expectLoad(host.loadBytes(new Uint8Array([0x28, 0xff, 0xfe, 0x29]), 'bad.vla'), 'is not UTF-8');
     var ok = host.load(lifeText, 'life.vla');
     if (!ok.ok) P.push('Life did not load: ' + ok.sentence);
@@ -4396,7 +4396,7 @@
       var D = new Driver({ exports: exports }), out = [];
       function load(text) { return D.call('alonzo_load', [], [text, 'life.vla']); }
       out.push(['a manifest without its rate', load(lifeText.replace('(rate 30)', ''))]);
-      out.push(['a (spec 11)', load(lifeText.replace('(spec 2)', '(spec 11)'))]);
+      out.push(['a (spec 12)', load(lifeText.replace('(spec 2)', '(spec 12)'))]);
       out.push(['bytes that are not UTF-8', D.call('alonzo_load', [], [new Uint8Array([0x28, 0xff, 0xfe, 0x29]), 'bad.vla'])]);
       var L = load(lifeText), m = /^\(cartridge (\d+) /.exec(L.text);
       if (!m) { P.push('Life did not load for the parity: ' + L.id + ' ' + L.text); return out; }
@@ -7880,7 +7880,7 @@
       var C = doubleHost();
       var wrong = [
         ['another cartridge\'s replay', CARTRIDGES.inputcard.replay, 'a replay plays only on the file it was recorded from'],
-        ['a later version\'s replay', text.replace('(spec 3)', '(spec 11)'), 'this host implements versions 1 to 10'],
+        ['a later version\'s replay', text.replace('(spec 3)', '(spec 12)'), 'this host implements versions 1 to 11'],
         ['a derived row', text.replace('(frame 1\n', '(frame 1\n  (derived "State" "B1" 1)\n'), 'holds a derived row'],
         ['frames out of order', text + '(frame 1)\n', 'frames are out of order'],
         ['a row outside a frame', text.replace('(frame 1\n', '(cell "State" "B1" 1)\n(frame 1\n'), 'outside a frame'],
@@ -11745,6 +11745,361 @@
       else P.push('modes, answers: the log\'s last line a frame after the edit written again is ' + JSON.stringify(last()) + ', where the edit\'s, counted twice, is due');
     } finally { host.destroy(); }
   }
+  // ---- ENGINE.55: a cell kept in view (version 11) ----
+  // The follow card, the page's own as the views card is, written here and never a file, so that the case runs on a
+  // game's page too: a Map of 60 rows by 40 columns, bound, the game's sheet and read-only, a cell its row and column and
+  // the cell the Camera asks for an at sign, its last five rows, 56 to 60, twice the default's height; a Desk, a work
+  // sheet, and Notes, read-only and not the game's; a hidden Screen; a Walk, the cell by the Clock; and a Camera whose
+  // fourth and fifth rows are the Walk's cell and whose third names the Map from frame 150. The walk: still at C3 to
+  // frame 5, down a row a frame to row 43 at frame 45, still, up from frame 56 to row 13 at 85, across from 86 to column
+  // 28 at 110, still, down again from 116 to row 23 at 125, back across from 126 to column 18 at 135, a row down at 141,
+  // to E55 at frame 150, and from 156 down the tall rows to E60 at 160. The tall rows stand at the sheet's foot because
+  // a viewport lays a row its record does not name at the default height (CART.17's Found 9): a tall row that left the
+  // top of the view would be laid lower again and move every cell under it, and the least scroll would have no one
+  // answer; at the foot each is named as it comes into view and none leaves above.
+  var FOLLOW = { file: 'follow.vla',
+                 text: '(cartridge "follow"\n  (spec 11)\n  (title "A follow card")\n  (rate 30)\n  (screen grid 20 10)\n  (seed 1)\n  (bound "Map")\n  (game "Map")\n  (read "Map" "Notes")\n  (work "Desk"))\n' +
+                       '(sheet "Screen" hidden)\n(sheet "Map" visible)\n(sheet "Desk" visible)\n(sheet "Notes" visible)\n(sheet "Walk" visible)\n(sheet "Camera" visible)\n' +
+                       '(cell "Camera" "A1" "row")\n(cell "Camera" "B1" 1)\n(cell "Camera" "A2" "column")\n(cell "Camera" "B2" 1)\n(cell "Camera" "A3" "sheet")\n' +
+                       '(formula "Camera" "B3" "=IF(Clock!$B$1>=150,\\"Map\\",\\"\\")")\n' +
+                       '(cell "Camera" "A4" "follow-row")\n(formula "Camera" "B4" "=Walk!$B$1")\n(cell "Camera" "A5" "follow-column")\n(formula "Camera" "B5" "=Walk!$B$2")\n' +
+                       '(cell "Walk" "A1" "row")\n(formula "Walk" "B1" "=IF(Clock!$B$1>=156,MIN(60,Clock!$B$1-100),IF(Clock!$B$1>=150,55,IF(Clock!$B$1>=141,24,IF(Clock!$B$1>=116,MIN(23,Clock!$B$1-102),IF(Clock!$B$1>=56,MAX(13,98-Clock!$B$1),IF(Clock!$B$1>=6,MIN(43,Clock!$B$1-2),3))))))")\n' +
+                       '(cell "Walk" "A2" "column")\n(formula "Walk" "B2" "=IF(Clock!$B$1>=150,5,IF(Clock!$B$1>=126,MAX(18,153-Clock!$B$1),IF(Clock!$B$1>=86,MIN(28,Clock!$B$1-82),3)))")\n' +
+                       '(formula "Map" "A1:AN60" "=IF(AND(ROW()=Walk!$B$1,COLUMN()=Walk!$B$2),\\"@\\",ROW()*100+COLUMN())")\n' +
+                       '(row "Map" 56 30 shown)\n(row "Map" 57 30 shown)\n(row "Map" 58 30 shown)\n(row "Map" 59 30 shown)\n(row "Map" 60 30 shown)\n' +
+                       '(cell "Desk" "A1" "a work sheet")\n(formula "Desk" "A2:C40" "=ROW()+COLUMN()")\n(cell "Notes" "A1" "read-only")\n(formula "Notes" "A2:C40" "=ROW()*2")\n' +
+                       '(cell "Screen" "A1" "the Screen")\n' };
+  var FOLLOW_FRAMES = 162, FOLLOW_BOX = { w: 640, h: 340 }, FOLLOW_TALL = { from: 56, to: 60 };
+  // The card's walk by the oracle's own arithmetic, the cell at a frame; and the sheet the plan shows after a frame: the
+  // person's Desk from 116, Notes from 126, the Map again from 136, Notes from 146, and the Camera's Map at 150.
+  function followCell(f) {
+    var row = f >= 156 ? Math.min(60, f - 100) : f >= 150 ? 55 : f >= 141 ? 24 : f >= 116 ? Math.min(23, f - 102) : f >= 56 ? Math.max(13, 98 - f) : f >= 6 ? Math.min(43, f - 2) : 3;
+    var col = f >= 150 ? 5 : f >= 126 ? Math.max(18, 153 - f) : f >= 86 ? Math.min(28, f - 82) : 3;
+    return { row: row, col: col };
+  }
+  function followShown(f) { return f < 116 ? 'Map' : f < 126 ? 'Desk' : f < 136 ? 'Notes' : f < 146 ? 'Map' : f < 150 ? 'Notes' : 'Map'; }
+  // The page's rule for a cell kept in view, written a second time and apart from the viewport's (decision 6): on each
+  // axis a margin of the cells of the cell's own size that a quarter of the view holds, eight at most; the band of the
+  // cell and its margin shown where the view holds it, then the cell; a span that begins before the view put at its
+  // start, one that ends after it put at its end, the scroll rounded up to a whole device pixel, and any other leaving
+  // the scroll be. at, the scroll before, { top, left } in device pixels as a draw counts them; the answer the scroll
+  // due, and the rows and columns of the band.
+  var FOLLOW_RULE = { share: 4, most: 8 };
+  function followWant(vp, at, cell) {
+    var g = vp.g, sc = vp.scroller, dpr = g.dpr;
+    function axis(now, view, n, last, frozen, start, size) {
+      if (n <= frozen) return { scroll: now, lo: n, hi: n };
+      var m = Math.min(FOLLOW_RULE.most, Math.floor(view / Math.max(1, size) / FOLLOW_RULE.share)), lo = Math.max(frozen + 1, n - m), hi = Math.min(last, n + m), s = now;
+      function show(from, to) {
+        if (from < s) s = from;
+        else if (to > s + view) s = Math.max(0, Math.min(from, Math.ceil(to - view)));
+      }
+      if (start(hi + 1) - start(lo) <= view) show(start(lo), start(hi + 1));
+      show(start(n), start(n + 1));
+      return { scroll: s, lo: lo, hi: hi };
+    }
+    var row = Math.min(g.rows, cell.row), col = Math.min(g.cols, cell.col);
+    var y = axis(at.top, sc.clientHeight * dpr - g.oy - g.frozenH, row, g.rows, g.fr, function (i) { return g.rowTop(i) - g.frozenH; }, g.rowHeight(row));
+    var x = axis(at.left, sc.clientWidth * dpr - g.ox - g.frozenW, col, g.cols, g.fc, function (i) { return g.colX[i] - g.frozenW; }, g.colW[col]);
+    return { top: y.scroll, left: x.scroll, rows: [y.lo, y.hi], cols: [x.lo, x.hi] };
+  }
+  // Whether a band of rows and columns lies in the view as the viewport's last paint left it, within a device pixel;
+  // the words of what does not, or the empty text.
+  function followUnseen(vp, w) {
+    var g = vp.g, sc = vp.scroller, dpr = g.dpr, sy = vp.scroll.y, sx = vp.scroll.x, out = [];
+    var viewH = sc.clientHeight * dpr - g.oy - g.frozenH, viewW = sc.clientWidth * dpr - g.ox - g.frozenW;
+    var top = g.rowTop(w.rows[0]) - g.frozenH, bottom = g.rowTop(w.rows[1] + 1) - g.frozenH, left = g.colX[w.cols[0]] - g.frozenW, right = g.colX[w.cols[1] + 1] - g.frozenW;
+    if (bottom - top <= viewH && (top < sy - 1 || bottom > sy + viewH + 1)) out.push('rows ' + w.rows[0] + ' to ' + w.rows[1]);
+    if (right - left <= viewW && (left < sx - 1 || right > sx + viewW + 1)) out.push('columns ' + VP.colName(w.cols[0]) + ' to ' + VP.colName(w.cols[1]));
+    return out.join(' and ');
+  }
+  // A viewport's full paints counted, its own draw wrapped: { count }.
+  function followPaints(vp) {
+    var n = { count: 0 }, own = vp._draw;
+    vp._draw = function () { n.count++; return own.apply(vp, arguments); };
+    return n;
+  }
+  function followBox(w, h) {
+    var box = document.createElement('div');
+    box.style.cssText = 'width:' + w + 'px;height:' + h + 'px;position:relative;background:#fff;';
+    document.getElementById('stage').appendChild(box);
+    return box;
+  }
+  function followHost(bytes, box) {
+    var exports = HOST.instantiateSync(bytes), host = new HOST({ drive: 'manual', budget: 0, now: frozen, grid: box });
+    return host.attach(exports).ok ? { host: host, D: new Driver({ exports: exports }) } : null;
+  }
+  function followHome(vp) { vp.scroller.scrollTop = 0; vp.scroller.scrollLeft = 0; vp._onScroll(); }
+  // The scroller's place in device pixels, rounded as a draw rounds it.
+  function followAt(vp) { var dpr = vp.g ? vp.g.dpr : 1; return { top: Math.round(vp.scroller.scrollTop * dpr), left: Math.round(vp.scroller.scrollLeft * dpr) }; }
+  function followName(cell) { return VP.colName(cell.col) + cell.row; }
+  // The case. The rule's two numbers held to the host's; then, over the module: the card's 162 frames in a box of about
+  // fourteen rows (followRun); the card in a box that holds its Map, nothing scrolled (followFits); a save taken with the
+  // sheet scrolled, opened where a sheet opens and following at its cell's next move (followSaved); the card written to
+  // version 10 refused its two rows, and a row that is a text, half a cell and a cell the load already holds each
+  // bringing nothing (followRows); the card at rate 0, an act's cell judged at its rest (followRested); and a card whose
+  // game is its Screen, the cell kept inside the window the Camera places (followScreen).
+  function caseFollow() {
+    var P = [], k = { rule: 0, module: 0, frames: 0, opened: 0, held: 0, cells: 0, brought: 0, least: 0, margins: 0, rested: 0, left: 0, once: 0, learned: 0, work: 0, read: 0, back: 0, again: 0, shown: 0,
+                      fits: 0, savedOpened: 0, savedResumed: 0, refused: 0, said: 0, loaded: 0, acts: 0, screen: 0, screenBrought: 0, outside: 0,
+                      values: 0, texts: 0, wraps: 0, fills: 0, looks: 0, styles: 0, columns: 0, unvalued: 0 };
+    if (HOST.RULES.bringShare === FOLLOW_RULE.share && HOST.RULES.bringMost === FOLLOW_RULE.most) k.rule = 1;
+    else P.push('follow: the host keeps a margin of a share of ' + HOST.RULES.bringShare + ' and ' + HOST.RULES.bringMost + ' cells at most, where the case\'s rule is a quarter and eight: the rule is written twice, and the case moves with it');
+    var wasm = builtModule();
+    if (!wasm) return { counters: k, problems: P };
+    var bytes = bytesOfBase64(wasm);
+    k.module = bytes.length;
+    var saved = followRun(bytes, k, P);
+    followFits(bytes, k, P);
+    if (saved) followSaved(bytes, saved, k, P);
+    followRows(bytes, k, P);
+    followRested(bytes, k, P);
+    followScreen(bytes, k, P);
+    return { counters: k, problems: P };
+  }
+  // The card's run. At every frame: the Camera's two cells the walk's; the sheet the plan shows, drawn cell for cell from
+  // the record the host last loaded, the region shown inside that record's window; the scroller where the rule puts it,
+  // by the scroll before the frame and the cell, wherever the cell changed on the Map, and where it stood wherever the
+  // cell rested or another sheet was shown; the cell's band in view; the host's count of the scrolls; and one paint a
+  // followed frame, two where its record first names a row twice the default's height. A person's scroll home before
+  // frame 48 stands while the cell rests, to frame 55. The Map scrolled home before frame 115 and left for the Desk at
+  // 116 and Notes at 126, neither scrolled while the cell moves; the Map come back to at 136 as it was left, until the
+  // cell moves at 141. Notes again at 146, the Map scrolled home first; and the Camera's Map at 150, shown and its cell
+  // brought into view in the one frame. It answers the save taken at frame 46, the cell at rest.
+  function followRun(bytes, k, P) {
+    var box = followBox(FOLLOW_BOX.w, FOLLOW_BOX.h), H = followHost(bytes, box), saved = null;
+    if (!H) { P.push('follow: the host refused the module'); box.parentNode.removeChild(box); return null; }
+    var host = H.host, D = H.D, measure = document.createElement('canvas').getContext('2d');
+    try {
+      var ld = host.load(FOLLOW.text, FOLLOW.file);
+      if (!ld.ok) { P.push('follow: the follow card did not load: ' + ld.sentence); return null; }
+      var h = ld.handle, vp = host.vp, sc = vp.scroller, pt = viewPoints(vp), t = 1000, paints = followPaints(vp), tall = {};
+      if (vp.sheet() !== 'Map') { P.push('follow frame 0: the host opened on ' + (vp.sheet() || 'nothing') + ', where the card opens on its first visible sheet, the Map'); return null; }
+      var rows0 = vp.scrolled();
+      if (rows0.bottom - rows0.top < 8 || rows0.bottom >= 30) { P.push('follow frame 0: the box shows rows ' + rows0.top + ' to ' + rows0.bottom + ' of the Map, where the case wants about fourteen'); return null; }
+      if (sc.scrollTop !== 0 || sc.scrollLeft !== 0 || host.counters().brought !== 0) P.push('follow frame 0: the load left the scroller at top ' + sc.scrollTop + ', left ' + sc.scrollLeft + ' after ' + host.counters().brought + ' scroll(s), where nothing scrolls at a load');
+      else if (heldSheetDrawn(host, D, h, 0, 'follow frame 0', measure, P, k) !== null) k.opened = 1;
+      host.start(); host.tick(t);
+      for (var f = 1; f <= FOLLOW_FRAMES; f++) {
+        var at = 'follow frame ' + f, cell = followCell(f), was = f > 1 ? followCell(f - 1) : null, changed = !was || was.row !== cell.row || was.col !== cell.col;
+        // the person's acts before the frame
+        if (f === 48 || f === 115 || f === 146) followHome(vp);
+        if (f === 116 || f === 126 || f === 136 || f === 146) {
+          var name = f === 116 ? 'Desk' : f === 136 ? 'Map' : 'Notes', b = pt.tab(name);
+          if (!b) { P.push(at + ': no tab ' + name + ' in the strip'); break; }
+          b.click();
+        }
+        var want = followShown(f), before = f === 150 ? { top: 0, left: 0 } : followAt(vp), c0 = host.counters(), p0 = paints.count;
+        t += 1000 / 30; host.tick(t);
+        var c1 = host.counters();
+        if (c1.frame !== f) { P.push(at + ': after tick ' + f + ' the host is at frame ' + c1.frame); break; }
+        if (vp.sheet() !== want) { P.push(at + ': the viewport shows ' + (vp.sheet() || 'nothing') + ', where ' + (f === 150 ? 'the Camera shows the Map' : 'the plan shows ' + want)); break; }
+        var cam = recordValues(D.call('alonzo_view', [h], ['values', 'Camera', 'A1:B5']).text);
+        if (viewsNum(cam.B4) !== cell.row || viewsNum(cam.B5) !== cell.col) { P.push(at + ': the Camera asks for row ' + JSON.stringify(cam.B4) + ' and column ' + JSON.stringify(cam.B5) + ', where the card\'s walk is at ' + followName(cell)); break; }
+        k.cells++;
+        if (heldSheetDrawn(host, D, h, f, at + ', ' + want, measure, P, k) === null) break;
+        k.held++;
+        if (f === 46) { var sv = host.saveText(); if (sv.ok) saved = { text: sv.text, file: sv.file, at: followAt(vp) }; else P.push(at + ': the save was not written: ' + (sv.words || 'it waited')); }
+        // the scroll due: the rule's, where the cell changed on the game's sheet; the scroll before, everywhere else
+        var follows = changed && want === 'Map', due = follows ? followWant(vp, before, cell) : null, now = followAt(vp), moved = !!due && (due.top !== before.top || due.left !== before.left);
+        // learned: the Map's record names a tall row that the record before it did not, so the frame's first view laid
+        // that row at the default height, and its second lays it as it is
+        var brought = c1.brought - c0.brought, drew = paints.count - p0, m = vp.model(), win = m && m.window, learned = false;
+        if (want === 'Map' && win) {
+          var named = {};
+          for (var tr = FOLLOW_TALL.from; tr <= FOLLOW_TALL.to; tr++) if (tr >= win.top && tr <= win.bottom) { named[tr] = true; if (!tall[tr]) learned = true; }
+          tall = named;
+        }
+        if (follows) {
+          if (now.top !== due.top || now.left !== due.left) { P.push(at + ': the scroller stands at top ' + now.top + ', left ' + now.left + ', where the least scroll that shows Map!' + followName(cell) + ' with its margin, rows ' + due.rows.join(' to ') + ' and columns ' + VP.colName(due.cols[0]) + ' to ' + VP.colName(due.cols[1]) + ', from top ' + before.top + ', left ' + before.left + ' is top ' + due.top + ', left ' + due.left); break; }
+          k.least++;
+          var unseen = followUnseen(vp, due);
+          if (unseen) { P.push(at + ': Map!' + followName(cell) + ' is brought into view without its margin: ' + unseen + ' are not in view'); break; }
+          k.margins++;
+          if (brought !== (moved ? 1 : 0)) { P.push(at + ': the host counted ' + brought + ' scroll(s) for Map!' + followName(cell) + ', where the viewport ' + (moved ? 'moved once' : 'did not move')); break; }
+          if (moved) k.brought++;
+          // one paint a frame brought into view, two where its record names a row the last did not; the frame the Camera
+          // shows the Map at paints for the show too, and is counted apart
+          if (moved && f !== 150) {
+            if (drew !== (learned ? 2 : 1)) { P.push(at + ': the viewport painted ' + drew + ' time(s) at a frame its cell was brought into view' + (learned ? ', its record naming a row twice the default\'s height that the record before it did not, where two paints are due' : ', where one paint is due, the frame viewed through the region the scroll gave')); break; }
+            if (learned) k.learned++; else k.once++;
+          }
+          if (f === 141) k.again++;
+          if (f === 150) { if (c1.shows - c0.shows === 1) k.shown++; else P.push(at + ': the host counted ' + (c1.shows - c0.shows) + ' show(s) of the Camera\'s sheet, where its third row changed once'); }
+          continue;
+        }
+        // the cell at rest, or another sheet shown: the scroll is the person's
+        if (now.top !== before.top || now.left !== before.left || brought !== 0) {
+          P.push(at + ': the scroller went from top ' + before.top + ', left ' + before.left + ' to top ' + now.top + ', left ' + now.left + ' after ' + brought + ' scroll(s) of the host\'s, where ' +
+                 (want === 'Desk' ? 'the Desk is a work sheet, and the game\'s keys do not hold there' : want === 'Notes' ? 'Notes is read-only and not the game\'s' : 'the cell rests at ' + followName(cell) + ', and between its moves the scroll is the person\'s'));
+          break;
+        }
+        if (want === 'Desk') k.work++;
+        else if (want === 'Notes') k.read++;
+        else if (f >= 48 && f <= 55) k.left++;
+        else if (f >= 136 && f <= 140) k.back++;
+        else k.rested++;
+      }
+      k.frames = host.counters().frame;
+      var refusals = host.sentences().filter(function (sn) { return sn.refusal; });
+      if (refusals.length) P.push('follow: the host was refused: ' + refusals[0].text);
+    } finally { host.destroy(); box.parentNode.removeChild(box); }
+    return saved;
+  }
+  // The card in a box that holds its Map whole: sixty frames of the walk, down to row 43 and back to 39, and nothing
+  // scrolls, the host counting none.
+  function followFits(bytes, k, P) {
+    var box = followBox(2800, 1500), H = followHost(bytes, box);
+    if (!H) { box.parentNode.removeChild(box); return; }
+    var host = H.host;
+    try {
+      if (!host.load(FOLLOW.text, FOLLOW.file).ok) { P.push('follow, a box that holds the Map: the card did not load'); return; }
+      var vp = host.vp, sc = vp.scroller, t = 1000, s = vp.scrolled();
+      if (s.bottom < 60 || s.right < 40) { P.push('follow, a box that holds the Map: the box shows to ' + VP.colName(s.right) + s.bottom + ', where the Map ends at AN60'); return; }
+      host.start(); host.tick(t);
+      for (var f = 1; f <= 60; f++) { t += 1000 / 30; host.tick(t); }
+      var c = host.counters();
+      if (c.frame === 60 && c.brought === 0 && sc.scrollTop === 0 && sc.scrollLeft === 0) k.fits = 1;
+      else P.push('follow, a box that holds the Map: after frame ' + c.frame + ' the scroller stands at top ' + sc.scrollTop + ', left ' + sc.scrollLeft + ' after ' + c.brought + ' scroll(s), where a sheet its box holds is never scrolled');
+    } finally { host.destroy(); box.parentNode.removeChild(box); }
+  }
+  // The save taken at frame 46, the cell at C43 and the Map scrolled to it, opened on a fresh host: on the Map, at its
+  // top left, where a sheet opens, the host counting no scroll, though the save holds the cell; through frame 55, the
+  // cell at rest, the same; and at frame 56, the cell's next move, brought into view.
+  function followSaved(bytes, saved, k, P) {
+    var box = followBox(FOLLOW_BOX.w, FOLLOW_BOX.h), H = followHost(bytes, box);
+    if (!H) { box.parentNode.removeChild(box); return; }
+    var host = H.host;
+    try {
+      if (saved.at.top === 0) { P.push('follow, a save: the run at frame 46 stood unscrolled, so its save opened shows nothing'); return; }
+      if (!host.load(saved.text, saved.file).ok) { P.push('follow, a save: the save at frame 46 did not open'); return; }
+      var vp = host.vp, sc = vp.scroller, t = 1000, c = host.counters();
+      if (c.frame !== 46 || vp.sheet() !== 'Map') { P.push('follow, a save: the save opened at frame ' + c.frame + ' on ' + (vp.sheet() || 'nothing') + ', where frame 46 and the Map are due'); return; }
+      host.start(); host.tick(t);
+      for (var f = 47; f <= 55; f++) { t += 1000 / 30; host.tick(t); }
+      c = host.counters();
+      if (c.frame === 55 && c.brought === 0 && sc.scrollTop === 0 && sc.scrollLeft === 0) k.savedOpened = 1;
+      else { P.push('follow, a save: opened and run to frame ' + c.frame + ', the cell at rest at C43, the scroller stands at top ' + sc.scrollTop + ', left ' + sc.scrollLeft + ' after ' + c.brought + ' scroll(s), where nothing scrolls at a load and a sheet opens where it opened before'); return; }
+      var before = followAt(vp);
+      t += 1000 / 30; host.tick(t);
+      var due = followWant(vp, before, followCell(56)), now = followAt(vp);
+      if (host.counters().brought === 1 && now.top === due.top && now.left === due.left && due.top > 0) k.savedResumed = 1;
+      else P.push('follow, a save: at frame 56, the cell\'s next move, the scroller stands at top ' + now.top + ', left ' + now.left + ' after ' + host.counters().brought + ' scroll(s), where top ' + due.top + ', left ' + due.left + ' brings Map!' + followName(followCell(56)) + ' into view');
+    } finally { host.destroy(); box.parentNode.removeChild(box); }
+  }
+  // The two rows as a cartridge may write them wrong. Written to version 10 the card is refused its fourth row by the
+  // engine, the three rows named. A row that is a text is said once, by its label, and brings nothing; half a cell, a
+  // row and no column, is said once and brings nothing; and a cell the load already holds, two values, is no change at
+  // the first frame, so nothing scrolls though it stands far out of view.
+  function followRows(bytes, k, P) {
+    var b4 = '(formula "Camera" "B4" "=Walk!$B$1")\n', b5 = '(formula "Camera" "B5" "=Walk!$B$2")\n';
+    if (FOLLOW.text.split(b4).length !== 2 || FOLLOW.text.split(b5).length !== 2 || FOLLOW.text.split('(spec 11)').length !== 2) { P.push('follow, the rows: the card holds no (spec 11) or no formula in Camera!B4 and B5 exactly once'); return; }
+    function tried(what, text, frames, judge) {
+      var box = followBox(FOLLOW_BOX.w, FOLLOW_BOX.h), H = followHost(bytes, box);
+      if (!H) { box.parentNode.removeChild(box); return; }
+      try {
+        var ld = H.host.load(text, FOLLOW.file), t = 1000;
+        if (ld.ok) { H.host.start(); H.host.tick(t); for (var f = 1; f <= frames; f++) { t += 1000 / 30; H.host.tick(t); } }
+        judge(ld, H.host);
+      } finally { H.host.destroy(); box.parentNode.removeChild(box); }
+    }
+    function unscrolled(host) { var sc = host.vp.scroller; return host.counters().brought === 0 && sc.scrollTop === 0 && sc.scrollLeft === 0; }
+    function saying(host, words) { return host.sentences().filter(function (sn) { return sn.text.indexOf(words) >= 0; }).length; }
+    tried('version 10', FOLLOW.text.replace('(spec 11)', '(spec 10)'), 0, function (ld) {
+      if (!ld.ok && /cart-device-cell-outside/.test(ld.sentence) && ld.sentence.indexOf('Camera!A4') >= 0 && ld.sentence.indexOf('Camera!A1:B3') >= 0) k.refused = 1;
+      else P.push('follow, the rows: the card written to version 10 ' + (ld.ok ? 'loaded' : 'was refused with ' + ld.sentence) + ', where the engine refuses Camera!A4 outside Camera!A1:B3');
+    });
+    tried('a text', FOLLOW.text.replace(b4, '(cell "Camera" "B4" "x")\n'), 5, function (ld, host) {
+      var words = 'the Camera\'s follow-row is "x", not a whole number from 1 to 1,048,576; no cell is kept in view.';
+      if (ld.ok && saying(host, words) === 1 && unscrolled(host)) k.said++;
+      else P.push('follow, the rows: a follow-row that is the text "x" ' + (ld.ok ? 'was said ' + saying(host, words) + ' time(s) in five frames' + (unscrolled(host) ? '' : ' and scrolled the sheet') : 'did not load') + ', where it is said once and brings nothing');
+    });
+    tried('half a cell', FOLLOW.text.replace(b4, '(cell "Camera" "B4" 50)\n').replace(b5, ''), 5, function (ld, host) {
+      var words = 'the Camera holds a follow-row, 50, and no follow-column: a cell is a row and a column, and none is kept in view.';
+      if (ld.ok && saying(host, words) === 1 && unscrolled(host)) k.said++;
+      else P.push('follow, the rows: a follow-row of 50 with no follow-column ' + (ld.ok ? 'was said ' + saying(host, words) + ' time(s) in five frames' + (unscrolled(host) ? '' : ' and scrolled the sheet') : 'did not load') + ', where it is said once and brings nothing');
+    });
+    tried('a cell the load holds', FOLLOW.text.replace(b4, '(cell "Camera" "B4" 50)\n').replace(b5, '(cell "Camera" "B5" 30)\n'), 5, function (ld, host) {
+      if (ld.ok && host.counters().frame === 5 && unscrolled(host)) k.loaded = 1;
+      else P.push('follow, the rows: a cell the load already holds, AD50, ' + (ld.ok ? 'scrolled the sheet in its first five frames' : 'did not load') + ', where a cell that has not changed since the load brings nothing');
+    });
+  }
+  // The card at rate 0 with (settle 32), its walk a chase: the row climbs one a frame to a mark the Clock's act sets, 4
+  // at the load's act and 20 further at each act after, so that an act's settle moves the cell for twenty frames. The
+  // cell is judged where the act rests: the load's act scrolls nothing, row 4 in view; the second act and the third
+  // each scroll once, to where the rule puts the cell at rest, however many frames the cell passed the view's foot in.
+  function followRested(bytes, k, P) {
+    var walk = FOLLOW.text.indexOf('(formula "Walk" "B1" '), end = walk < 0 ? -1 : FOLLOW.text.indexOf('\n', walk), col = FOLLOW.text.indexOf('(formula "Walk" "B2" '), colEnd = col < 0 ? -1 : FOLLOW.text.indexOf('\n', col);
+    if (end < 0 || colEnd < 0 || col < end || FOLLOW.text.split('(rate 30)').length !== 2) { P.push('follow, at rate 0: the card holds no (rate 30) or no formulas in Walk!B1 and B2 in their order'); return; }
+    var text = FOLLOW.text.slice(0, walk) + '(formula "Walk" "B1" "=MIN(Walk.last!B1+1,4+(Clock!$B$1-1)*20)")' + FOLLOW.text.slice(end, col) + '(cell "Walk" "B2" 3)' + FOLLOW.text.slice(colEnd);
+    text = text.replace('(rate 30)', '(rate 0)\n  (settle 32)');
+    var box = followBox(FOLLOW_BOX.w, FOLLOW_BOX.h), H = followHost(bytes, box);
+    if (!H) { box.parentNode.removeChild(box); return; }
+    var host = H.host, D = H.D;
+    try {
+      var ld = host.load(text, FOLLOW.file);
+      if (!ld.ok) { P.push('follow, at rate 0: the card did not load: ' + ld.sentence); return; }
+      var vp = host.vp, sc = vp.scroller, t = 1000, measure = document.createElement('canvas').getContext('2d');
+      function row() { return viewsNum(recordValues(D.call('alonzo_view', [ld.handle], ['values', 'Camera', 'B4']).text).B4); }
+      host.start(); host.tick(t);
+      var c = host.counters();
+      if (c.settling || row() !== 4 || c.brought !== 0 || sc.scrollTop !== 0) { P.push('follow, at rate 0: the load\'s act left the cell at row ' + row() + (c.settling ? ', still settling' : '') + ' and the scroller at top ' + sc.scrollTop + ' after ' + c.brought + ' scroll(s), where it rests at row 4, in view, and nothing scrolls'); return; }
+      for (var act = 2; act <= 3; act++) {
+        var before = followAt(vp), c0 = host.counters(), want = 4 + (act - 1) * 20;
+        host.edit('(cell "Desk" "E1" ' + act + ')');
+        t += 34; host.tick(t);
+        var c1 = host.counters(), due = followWant(vp, before, { row: want, col: 3 }), now = followAt(vp), at = 'follow, at rate 0, act ' + act;
+        if (c1.settling || row() !== want) { P.push(at + ': the cell stands at row ' + row() + (c1.settling ? ', still settling' : '') + ', where the act rests at row ' + want); return; }
+        if (c1.frame - c0.frame < 20) { P.push(at + ': the act took ' + (c1.frame - c0.frame) + ' frame(s), where its settle climbs twenty rows a frame each'); return; }
+        if (c1.brought - c0.brought !== 1 || now.top !== due.top || now.left !== due.left || due.top === before.top) { P.push(at + ': the host scrolled ' + (c1.brought - c0.brought) + ' time(s) in the act\'s ' + (c1.frame - c0.frame) + ' frames and left the scroller at top ' + now.top + ', where an act\'s cell is judged at its rest, once, and the rule puts row ' + want + ' at top ' + due.top); return; }
+        if (heldSheetDrawn(host, D, ld.handle, c1.frame, at, measure, P, k) === null) return;
+        k.acts++;
+      }
+    } finally { host.destroy(); box.parentNode.removeChild(box); }
+  }
+  // A card whose game is its Screen, 12 columns by 40 rows through the Camera's window A1:L40, no sheet named the
+  // game's, so that the keys hold on it: the cell walks down column B from row 2 to 31 by frame 30, back up two rows a
+  // frame to row 11 at frame 40, and to row 45 from 41, outside the window. At every frame the Screen is drawn cell for
+  // cell from its window's values record, and the scroller stands where the rule puts it; the cell outside the window
+  // is said once and scrolls nothing.
+  var FOLLOW_SCREEN = { file: 'follow-screen.vla',
+                        text: '(cartridge "follow-screen"\n  (spec 11)\n  (title "A follow card on its Screen")\n  (rate 30)\n  (screen grid 12 40)\n  (seed 1))\n' +
+                              '(sheet "Screen" visible)\n(sheet "Walk" visible)\n(sheet "Camera" visible)\n' +
+                              '(cell "Camera" "A1" "row")\n(cell "Camera" "B1" 1)\n(cell "Camera" "A2" "column")\n(cell "Camera" "B2" 1)\n' +
+                              '(cell "Camera" "A4" "follow-row")\n(formula "Camera" "B4" "=Walk!$B$1")\n(cell "Camera" "A5" "follow-column")\n(cell "Camera" "B5" 2)\n' +
+                              '(cell "Walk" "A1" "row")\n(formula "Walk" "B1" "=IF(Clock!$B$1>=41,45,IF(Clock!$B$1>=31,91-2*Clock!$B$1,Clock!$B$1+1))")\n' +
+                              '(formula "Screen" "A1:L40" "=IF(AND(ROW()=Walk!$B$1,COLUMN()=2),\\"@\\",ROW()*100+COLUMN())")\n' };
+  function followScreen(bytes, k, P) {
+    var box = followBox(FOLLOW_BOX.w, FOLLOW_BOX.h), H = followHost(bytes, box);
+    if (!H) { box.parentNode.removeChild(box); return; }
+    var host = H.host, D = H.D, measure = document.createElement('canvas').getContext('2d');
+    try {
+      var ld = host.load(FOLLOW_SCREEN.text, FOLLOW_SCREEN.file);
+      if (!ld.ok) { P.push('follow, the Screen: the card did not load: ' + ld.sentence); return; }
+      var h = ld.handle, vp = host.vp, sc = vp.scroller, t = 1000, outside = 'the Camera asks for the cell B45 to be kept in view, outside the window it places, A1:L40';
+      if (vp.sheet() !== 'Screen') { P.push('follow, the Screen, frame 0: the host opened on ' + (vp.sheet() || 'nothing')); return; }
+      host.start(); host.tick(t);
+      for (var f = 1; f <= 45; f++) {
+        var at = 'follow, the Screen, frame ' + f, cell = { row: f >= 41 ? 45 : f >= 31 ? 91 - 2 * f : f + 1, col: 2 }, before = followAt(vp), c0 = host.counters();
+        t += 1000 / 30; host.tick(t);
+        var c1 = host.counters(), win = c1.window;
+        if (c1.frame !== f || win !== 'A1:L40') { P.push(at + ': the host is at frame ' + c1.frame + ' and drew through ' + win + ', where frame ' + f + ' and the window A1:L40 are due'); return; }
+        var V = D.call('alonzo_view', [h], ['values', 'Screen', win]).text;
+        if (host.record !== V) { P.push(at + ': the host drew a record of the Screen that is not its window\'s values record'); return; }
+        var m = gqRead(V);
+        if (!gqCompare(gqExpect(m, gqLayout(m, vp.geometry()), measure), vp.draws(), at, P, k)) return;
+        var changed = f <= 41, inside = cell.row <= 40, due = changed && inside ? followWant(vp, before, cell) : before, now = followAt(vp), moved = due.top !== before.top || due.left !== before.left;
+        if (now.top !== due.top || now.left !== due.left || c1.brought - c0.brought !== (moved ? 1 : 0)) {
+          P.push(at + ': the scroller stands at top ' + now.top + ', left ' + now.left + ' after ' + (c1.brought - c0.brought) + ' scroll(s), where ' + (inside ? 'the rule puts Screen!' + followName(cell) + ' at top ' + due.top + ', left ' + due.left + ' from top ' + before.top : 'the cell B45 is outside the window A1:L40, and nothing scrolls'));
+          return;
+        }
+        k.screen++;
+        if (moved) k.screenBrought++;
+      }
+      var said = host.sentences().filter(function (sn) { return sn.text.indexOf(outside) >= 0; }).length;
+      if (said === 1) k.outside = 1; else P.push('follow, the Screen: the cell B45, outside the window, was said ' + said + ' time(s) in five frames, where it is said once');
+    } finally { host.destroy(); box.parentNode.removeChild(box); }
+  }
   function loopLine(name, k, problems) {
     var parts = [];
     for (var key in k) if (Object.prototype.hasOwnProperty.call(k, key)) parts.push(key + ' ' + k[key]);
@@ -12119,7 +12474,7 @@
                  ['scale', caseScale], ['engine', caseEngine], ['parity', caseParity], ['plane', casePlane], ['pass', casePass], ['input', caseInput], ['replay', caseReplay],
                  ['audio', caseAudio], ['sound', caseSound], ['grid', caseGrid], ['tabs', caseTabs], ['empty', caseEmpty], ['still', caseStill], ['views', caseViews], ['changes', caseChanges],
                  ['continue', caseContinue], ['palette', casePalette], ['drawer', caseDrawer], ['keys', caseKeys], ['commands', caseCommands], ['settle', caseSettle], ['widths', caseWidths], ['modes', caseModes], ['save', caseSave], ['keep', caseKeep],
-                 ['clipboard', caseClipboard], ['file', caseFile], ['undo', caseUndo], ['watch', caseWatch], ['look', caseLook]];
+                 ['clipboard', caseClipboard], ['file', caseFile], ['undo', caseUndo], ['watch', caseWatch], ['look', caseLook], ['follow', caseFollow]];
     if (asked) {
       var unknown = asked.filter(function (n) { return !cases.some(function (c) { return c[0] === n; }); });
       if (unknown.length) { out.push('loop failed: the cases asked name no case: ' + unknown.join(', ')); document.getElementById('loop').textContent = out.join('\n'); return; }
@@ -12128,7 +12483,7 @@
     // On a game's page (ENGINE.16) a case runs when it needs nothing of Alonzo's own files, over the page's own
     // blocks; every other case is Alonzo's own, proven in Alonzo's CI for the release the page was built from,
     // and says so in one line.
-    var GAME_CASES = { abi: 1, pass: 1, replay: 1, grid: 1, empty: 1, still: 1, views: 1, changes: 1, 'continue': 1, palette: 1, drawer: 1, keys: 1, commands: 1, settle: 1, widths: 1, modes: 1, save: 1, keep: 1, clipboard: 1, file: 1, undo: 1, watch: 1, look: 1 }, absent = 0;
+    var GAME_CASES = { abi: 1, pass: 1, replay: 1, grid: 1, empty: 1, still: 1, views: 1, changes: 1, 'continue': 1, palette: 1, drawer: 1, keys: 1, commands: 1, settle: 1, widths: 1, modes: 1, save: 1, keep: 1, clipboard: 1, file: 1, undo: 1, watch: 1, look: 1, follow: 1 }, absent = 0;
     function failed(e) { return { counters: { error: 1 }, problems: ['error: ' + (e && e.message ? e.message : e)] }; }
     // a case's notes, each a line of its own under it, say what it ran without (a replay held without a hand)
     function record(name, res) { out.push(loopLine(name, res.counters, res.problems)); (res.notes || []).forEach(function (n) { out.push('  note: ' + n); }); if (!res.problems.length) ok++; }

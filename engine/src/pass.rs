@@ -743,7 +743,9 @@ mod tests {
     /// and `pressed`; `devices`, a word asked for each cell, the two labels
     /// that are other words, and a word no device has written as a row the
     /// load refuses; `its-last`; and a twin by the formula syntax's `last`,
-    /// where the kit's character walks wrote it.
+    /// where the kit's character walks wrote it. Since `ENGINE.55`, `follow`,
+    /// the cell a page keeps in view, its row and its column each an
+    /// expression.
     #[test]
     fn the_kit_s_verbs_write_the_rows_they_name() {
         let Some(library) = crate::repository::read("common.vla") else {
@@ -1091,6 +1093,16 @@ mod tests {
                     r#"(cell "Camera" "B1" 3)"#,
                     r#"(cell "Camera" "A2" "column")"#,
                     r#"(cell "Camera" "B2" 5)"#,
+                ],
+            ),
+            // The cell a page keeps in view (ENGINE.55), each piece an expression.
+            (
+                r#"(follow State!B46 (+ State!B47 1))"#,
+                &[
+                    r#"(cell "Camera" "A4" "follow-row")"#,
+                    r#"(formula "Camera" "B4" "=State!B46")"#,
+                    r#"(cell "Camera" "A5" "follow-column")"#,
+                    r#"(formula "Camera" "B5" "=State!B47+1")"#,
                 ],
             ),
             // Verbs inside on, the sheet named once.

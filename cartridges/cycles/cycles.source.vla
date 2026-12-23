@@ -49,7 +49,7 @@
 ;   - A door's room is one formula over a wave's last layer, three a frame.
 
 (cartridge "cycles"
-  (spec 7)                          ; the version of docs/SPEC.md this cartridge is written to
+  (spec 11)                         ; the version of docs/SPEC.md this cartridge is written to
   (title "Cycles")                  ; what the host shows
   (rate 60)                         ; frames a second: a step is five of them
   (screen grid 40 40)               ; the Screen, hidden: the Camera shows the Arena in its place
@@ -63,8 +63,8 @@
   (notes "Cycles: one person against the house. The arrows steer your cursor, which writes every cell it enters; a cursor that enters a written cell has closed a circle and loses the round. Enter or Space begins a round, P pauses. The house's every reason is a cell of the Mind sheet. A cell filled on the Layout sheet is a wall from the next round."))
 
 ; The library whose macros this source calls: sheets, labels and headers; names, at and
-; devices; on, cells, rule and rules; first-frame, pressed and count; priority; camera;
-; button-labels; and widths and heights.
+; devices; on, cells, rule and rules; first-frame, pressed and count; priority; camera
+; and follow; button-labels; and widths and heights.
 (include "../common.vla")
 
 ; ---- the sheet's size, its layers and its cells' -------------------------------------------
@@ -385,6 +385,10 @@
   (first-frame
     house-start-column
     (if (= fresh 1) house-start-column (if (= house-moves 1) house-next-column (last house-column)))))
+
+; your cursor is the cell the page keeps in view: in a window shorter than the sheet, the
+; sheet follows it, a few cells ahead of it shown; in one that holds the sheet, nothing moves
+(follow cursor-row cursor-column)
 
 ; a round's result: 1 you closed a circle, 2 the house did, 3 both; and the cell it
 ; closed at, yours where both did

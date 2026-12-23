@@ -18,7 +18,8 @@
 ; has a name, a block's labels and its words from one list, and a verb writes its row at
 ; a name, so that a formula reads as what it means and not where its cells are; and
 ; since vla-lang 0.14.0, Frazaro's VLA.16, a loop names an entry's parts, so that a
-; template reads aloud as what it does.
+; template reads aloud as what it does; and since ENGINE.55 follow, the cell a page
+; keeps in view.
 ;
 ; The rules each macro here keeps, which are the language's:
 ;   - Template macros only. A parameter is replaced by the form the caller passes; no
@@ -319,6 +320,20 @@
   (cell "Camera" "B1" top)
   (cell "Camera" "A2" "column")
   (cell "Camera" "B2" left))
+
+; A cell the page keeps in view, for a cartridge written to (spec 11): the row and the
+; column of a cell of the sheet the game shows, each beside its label in the Camera's
+; fourth and fifth rows. Each is an expression, a number, a word for a cell or a sum of
+; them, as a rule's is. When the cell changes, the page scrolls the least that shows it,
+; so a sheet larger than a person's window follows its game; where the sheet fits the
+; window nothing moves, and between the cell's moves the scroll is the person's.
+
+(defmacro (follow cell-row cell-column)
+  "The cell the page keeps in view. Its row and its column are written in the Camera's fourth and fifth rows, each an expression."
+  (cell "Camera" "A4" "follow-row")
+  (rule "Camera" "B4" cell-row)
+  (cell "Camera" "A5" "follow-column")
+  (rule "Camera" "B5" cell-column))
 
 ; ---- the Format sheet (docs/SPEC.md section 3.11) ----------------------------------------
 ; A file's lines, said once, for a cartridge written to (spec 9): the file's type, the

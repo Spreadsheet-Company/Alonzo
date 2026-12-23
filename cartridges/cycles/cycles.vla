@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: 0BSD
 ; Expanded by the pass from cycles.source.vla: edit that file, then expand it again.
 (cartridge "cycles"
-  (spec 7)
+  (spec 11)
   (title "Cycles")
   (rate 60)
   (screen grid 40 40)
@@ -177,6 +177,10 @@
 (formula "State" "B47" "=IF(Clock!$B$1=1,State!B4,IF(State!B22=1,State!B4,IF(State!B44=1,State!B36,State.last!B47)))")
 (formula "State" "B48" "=IF(Clock!$B$1=1,State!B5,IF(State!B22=1,State!B5,IF(State!B45=1,State!B37,State.last!B48)))")
 (formula "State" "B49" "=IF(Clock!$B$1=1,State!B6,IF(State!B22=1,State!B6,IF(State!B45=1,State!B38,State.last!B49)))")
+(cell "Camera" "A4" "follow-row")
+(formula "Camera" "B4" "=State!B46")
+(cell "Camera" "A5" "follow-column")
+(formula "Camera" "B5" "=State!B47")
 (formula "State" "B50" "=IF(Clock!$B$1=1,0,IF(State!B22=1,0,IF(State!B42+State!B43>0,State!B42+2*State!B43,State.last!B50)))")
 (formula "State" "B51" "=IF(Clock!$B$1=1,0,IF(State!B22=1,0,IF(State!B42=1,State!B35,IF(State!B43=1,State!B37,State.last!B51))))")
 (formula "State" "B52" "=IF(Clock!$B$1=1,0,IF(State!B22=1,0,IF(State!B42=1,State!B36,IF(State!B43=1,State!B38,State.last!B52))))")

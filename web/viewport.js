@@ -2381,6 +2381,60 @@
     this._draw();
     this._emit('scroll', this._scrollPayload());
   };
+  // A cell brought into view (ENGINE.55; docs/SPEC.md section 3.8): the least scroll, in whole device pixels as a draw
+  // counts them, that shows the cell and, where the sheet has them and the view holds them, a margin of cells about it;
+  // a frozen band is in view already, and a cell past the sheet's last row or column as it is laid is taken at that
+  // edge. margin, { share, most } or none: on each axis the cells of the cell's own size that a share of the view holds,
+  // most at most, so that a quarter of the view and eight cells at most is { share: 4, most: 8 }. The scroller is moved
+  // and nothing is painted or announced: a host that asks loads the frame's record next, through the region this scroll
+  // gave, one paint a frame. Until that paint scrolled() tells the scroll as it stands and no patch is painted by its
+  // cells; should no load follow, the scroller's own event paints. paint: painted and announced at once, as any scroll
+  // is, for a caller whose record already holds the region. It answers whether the scroller moved.
+  Viewport.prototype.bring = function (row, col, margin, paint) {
+    var g = this.g;
+    if (!g) return false;
+    var sc = this.scroller, dpr = g.dpr, top = Math.round(sc.scrollTop * dpr), left = Math.round(sc.scrollLeft * dpr), y = top, x = left;
+    var r = Math.max(1, Math.min(g.rows, Math.floor(row) || 1)), c = Math.max(1, Math.min(g.cols, Math.floor(col) || 1));
+    if (r > g.fr) {
+      var viewH = sc.clientHeight * dpr - g.oy - g.frozenH, mr = marginCells(margin, viewH, g.rowHeight(r));
+      var r1 = Math.max(g.fr + 1, r - mr), r2 = Math.min(g.rows, r + mr);
+      y = leastScroll(top, viewH, [g.rowTop(r1) - g.frozenH, g.rowTop(r2 + 1) - g.frozenH], [g.rowTop(r) - g.frozenH, g.rowTop(r + 1) - g.frozenH]);
+    }
+    if (c > g.fc) {
+      var viewW = sc.clientWidth * dpr - g.ox - g.frozenW, mc = marginCells(margin, viewW, g.colW[c]);
+      var c1 = Math.max(g.fc + 1, c - mc), c2 = Math.min(g.cols, c + mc);
+      x = leastScroll(left, viewW, [g.colX[c1] - g.frozenW, g.colX[c2 + 1] - g.frozenW], [g.colX[c] - g.frozenW, g.colX[c + 1] - g.frozenW]);
+    }
+    if (y !== top) sc.scrollTop = y / dpr;
+    if (x !== left) sc.scrollLeft = x / dpr;
+    var now = { x: Math.round(sc.scrollLeft * dpr), y: Math.round(sc.scrollTop * dpr) };   // as the scroller took it, its range's end among them
+    if (now.x === left && now.y === top) return false;
+    this.scroll = now;   // what scrolled() tells until the paint
+    if (paint) { this._draw(); this._emit('scroll', this._scrollPayload()); }
+    return true;
+  };
+  // The cells kept about a cell brought into view, on one axis: the cells of its own size that a share of the view
+  // holds, most at most; none where no margin is asked.
+  function marginCells(margin, view, size) {
+    if (!margin || !(margin.share > 0)) return 0;
+    var n = Math.floor(view / Math.max(1, size) / margin.share);
+    return Math.max(0, margin.most === undefined ? n : Math.min(margin.most, n));
+  }
+  // The least scroll that shows a cell with its band, all in device pixels: at, the scroll now; view, the scrolled
+  // quadrant's length; band and cell, each a span's start and end in the content. The band first, where the view holds
+  // it, then the cell, which every view shows.
+  function leastScroll(at, view, band, cell) {
+    var s = band[1] - band[0] <= view ? spanShown(at, view, band[0], band[1]) : at;
+    return spanShown(s, view, cell[0], cell[1]);
+  }
+  // A span that begins before the view is put at the view's start; one that ends after the view is put at its end, the
+  // scroll rounded up to a whole pixel, or at its start where the view is shorter than the span; any other leaves the
+  // scroll where it is.
+  function spanShown(at, view, from, to) {
+    if (from < at) return from;
+    if (to > at + view) return Math.max(0, Math.min(from, Math.ceil(to - view)));
+    return at;
+  }
   Viewport.prototype.select = function (text) {
     var t = String(text || '');
     if (this.active && t.toLowerCase() === this.active.toLowerCase()) { this._setSelection('sheet', { row: 1, col: 1 }, { row: 1, col: 1 }); return true; }

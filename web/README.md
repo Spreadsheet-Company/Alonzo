@@ -72,6 +72,24 @@ host and the recorder hold the release in their records of the Input sheet. The 
 one `ImageData` and draws it at a whole number of device pixels a cell with
 smoothing off; a byte past the palette is magenta.
 
+A cartridge written to version 11 may name a cell for the page to keep in
+view, its cursor, in its Camera's fourth and fifth rows (`docs/SPEC.md` section
+3.8, `ENGINE.55`). The host reads the two with the Camera after each step.
+At a frame that rests, where the cell differs from the one the last frame at
+rest left and the game's keys hold on the sheet shown (`gameKeysHere()`), it
+asks the viewport for the least scroll that shows the cell with a margin,
+`bring`, before it views the frame: the scroller moves, nothing is painted,
+and the frame's record is viewed through the region the scroll gave and
+loaded, one view and one paint. On the Screen, whose record holds its window
+whole, the frame is drawn first and the scroll painted after it. The margin
+is the host's own rule, `Host.RULES.bringShare` and `bringMost`, a quarter of
+the cells in view on an axis and eight at most. Nothing scrolls at a load, on
+a work sheet or a read-only one that is not the game's, while the cell rests,
+or where the cell is in view already, so a sheet its box holds never moves;
+`counters().brought` counts the frames the viewport moved. A value that is no
+row or column, half a cell, a cell outside the Screen's window and a plane's
+cell are each said once.
+
 The host keeps the replay of every load's run (`docs/SPEC.md` section 7.6,
 `ENGINE.3`'s second slice). Its header names the cartridge by the SHA-256 of
 its text with LF line ends, a digest the host computes itself, at once, and
@@ -1017,6 +1035,7 @@ reads any text of forms into data, the host shim's one reader.
 | `sheet()` | the sheet shown |
 | `scrollTo(row, col)` | scrolls so that the cell is at the top left of the scrolled quadrant |
 | `scrollToPixels(x, y)` | scrolls to a position in CSS pixels and draws at once (the harness's step) |
+| `bring(row, col, margin, paint)` | brings a cell into view (`ENGINE.55`): the least scroll, in whole device pixels, that shows the cell and, where the sheet has them and the view holds them, a margin of cells about it, `{ share, most }`, on each axis the cells of the cell's own size that a share of the view holds, `most` at most; a frozen band is in view already, and a cell past the last row or column laid is taken at that edge. The scroller moves and nothing is painted or announced, a host loading the frame's record next through the region `scrolled()` then tells; with `paint`, painted and announced at once as any scroll is, for a caller whose record already holds the region. `true` when the scroller moved |
 | `select(text)` | selects `B2`, `B2:C3`, `C:C`, `2:2`, or the sheet by its name; false for a text that is not a range |
 | `selection()` | the selection: `{ sheet, text, kind, range, focus }`, `kind` one of `cells`, `columns`, `rows`, `sheet`, `focus` the cell as `cell()` gives it |
 | `freeze(rows, cols)` / `frozen()` | freezes the top rows and the left columns; what is frozen |
@@ -1208,7 +1227,7 @@ viewport, not an Excel clone.
   The page opens on the empty sheet whatever it holds and offers its
   cartridges in the picker, each by its manifest's title, its notes in the
   drawer. A page that does not hold Alonzo's own cartridges and records is
-  a game's (`ENGINE.16`). Its `?loop=1` runs the twenty-three cases that need
+  a game's (`ENGINE.16`). Its `?loop=1` runs the twenty-four cases that need
   nothing of Alonzo's own files, over its own blocks: `abi`; `pass`, every
   source to its cartridge; `replay`, every replay to its golden and its
   recording, every frame to its hand; `grid`, every grid cartridge's drawn
@@ -1276,9 +1295,17 @@ viewport, not an Excel clone.
   unwatch, a load, and at rate 0 a watch said; and `look` (its third slice), the
   scrubber's keys, and over Kairos's committed replay thirteen stops each the
   run's own save, the acts refused while a look shows, the run untouched after,
-  Run returning to the present and a run to the watch from frame 1. Each of the fifteen
+  Run returning to the present and a run to the watch from frame 1; and
+  `follow` (`ENGINE.55`), the page's own follow card, written to version 11: a
+  cell its Camera names walked by the Clock over a sheet larger than its box,
+  the scroller held at every frame to the least scroll that shows the cell with
+  its margin, by a rule written a second time in the page, one paint a followed
+  frame, a person's scroll kept while the cell rests, a work sheet and a
+  read-only one never scrolled, a save opened where a sheet opens, the rows a
+  cartridge may write wrong each said once, an act's cell judged at its rest,
+  and a card whose game is its Screen. Each of the fifteen
   others prints `case <name>: not on this page`, being proven in Alonzo's CI,
-  and the last line reads `loop ok cases=23 dpr=1; 15 of Alonzo's own not on
+  and the last line reads `loop ok cases=24 dpr=1; 15 of Alonzo's own not on
   this page` at a ratio of 1. A replay with no hand is held to its golden alone, counted `alone`
   and said in a note under the case. Every other mode of the bench is
   Alonzo's own and says so on a game's page; `?frames=1` and `?blit=1` over

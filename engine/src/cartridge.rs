@@ -107,8 +107,12 @@ fn refused(line: u32, id: &str, slots: &[(&str, &str)]) -> LineRefusal {
 /// Version 10 adds a directive, `(autosave watched)`, a cartridge's word that a run of
 /// it a person only watches is work, which a page's Autosave keeps (`ENGINE.53`), a
 /// cartridge's written to it alone at a rate above 0 alone, and no sheet or row, so
-/// that a cartridge written to 1 to 9 loads and describes as it did.
-pub const SPECS: [u32; 10] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/// that a cartridge written to 1 to 9 loads and describes as it did. Version 11 adds
+/// two rows to a layout, the Camera's fourth and fifth, the row and the column of a
+/// cell the game asks a page to keep in view (`ENGINE.55`), the host's to read, which
+/// a cartridge written to it alone has, so that a cartridge written to 1 to 10 loads
+/// and describes as it did.
+pub const SPECS: [u32; 11] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 /// The most settle steps an act takes, version 6's `(settle K)` (`CART.12`, decision
 /// 57): fifty times the deepest cascade the scoping measured, 1,315 frames.
 pub const MAX_SETTLE: u32 = 65_536;
@@ -656,8 +660,9 @@ impl Device {
     /// nineteenth row, the sheet shown, and the Camera's third, the sheet the
     /// game shows (`ENGINE.18`); from version 5 the Input sheet's twentieth,
     /// the command that runs, and the Commands sheet (`ENGINE.25`); from
-    /// version 8 the Commands sheet's fifth column, `repeats` (`ENGINE.39`); the
-    /// Screen's window is the manifest's.
+    /// version 8 the Commands sheet's fifth column, `repeats` (`ENGINE.39`); from
+    /// version 11 the Camera's fourth and fifth rows, the cell kept in view
+    /// (`ENGINE.55`); the Screen's window is the manifest's.
     fn layout(self, spec: u32) -> &'static [Rect] {
         match self {
             Device::Screen => &[],
@@ -669,6 +674,7 @@ impl Device {
             Device::Clock => &[(1, 1, 3, 2)],
             Device::Audio => &[(1, 1, 5, 4)],
             Device::File => &[(1, 1, 3, 2)],
+            Device::Camera if spec >= 11 => &[(1, 1, 5, 2)],
             Device::Camera if spec >= 4 => &[(1, 1, 3, 2)],
             Device::Camera => &[(1, 1, 2, 2)],
             Device::Write => &[(1, 1, MAX_ROW, 3)],
@@ -2275,17 +2281,17 @@ mod tests {
 
     #[test]
     fn a_later_spec_is_refused_before_its_directives() {
-        let text = small(30).replacen("(spec 2)", "(spec 11)\n  (layers 2)", 1);
+        let text = small(30).replacen("(spec 2)", "(spec 12)\n  (layers 2)", 1);
         let r = load(&text).expect_err("a later page is refused");
         assert_eq!(r.refusal.id, "cart-spec-unsupported");
         assert_eq!(r.line, 2, "the spec's own line");
+        assert!(r.refusal.text.contains("(spec 12)"), "{}", r.refusal.text);
         assert!(r.refusal.text.contains("(spec 11)"), "{}", r.refusal.text);
-        assert!(r.refusal.text.contains("(spec 10)"), "{}", r.refusal.text);
         // Version 3 adds no row and no directive, version 4's rows and version 5's
         // sheet and row are their cartridges' alone, version 6's directive is its
         // own cartridges', version 7 adds nothing the engine reads, version 8's
-        // column is its own cartridges', and so are version 9's sheet and version
-        // 10's directive: every page's loads alike.
+        // column is its own cartridges', and so are version 9's sheet, version
+        // 10's directive and version 11's rows: every page's loads alike.
         for spec in [
             "(spec 1)",
             "(spec 3)",
@@ -2296,6 +2302,7 @@ mod tests {
             "(spec 8)",
             "(spec 9)",
             "(spec 10)",
+            "(spec 11)",
         ] {
             assert_eq!(
                 id_of(load(&small(30).replacen("(spec 2)", spec, 1))),
@@ -2381,6 +2388,81 @@ mod tests {
             "{}",
             r.refusal.text
         );
+    }
+
+    /// Version 11's two rows (`ENGINE.55`): the Camera's fourth and fifth, the
+    /// row and the column of the cell a game asks a page to keep in view, are a
+    /// (spec 11) cartridge's alone, each a value or a formula, the host's to
+    /// read. A cartridge written to 4 to 10 is refused them where version 10
+    /// refused them, its layout named as before, and describes a Camera of
+    /// three rows; at 11 a sixth row is outside the layout, and a person's
+    /// edit of the two cells lands as an edit of the other three does.
+    #[test]
+    fn version_eleven_s_rows_are_a_version_eleven_cartridge_s_alone() {
+        let ten = small(30).replacen("(spec 2)", "(spec 10)", 1);
+        let eleven = small(30).replacen("(spec 2)", "(spec 11)", 1);
+        let three = "(cell \"Camera\" \"A1\" \"row\")\n(cell \"Camera\" \"B1\" 1)\n\
+                     (cell \"Camera\" \"A2\" \"column\")\n(cell \"Camera\" \"B2\" 1)\n\
+                     (cell \"Camera\" \"A3\" \"sheet\")\n(cell \"Camera\" \"B3\" \"Seed\")\n";
+        let cell = "(cell \"Camera\" \"A4\" \"follow-row\")\n\
+                    (formula \"Camera\" \"B4\" \"=2+Seed!$B$2\")\n\
+                    (cell \"Camera\" \"A5\" \"follow-column\")\n(cell \"Camera\" \"B5\" 3)\n";
+        let refused = text_of(load(&format!("{ten}{three}{cell}")));
+        assert!(
+            refused.starts_with("cart-device-cell-outside")
+                && refused.contains("Camera!A4")
+                && refused.contains("Camera!A1:B3"),
+            "{refused}"
+        );
+        let old = load(&format!("{ten}{three}")).expect("a (spec 10) Camera of three rows loads");
+        assert!(
+            old.describe()
+                .contains("(device \"Camera\" \"A1:B3\" effect)\n"),
+            "{}",
+            old.describe()
+        );
+        let mut c =
+            load(&format!("{eleven}{three}{cell}")).expect("a (spec 11) Camera of five rows loads");
+        assert!(
+            c.describe()
+                .contains("(device \"Camera\" \"A1:B5\" effect)\n"),
+            "{}",
+            c.describe()
+        );
+        assert_eq!(cell_text(&c, "Camera", "B5"), "(cell \"Camera\" \"B5\" 3)");
+        // The row is a formula's value after a step, as any cell of the Camera is.
+        assert!(c.step(0).done, "the step");
+        let Ok(Viewed::Text(values)) = c.view("values", "Camera", Some("B4:B5")) else {
+            panic!("the Camera's record");
+        };
+        assert!(
+            values.contains("(value \"Camera\" \"B4\" ")
+                && values.contains("(cell \"Camera\" \"B5\" 3)"),
+            "{values}"
+        );
+        // A person's edit of the two cells lands; a sixth row is outside the layout,
+        // at the load and at a write, the five rows named.
+        assert_eq!(c.write("(cell \"Camera\" \"B5\" 7)"), Ok(1));
+        let past = text_of(load(&format!(
+            "{eleven}{three}{cell}(cell \"Camera\" \"A6\" \"margin\")\n"
+        )));
+        assert!(
+            past.starts_with("cart-device-cell-outside")
+                && past.contains("Camera!A6")
+                && past.contains("Camera!A1:B5"),
+            "{past}"
+        );
+        let r = c
+            .write("(cell \"Camera\" \"B6\" 1)")
+            .expect_err("outside the layout");
+        assert_eq!(r.refusal.id, "cart-device-cell-outside");
+        assert!(
+            r.refusal.text.contains("Camera!A1:B5"),
+            "{}",
+            r.refusal.text
+        );
+        // The two rows without the third: the fourth and fifth alone load too.
+        assert_eq!(id_of(load(&format!("{eleven}{cell}"))), "loaded");
     }
 
     /// Version 5's sheet and row (`ENGINE.25`, decision 6): the Commands sheet a
@@ -10408,6 +10490,26 @@ mod tests {
             text("B58"),
             g.verdict(),
             "frame {frame}: whose round it was"
+        );
+
+        // the cell the page keeps in view (ENGINE.55): your cursor, the sheet the
+        // Camera shows being the Arena
+        let camera = record_cells(c, "values", "Camera", "A1:B5");
+        let seen = |a: &str| camera.get(a).cloned().unwrap_or_default();
+        assert_eq!(
+            (seen("A4"), seen("A5")),
+            ("follow-row".to_string(), "follow-column".to_string()),
+            "frame {frame}: the Camera's fourth and fifth labels"
+        );
+        assert_eq!(
+            (seen("B4"), seen("B5")),
+            (g.cursor.0.to_string(), g.cursor.1.to_string()),
+            "frame {frame}: the cell the Camera asks to be kept in view is your cursor's"
+        );
+        assert_eq!(
+            seen("B3"),
+            "Arena",
+            "frame {frame}: the sheet the game shows"
         );
 
         // the sheet and its frame, a cell at a time, and the rules lit at each

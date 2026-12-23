@@ -234,8 +234,17 @@
   var HISTORY_LINES = 2000;
   var MAX_SEED = 2147483646;         // the highest seed, so a Park and Miller cell never sticks at 0 (section 3.5)
   var MAX_RATE = 120;                // the highest rate, in frames a second (section 10)
-  var SPEC = 10;                     // the page's version this host implements; a replay's header names its
+  var SPEC = 11;                     // the page's version this host implements; a replay's header names its
                                      // cartridge's, 3 for a cartridge written to 1 to 3 (ENGINE.18, decision 7)
+  // A cell kept in view (version 11, ENGINE.55; docs/SPEC.md section 3.8). The margin kept about the cell is the page's
+  // own rule and no row of the device, as its keymap is, so that it is tuned with no version: a quarter of the cells in
+  // view on an axis, eight at most. And the views a followed frame may take: a record names the heights of the rows in
+  // its window and the viewport lays every other row at the default, so a region's first view can move the cell it was
+  // scrolled for; the cell is then brought into view again and the frame viewed again, three views at most. A sheet whose
+  // rows are the default's height takes one.
+  var BRING = { share: 4, most: 8 };
+  var BRING_VIEWS = 3;
+  var LAST_ROW = 1048576, LAST_COLUMN = 16384;   // a sheet's last row and column, the most a cell kept in view names
   var MAX_COMMANDS = 100;            // a Commands sheet's rows 2 to 101 (ENGINE.25; docs/SPEC.md section 3.10)
   var COMMANDS_WAITING = 16;         // the commands that may wait for their frames, one a frame: a seventeenth is said
                                      // and dropped (ENGINE.25, decision 3)
@@ -271,7 +280,8 @@
   var RULES = {
     abi: ABI, capMs: ACCUMULATOR_CAP_MS, firstBudget: FIRST_BUDGET, minBudget: MIN_BUDGET,
     sliceFraction: SLICE_FRACTION, snapMs: SNAP_MS, intervalSamples: INTERVAL_SAMPLES, logLines: LOG_LINES,
-    lookahead: LOOKAHEAD, gainTau: GAIN_TAU, voiceShare: VOICE_SHARE
+    lookahead: LOOKAHEAD, gainTau: GAIN_TAU, voiceShare: VOICE_SHARE,
+    bringShare: BRING.share, bringMost: BRING.most, bringViews: BRING_VIEWS
   };
   var EXPORTS = ['alonzo_abi_version', 'alonzo_version_text', 'alonzo_alloc', 'alonzo_free', 'alonzo_load',
                  'alonzo_describe', 'alonzo_write', 'alonzo_step', 'alonzo_view', 'alonzo_unload'];
@@ -998,6 +1008,10 @@
     // Camera's third row as the load and the last step left it; the grid's sheets, read once a load; and a
     // sheet the Camera asked for, shown at the frame's end.
     this.shownName = null; this.cameraSheet = null; this.sheetsList = null; this.showWanted = null;
+    // Version 11's cell kept in view (ENGINE.55): the Camera's fourth and fifth rows as the load and the last step left
+    // them, "row,column", or the empty text where they ask for none; and the cell the last frame at rest left, which a
+    // frame's draw holds the cell to, bringing it into view where it has changed.
+    this.cellKey = ''; this.cellRest = '';
     this.rec = null; this.player = null;   // the replay recorded since the load, and one playing
     this.keep = null;   // the run's work kept since the load (ENGINE.38): its keyframe and the frames since
     // the run's past (ENGINE.30's third slice): its keyframes and every frame's rows since the load, which a look back draws a
@@ -1024,7 +1038,8 @@
                sounded: 0, restarts: 0, skipped: 0, silences: 0, applied: 0, appliedRefused: 0, commands: 0, commandsRefused: 0,
                settles: 0, settleSteps: 0, unsettled: 0, presses: 0, playedShown: 0, editsRead: 0, keysRead: 0, keysStray: 0,
                keyframes: 0, restores: 0, pastes: 0, pastesRefused: 0, undos: 0, redos: 0, undosRefused: 0, letGo: 0,
-               watchesHeld: 0, watchPauses: 0, pastKeys: 0, looks: 0, lookStops: 0, lookLoads: 0, lookSteps: 0, lookEnds: 0, lookRefused: 0 };
+               watchesHeld: 0, watchPauses: 0, pastKeys: 0, looks: 0, lookStops: 0, lookLoads: 0, lookSteps: 0, lookEnds: 0, lookRefused: 0,
+               brought: 0 };   // the frames a cell the Camera names was brought into view by a scroll (ENGINE.55)
   };
 
   // The module: its ABI number asked first, then every export the loop calls.
@@ -1667,6 +1682,7 @@
     if (text !== this.window) this._say('frame ' + this.frame + ': the Camera placed the window at ' + text + '.');
     this.window = text; this.camera = { row: row, col: col };
     if (stage !== 'redraw' && this._four()) this._readCameraSheet(cells.B3, stage);
+    if (stage !== 'redraw' && this._eleven()) this._readCameraCell(cells.B4, cells.B5, stage);   // the cell kept in view (ENGINE.55)
   };
   // The Camera's third row (ENGINE.18, decision 5), a cartridge's written to version 4: the sheet the game
   // shows. At the load it names the sheet the cartridge opens on (decision 2); after a step, a change of its
@@ -1697,6 +1713,91 @@
     var shown = v === null || v === undefined ? 'empty' : (typeof v === 'string' ? '"' + v + '"' : (typeof v === 'object' ? 'an error, ' + v.error : String(v)));
     if (this.badCamera[what] !== shown) { this.badCamera[what] = shown; this._say('frame ' + this.frame + ': the Camera\'s ' + what + ' is ' + shown + ', not a whole number from 1; the window takes 1.'); }
     return 1;
+  };
+  // The Camera's fourth and fifth rows (ENGINE.55; docs/SPEC.md section 3.8), a cartridge's written to version 11: the cell
+  // the game asks to be seen, a row and a column of the sheet shown, each a whole number from 1. Both empty, or a formula
+  // before its first value, ask for nothing. A value that is no row or no column of a sheet is said once, as the Camera's
+  // other cells are (SD-30), and so is a row with no column or a column with no row once a step has given each its
+  // value; nothing is asked for while either stands. A plane draws its Screen's window whole, so a cell it asks for is
+  // said once and asks for nothing. The cell is noted as the load and each step leave it, and a frame's draw brings it
+  // into view where it has changed (_cellDue). At a load, and at each frame a restore or a look back plays at once, the
+  // cell is the one at rest: nothing scrolls at a load, and a sheet opens where it opened before.
+  Host.prototype._readCameraCell = function (r, c, stage) {
+    var row = this._cameraPart(r, 'follow-row', LAST_ROW), col = this._cameraPart(c, 'follow-column', LAST_COLUMN), bad = this.badCamera;
+    var half = stage !== 'load' && row !== false && col !== false && (row === null) !== (col === null);
+    var halfWords = half ? (row === null ? 'a follow-column, ' + col + ', and no follow-row' : 'a follow-row, ' + row + ', and no follow-column') : undefined;
+    if (half && bad.cell !== halfWords) this._say('frame ' + this.frame + ': the Camera holds ' + halfWords + ': a cell is a row and a column, and none is kept in view.');
+    bad.cell = halfWords;
+    var key = typeof row === 'number' && typeof col === 'number' ? row + ',' + col : '';
+    var plane = key !== '' && this.cart.mode === 'plane';
+    if (plane && !bad.plane) this._say('frame ' + this.frame + ': the Camera asks for the cell ' + VP().colName(col) + row + ' to be kept in view, and a plane cartridge draws its Screen\'s window whole: nothing scrolls.');
+    bad.plane = plane || undefined;
+    this.cellKey = plane ? '' : key;
+    if (stage === 'load' || this._restoring()) this.cellRest = this.cellKey;
+  };
+  // One of the two: a whole number from 1 to the sheet's last, the number; empty or a formula before its first value,
+  // null; anything else false, said once by its label until it changes.
+  Host.prototype._cameraPart = function (v, what, last) {
+    if (valueKey(v) === '') { this.badCamera[what] = undefined; return null; }
+    if (typeof v === 'number' && v >= 1 && v <= last && Math.floor(v) === v) { this.badCamera[what] = undefined; return v; }
+    var shown = shownValue(v);
+    if (this.badCamera[what] !== shown) { this.badCamera[what] = shown; this._say('frame ' + this.frame + ': the Camera\'s ' + what + ' is ' + shown + ', not a whole number from 1 to ' + thousands(last) + '; no cell is kept in view.'); }
+    return false;
+  };
+  // The cell a frame's draw brings into view (ENGINE.55), { row, col }, or null: the Camera's cell where it differs from
+  // the one the last frame at rest left, on the sheet shown where the game's keys hold (gameKeysHere, section 7.2's rule),
+  // so that a person who opened a work sheet or a read-only one that is not the game's is left where they are, and one
+  // rule scopes the keys and the scroll. An act's cell is judged where the act rests, a settle's frames between leaving
+  // the sheet be (version 6). On the Screen the cell is one of the window the Camera places, the Screen drawing no other;
+  // a cell outside it is said once and brings nothing. Asked once a frame's draw: between the cell's changes the scroll
+  // is the person's.
+  Host.prototype._cellDue = function () {
+    if (this.settling) return null;   // an act's cell is judged at its rest
+    var key = this.cellKey, was = this.cellRest;
+    this.cellRest = key;
+    if (key === was || key === '' || !this.vp || !this.gameKeysHere()) return null;
+    var at = key.split(','), cell = { row: +at[0], col: +at[1] };
+    return isScreen(this.vp.sheet()) && !this._windowHolds(cell) ? null : cell;
+  };
+  // Whether the window the Camera places holds a cell, said once where it does not (ENGINE.55).
+  Host.prototype._windowHolds = function (cell) {
+    var w = VP().parseRange(this.window), holds = !!w && cell.row >= w.top && cell.row <= w.bottom && cell.col >= w.left && cell.col <= w.right;
+    var name = VP().colName(cell.col) + cell.row, words = holds ? undefined : name + ' ' + this.window;
+    if (!holds && this.badCamera.outside !== words) this._say('frame ' + this.frame + ': the Camera asks for the cell ' + name + ' to be kept in view, outside the window it places, ' + this.window + ': the Screen draws its window alone, and nothing scrolls.');
+    this.badCamera.outside = words;
+    return holds;
+  };
+  // The cell brought into view in the host's own viewport, by the page's margin: the least scroll that shows it, counted
+  // where the viewport moved. paint: painted at once, for a sheet whose record already holds the region, the Screen's;
+  // without it the scroller alone moves, and the caller draws the frame through the region the scroll gave.
+  Host.prototype._bring = function (cell, paint) {
+    var vp = this.vp, moved = false;
+    this._quiet(function () { moved = vp.bring(cell.row, cell.col, BRING, paint); });
+    if (moved) this.c.brought++;
+    return moved;
+  };
+  // A frame of a sheet other than the Screen drawn after a scroll that brought the cell into view (ENGINE.55): the sheet
+  // viewed whole through the region the scroll gave and loaded, one view and one paint, and no frame drawn past its
+  // record. A record names the heights of the rows in its window, which can move the cell it was scrolled for or put
+  // more in view than the region viewed: the cell is then brought into view again and the frame viewed again,
+  // BRING_VIEWS views at most. True when a record was loaded.
+  Host.prototype._drawBrought = function (cell) {
+    var vp = this.vp, drawn = false;
+    for (var views = 1; this.refreshSheet(vp, false, false); views++) {
+      drawn = true;
+      if (views >= BRING_VIEWS) break;
+      var again = false, model = vp.model();
+      this._quiet(function () { again = vp.bring(cell.row, cell.col, BRING, false); });
+      if (!again && model && model.windowText && within(regionOf(vp, false), model.windowText)) break;
+    }
+    return drawn;
+  };
+  // The cell brought into view after a draw that could not wait for it (ENGINE.55): on the Screen, whose record holds
+  // its window whole, a paint at the scroll; on a sheet the Camera showed at this frame, the sheet viewed again through
+  // the region the scroll gave.
+  Host.prototype._bringAfter = function (cell) {
+    if (isScreen(this.vp.sheet())) { this._bring(cell, true); return; }
+    if (this._bring(cell, false)) this._drawBrought(cell);
   };
   // The Palette's table, made again only when its cells changed: kept by their changes, or a record read whole that is
   // the last one byte for byte; a patch leaves no record to compare the next with (ENGINE.19).
@@ -1769,7 +1870,17 @@
     if (!atLoad && !this.vp && !isScreen(this._shown())) return;
     // Another sheet shown in the Screen's place (ENGINE.14, decision 2): the frame views that sheet alone,
     // through the region the viewport shows, and the Screen again when its tab gives the window back.
+    // A cell the Camera asks to be seen (version 11, ENGINE.55) is brought into view first, the scroller moved and
+    // nothing painted, so that the frame is viewed through the region the scroll gave: one view, one paint, and no frame
+    // drawn past its record.
+    var cell = frame ? this._cellDue() : null;
+    if (cell && !isScreen(this.vp.sheet()) && this._bring(cell, false)) { if (this._drawBrought(cell)) this.c.draws++; return; }
     if (!atLoad && this.vp && !isScreen(this.vp.sheet())) { if (this.refreshSheet(this.vp, false, frame)) this.c.draws++; return; }
+    this._drawScreen(atLoad, frame);
+    if (cell) this._bringAfter(cell);   // the Screen's record holds its window whole: a paint at the scroll shows the cell
+  };
+  // The Screen drawn through the Camera's window: a frame's own draw, a load's, its tab's and redraw()'s.
+  Host.prototype._drawScreen = function (atLoad, frame) {
     // A frame's own draw asks the window's changes first (ENGINE.19, decisions 2 and 3), when the viewport, or a host
     // without one, still holds the values record the host noted for this window. Cells named since its frame patch the
     // held text and the viewport's model in place, a draw; none named, or the held frame's own, hand the held record to
@@ -1866,6 +1977,8 @@
   Host.prototype._eight = function () { return !!this.cart && this.cart.spec >= 8; };
   // Version 9's Format sheet (CART.16's second slice): a cartridge written to 9 says a file's lines on it.
   Host.prototype._nine = function () { return !!this.cart && this.cart.spec >= 9; };
+  // Version 11's cell kept in view (ENGINE.55): a cartridge written to 11 names it in its Camera's fourth and fifth rows.
+  Host.prototype._eleven = function () { return !!this.cart && this.cart.spec >= 11; };
   // Whether the cartridge is written to version 6 and stands at rate 0, where an act has a place and a press over a cell
   // is an act (CART.12); and whether it settles, (settle K), each act then stepped again while the grid moves.
   Host.prototype._sixAtZero = function () { return !!this.cart && this.cart.spec >= 6 && this.cart.rate === 0; };
@@ -1952,6 +2065,10 @@
     this.showWanted = null;
     this.c.shows++;
     this._showAt(name);
+    // and the cell the Camera asks to be seen there (version 11, ENGINE.55), after the show, which comes back to the
+    // scroll the sheet was left at
+    var cell = this._cellDue();
+    if (cell) this._bringAfter(cell);
   };
   // The record a sheet is drawn from (decision 3): the values projection once a frame has computed values, the
   // grid record less its formula rows, as the Screen's frame is drawn (ENGINE.8's second slice), and the grid
