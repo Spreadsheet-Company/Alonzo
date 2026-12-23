@@ -334,12 +334,12 @@
 (defmacro (setting typed held lowest highest default)
   "a Pace setting: its default in its cell, and the State's cell the game reads, the number typed held inside its bounds"
   (cell (sheet-expand typed) (range-expand typed) default)
-  (at held (rule (if (isnumber typed) (max lowest (min highest typed)) default))))
+  (at held (rule (number-typed typed lowest highest default))))
 
 (defmacro (frames-setting typed held lowest highest default)
   "a Pace setting in frames: its default in its cell, and the State's cell the game reads, a whole number held inside its bounds"
   (cell (sheet-expand typed) (range-expand typed) default)
-  (at held (rule (if (isnumber typed) (max lowest (min highest (int typed))) default))))
+  (at held (rule (whole-typed typed lowest highest default))))
 
 (setting typed-start-pace start-pace 1 a-minute 60)
 (setting typed-quickening quickening 0 1 0.03)
@@ -600,14 +600,14 @@
 ; rank; D: a slot's brick; E: the kind at each place, this bag's draw and then the next's; F:
 ; this bag; G: the next; H: each brick's count as typed and held; I: the counts in use; J:
 ; each brick's count in use summed to it.
-(rule "Bag" "A1" (mod (* (if (= Clock!$B$1 1) seed (last generator)) 16807) 2147483647))
+(rule "Bag" "A1" (next-die (if (the-start) seed (last generator))))
 (rules "Bag"
-  ("A2:A72" (mod (* A1 16807) 2147483647))
+  ("A2:A72" (next-die A1))
   ("B1:B36" (if (<= (row) (absolute bag-size)) A1 (+ 3000000000 (row))))
   ("B37:B72" (if (<= (- (row) 36) (absolute bag-size)) A37 (+ 3000000000 (row))))
   ("C1:C36" (+ (countif $B$1:$B$36 (& "<" B1)) 1))
   ("C37:C72" (+ (countif $B$37:$B$72 (& "<" B37)) 1))
-  ("H1:H9" (if (isnumber Pace!B12) (max 0 (min 4 (int Pace!B12))) 0))
+  ("H1:H9" (whole-typed Pace!B12 0 4 0))
   ("I1:I9" (if (= (sum $H$1:$H$9) 0) 1 (* H1 (int (/ (+ (sum $H$1:$H$9) 2) (sum $H$1:$H$9))))))
   ("J1" I1)
   ("J2:J9" (+ J1 I2))

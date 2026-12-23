@@ -210,8 +210,9 @@
   .grid.screen { position: absolute; left: 0; top: 0; right: 0; bottom: 0; height: auto; border: 0; }
   /* the drawer's size the player's row's alone, never its contents' (CART.3's third slice): the row that stretches it
      measured them at every change in it, the frame line's at every frame, laying each box out again, 50 ms a frame with a
-     replay of twelve thousand lines in its box */
-  .drawer { flex: none; width: 460px; max-width: 45vw; overflow: auto; box-sizing: border-box; padding: 8px 12px 16px; background: #fafaf7; border-left: 1px solid #d9d9d2; font-size: 13px; color: #4b4b47; contain: size layout; }
+     replay of twelve thousand lines in its box; 720 pixels since IDE.1, a source's lines beside the Screen, and half the
+     window at most */
+  .drawer { flex: none; width: 720px; max-width: 50vw; overflow: auto; box-sizing: border-box; padding: 8px 12px 16px; background: #fafaf7; border-left: 1px solid #d9d9d2; font-size: 13px; color: #4b4b47; contain: size layout; }
   .drawer[hidden] { display: none; }
   .drawer h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; margin: 14px 0 6px; color: #1d1d1b; }
   .drawer .controls { margin: 6px 0; }
@@ -252,6 +253,38 @@
   .keys-list .keys { color: var(--lavender-deep); }
   .keys-list .none { color: #9a9a94; }
   .note.refused { color: #a2262b; }
+  /* The editor (IDE.1's first slice): the drawer's texts one editor, a buffer shown at a time in a frame whose size is its
+     own and never its text's, so that typing lays out nothing outside it. Above the frame the buffers' tabs and the acts
+     of the buffer shown; in it the lines' numbers at the left, the marks under the text, a refusal's line and the line
+     of words found, and the boxes, the page's own (TextBox), their ground clear so that the marks show; under it the find
+     bar and the last answer. */
+  .editor { margin: 0 0 10px; }
+  .ed-tabs { display: flex; flex-wrap: wrap; gap: 2px 3px; margin: 0; }
+  .ed-tabs button { font: inherit; font-size: 12.5px; padding: 3px 9px; border: 1px solid #c8c8c0; border-bottom: 0; border-radius: 4px 4px 0 0; background: #f3f3ee; color: #4b4b47; cursor: pointer; }
+  .ed-tabs button[aria-selected="true"] { background: #fff; color: #1d1d1b; font-weight: 600; border-color: var(--lavender-deep); }
+  .ed-tabs button.refused::after { content: " \25CF"; color: #a2262b; }
+  .ed-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; padding: 4px 6px; border: 1px solid #c8c8c0; border-bottom: 0; background: #fff; font-size: 12.5px; color: #6b6b66; }
+  .ed-head code { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ed-acts { white-space: nowrap; }
+  .ed-acts[hidden] { display: none; }
+  .ed-frame { position: relative; height: 56vh; min-height: 96px; box-sizing: border-box; border: 1px solid #c8c8c0; background: #fff; overflow: hidden; resize: vertical; contain: strict; }
+  .ed-frame:focus-within { border-color: var(--lavender-deep); }
+  .ed-gutter { position: absolute; left: 0; top: 0; bottom: 0; width: var(--gutter, 40px); box-sizing: border-box; overflow: hidden; background: #f3f3ee; border-right: 1px solid #e4e4dc; color: #9a9a94; font: 12.5px/1.4 ui-monospace, Consolas, "Cascadia Mono", monospace; text-align: right; white-space: pre; user-select: none; pointer-events: none; }
+  .ed-numbers { position: absolute; left: 0; right: 6px; top: 0; }
+  .ed-flag { position: absolute; left: 0; width: 4px; background: #a2262b; }
+  .ed-spot { position: absolute; left: 0; width: 4px; background: var(--lavender-deep); }
+  .ed-marks { position: absolute; left: var(--gutter, 40px); right: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none; }
+  .ed-band { position: absolute; left: 0; right: 0; }
+  .ed-band.found { background: var(--lavender); }
+  .ed-band.refused { background: #fbe3e1; }
+  .box.ed-box { position: absolute; left: var(--gutter, 40px); right: 0; top: 0; bottom: 0; width: auto; height: auto; margin: 0; border: 0; background: transparent; resize: none; outline: none; }
+  .box.ed-box[hidden] { display: none; }
+  .ed-find { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 12.5px; }
+  .ed-find[hidden] { display: none; }
+  .ed-count { color: #6b6b66; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ed-said { margin: 4px 0 0; min-height: 1.4em; font-size: 12.5px; color: #4b4b47; overflow-wrap: anywhere; }
+  .ed-said.refused { color: #a2262b; }
+  ::highlight(ed-found) { background-color: #ffc83d; color: #1d1d1b; }
 </style>
 </head>
 <body>
@@ -263,7 +296,7 @@
     <button type="button" id="eng-run" data-command="run">Run</button>
     <button type="button" id="eng-pause" data-command="pause">Pause</button>
     <button type="button" id="eng-sound" data-command="sound" aria-pressed="false">Sound on</button>
-    <button type="button" id="eng-load" data-command="load" title="the cartridge in the drawer's box, loaded again from frame 0; Ctrl+Enter in that box, Cmd+Enter on a Mac" aria-keyshortcuts="Control+Enter Meta+Enter">Load</button>
+    <button type="button" id="eng-load" data-command="load" title="the cartridge in the editor's Cartridge buffer, loaded again from frame 0; Ctrl+Enter in that buffer, Cmd+Enter on a Mac" aria-keyshortcuts="Control+Enter Meta+Enter">Load</button>
     <button type="button" id="eng-save" data-command="save" title="the running game saved to a file of yours, a cartridge that opens at its frame; or, where the cartridge reads a file, that file written back; Ctrl+S, Cmd+S on a Mac" aria-keyshortcuts="Control+S Meta+S">Save</button>
     <button type="button" id="eng-open" data-command="open" title="a cartridge or a save opened from a file of yours, and loaded; or a file the cartridge reads, opened into its sheets; Ctrl+O, Cmd+O on a Mac" aria-keyshortcuts="Control+O Meta+O">Open</button>
     <input type="file" id="eng-open-file" accept=".vla,text/plain" hidden>
@@ -281,8 +314,28 @@
       <div id="eng-screen-grid" class="grid screen" hidden aria-label="the Screen, drawn as a grid by the viewport"></div>
     </div>
     <aside id="drawer" class="drawer" hidden aria-label="the drawer">
+      <section id="editor" class="editor" aria-label="the editor">
+        <div id="ed-tabs" class="ed-tabs" role="tablist" aria-label="the editor's buffers"><button type="button" role="tab" id="ed-tab-source" data-command="source" aria-selected="true" aria-controls="eng-src">Source</button><button type="button" role="tab" id="ed-tab-cartridge" data-command="cartridge" aria-selected="false" aria-controls="eng-cart">Cartridge</button><button type="button" role="tab" id="ed-tab-replay" data-command="replay" aria-selected="false" aria-controls="eng-replay">Replay</button><button type="button" role="tab" id="ed-tab-keys" data-command="keys" aria-selected="false" aria-controls="eng-keys">Keys</button></div>
+        <p class="ed-head"><code id="ed-path">none: an empty sheet has no source</code>
+          <span class="ed-acts" data-for="source library"><button type="button" id="eng-apply" data-command="apply">Apply</button> <button type="button" id="eng-apply-now" data-command="apply-now">Apply now</button> <button type="button" id="eng-build" data-command="build">Build</button></span>
+          <span class="ed-acts" data-for="cartridge" hidden><button type="button" id="eng-apply-cart" data-command="apply-cartridge">Apply the cartridge</button></span>
+          <span class="ed-acts" data-for="replay" hidden><button type="button" id="eng-replay-play" data-command="play-replay">Play the replay</button> <button type="button" id="eng-replay-copy" data-command="copy-replay">Copy the replay</button></span>
+          <span class="ed-acts" data-for="keys" hidden><button type="button" id="eng-keys-apply" data-command="apply-keys">Apply the keys</button> <button type="button" id="eng-keys-defaults" data-command="default-keys">Back to the defaults</button> <button type="button" id="eng-keys-record" data-command="record-key">Record a key</button></span>
+        </p>
+        <div id="ed-frame" class="ed-frame">
+          <div id="ed-marks" class="ed-marks" aria-hidden="true"></div>
+          <div id="ed-gutter" class="ed-gutter" aria-hidden="true"><div id="ed-numbers" class="ed-numbers"></div></div>
+          <div id="eng-src" class="box ed-box" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" autocapitalize="off" translate="no" aria-label="the cartridge's source"></div>
+          <div id="eng-cart" class="box ed-box" hidden contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" autocapitalize="off" translate="no" aria-label="the cartridge, the rows a load takes"></div>
+          <div id="eng-replay" class="box ed-box" hidden contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" autocapitalize="off" translate="no" aria-label="a replay to play"></div>
+          <div id="eng-keys" class="box ed-box" hidden contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" autocapitalize="off" translate="no" aria-label="the keymap, a binding a line"></div>
+        </div>
+        <div id="ed-find" class="ed-find" hidden><label for="ed-find-input">Find</label> <input type="text" id="ed-find-input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="words to find in the buffer shown, or a colon and a line's number to go to; Enter the next, Shift+Enter the one before, Escape back to the text"> <span id="ed-find-count" class="ed-count" role="status"></span> <button type="button" id="ed-find-previous" data-command="find-previous">Previous</button> <button type="button" id="ed-find-next" data-command="find-next">Next</button></div>
+        <p id="ed-said" class="ed-said" role="status" aria-live="polite"></p>
+      </section>
       <p id="frame-line" class="frame-line"></p>
       <p id="eng-promise" class="note"></p>
+      <p id="eng-cart-notes" class="note"></p>
       <p class="controls edit-row"><label for="eng-edit">An edit, one row:</label> <input type="text" id="eng-edit" spellcheck="false" value="(formula &quot;Screen&quot; &quot;A1&quot; &quot;=6*7&quot;)"> <button type="button" id="eng-write" data-command="write" title="the row written as a person's edit at the next frame; Enter in the row" aria-keyshortcuts="Enter">Write</button></p>
       <p class="note">Click the Screen to give it the keys: <span id="eng-game-keys">this cartridge binds no key</span>. In a grid, a key the Keys sheet does not bind moves the selection, and the wheel scrolls everywhere but over the cells of the Camera's window, where the game takes it. While a game runs, Tab is the game's too; Ctrl+K opens the palette, whose commands give any box the keys.</p>
       <h2>The log <button type="button" id="eng-copy" data-command="copy-log">Copy the log</button></h2>
@@ -291,35 +344,16 @@
       <p class="note">Any sheet of the grid, live: a tab shows it, and every frame and every scroll views it again through the cells in view; the previous frame's twins are among the hidden sheets.</p>
       <div id="eng-grid" class="grid sheets" aria-label="a sheet of the grid, live"></div>
       <details id="eng-texts">
-        <summary>The source and the cartridge</summary>
-        <p>The source, <code id="eng-src-path">none: an empty sheet has no source</code>, is what a person writes: the cartridge's manifest, then its rows written short by template macros, a palette one call and a pattern one picture, a string a row of it, from the library the source includes, below. Build the cartridge runs the pass in the page, the module's <code>alonzo_expand</code>, the function <code>cargo run --release --example expand</code> runs, to the same bytes, and puts the cartridge it writes in the second box, to be read before Load loads it: the pass loads nothing, and a cartridge running goes on running (docs/SPEC.md section 7.8). Apply the source builds it the same way and applies the cartridge to the game that runs, edit and continue: the rows it changed are written as a person's edit at the next frame, the frame number and every other cell kept, and the replay records them; what a write cannot carry, a line of the manifest, a sheet added or removed, a look, or a row removed, is named, and Load starts the cartridge from frame 0. The fake module holds no pass, and says so.</p>
-        <p class="controls"><button type="button" id="eng-build" data-command="build" title="the source built by the pass into the cartridge's box, nothing loaded; Ctrl+Enter in the source's box or a library's, Cmd+Enter on a Mac" aria-keyshortcuts="Control+Enter Meta+Enter">Build the cartridge</button> <button type="button" id="eng-apply" data-command="apply" title="the source built, and the rows it changed written into the running game at the next frame, its frame number and every other cell kept; Ctrl+Shift+Enter in the source's box or a library's, Cmd+Shift+Enter on a Mac" aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter">Apply the source</button></p>
-        <p class="note">The keys, Cmd for Ctrl on a Mac: Ctrl+Enter in a box presses its button, building in the source's box or a library's, loading in the cartridge's and playing in the replay's; Ctrl+Shift+Enter in the source's box, a library's or the cartridge's applies it to the game that runs, its state kept, the source built first and the cartridge as it stands. A key leaves the caret where it was. Ctrl+Z undoes in a box and Ctrl+Y or Ctrl+Shift+Z redoes, each box its own history, and a box of any length selects and scrolls as a short one does.</p>
-        <div id="eng-src" class="box" style="--rows: 14" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" autocapitalize="off" translate="no" aria-label="the cartridge's source"></div>
-        <p>The cartridge, <code id="eng-cart-path">none: the empty sheet is the page's own</code>, the file the host loads, picked in the bar or pasted here.</p>
-        <p id="eng-cart-notes" class="note"></p>
-        <p>Paste another cartridge, edit this one, or build it again from its source, and press Load: change <code>(rate 30)</code> to <code>(rate 0)</code> and the loop has no tick, one step for each edit. The engine's module reads it whole, the manifest and every row, and the language computes each cell; the fake module, when no engine is built in, reads the manifest alone and draws its declared tiles whatever the rows say.</p>
-        <div id="eng-cart" class="box" style="--rows: 14" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" autocapitalize="off" translate="no" aria-label="the cartridge, the rows a load takes"></div>
-        <details>
-          <summary>The libraries the sources include</summary>
-          <p class="controls"><select id="eng-lib-pick" aria-label="the library shown in the box"></select> <code id="eng-lib-path"></code></p>
-          <p>Template macros, the author's and never the engine's: change one, or write one of your own in a source, and build again. Build hands the pass every library the page holds, as edited here.</p>
-          <div id="eng-lib" class="box" style="--rows: 14" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" autocapitalize="off" translate="no" aria-label="the library the sources include"></div>
-        </details>
-      </details>
-      <details id="eng-replay-box">
-        <summary>The replay</summary>
-        <p class="controls"><button type="button" id="eng-replay-play" data-command="play-replay" title="the cartridge loaded again with the replay's seed and its frames played; Ctrl+Enter in the replay's box, Cmd+Enter on a Mac" aria-keyshortcuts="Control+Enter Meta+Enter">Play the replay</button> <button type="button" id="eng-replay-copy" data-command="copy-replay">Copy the replay</button></p>
-        <p>A replay, <code id="eng-replay-path">none: this cartridge has no replay of its own</code>, is every write a run made between its steps: a header naming the cartridge by the SHA-256 of its text and the seed, then each frame as one form holding its rows, <code>(frame 12 (cell "Input" "B5" 1))</code>, the Input sheet's cells that changed and each person's edit that landed; the host's derived writes are never logged, a replay re-deriving them (docs/SPEC.md section 7.6). Paste one here and press Play the replay: the host loads the cartridge again with the replay's seed and plays its frames at the cartridge's rate, a person's edits waiting until it ends, and pauses at its last frame; Run then carries on with the live inputs. Copy the replay puts what the host has recorded since the last load on the clipboard and in this box, a replay played among it, so a replay played and copied is the replay played. The input card's and the sound card's own replays are the loop oracle's runs of them: play the sound card's with the sound on and hear the run again, its ticks, the knob turned to a word that is no wave and back, and a stretch at a third of the speed. Kairos's is the owner's two games: the major prize won, the minor refused on the way, then a fall at the last level. Superposition's is the owner's session at its hand test: eighteen acts in one world by the pointer and the commands, a box sealed, two decays observed and a cascade of 288 sites among them, each act's settle played as the engine stepped it. Brickwork's is the owner's one game: level 81 in eleven minutes from 376 bricks laid, a slide each way, bricks to the bottom, cuts into the Clipboard and swaps back, a pause, and its top-out at the last.</p>
-        <div id="eng-replay" class="box" style="--rows: 10" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" autocapitalize="off" translate="no" aria-label="a replay to play"></div>
+        <summary>The editor and its texts</summary>
+        <p>The editor at the drawer's head shows one text at a time, a buffer a tab: the source, each library the sources include, the cartridge, the replay and the keys. Each keeps its caret, its scroll and its own history while another shows; Ctrl+Z undoes in a buffer and Ctrl+Y or Ctrl+Shift+Z redoes. The lines are numbered at the left. Ctrl+F finds in the buffer shown: Enter the next place and Shift+Enter the one before, F3 and Shift+F3 from the text, a colon and a number, <code>:212</code>, going to that line, and Escape back to the text. Alt+PageDown and Alt+PageUp show the next buffer and the one before. A refusal that names a line marks it, its tab too, and F8 goes there. Cmd is Ctrl on a Mac, and every key here is the keymap's, yours to move.</p>
+        <p>The source is what a person writes: the cartridge's manifest, then its rows written short by template macros, a palette one call and a pattern one picture, a string a row of it, from the libraries the source includes. Apply (Ctrl+Enter in the source or a library) builds it by the pass in the page, the module's <code>alonzo_expand</code>, the function <code>cargo run --release --example expand</code> runs, to the same bytes, and applies the cartridge it writes to the game that runs, edit and continue: the rows it changed are written as a person's edit, the frame number and every other cell kept, and the replay records them. Where the cartridge names a beat, the Clock's fourth row (docs/SPEC.md section 3.5), an apply made while it runs waits for it and is written at the frame after, a patch's change at the top of a bar; Apply now (Ctrl+Shift+Enter) waits for nothing. What a write cannot carry, a line of the manifest, a sheet added or removed, a look, or a row removed, is named, and Load starts the cartridge from frame 0. Build (Ctrl+Alt+Enter) runs the pass alone and puts the cartridge it writes in the Cartridge buffer, to be read before Load loads it: the pass loads nothing, and a cartridge running goes on running (docs/SPEC.md section 7.8). The fake module holds no pass, and says so.</p>
+        <p>The cartridge is the file the host loads, picked in the bar or pasted into its buffer. Paste another, edit this one, or build it again from its source, and press Load (Ctrl+Enter in its buffer): change <code>(rate 30)</code> to <code>(rate 0)</code> and the loop has no tick, one step for each edit. Apply the cartridge (Ctrl+Shift+Enter there) applies the buffer as it stands to the game that runs. The engine's module reads it whole, the manifest and every row, and the language computes each cell; the fake module, when no engine is built in, reads the manifest alone and draws its declared tiles whatever the rows say.</p>
+        <p>The libraries are template macros, the author's and never the engine's: change one, or write one of your own in a source, and apply or build again. The pass is handed every library the page holds, as edited here.</p>
+        <p>A replay is every write a run made between its steps: a header naming the cartridge by the SHA-256 of its text and the seed, then each frame as one form holding its rows, <code>(frame 12 (cell "Input" "B5" 1))</code>, the Input sheet's cells that changed and each person's edit that landed; the host's derived writes are never logged, a replay re-deriving them (docs/SPEC.md section 7.6). Paste one into its buffer and press Play the replay (Ctrl+Enter there): the host loads the cartridge again with the replay's seed and plays its frames at the cartridge's rate, a person's edits waiting until it ends, and pauses at its last frame; Run then carries on with the live inputs. Copy the replay puts what the host has recorded since the last load on the clipboard and in the buffer, a replay played among it, so a replay played and copied is the replay played. The input card's and the sound card's own replays are the loop oracle's runs of them: play the sound card's with the sound on and hear the run again, its ticks, the knob turned to a word that is no wave and back, and a stretch at a third of the speed. Kairos's is the owner's two games: the major prize won, the minor refused on the way, then a fall at the last level. Superposition's is the owner's session at its hand test: eighteen acts in one world by the pointer and the commands, a box sealed, two decays observed and a cascade of 288 sites among them, each act's settle played as the engine stepped it. Brickwork's is the owner's one game: level 81 in eleven minutes from 376 bricks laid, a slide each way, bricks to the bottom, cuts into the Clipboard and swaps back, a pause, and its top-out at the last.</p>
+        <p>Every act of the page is a command, run from the palette by its name (Ctrl+K, Cmd+K on a Mac, or Ctrl+Shift+`), and the keys that press one besides are the keymap, the Keys buffer, a text to read and change: a binding a line, and commands of your own, a name of your choosing and the steps it runs in order, a command of the page, a sheet or a row of VLA. Apply the keys (Ctrl+Enter there) applies the buffer whole, or refuses it whole and says which line and why; applied, it is kept in this browser, and every page of the house opened in it reads it as it loads. Back to the defaults puts the page's own keymap in the buffer; Record a key writes the next key pressed into it at the caret, as the keymap spells it.</p>
       </details>
       <details id="eng-keys-box">
-        <summary>The keys</summary>
-        <p>Every act of the page is a command, run from the palette by its name (Ctrl+K, Cmd+K on a Mac, or Ctrl+Shift+`), and the keys that press one besides are this keymap, a text to read and change: a binding a line, and commands of your own, a name of your choosing and the steps it runs in order, a command of the page, a sheet or a row of VLA. Apply the keys applies the box whole, or refuses it whole and says which line and why; applied, it is kept in this browser, and every page of the house opened in it reads it as it loads. Back to the defaults puts the page's own keymap in the box; Record a key writes the next key pressed into the box at the caret, as the keymap spells it.</p>
-        <p class="controls"><button type="button" id="eng-keys-apply" data-command="apply-keys">Apply the keys</button> <button type="button" id="eng-keys-defaults" data-command="default-keys">Back to the defaults</button> <button type="button" id="eng-keys-record" data-command="record-key">Record a key</button></p>
-        <p id="eng-keys-said" class="note"></p>
-        <div id="eng-keys" class="box" style="--rows: 16" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" autocapitalize="off" translate="no" aria-label="the keymap, a binding a line"></div>
-        <h3 class="keys-head">Every command and its keys</h3>
+        <summary>Every command and its keys</summary>
         <ul id="eng-keys-list" class="keys-list" aria-label="every command, its words and its keys"></ul>
       </details>
       <p id="module-line" class="note"></p>
@@ -653,19 +687,26 @@
     { name: 'write', words: 'write the edit row\'s row as a person\'s edit at the next frame' },
     { name: 'copy-log', words: 'copy the log to the clipboard' },
     { name: 'viewer', words: 'give the drawer\'s sheets the keys' },
-    { name: 'source', words: 'give the source\'s box the keys' },
-    { name: 'build', words: 'build the source into the cartridge\'s box, nothing loaded' },
-    { name: 'apply', words: 'apply the source to the running game, its state kept' },
-    { name: 'cartridge', words: 'give the cartridge\'s box the keys' },
-    { name: 'apply-cartridge', words: 'apply the cartridge\'s box to the running game as it stands' },
-    { name: 'library', words: 'give the libraries\' picker the keys' },
-    { name: 'replay', words: 'give the replay\'s box the keys' },
-    { name: 'play-replay', words: 'play the replay in its box from frame 0' },
-    { name: 'copy-replay', words: 'copy the run\'s replay to the clipboard and into its box' },
-    { name: 'keys', words: 'give the keys\' box the keys' },
-    { name: 'apply-keys', words: 'apply the keys\' box as the page\'s keymap, kept in this browser' },
-    { name: 'default-keys', words: 'put the page\'s own keymap in the keys\' box, to be applied' },
-    { name: 'record-key', words: 'write the next key pressed into the keys\' box, as the keymap spells it' },
+    { name: 'source', words: 'show the source in the editor and give it the keys' },
+    { name: 'build', words: 'build the source into the editor\'s Cartridge buffer by the pass, nothing loaded' },
+    { name: 'apply', words: 'apply the source to the running game, its state kept: at the cartridge\'s beat where it names one, else at the next frame' },
+    { name: 'apply-now', words: 'apply the source to the running game at the next frame, waiting for no beat' },
+    { name: 'cartridge', words: 'show the cartridge in the editor and give it the keys' },
+    { name: 'apply-cartridge', words: 'apply the editor\'s Cartridge buffer to the running game as it stands' },
+    { name: 'library', words: 'show a library in the editor and give it the keys: the one last shown, else the first' },
+    { name: 'replay', words: 'show the replay in the editor and give it the keys' },
+    { name: 'play-replay', words: 'play the replay in its buffer from frame 0' },
+    { name: 'copy-replay', words: 'copy the run\'s replay to the clipboard and into its buffer' },
+    { name: 'keys', words: 'show the keymap in the editor and give it the keys' },
+    { name: 'apply-keys', words: 'apply the Keys buffer as the page\'s keymap, kept in this browser' },
+    { name: 'default-keys', words: 'put the page\'s own keymap in the Keys buffer, to be applied' },
+    { name: 'record-key', words: 'write the next key pressed into the Keys buffer, as the keymap spells it' },
+    { name: 'next-buffer', words: 'show the editor\'s next buffer and give it the keys', repeats: true },
+    { name: 'previous-buffer', words: 'show the editor\'s buffer before and give it the keys', repeats: true },
+    { name: 'find', words: 'find in the editor\'s buffer shown: the find bar given the keys, the selection its first words; a colon and a number goes to that line' },
+    { name: 'find-next', words: 'find the next place of the find bar\'s words, or of the selection\'s', repeats: true },
+    { name: 'find-previous', words: 'find the place before of the find bar\'s words, or of the selection\'s', repeats: true },
+    { name: 'to-refusal', words: 'go to the line the last refusal names, its buffer shown' },
     { name: 'palette-floating', words: 'let the palette float, away from the cell the selection stands on: the keymap\'s (palette ...) line taken out, applied and kept in this browser' },
     { name: 'palette-top', words: 'fix the palette at the top: (palette "top") written into the keymap, applied and kept in this browser' },
     { name: 'palette-bottom', words: 'fix the palette at the bottom: (palette "bottom") written into the keymap, applied and kept in this browser' }
@@ -677,7 +718,11 @@
   // web's Ctrl+Alt+PageDown and Ctrl+Alt+PageUp, the page's in a window, and on Excel's Ctrl+PageDown and Ctrl+PageUp,
   // the page's in full screen. And ENGINE.22's keys of the drawer's boxes, moved in. And since ENGINE.39's second slice
   // the grid's copy, cut and paste on Ctrl+C, Ctrl+X and Ctrl+V, on the Screen and in the drawer's sheets, each key
-  // passing on to the browser's own clipboard event, which the grid answers (clipKeyAct).
+  // passing on to the browser's own clipboard event, which the grid answers (clipKeyAct). And since IDE.1's first slice
+  // the editor's: Ctrl+Enter in the source or a library applies it, the owner's word (2026-12-23), where it built since
+  // 2026-10-16, Ctrl+Shift+Enter applies it at once and Ctrl+Alt+Enter builds, Enter no character's key, so AltGr's
+  // Ctrl with Alt types nothing by it; Ctrl+F, F3 and Shift+F3 find, Alt+PageDown and Alt+PageUp show the next buffer
+  // and the one before, the sheets keeping Ctrl+PageDown, and F8 goes to a refusal's line, each in the editor alone.
   var KEYMAP_DEFAULTS = [
     '; The page\'s keys (ENGINE.23), yours to change and apply: a binding a line, (bind "keys" command [argument]',
     '; [place ...]), and a command of your own, (command "name" "its words" step ...), run from the palette by its name',
@@ -685,8 +730,9 @@
     '; or a row of VLA written as a person\'s edit, (write (cell "Screen" "A1" 1)). A key: Ctrl (Cmd on a Mac too),',
     '; Control (that key alone), Cmd, Alt and Shift, joined by +, then a letter, a digit, a named key (Enter, Escape,',
     '; Tab, PageDown, F2, Space) or a key by its place in brackets ([Backquote], the key under Escape). A place: anywhere,',
-    '; the default, every place but a box, and a box too for a key held with Ctrl or Cmd; screen; viewer; or a box,',
-    '; edit, source, library, cartridge, replay or keys. And a sheet, (on "Portfolio"): the Screen or the drawer\'s',
+    '; the default, every place but a box, and a box too for a key held with Ctrl or Cmd; screen; viewer; a box, edit,',
+    '; source, library, cartridge, replay, keys or find, the editor\'s buffers and its find bar; or editor, each of',
+    '; those but edit. And a sheet, (on "Portfolio"): the Screen or the drawer\'s',
     '; sheets while that sheet shows, before a binding of the same key on none. And (repeat) or (once): whether the key',
     '; held runs its command again at each repeat, over the command\'s own word. The palette keeps a key, the way to',
     '; every command. A game\'s own command is its cartridge\'s name and its own, (bind "B" buffet.buy-1): it holds',
@@ -712,12 +758,19 @@
     '(bind "Ctrl+Shift+Z" redo)',
     '(bind "Enter" write edit)',
     '(bind "Ctrl+Enter" write edit)',
-    '(bind "Ctrl+Enter" build source library)',
-    '(bind "Ctrl+Shift+Enter" apply source library)',
+    '(bind "Ctrl+Enter" apply source library)',
+    '(bind "Ctrl+Shift+Enter" apply-now source library)',
+    '(bind "Ctrl+Alt+Enter" build source library)',
     '(bind "Ctrl+Enter" load cartridge)',
     '(bind "Ctrl+Shift+Enter" apply-cartridge cartridge)',
     '(bind "Ctrl+Enter" play-replay replay)',
     '(bind "Ctrl+Enter" apply-keys keys)',
+    '(bind "Ctrl+F" find editor)',
+    '(bind "F3" find-next editor)',
+    '(bind "Shift+F3" find-previous editor)',
+    '(bind "Alt+PageDown" next-buffer editor)',
+    '(bind "Alt+PageUp" previous-buffer editor)',
+    '(bind "F8" to-refusal editor)',
     '; Commands of your own, for example:',
     '; (command "p" "the Portfolio" (sheet "Portfolio"))',
     '; (command "again" "the cartridge loaded again and run" (load) (run))',
@@ -731,10 +784,19 @@
   // a key held with Ctrl or Cmd, or a function key, and never for the box's own editing keys, so typing is the box's. A
   // binding on a sheet (ENGINE.24), (on "Portfolio"), holds on the Screen or in the drawer's sheets while that sheet shows
   // there, its name matched without case as a tab's is; shown: the name of the sheet the place shows, or null.
-  var KEY_PLACES = { anywhere: 1, screen: 1, viewer: 1, edit: 1, source: 1, library: 1, cartridge: 1, replay: 1, keys: 1 };
-  var BOX_PLACES = { edit: 1, source: 1, library: 1, cartridge: 1, replay: 1, keys: 1, box: 1 };
+  var KEY_PLACES = { anywhere: 1, screen: 1, viewer: 1, edit: 1, source: 1, library: 1, cartridge: 1, replay: 1, keys: 1, find: 1, editor: 1 };
+  var BOX_PLACES = { edit: 1, source: 1, library: 1, cartridge: 1, replay: 1, keys: 1, find: 1, box: 1 };
   var PLACE_WORDS = { screen: 'on the Screen', viewer: 'in the drawer\'s sheets', edit: 'in the edit row', source: 'in the source\'s box', library: 'in a library\'s box',
-                      cartridge: 'in the cartridge\'s box', replay: 'in the replay\'s box', keys: 'in the keys\' box' };
+                      cartridge: 'in the cartridge\'s box', replay: 'in the replay\'s box', keys: 'in the keys\' box', find: 'in the find bar', editor: 'in the editor' };
+  // The editor's places (IDE.1's first slice): its buffers' boxes and its find bar. A binding written for editor holds in
+  // each, and is read as holding in all six, so that a second binding of its key in one of them is caught as any is.
+  var EDITOR_PLACES = ['source', 'library', 'cartridge', 'replay', 'keys', 'find'];
+  // A binding's places in words, the editor's six said as the editor.
+  function placeWords(places) {
+    var names = Object.keys(places);
+    if (EDITOR_PLACES.every(function (p) { return !!places[p]; })) names = names.filter(function (p) { return EDITOR_PLACES.indexOf(p) < 0; }).concat(['editor']);
+    return names.map(function (p) { return PLACE_WORDS[p]; }).join(', ');
+  }
   function holdsIn(b, place, shown) {
     if (b.sheets) {
       if ((place !== 'screen' && place !== 'viewer') || (b.places && !b.places[place])) return false;
@@ -918,8 +980,9 @@
           continue;
         }
         var p = d[i] && d[i].sym;
-        if (!p || !KEY_PLACES[p]) { problems.push(at + 'no place named ' + (p || printForm(d[i])) + ': the places are anywhere, screen, viewer, edit, source, library, cartridge, replay and keys, and a sheet, (on "Portfolio"); and a binding may say (repeat) or (once)'); return; }
-        if (p !== 'anywhere') { b.places = b.places || {}; b.places[p] = 1; }
+        if (!p || !KEY_PLACES[p]) { problems.push(at + 'no place named ' + (p || printForm(d[i])) + ': the places are anywhere, screen, viewer, edit, source, library, cartridge, replay, keys, find and editor, and a sheet, (on "Portfolio"); and a binding may say (repeat) or (once)'); return; }
+        if (p === 'editor') { b.places = b.places || {}; EDITOR_PLACES.forEach(function (q) { b.places[q] = 1; }); }   // the editor's buffers and its find bar (IDE.1)
+        else if (p !== 'anywhere') { b.places = b.places || {}; b.places[p] = 1; }
       }
       if (cmd === 'sheet' && b.arg === null) { problems.push(at + 'sheet needs a sheet\'s name: (bind "' + d[1] + '" sheet "Portfolio")'); return; }
       if (b.sheets && b.places && Object.keys(b.places).some(function (p) { return p !== 'screen' && p !== 'viewer'; })) { problems.push(at + 'a binding on a sheet holds on the Screen or in the drawer\'s sheets, where a sheet shows, never in a box'); return; }
@@ -972,7 +1035,7 @@
     (map ? map.bindings : []).forEach(function (b) {
       if (b.command !== name || (arg !== undefined && b.arg !== arg)) return;
       var said = notes ? notes(b) : '', on = b.sheets ? Object.keys(b.sheets).map(function (s) { return b.sheets[s]; }) : null;
-      out.push(b.keys.text + (b.places ? ' ' + Object.keys(b.places).map(function (p) { return PLACE_WORDS[p]; }).join(', ') : '') + (on ? ' while ' + (on.length > 1 ? on.slice(0, -1).join(', ') + ' or ' + on[on.length - 1] : on[0]) + ' shows' : '') +
+      out.push(b.keys.text + (b.places ? ' ' + placeWords(b.places) : '') + (on ? ' while ' + (on.length > 1 ? on.slice(0, -1).join(', ') + ' or ' + on[on.length - 1] : on[0]) + ' shows' : '') +
         (b.repeat === true ? ', repeating while held' : b.repeat === false ? ', once while held' : '') +
         (b.arg && arg === undefined ? ' (' + b.arg + ')' : '') + (said ? ' [' + said + ']' : ''));
     });
@@ -1780,9 +1843,18 @@
     document.addEventListener('mouseup', function () { box.pointing = false; });
     // given the keys by the page or by Tab, the caret goes back where it stood, as a textarea's does; by a press, where
     // it falls. The page's own focus() puts it back at once, since a window without the system's focus tells no focus
-    // event (a headless browser's now and then, and CI's always), and Tab's is told by its event.
+    // event (a headless browser's now and then, and CI's always), and Tab's is told by its event. And it keeps the
+    // box's view, as a textarea keeps its: the browser shows a box given the keys from its start, where it puts the
+    // caret first, inside the call (measured in the page, the owner's hand test of IDE.1's first slice).
     var focusIt = el.focus;
-    el.focus = function (options) { focusIt.call(el, options); if (!box.pointing) box.restore(); };
+    el.focus = function (options) {
+      var top = el.scrollTop, left = el.scrollLeft;
+      focusIt.call(el, options);
+      if (box.pointing) return;
+      box.restore();
+      if (el.scrollTop !== top) el.scrollTop = top;
+      if (el.scrollLeft !== left) el.scrollLeft = left;
+    };
     el.addEventListener('focus', function () { if (!box.pointing) box.restore(); });
     document.addEventListener('selectionchange', function () { box.note(); });
   }
@@ -1868,6 +1940,7 @@
     texts.forEach(function (t) { frag.appendChild(boxBlock(t)); });
     el.insertBefore(frag, after);
     Array.prototype.splice.apply(this.texts, [i, j - i].concat(texts));
+    if (this.wrote) this.wrote();   // told to whoever draws beside the box, an editor's gutter (IDE.1)
   };
   // A value written by the page: the text in blocks, the history cleared and the caret at its end, as a textarea's.
   TextBox.prototype.put = function (v) {
@@ -2037,6 +2110,368 @@
     if (r && this.el.contains(r.startContainer)) { var o = this.offsetOf(r.startContainer, r.startOffset); if (o !== null) at = o; }
     this.select(at, at);
     this.splice(at, 0, ev.dataTransfer.getData('text/plain').replace(/\r\n?/g, '\n'), 'insertFromDrop');
+  };
+  // ---- the editor (IDE.1's first slice; docs/SPEC.md section 7.8) ----
+  // The drawer's texts as one editor, at the owner's word (2026-12-23: the drawer a full IDE, a patch coded while it
+  // plays). Its buffers are the texts a person edits, the source, each library the sources include, the cartridge, the
+  // replay and the keys, one shown at a time in a frame whose size is its own, so that no text typed lays out anything
+  // outside it. Each is a box of the page's own (TextBox) and keeps its caret, its scroll and its history while another
+  // shows. Beside the text the page draws what a plain box lacks: the lines' numbers, in a gutter outside the box and for
+  // the lines in view alone, a child of a box that is no block of its text being read as text; a refusal's line, a band
+  // under the text and a flag in the gutter; and words found, their line a band and the words themselves lit where the
+  // browser has the CSS Custom Highlight API. A line's place is arithmetic, a box's lines all one height and never
+  // wrapped (.box): its top the box's padding and the lines before it.
+  var ED_FIND_MOST = 9999;
+  // The editor's buffers in their tabs' order: the source, a library each, the cartridge, the replay and the keys. A
+  // buffer's name is the name its draft is kept under (ENGINE.40); its place is the keymap's, and its command shows it.
+  function bufferList(order, libraries) {
+    var out = [{ name: 'source', label: 'Source', place: 'source', command: 'source' }];
+    (order || []).forEach(function (n) {
+      var path = libraries && libraries[n] && libraries[n].path ? String(libraries[n].path) : String(n);
+      out.push({ name: 'library:' + n, label: path.replace(/^.*[\/\\]/, ''), place: 'library', command: 'library', library: n, path: path });
+    });
+    return out.concat([{ name: 'cartridge', label: 'Cartridge', place: 'cartridge', command: 'cartridge' }, { name: 'replay', label: 'Replay', place: 'replay', command: 'replay' }, { name: 'keys', label: 'Keys', place: 'keys', command: 'keys' }]);
+  }
+  // A library's box and its tab, made by the page for each library it holds, as the markup writes the other buffers'.
+  function editorBox(b) {
+    var el = document.createElement('div');
+    el.className = 'box ed-box'; el.id = 'ed-box-' + b.library; el.hidden = true;
+    [['contenteditable', 'plaintext-only'], ['role', 'textbox'], ['aria-multiline', 'true'], ['spellcheck', 'false'], ['autocapitalize', 'off'], ['translate', 'no'], ['aria-label', 'the library ' + b.label]].forEach(function (a) { el.setAttribute(a[0], a[1]); });
+    return el;
+  }
+  function editorTab(b) {
+    var t = document.createElement('button');
+    t.type = 'button'; t.id = 'ed-tab-' + b.library; t.textContent = b.label;
+    [['role', 'tab'], ['data-command', b.command], ['aria-selected', 'false'], ['aria-controls', 'ed-box-' + b.library]].forEach(function (a) { t.setAttribute(a[0], a[1]); });
+    return t;
+  }
+  // The lines of a text in view in a box scrolled to top and height tall, its first line pad under its top and each line
+  // lh high, total of them: the first and the last a gutter numbers, a line partly in view among them.
+  function gutterLines(top, height, pad, lh, total) {
+    var first = Math.max(1, Math.floor((top - pad) / lh) + 1), last = Math.max(1, Math.ceil((top + height - pad) / lh));
+    total = Math.max(1, total);
+    first = Math.min(first, total);
+    return { first: first, last: Math.max(first, Math.min(last, total)) };
+  }
+  // What a find bar's text asks: a colon and a number a line to go to, :212; any other, words to find, without case unless
+  // one of their letters is a capital, as a person types a name they know.
+  function findQuery(text) {
+    var s = String(text === undefined || text === null ? '' : text), m = /^:(\d+)$/.exec(s.trim());
+    if (m) return { line: Math.max(1, +m[1]) };
+    return { words: s, exact: s !== s.toLowerCase() };
+  }
+  // A text and a query's words as they are compared: both lowered for a query without case, unless lowering changes the
+  // text's length, a rare letter's, where its places would no longer be the text's.
+  function findPair(text, q) {
+    if (q.exact) return [text, q.words];
+    var low = text.toLowerCase();
+    return low.length === text.length ? [low, q.words.toLowerCase()] : [text, q.words];
+  }
+  // Where a query's words stand next in a text: for dir 1 the first place at or after from, for -1 the last that ends at
+  // or before it, each going round the text's end; { at, len }, or null where they stand nowhere.
+  function findIn(text, q, from, dir) {
+    if (!q || !q.words) return null;
+    var p = findPair(text, q), hay = p[0], w = p[1], at;
+    if (dir < 0) { at = from - w.length >= 0 ? hay.lastIndexOf(w, from - w.length) : -1; if (at < 0) at = hay.lastIndexOf(w); }
+    else { at = hay.indexOf(w, Math.max(0, from)); if (at < 0) at = hay.indexOf(w); }
+    return at < 0 ? null : { at: at, len: w.length };
+  }
+  // How many places a query's words stand at in a text, none over another, counted to ED_FIND_MOST, and which of them the
+  // one at `at` is, 0 for a place the count steps over.
+  function findCount(text, q, at) {
+    var out = { n: 0, of: 0 };
+    if (!q || !q.words) return out;
+    var p = findPair(text, q), hay = p[0], w = p[1], i = hay.indexOf(w);
+    while (i >= 0 && out.of < ED_FIND_MOST) { out.of++; if (i === at) out.n = out.of; i = hay.indexOf(w, i + w.length); }
+    return out;
+  }
+  // What the find bar says of what a find answered: a line gone to, which place of how many, or that the words stand
+  // nowhere in the buffer.
+  function findWords(r) {
+    if (!r) return 'not found';
+    if (r.at === undefined) return 'line ' + thousands(r.line);
+    return (r.n ? thousands(r.n) + ' of ' : '') + thousands(r.of) + (r.of >= ED_FIND_MOST ? ' or more' : '') + (r.n ? '' : ' found');
+  }
+  // The line a refusal's words name first, "line 12: ..." or "lines 31 and 32 ..." as a keymap's problems say theirs, or
+  // 0 for none.
+  function lineNamed(text) { var m = /\blines? (\d+)\b/.exec(String(text || '')); return m ? +m[1] : 0; }
+  // A line of a source's text with its comment cut away: what stands before the first ; outside a text's quotes.
+  function codeOf(line) {
+    for (var i = 0, quoted = false; i < line.length; i++) {
+      var ch = line.charAt(i);
+      if (quoted) { if (ch === '\\') i++; else if (ch === '"') quoted = false; }
+      else if (ch === '"') quoted = true;
+      else if (ch === ';') return line.slice(0, i);
+    }
+    return line;
+  }
+  // The line of a source that a row the pass let through stands on: the line holding the row as the reader spells it,
+  // its spaces and its comment aside, else the one line that calls the row's head, a module's name misspelled among
+  // them; 0 where neither names one line. The pass says no line of its own for a row it writes, so this is the page's
+  // reading, and it marks nothing it cannot name exactly.
+  function sourceLineOf(source, row) {
+    var lines = String(source).split('\n'), flat = function (s) { return s.replace(/\s+/g, ' ').trim(); }, want = flat(String(row)), head = /^\(\s*([^\s()";]+)/.exec(want), at = 0, i;
+    for (i = 0; i < lines.length; i++) if (flat(codeOf(lines[i])) === want) return i + 1;
+    if (!head) return 0;
+    var call = '(' + head[1];
+    for (i = 0; i < lines.length; i++) {
+      var c = codeOf(lines[i]), k = c.indexOf(call), next = k < 0 ? '' : c.charAt(k + call.length);
+      if (k < 0 || !(next === '' || /[\s()]/.test(next))) continue;
+      if (at) return 0;
+      at = i + 1;
+    }
+    return at;
+  }
+  // els: the frame, its gutter, the gutter's numbers, the marks' layer and, where the page has one, the line the last
+  // answer is said on.
+  function Editor(els) {
+    var ed = this;
+    this.els = els; this.buffers = {}; this.order = []; this.at = ''; this.marks = {}; this.lastMark = null; this.found = null; this.said = { text: '', refused: false };
+    this.lh = 0; this.pad = 0; this.padLeft = 0; this.ch = 0; this.digits = 0; this.due = false;
+    this.c = { draws: 0 };
+    if (window.ResizeObserver) new ResizeObserver(function () { ed.sized(); }).observe(els.frame);
+  }
+  // A buffer added: its box the page's own, hidden until it is shown, and its tab, where it has one, which says whether
+  // it shows and whether a refusal marks it.
+  Editor.prototype.add = function (name, el, tab) {
+    var ed = this, b = { name: name, el: el, tab: tab || null, box: new TextBox(el), seen: [], counts: [], top: 0, left: 0, markedAt: 0 };
+    this.buffers[name] = b; this.order.push(name);
+    el.hidden = true;
+    if (tab) tab.setAttribute('aria-selected', 'false');
+    b.box.wrote = function () { ed.changed(name, false); };
+    el.addEventListener('input', function () { ed.changed(name, true); });
+    el.addEventListener('scroll', function () { if (ed.at !== name || el.hidden || !el.clientHeight) return; b.top = el.scrollTop; b.left = el.scrollLeft; ed.draw(); });
+    return b.box;
+  };
+  Editor.prototype.has = function (name) { return Object.prototype.hasOwnProperty.call(this.buffers, name); };
+  Editor.prototype.names = function () { return this.order.slice(); };
+  Editor.prototype.shown = function () { return this.at; };
+  Editor.prototype.el = function (name) { return this.has(name) ? this.buffers[name].el : null; };
+  Editor.prototype.box = function (name) { return this.has(name) ? this.buffers[name].box : null; };
+  Editor.prototype.text = function (name) { return this.has(name) ? this.buffers[name].box.text() : ''; };
+  // the buffer an element is the box of, or the empty text
+  Editor.prototype.nameOf = function (el) {
+    for (var i = 0; i < this.order.length; i++) if (this.buffers[this.order[i]].el === el) return this.order[i];
+    return '';
+  };
+  // the buffer after the one shown, or the one before it, round the tabs
+  Editor.prototype.step = function (dir) {
+    var n = this.order.length, i = this.order.indexOf(this.at);
+    return n ? this.order[(((i < 0 ? 0 : i + dir) % n) + n) % n] : '';
+  };
+  // A buffer shown in the frame: the one that showed hidden, its scroll noted and put back as it shows again; the tabs
+  // marked; the gutter and the marks drawn for it. The keys stay where they were, the page's to give. Chrome keeps a
+  // hidden box's scroll itself (measured 2026-12-23: a page without the two lines that put it back passed the editor
+  // case, so no mutant holds them); they stay for a browser that forgets it, which no check here runs.
+  Editor.prototype.show = function (name) {
+    if (!this.has(name)) return false;
+    var b = this.buffers[name], was = this.has(this.at) ? this.buffers[this.at] : null;
+    if (was && was !== b) {
+      if (!was.el.hidden && was.el.clientHeight) { was.top = was.el.scrollTop; was.left = was.el.scrollLeft; }
+      was.el.hidden = true;
+      if (was.tab) was.tab.setAttribute('aria-selected', 'false');
+    }
+    this.at = name;
+    if (b.el.hidden) { b.el.hidden = false; b.el.scrollTop = b.top; b.el.scrollLeft = b.left; }
+    if (b.tab) b.tab.setAttribute('aria-selected', 'true');
+    if (this.found && this.found.name !== name) { this.found = null; this.light(null); }
+    this.draw();
+    return true;
+  };
+  // The frame's size changed, the drawer opened among its causes: the gutter is drawn for the lines now in view. The
+  // box's scroll is the browser's to keep across a drawer shut, as Chrome keeps it (measured in the page).
+  Editor.prototype.sized = function () {
+    var b = this.has(this.at) ? this.buffers[this.at] : null;
+    if (!b || b.el.hidden || !b.el.clientHeight) return;
+    this.draw();
+  };
+  // A box's measures, read once, from the first box drawn: its line's height and its padding, and a character's width,
+  // measured in the gutter, whose type is the box's.
+  Editor.prototype.measure = function (b) {
+    if (this.lh) return;
+    var cs = getComputedStyle(b.el), probe = document.createElement('span');
+    this.lh = parseFloat(cs.lineHeight) || 17.5; this.pad = parseFloat(cs.paddingTop) || 0; this.padLeft = parseFloat(cs.paddingLeft) || 0;
+    probe.textContent = '0000000000';
+    this.els.numbers.appendChild(probe);
+    this.ch = probe.getBoundingClientRect().width / 10 || 7;
+    this.els.numbers.removeChild(probe);
+  };
+  // A buffer's lines, counted block by block, a block's again only where its text changed.
+  Editor.prototype.lines = function (name) {
+    var b = this.buffers[name], texts = b.box.texts, n = 0;
+    if (b.seen.length !== texts.length) { b.seen = []; b.counts = []; }
+    for (var i = 0; i < texts.length; i++) {
+      if (b.seen[i] !== texts[i]) { b.seen[i] = texts[i]; b.counts[i] = boxLines(texts[i]); }
+      n += b.counts[i];
+    }
+    return n;
+  };
+  // the line an offset into a buffer's text stands on, from 1
+  Editor.prototype.lineOf = function (name, at) {
+    var b = this.buffers[name], p = b.box.locate(at), line = 0;
+    this.lines(name);
+    for (var i = 0; i < p[0]; i++) line += b.counts[i];
+    return line + boxLines(b.box.texts[p[0]].slice(0, p[1]));
+  };
+  // where a line of a buffer begins, an offset into its text; the last line's for a line past it
+  Editor.prototype.lineStart = function (name, line) {
+    var b = this.buffers[name], texts = b.box.texts, left = Math.max(1, line) - 1, i = 0, at = 0, k = 0;
+    this.lines(name);
+    while (i < texts.length - 1 && left >= b.counts[i]) { left -= b.counts[i]; at += texts[i].length + 1; i++; }
+    while (left > 0) { var nl = texts[i].indexOf('\n', k); if (nl < 0) break; k = nl + 1; left--; }
+    return at + k;
+  };
+  // The gutter and the marks drawn for the buffer shown, the lines in view alone: their numbers one text, placed where
+  // the first of them stands; nothing while the frame is out of the page's layout, the drawer shut.
+  Editor.prototype.draw = function () {
+    var b = this.has(this.at) ? this.buffers[this.at] : null, els = this.els;
+    if (!b || b.el.hidden || !b.el.clientHeight) return false;
+    this.measure(b);
+    var total = this.lines(b.name), top = b.el.scrollTop, height = b.el.clientHeight, v = gutterLines(top, height, this.pad, this.lh, total);
+    var digits = Math.max(3, String(total).length), numbers = [];
+    if (digits !== this.digits) { this.digits = digits; els.frame.style.setProperty('--gutter', Math.ceil(digits * this.ch + 14) + 'px'); }
+    for (var n = v.first; n <= v.last; n++) numbers.push(n);
+    var text = numbers.join('\n'), node = els.numbers.firstChild;
+    if (node && node.nodeType === 3 && !node.nextSibling) { if (node.data !== text) node.data = text; }
+    else els.numbers.textContent = text;
+    els.numbers.style.top = (this.pad + (v.first - 1) * this.lh - top) + 'px';
+    this.drawMarks(b, top, height);
+    this.c.draws++;
+    return true;
+  };
+  // The marks of the buffer shown: the line of a place found, a band and the gutter's spot, and a refusal's line, a
+  // band and the gutter's flag, each where its line stands in the view and none for a line out of it.
+  Editor.prototype.drawMarks = function (b, top, height) {
+    var ed = this, layer = this.els.marks, gutter = this.els.gutter, want = [], flags = gutter.querySelectorAll('.ed-flag, .ed-spot');
+    if (this.found && this.found.name === b.name) want.push(['found', this.found.line]);
+    if (this.marks[b.name]) want.push(['refused', this.marks[b.name]]);
+    while (layer.firstChild) layer.removeChild(layer.firstChild);
+    for (var i = 0; i < flags.length; i++) gutter.removeChild(flags[i]);
+    want.forEach(function (w) {
+      var y = ed.pad + (w[1] - 1) * ed.lh - top;
+      if (y + ed.lh <= 0 || y >= height) return;
+      var band = document.createElement('div');
+      band.className = 'ed-band ' + w[0]; band.setAttribute('data-line', String(w[1])); band.style.top = y + 'px'; band.style.height = ed.lh + 'px';
+      layer.appendChild(band);
+      var flag = document.createElement('div');
+      flag.className = w[0] === 'refused' ? 'ed-flag' : 'ed-spot';
+      flag.setAttribute('data-line', String(w[1])); flag.style.top = y + 'px'; flag.style.height = ed.lh + 'px';
+      gutter.appendChild(flag);
+    });
+  };
+  // A buffer's text changed, typed by a person or written by the page: words found in it are found no longer; a mark
+  // goes with a line gained or lost, the line it named then no longer known; and the gutter is drawn again, at once for
+  // typing, and at the next frame for a text the page writes, which may write several.
+  Editor.prototype.changed = function (name, typed) {
+    var b = this.buffers[name], ed = this;
+    if (this.found && this.found.name === name) { this.found = null; this.light(null); }
+    if (this.marks[name] && this.lines(name) !== b.markedAt) this.mark(name, 0);
+    if (this.at !== name) return;
+    if (typed) { this.draw(); return; }
+    if (this.due) return;
+    this.due = true;
+    var later = window.requestAnimationFrame ? function (fn) { window.requestAnimationFrame(fn); } : function (fn) { setTimeout(fn, 0); };
+    later(function () { ed.due = false; ed.draw(); });
+  };
+  // A refusal's line marked in a buffer, or the mark taken away for a line of 0: the band, the gutter's flag and the
+  // tab's dot. It stands until the buffer's next answer, or until its text gains or loses a line.
+  Editor.prototype.mark = function (name, line) {
+    if (!this.has(name)) return;
+    var b = this.buffers[name], total = this.lines(name);
+    line = line > 0 ? Math.min(Math.floor(line), total) : 0;
+    if (line) { this.marks[name] = line; b.markedAt = total; this.lastMark = { name: name, line: line }; }
+    else {
+      delete this.marks[name];
+      if (this.lastMark && this.lastMark.name === name) {
+        this.lastMark = null;
+        for (var i = 0; i < this.order.length; i++) if (this.marks[this.order[i]]) this.lastMark = { name: this.order[i], line: this.marks[this.order[i]] };
+      }
+    }
+    if (b.tab) b.tab.classList.toggle('refused', !!line);
+    if (this.at === name) this.draw();
+  };
+  // the mark last made that still stands, { name, line }, or null
+  Editor.prototype.marked = function () { return this.lastMark ? { name: this.lastMark.name, line: this.lastMark.line } : null; };
+  // An offset of a buffer's text brought into its box's view where it is out of it, a third of the way down, and across
+  // to its column, or back to the line's start where the column shows from there, so that a place found after one far
+  // along a long line is not left with its line's first words cut off: by arithmetic, the lines all one height and the
+  // type's characters all one width.
+  Editor.prototype.bring = function (name, at) {
+    var b = this.buffers[name], el = b.el;
+    if (el.hidden || !el.clientHeight) return;
+    this.measure(b);
+    var line = this.lineOf(name, at), y = this.pad + (line - 1) * this.lh, h = el.clientHeight, w = el.clientWidth;
+    if (y < el.scrollTop || y + this.lh > el.scrollTop + h) el.scrollTop = Math.max(0, Math.round(y - h / 3));
+    var x = this.padLeft + (at - this.lineStart(name, line)) * this.ch;
+    var left = x <= w - 8 * this.ch ? 0 : el.scrollLeft;   // a place that shows from its line's start is shown from there
+    if (x < left + this.padLeft || x > left + w - 8 * this.ch) left = Math.max(0, Math.round(x - w / 2));
+    if (el.scrollLeft !== left) el.scrollLeft = left;
+    b.top = el.scrollTop; b.left = el.scrollLeft;
+  };
+  // A line of a buffer gone to: the buffer shown, the caret at the line's start and brought into view.
+  Editor.prototype.goTo = function (name, line) {
+    if (!this.show(name)) return false;
+    var at = this.lineStart(name, Math.min(Math.max(1, line), this.lines(name)));
+    this.buffers[name].box.select(at, at);
+    this.bring(name, at);
+    this.draw();
+    return true;
+  };
+  // Words found in the buffer shown, from its selection on: dir 1 the next place and -1 the one before, round the text's
+  // end; fresh, a query just typed, from the selection's start, so that a word typed further stays on the place it
+  // extends. The place is selected, brought into view, its line a band and its words lit; { at, len, line, n, of }, which
+  // place of how many, { line } for a line gone to, a place found with no words, its band and its spot the same; or
+  // null where the words stand nowhere, the selection as it was. The find bar has the keys while a person steps, so
+  // the text draws no caret and no selection: the band, the spot and the words lit are all that shows the place.
+  Editor.prototype.find = function (text, dir, fresh) {
+    var b = this.has(this.at) ? this.buffers[this.at] : null, q = findQuery(text);
+    if (!b) return null;
+    if (q.line) {
+      var to = Math.min(q.line, this.lines(b.name));
+      this.goTo(b.name, to);
+      this.found = { name: b.name, at: this.lineStart(b.name, to), len: 0, line: to };
+      this.light(null);
+      this.draw();
+      return { line: to };
+    }
+    var whole = b.box.text(), sel = b.box.selection(), m = findIn(whole, q, fresh || dir < 0 ? sel[0] : sel[1], dir);
+    if (!m) { this.unfind(); return null; }
+    b.box.select(m.at, m.at + m.len);
+    this.bring(b.name, m.at);
+    this.found = { name: b.name, at: m.at, len: m.len, line: this.lineOf(b.name, m.at) };
+    this.light(b, m.at, m.len);
+    this.draw();
+    var c = findCount(whole, q, m.at);
+    return { at: m.at, len: m.len, line: this.found.line, n: c.n, of: c.of };
+  };
+  // The words found lit by the CSS Custom Highlight API where the browser has it, a range over the box's own text, which
+  // an edit of the text lets go; null, none lit. The line's band is drawn whatever the browser.
+  Editor.prototype.light = function (b, at, len) {
+    var reg = window.CSS && window.CSS.highlights, H = window.Highlight;
+    if (!reg || typeof H !== 'function') return false;
+    if (!b) { reg.delete('ed-found'); return true; }
+    var a = b.box.place(at), z = b.box.place(at + len), r = document.createRange();
+    r.setStart(a[0], a[1]); r.setEnd(z[0], z[1]);
+    reg.set('ed-found', new H(r));
+    return true;
+  };
+  // the place found let go: its band, its spot and its light
+  Editor.prototype.unfind = function () { this.found = null; this.light(null); this.draw(); };
+  // The caret moved in the buffer shown, its text having the keys: a place found stands while the caret is on its line,
+  // the find bar shut or open, and is let go once the caret is on another.
+  Editor.prototype.moved = function () {
+    var f = this.found;
+    if (!f || f.name !== this.at) return false;
+    if (this.lineOf(f.name, this.buffers[f.name].box.selection()[0]) === f.line) return false;
+    this.unfind();
+    return true;
+  };
+  // The editor's last answer, said under its frame: a refusal red.
+  Editor.prototype.say = function (text, refused) {
+    var el = this.els.said;
+    this.said = { text: String(text || ''), refused: !!refused };
+    if (!el) return;
+    el.textContent = this.said.text; el.className = refused ? 'ed-said refused' : 'ed-said';
   };
   // ---- copy, cut and paste in the grid (ENGINE.39's second slice; docs/SPEC.md section 7.2) ----
   // Commands of the page (decision 6), bound to Ctrl+C, Ctrl+X and Ctrl+V on the Screen and in the drawer's sheets. Their
@@ -2692,15 +3127,43 @@
   function builtModule() { return (document.getElementById('alonzo-wasm').textContent || '').trim(); }
   function player() {
     var planeCv = document.getElementById('plane'), planeBox = document.getElementById('plane-box');
-    var cartEl = document.getElementById('eng-cart'), editEl = document.getElementById('eng-edit');
+    var cartEl = document.getElementById('eng-cart'), editEl = document.getElementById('eng-edit'), keysEl = document.getElementById('eng-keys');
     var statusEl = document.getElementById('eng-status'), logEl = document.getElementById('eng-log');
     var frameEl = document.getElementById('frame-line'), frameShort = document.getElementById('frame-short'), moduleEl = document.getElementById('module-line');
     var pickEl = document.getElementById('eng-pick'), drawer = document.getElementById('drawer'), drawerBtn = document.getElementById('eng-drawer'), fullBtn = document.getElementById('eng-full');
-    var pathEl = document.getElementById('eng-cart-path'), srcEl = document.getElementById('eng-src'), srcPathEl = document.getElementById('eng-src-path');
-    var libEl = document.getElementById('eng-lib'), textsEl = document.getElementById('eng-texts');
-    var replayEl = document.getElementById('eng-replay'), replayBoxEl = document.getElementById('eng-replay-box'), replayPathEl = document.getElementById('eng-replay-path');
-    // the drawer's boxes the page's own (CART.3's third slice), each answering value and its caret as a textarea does
-    [cartEl, srcEl, libEl, replayEl].forEach(function (el) { new TextBox(el); });
+    var srcEl = document.getElementById('eng-src'), replayEl = document.getElementById('eng-replay'), pathEl = document.getElementById('ed-path');
+    // The editor (IDE.1's first slice): the drawer's texts its buffers, each a box of the page's own (CART.3's third
+    // slice), answering value and its caret as a textarea does: the source, a library each, its box and its tab made
+    // here, the cartridge, the replay and the keys. A buffer's path is said in the editor's head while it shows, with the
+    // buttons of its acts, each group a place's; a press on a tab shows its buffer and gives it the keys.
+    var edFrame = document.getElementById('ed-frame'), actsEls = document.querySelectorAll('#editor .ed-acts');
+    var editor = new Editor({ frame: edFrame, gutter: document.getElementById('ed-gutter'), numbers: document.getElementById('ed-numbers'), marks: document.getElementById('ed-marks'), said: document.getElementById('ed-said') });
+    var bufferOf = {}, paths = { keys: 'the page\'s keymap, kept in this browser once it is applied' }, lastLibrary = '';
+    bufferList(LIBRARY_ORDER, LIBRARIES).forEach(function (b) {
+      var el = b.library ? editorBox(b) : document.getElementById({ source: 'eng-src', cartridge: 'eng-cart', replay: 'eng-replay', keys: 'eng-keys' }[b.name]);
+      var tab = b.library ? editorTab(b) : document.getElementById('ed-tab-' + b.name);
+      if (b.library) { edFrame.appendChild(el); tab.parentNode || document.getElementById('ed-tabs').insertBefore(tab, document.getElementById('ed-tab-cartridge')); }
+      bufferOf[b.name] = b;
+      editor.add(b.name, el, tab);
+      tab.addEventListener('click', function () { showBuffer(b.name, true); });
+      if (b.library) { el.value = LIBRARIES[b.library].text; paths[b.name] = b.path; if (!lastLibrary) lastLibrary = b.name; }
+    });
+    editor.show('source');
+    function drawHead() {
+      var b = bufferOf[editor.shown()];
+      pathEl.textContent = b ? paths[b.name] || '' : ''; pathEl.title = pathEl.textContent;
+      for (var i = 0; i < actsEls.length; i++) actsEls[i].hidden = !b || (' ' + actsEls[i].getAttribute('data-for') + ' ').indexOf(' ' + b.place + ' ') < 0;
+    }
+    // A buffer shown, the drawer opened for it; keys, whether it is given the keys too.
+    function showBuffer(name, keys) {
+      if (!editor.has(name)) return false;
+      openDrawer();
+      editor.show(name);
+      if (bufferOf[name].library) lastLibrary = name;
+      drawHead();
+      if (keys) editor.el(name).focus();
+      return true;
+    }
     // The bar named for the page, and the picker's entries: the empty sheet first, which the page opens on
     // whatever cartridges it holds, and each cartridge after it, loaded in its place when picked (ENGINE.15).
     document.getElementById('eng-brand').textContent = PAGE_NAME;
@@ -2718,28 +3181,21 @@
     function current() { return pickEl.value === OPENED && opened ? opened : (CARTRIDGES[pickEl.value] || EMPTY); }
     // The drawer's texts for what is picked: the cartridge, its source and their paths, and its notes, the
     // cartridge's own words for what it is and how it is played.
+    // The editor then shows the text a person edits of it, where it showed the other: the source where the cartridge
+    // has one, else the cartridge itself; a library, the replay or the keys showing stays.
     function showTexts(c) {
-      cartEl.value = c.text; pathEl.textContent = c.path || 'none: the empty sheet is the page\'s own';
-      srcEl.value = c.source || ''; srcPathEl.textContent = c.sourcePath || (c === EMPTY ? 'none: an empty sheet has no source' : (c === opened ? 'none: a file opened brings no source' : 'none: this cartridge is written by hand'));
+      cartEl.value = c.text; paths.cartridge = c.path || 'none: the empty sheet is the page\'s own';
+      srcEl.value = c.source || ''; paths.source = c.sourcePath || (c === EMPTY ? 'none: an empty sheet has no source' : (c === opened ? 'none: a file opened brings no source' : 'none: this cartridge is written by hand'));
       notesEl.textContent = c.notes || c.title;
+      editor.mark('source', 0); editor.mark('cartridge', 0);
+      if (editor.shown() === 'source' && !c.source) editor.show('cartridge');
+      else if (editor.shown() === 'cartridge' && c.source) editor.show('source');
+      drawHead();
     }
     showTexts(EMPTY);
-    // The libraries the sources include, one in the box at a time, a person's edits kept for each and handed
-    // to the pass with every other at Build.
-    var libPick = document.getElementById('eng-lib-pick'), libEdits = {}, libShown = '';
-    for (var lo = 0; lo < LIBRARY_ORDER.length; lo++) {
-      var lopt = document.createElement('option');
-      lopt.value = LIBRARY_ORDER[lo]; lopt.textContent = LIBRARIES[LIBRARY_ORDER[lo]].path;
-      libPick.appendChild(lopt);
-    }
-    function showLibrary(name) {
-      if (libShown) libEdits[libShown] = libEl.value;
-      libShown = name;
-      libEl.value = !name ? '' : libEdits[name] !== undefined ? libEdits[name] : LIBRARIES[name].text;
-    }
-    function libraryTexts() { if (libShown) libEdits[libShown] = libEl.value; return libEdits; }
-    libPick.addEventListener('change', function () { showLibrary(libPick.value); });
-    showLibrary(LIBRARY_ORDER.length ? LIBRARY_ORDER[0] : '');
+    // The libraries the sources include, each a buffer of the editor's, handed to the pass with every other as it
+    // stands there, a person's edits in it.
+    function libraryTexts() { var out = {}; LIBRARY_ORDER.forEach(function (n) { out[n] = editor.text('library:' + n); }); return out; }
     // A grid cartridge's Screen is drawn by the host's own viewport, in the plane's place (ENGINE.8), its tabs
     // answered by the host (ENGINE.14).
     var screenGrid = document.getElementById('eng-screen-grid');
@@ -2794,11 +3250,17 @@
     // Every refusal one color, red until the page's palette is drawn (the owner's word, 2026-10-09):
     // the status line while it shows one, each refused line of the log, the frame line after a refused load.
     // The bar's status line holds the latest sentence whole in its title, the line itself cut to the bar.
-    var barHoldsKey = false;
+    var barHoldsKey = false, ofEditor = 0;
     host.on('status', function (s) {
       if (barTakes(s, barHoldsKey)) { statusEl.textContent = s.text; statusEl.title = s.text; statusEl.className = s.refusal ? 'status refused' : 'status'; barHoldsKey = false; }
       if (s.kind !== 'progress') renderLog();
+      if (ofEditor && (s.act || s.refusal)) editor.say(s.text, s.refusal);   // an answer to an act of the editor's, said under its frame too, whole (IDE.1)
     });
+    // An act of the editor's, run: what the host answers it is said under the editor's frame as the bar says it. And an
+    // apply that lands later, at the frame after the beat it waited for or after a paused loop's Run, said there as it
+    // lands, a refusal of its rows marking its line of the cartridge.
+    function inEditor(fn) { ofEditor++; try { return fn(); } finally { ofEditor--; } }
+    host.on('applied', function (e) { editor.say(e.text, !e.ok); editor.mark('cartridge', e.ok ? 0 : e.line || 0); });
     // A key's refusal, in the bar at every press though the log counts a repeat (CART.9's fourth slice, decision 50).
     function sayKeyRefused(text) { statusEl.textContent = text; statusEl.title = text; statusEl.className = 'status refused'; barHoldsKey = true; }
     host.on('frame', function (e) {
@@ -2889,6 +3351,8 @@
     function loadCartridge() {
       var screenHad = placeOf(document.activeElement) === 'screen';
       var r = host.load(cartEl.value, current().file);
+      editor.mark('cartridge', r.ok ? 0 : r.line || 0);   // a load's refusal at its line of the cartridge (IDE.1)
+      editor.say(r.ok ? '' : r.sentence, !r.ok);
       if (r.ok) { host.start(); showViewer(); if (screenHad) focusScreen(); return true; }
       // a refusal is red, as the viewport's own status line paints one (the owner's hand test, 2026-10-09)
       frameEl.className = 'frame-line refused';
@@ -2896,30 +3360,40 @@
       frameShort.textContent = 'No cartridge';
       return false;
     }
-    // Build: the pass in the page (SPEC.3), an act of its own. The cartridge it writes goes into the
-    // cartridge's box, opened, to be read before Load loads it; nothing is loaded and nothing stopped,
-    // so a cartridge running goes on running.
+    // Build: the pass in the page (SPEC.3), an act of its own. The cartridge it writes goes into the editor's
+    // Cartridge buffer, to be read before Load loads it; nothing is loaded and nothing stopped, so a cartridge running
+    // goes on running. The pass's refusal marks its line of the source (IDE.1).
     function buildCartridge() {
       var c = current();
-      if (!c.sourcePath) { statusEl.textContent = c === EMPTY ? 'The empty sheet has no source: it is the page\'s own, and Load loads it as it stands.' : c.file + ' has no source: it is written by hand, and Load loads it as it stands.'; statusEl.className = 'status'; return; }
-      var r = host.expand(srcEl.value, c.sourcePath, libraryPairs(libraryTexts()));
+      if (!c.sourcePath) { var none = c === EMPTY ? 'The empty sheet has no source: it is the page\'s own, and Load loads it as it stands.' : c.file + ' has no source: it is written by hand, and Load loads it as it stands.'; sayBar(none); editor.say(none, false); return; }
+      var r = inEditor(function () { return host.expand(srcEl.value, c.sourcePath, libraryPairs(libraryTexts())); });
+      editor.mark('source', r.ok ? 0 : r.line || 0);
       if (!r.ok) return;
       cartEl.value = r.text;
-      textsEl.open = true;
     }
-    // Apply the source (ENGINE.7): built as Build builds it, its cartridge put in the box, then applied to the running
-    // game, the rows it changed written as a person's edit at the next frame; a cartridge with no source applies its
-    // box as it stands. What a write cannot carry the host names, Load starting the box from frame 0. keep: true from a
-    // key, which leaves the focus in its box (ENGINE.22); the press gives the Screen the keys.
-    function applySource(keep) {
+    // Apply the source (ENGINE.7): built as Build builds it, its cartridge put in the Cartridge buffer, then applied to
+    // the running game, the rows it changed written as a person's edit; a cartridge with no source applies its buffer
+    // as it stands. What a write cannot carry the host names, Load starting the buffer from frame 0. Where the cartridge
+    // names a beat (version 13) an apply made while it runs waits for it; how: 'now' for one that waits for none. The
+    // keys stay where they were, by its key and by its button alike: the editor is where the person is (IDE.1; a press
+    // gave the Screen the keys before).
+    function applySource(how) {
       var c = current();
-      if (c.sourcePath) {
-        var r = host.expand(srcEl.value, c.sourcePath, libraryPairs(libraryTexts()));
-        if (!r.ok) return;
-        cartEl.value = r.text;
-      }
-      host.apply(cartEl.value);
-      if (keep !== true) focusScreen();
+      inEditor(function () {
+        if (c.sourcePath) {
+          var r = host.expand(srcEl.value, c.sourcePath, libraryPairs(libraryTexts()));
+          editor.mark('source', r.ok ? 0 : r.line || 0);
+          if (!r.ok) return;
+          cartEl.value = r.text;
+        }
+        var a = host.apply(cartEl.value, undefined, how);
+        editor.mark('cartridge', a.ok ? 0 : a.line || 0);   // a load's refusal of the rebuilt cartridge, or a row no write takes, at its line
+        if (!a.ok && a.row && c.sourcePath) editor.mark('source', sourceLineOf(srcEl.value, a.row));   // and the line of the source that wrote the row, where one line does
+      });
+    }
+    // The Cartridge buffer applied as it stands, at the cartridge's beat where it names one.
+    function applyCartridge() {
+      inEditor(function () { var a = host.apply(cartEl.value); editor.mark('cartridge', a.ok ? 0 : a.line || 0); });
     }
     function useFake(why) {
       var a = host.attach(FAKE.create({}).exports);
@@ -2941,15 +3415,18 @@
       soundEl.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (r.ok) focusScreen();
     });
-    document.getElementById('eng-build').addEventListener('click', buildCartridge);
-    document.getElementById('eng-apply').addEventListener('click', applySource);
+    document.getElementById('eng-build').addEventListener('click', function () { buildCartridge(); });
+    document.getElementById('eng-apply').addEventListener('click', function () { applySource(); });
+    document.getElementById('eng-apply-now').addEventListener('click', function () { applySource('now'); });
+    document.getElementById('eng-apply-cart').addEventListener('click', function () { applyCartridge(); });
     document.getElementById('eng-load').addEventListener('click', function () { keeper.tick(); loadCartridge(); });   // the run's typing written as it ends (ENGINE.40)
     // A cartridge picked is put in the text box and loaded, its file's name passed with it, and its
     // source put in the source's box.
     // The picked cartridge's replay, when it has one, is the one the replay's box offers.
     function offerReplay(c) {
       replayEl.value = c.replay || '';
-      replayPathEl.textContent = c.replayPath || 'none: this cartridge has no replay of its own';
+      paths.replay = c.replayPath || 'none: this cartridge has no replay of its own';
+      drawHead();
     }
     // A cartridge picked, by the mouse or by Enter in the list the palette's pick opens, gives the game the keys once it
     // is loaded, so that a keyboard goes on into the game and never down the bar's buttons (the owner's hand test of
@@ -3046,10 +3523,8 @@
     // never applied nor played; the source put back with the cartridge's entry, which showTexts writes.
     function putBoxes(texts, from) {
       if (texts.edit) editEl.value = texts.edit.text;
-      if (texts.cartridge) cartEl.value = texts.cartridge.text;
-      if (texts.replay) { replayEl.value = texts.replay.text; replayPathEl.textContent = 'the replay you were typing, from ' + from; }
-      if (texts.keys) keysEl.value = texts.keys.text;
-      for (var tn in texts) if (Object.prototype.hasOwnProperty.call(texts, tn) && tn.indexOf('library:') === 0) { libEdits[tn.slice(8)] = texts[tn].text; if (libShown === tn.slice(8)) libEl.value = texts[tn].text; }
+      for (var tn in texts) if (Object.prototype.hasOwnProperty.call(texts, tn) && tn !== 'source' && editor.has(tn)) editor.el(tn).value = texts[tn].text;   // the editor's buffers, a library's among them
+      if (texts.replay) { paths.replay = 'the replay you were typing, from ' + from; drawHead(); }
     }
     function openedFile(f, handle) {
       f.text().then(function (whole) {
@@ -3105,14 +3580,14 @@
     document.getElementById('eng-replay-copy').addEventListener('click', function () {
       var text = host.replayText();
       if (text === null) { statusEl.textContent = 'There is no replay to copy: no cartridge is loaded.'; statusEl.className = 'status'; return; }
-      replayEl.value = text; replayPathEl.textContent = 'the run since the last load, as the host recorded it';
-      copyText(this, 'Copy the replay', text, 'the replay in its box');
+      replayEl.value = text; paths.replay = 'the run since the last load, as the host recorded it'; drawHead();
+      copyText(this, 'Copy the replay', text, 'the replay in its buffer');
     });
     // Play: the cartridge loaded again with the replay's seed and its frames played through the loop. keep: true from
     // a key, as for Apply.
     function playReplay(keep) {
-      if (!replayEl.value.trim()) { replayBoxEl.open = true; statusEl.textContent = 'Paste a replay into the box under The replay, then press Play the replay.'; statusEl.className = 'status'; return; }
-      var r = host.play(replayEl.value);
+      if (!replayEl.value.trim()) { showBuffer('replay', false); sayBar('Paste a replay into the editor\'s Replay buffer, then press Play the replay.'); return; }
+      var r = inEditor(function () { return host.play(replayEl.value); });
       if (r.ok) { showViewer(); if (keep !== true) focusScreen(); }
     }
     document.getElementById('eng-replay-play').addEventListener('click', playReplay);
@@ -3126,7 +3601,7 @@
       var inside = drawer.contains(document.activeElement);
       drawer.hidden = !drawer.hidden;
       drawerBtn.setAttribute('aria-expanded', drawer.hidden ? 'false' : 'true');
-      if (!drawer.hidden) { dvp.redraw(); host.refreshSheet(dvp); renderLog(); logEl.scrollTop = logEl.scrollHeight; }
+      if (!drawer.hidden) { dvp.redraw(); host.refreshSheet(dvp); renderLog(); logEl.scrollTop = logEl.scrollHeight; editor.sized(); }   // the editor's buffer back at its scroll (IDE.1)
       else if (inside) focusScreen();
     });
     // Full screen, the browser's, over the whole player, the bar kept: Esc leaves it, as the button does. Entered, the page
@@ -3152,8 +3627,8 @@
       if (!on) { escapeLocked = false; fullEscape.reset(); hideHint(); if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); }
     });
     // ---- the commands and the palette (ENGINE.23) ----
-    // Each command's act: the button's own where it has one, the button its convenience; a box's name gives that box the
-    // keys, the drawer and its section opened.
+    // Each command's act: the button's own where it has one, the button its convenience; a buffer's name shows it in the
+    // editor and gives it the keys, the drawer opened.
     function openDrawer() { if (drawer.hidden) drawerBtn.click(); }
     function give(el, section) { openDrawer(); if (section) section.open = true; el.focus(); }
     // The viewport a sheet command shows a sheet in: the one that has the keys, else the Screen's place for a grid, its
@@ -3193,10 +3668,63 @@
       var vp = sheetsViewport(), box = vp.tabs.querySelector('input[type="checkbox"]');
       if (box) box.click(); else sayBar('This grid has no hidden sheets.');
     }
+    var keysList = document.getElementById('eng-keys-list');
+    // The find bar (IDE.1's first slice), under the editor's frame: opened on the buffer shown, the selection its first
+    // words where it is on one line; each key typed finds from where the selection began; Enter the next place and
+    // Shift+Enter the one before, its own keys as the palette's prompt has its own; Escape back to the text, the place
+    // found selected there, in view, and marked until the caret leaves its line. A find from the text with the bar shut
+    // or empty takes the selection's words.
+    var findEl = document.getElementById('ed-find'), findInput = document.getElementById('ed-find-input'), findCountEl = document.getElementById('ed-find-count');
+    function findRun(dir, fresh) {
+      var r = findInput.value ? editor.find(findInput.value, dir, fresh) : null;
+      findCountEl.textContent = findInput.value ? findWords(r) : '';
+      return r;
+    }
+    function selectedWords() {
+      var box = editor.box(editor.shown()), sel = box ? box.selection() : [0, 0], picked = sel[1] > sel[0] ? box.text().slice(sel[0], sel[1]) : '';
+      return picked.indexOf('\n') < 0 ? picked : '';
+    }
+    function openFind() {
+      if (!editor.has(editor.shown())) return;
+      openDrawer();
+      var picked = selectedWords();
+      findEl.hidden = false;
+      if (picked) findInput.value = picked;
+      findInput.focus(); findInput.select();
+      if (findInput.value) findRun(1, true);
+    }
+    function closeFind() { findEl.hidden = true; var el = editor.el(editor.shown()); if (el) el.focus(); }
+    document.addEventListener('selectionchange', function () { var box = editor.box(editor.shown()); if (box && box.focused()) editor.moved(); });
+    function findStep(dir) {
+      if (!editor.has(editor.shown())) return;
+      if (findEl.hidden || !findInput.value) {
+        var picked = selectedWords();
+        if (!picked) { openFind(); return; }
+        findEl.hidden = false; findInput.value = picked;
+      }
+      findRun(dir, false);
+    }
+    findInput.addEventListener('input', function () { findRun(1, true); });
+    findInput.addEventListener('keydown', function (ev) {
+      if (ev.isComposing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); findRun(ev.shiftKey ? -1 : 1, false); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeFind(); }
+    });
+    document.getElementById('ed-find-next').addEventListener('click', function () { findStep(1); });
+    document.getElementById('ed-find-previous').addEventListener('click', function () { findStep(-1); });
+    // The line the last refusal names, gone to: its buffer shown and given the keys, the caret at the line's start.
+    function toRefusal() {
+      var m = editor.marked();
+      if (!m) { sayBar('No refusal names a line of the editor\'s texts.'); return; }
+      openDrawer();
+      editor.goTo(m.name, m.line);
+      if (bufferOf[m.name].library) lastLibrary = m.name;
+      drawHead();
+      editor.el(m.name).focus();
+    }
     // how: 'key' when a key pressed it, which leaves the focus where it was, as ENGINE.22's keys did; a press of the
-    // palette or a button gives the Screen the keys where the button does.
-    var keysEl = document.getElementById('eng-keys'), keysBox = document.getElementById('eng-keys-box'), keysSaid = document.getElementById('eng-keys-said'), keysList = document.getElementById('eng-keys-list');
-    new TextBox(keysEl);   // the keys' box the page's own, as the drawer's others are
+    // palette or a button gives the Screen the keys where the button does. An act of the editor's leaves the keys
+    // where they were by either (IDE.1).
     var ACTS = {
       palette: function () { palette.toggle(); },
       pick: function () { pickEl.focus(); try { if (pickEl.showPicker) pickEl.showPicker(); } catch (e) { /* a browser that shows the list only on a click */ } },
@@ -3251,16 +3779,23 @@
       write: function () { document.getElementById('eng-write').click(); },
       'copy-log': function () { document.getElementById('eng-copy').click(); },
       viewer: function () { openDrawer(); dvp.scroller.focus(); },
-      source: function () { give(srcEl, textsEl); },
-      build: function () { document.getElementById('eng-build').click(); },
-      apply: function (arg, how) { if (how === 'key') applySource(true); else document.getElementById('eng-apply').click(); },
-      cartridge: function () { give(cartEl, textsEl); },
-      'apply-cartridge': function () { host.apply(cartEl.value); },
-      library: function () { openDrawer(); textsEl.open = true; libEl.parentNode.open = true; libPick.focus(); },
-      replay: function () { give(replayEl, replayBoxEl); },
+      source: function () { showBuffer('source', true); },
+      build: function () { buildCartridge(); },
+      apply: function () { applySource(); },
+      'apply-now': function () { applySource('now'); },
+      cartridge: function () { showBuffer('cartridge', true); },
+      'apply-cartridge': function () { applyCartridge(); },
+      library: function () { if (!showBuffer(lastLibrary, true)) sayBar('This page holds no library.'); },
+      replay: function () { showBuffer('replay', true); },
       'play-replay': function (arg, how) { if (how === 'key') playReplay(true); else document.getElementById('eng-replay-play').click(); },
       'copy-replay': function () { document.getElementById('eng-replay-copy').click(); },
-      keys: function () { give(keysEl, keysBox); },
+      keys: function () { showBuffer('keys', true); },
+      'next-buffer': function () { showBuffer(editor.step(1), true); },
+      'previous-buffer': function () { showBuffer(editor.step(-1), true); },
+      find: function () { openFind(); },
+      'find-next': function () { findStep(1); },
+      'find-previous': function () { findStep(-1); },
+      'to-refusal': function () { toRefusal(); },
       'apply-keys': function () { applyKeys(); },
       'default-keys': function () { defaultKeys(); },
       'record-key': function () { recordKey(); },
@@ -3321,14 +3856,12 @@
       },
       // the drawer's boxes typed, by the names the record keeps them under (ENGINE.40): each its text, the source its path
       drafts: function (names) {
-        var out = {}, libs = libraryTexts();
+        var out = {};
         names.forEach(function (n) {
           if (n === 'edit') out[n] = { text: editEl.value };
           else if (n === 'source') out[n] = { text: srcEl.value, path: current().sourcePath || '' };
-          else if (n === 'cartridge') out[n] = { text: cartEl.value };
-          else if (n === 'replay') out[n] = { text: replayEl.value };
-          else if (n === 'keys') out[n] = { text: keysEl.value };
-          else if (n.indexOf('library:') === 0) out[n] = { text: libs[n.slice(8)] !== undefined ? libs[n.slice(8)] : '' };
+          else if (editor.has(n)) out[n] = { text: editor.text(n) };   // a buffer of the editor's, a library's among them
+          else if (n.indexOf('library:') === 0) out[n] = { text: '' };
         });
         return out;
       },
@@ -3363,9 +3896,10 @@
       keeper.setOn(on);
     }
     host.on('load', function () { keeper.loaded(); });
-    // a box typed in, the run's to keep (ENGINE.40); a library by its name
-    [[editEl, 'edit'], [srcEl, 'source'], [cartEl, 'cartridge'], [replayEl, 'replay'], [keysEl, 'keys']].forEach(function (p) { p[0].addEventListener('input', function () { keeper.typing(p[1]); }); });
-    libEl.addEventListener('input', function () { if (libShown) keeper.typing('library:' + libShown); });
+    // a box typed in, the run's to keep (ENGINE.40): the edit row, and each buffer of the editor's by its name, a
+    // library's library:<name>
+    editEl.addEventListener('input', function () { keeper.typing('edit'); });
+    editor.names().forEach(function (n) { editor.el(n).addEventListener('input', function () { keeper.typing(n); }); });
     keptButtons.restore.addEventListener('click', function () { keeper.restoreOffer(); });
     keptButtons.discard.addEventListener('click', function () { keeper.discardOffer(); });
     keptButtons.on.addEventListener('click', function () { keepWork(true); });
@@ -3455,12 +3989,13 @@
         if (aria) buttons[i].setAttribute('aria-keyshortcuts', aria); else buttons[i].removeAttribute('aria-keyshortcuts');
       }
     }
-    function sayKeysLine(text, refused) { keysSaid.textContent = text; keysSaid.className = refused ? 'note refused' : 'note'; sayBar(text); if (refused) statusEl.className = 'status refused'; }
+    function sayKeysLine(text, refused) { editor.say(text, refused); sayBar(text); if (refused) statusEl.className = 'status refused'; }
     // Apply the keys: the box read whole, refused whole by line and nothing changed, or applied and kept in this browser,
     // the page's own text forgetting the one kept. lead, the words a command that applies them says first, a text alone
     // (a click hands it its event).
     function applyKeys(lead) {
       var r = readKeymap(keysEl.value, COMMANDS);
+      editor.mark('keys', r.ok ? 0 : lineNamed(r.problems[0]));   // a refusal at the line its first problem names (IDE.1)
       if (!r.ok) { sayKeysLine('The keys were not applied, and nothing changed: ' + r.problems.join('; ') + '.', true); return; }
       keymap = r;
       host.setWatches(r.watches);   // its watches standing in the place of the keymap's before (ENGINE.30's second slice)
@@ -3483,7 +4018,7 @@
     // end, where a line of a person's own goes (the owner's word at ENGINE.25's hand test).
     function defaultKeys() {
       keysEl.value = KEYMAP_DEFAULTS;
-      give(keysEl, keysBox);
+      showBuffer('keys', true);
       keysEl.selectionStart = keysEl.selectionEnd = keysEl.value.length;
       keysEl.scrollTop = keysEl.scrollHeight;
       sayKeysLine('The page\'s own keymap is in the box: Apply the keys applies it, and forgets the one kept.', false);
@@ -3491,7 +4026,7 @@
     // Record a key: the next key pressed, a modifier alone waiting for its key, written into the box at the caret.
     var recording = false, recordAt = 0;
     function recordKey() {
-      openDrawer(); keysBox.open = true;
+      showBuffer('keys', false);
       recordAt = typeof keysEl.selectionStart === 'number' ? keysEl.selectionStart : keysEl.value.length;
       recording = true;
       sayKeysLine('Press the key to record: it is written into the keys\' box at the caret, as the keymap spells it.', false);
@@ -3588,7 +4123,7 @@
     sayKeys();
     if (keptSaid) sayKeysLine(keptSaid, /refused/.test(keptSaid));
     // the keys' buttons, the commands' convenience
-    document.getElementById('eng-keys-apply').addEventListener('click', applyKeys);
+    document.getElementById('eng-keys-apply').addEventListener('click', function () { applyKeys(); });
     document.getElementById('eng-keys-defaults').addEventListener('click', defaultKeys);
     document.getElementById('eng-keys-record').addEventListener('click', recordKey);
     // A press on any of the player's commands' buttons or sections' summaries leaves the keys where they were
@@ -3612,11 +4147,9 @@
       if (!el || el === document.body) return 'page';
       if (el === palette.input) return 'palette';
       if (el === editEl) return 'edit';
-      if (el === srcEl) return 'source';
-      if (el === libEl) return 'library';
-      if (el === cartEl) return 'cartridge';
-      if (el === replayEl) return 'replay';
-      if (el === keysEl) return 'keys';
+      var buffer = editor.nameOf(el);   // a buffer of the editor's, by its place, a library's each the one (IDE.1)
+      if (buffer) return bufferOf[buffer].place;
+      if (el === findInput) return 'find';
       if (el === planeCv || (host.vp && host.vp.root.contains(el))) return 'screen';
       if (dvp.root.contains(el)) return 'viewer';
       return /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable ? 'box' : 'page';
@@ -4193,7 +4726,7 @@
     }
     if (lifeText.split('(rate 30)').length !== 2 || lifeText.split('(spec 2)').length !== 2) P.push('the anchors (rate 30) and (spec 2) are not in the cartridge exactly once');
     expectLoad(host.load(lifeText.replace('(rate 30)', ''), 'life.vla'), 'cart-manifest-invalid');
-    expectLoad(host.load(lifeText.replace('(spec 2)', '(spec 13)'), 'life.vla'), 'cart-spec-unsupported');
+    expectLoad(host.load(lifeText.replace('(spec 2)', '(spec 14)'), 'life.vla'), 'cart-spec-unsupported');
     expectLoad(host.loadBytes(new Uint8Array([0x28, 0xff, 0xfe, 0x29]), 'bad.vla'), 'is not UTF-8');
     var ok = host.load(lifeText, 'life.vla');
     if (!ok.ok) P.push('Life did not load: ' + ok.sentence);
@@ -4396,7 +4929,7 @@
       var D = new Driver({ exports: exports }), out = [];
       function load(text) { return D.call('alonzo_load', [], [text, 'life.vla']); }
       out.push(['a manifest without its rate', load(lifeText.replace('(rate 30)', ''))]);
-      out.push(['a (spec 13)', load(lifeText.replace('(spec 2)', '(spec 13)'))]);
+      out.push(['a (spec 14)', load(lifeText.replace('(spec 2)', '(spec 14)'))]);
       out.push(['bytes that are not UTF-8', D.call('alonzo_load', [], [new Uint8Array([0x28, 0xff, 0xfe, 0x29]), 'bad.vla'])]);
       var L = load(lifeText), m = /^\(cartridge (\d+) /.exec(L.text);
       if (!m) { P.push('Life did not load for the parity: ' + L.id + ' ' + L.text); return out; }
@@ -7880,7 +8413,7 @@
       var C = doubleHost();
       var wrong = [
         ['another cartridge\'s replay', CARTRIDGES.inputcard.replay, 'a replay plays only on the file it was recorded from'],
-        ['a later version\'s replay', text.replace('(spec 3)', '(spec 13)'), 'this host implements versions 1 to 12'],
+        ['a later version\'s replay', text.replace('(spec 3)', '(spec 14)'), 'this host implements versions 1 to 13'],
         ['a derived row', text.replace('(frame 1\n', '(frame 1\n  (derived "State" "B1" 1)\n'), 'holds a derived row'],
         ['frames out of order', text + '(frame 1)\n', 'frames are out of order'],
         ['a row outside a frame', text.replace('(frame 1\n', '(cell "State" "B1" 1)\n(frame 1\n'), 'outside a frame'],
@@ -8933,7 +9466,7 @@
     var H = new HOST({ drive: 'manual', budget: 0, now: frozen, grid: box }), M = new HOST({ drive: 'manual', budget: 0, now: frozen }), hosts = [H, M];
     try {
       if (!H.attach(HOST.instantiateSync(bytes)).ok || !M.attach(HOST.instantiateSync(bytes)).ok) { P.push('continue: a host refused the module'); return { counters: k, problems: P }; }
-      // the sources, built by the page's pass as Apply the source builds them
+      // the sources, built by the page's pass as Apply builds them
       var C3 = { step: 10, d1: 100, params: 2, a3: true }, built = {};
       var SOURCES = { A: {}, B0: { step: 5, a3: true }, B: { step: 10, d1: 100, params: 3, a3: true }, C: C3,
                       R1: { step: 10, d1: 100, params: 2, a3: true, sheet: '(sheet "Extra" visible)\n', extra: '(cell "Extra" "A1" 1)\n' },
@@ -9332,9 +9865,10 @@
   // The drawer's (CART.3's third slice), pure, over the page's own markup and a box of the stage: the drawer's size the
   // player's row's alone, so that no change in it lays its boxes out again; a press of the mouse on a command's button or a
   // section's summary leaving the keys where they were, a box, a list and a button of no command taking them, and a press of
-  // the right button too; and the five boxes the page's own (TextBox): the text in blocks, read back as written, the caret
-  // kept, Enter, a delete across a block's edge, a paste, a copy and a cut the page's, the page's own history, and its
-  // edits told as the browser tells its own.
+  // the right button too; and the boxes the page's own (TextBox), the editor's four of the markup since IDE.1's first
+  // slice, a library's made by the player: the text in blocks, read back as written, the caret kept, Enter, a delete
+  // across a block's edge, a paste, a copy and a cut the page's, the page's own history, and its edits told as the
+  // browser tells its own.
   function caseDrawer() {
     var P = [], k = { contained: 0, buttons: 0, summaries: 0, boxes: 0, pressed: 0, regions: 0, blocks: 0, read: 0, caret: 0, breaks: 0, merged: 0, pasted: 0, copied: 0, undone: 0, told: 0 };
     var drawer = document.getElementById('drawer'), contain = drawer ? getComputedStyle(drawer).contain : '';
@@ -9356,7 +9890,7 @@
         else P.push('drawer: a press on the box ' + JSON.stringify(b.id || b.tagName) + ' leaves the keys where they were, where a box takes them');
       });
     }
-    ['eng-src', 'eng-cart', 'eng-lib', 'eng-replay', 'eng-keys'].forEach(function (id) {
+    ['eng-src', 'eng-cart', 'eng-replay', 'eng-keys'].forEach(function (id) {
       var b = document.getElementById(id);
       if (b && b.nodeName === 'DIV' && b.classList.contains('box') && b.getAttribute('contenteditable') === 'plaintext-only' && b.getAttribute('role') === 'textbox' && b.getAttribute('aria-multiline') === 'true') k.regions++;
       else P.push('drawer: the box ' + id + ' is ' + (b ? b.outerHTML.slice(0, 90) : 'missing') + ', where it is the page\'s own, plain text a person edits, with a box\'s role');
@@ -9481,6 +10015,409 @@
     } finally { stage.removeChild(box); }
     return { counters: k, problems: P };
   }
+  // The beat card (IDE.1's first slice; docs/SPEC.md sections 3.5 and 7.8), written here, so that the editor case needs
+  // nothing of Alonzo's own files and runs on a game's page too: a cartridge written to version 13 whose Clock's fourth
+  // row is true at the last frame of each bar of State!B2 frames, and a count, State!B1, whose step a rebuilt source
+  // changes. The options: the count's step, the rate, no beat at all, and rows added.
+  var BEAT = { path: 'beat.source.vla', file: 'beat.vla', frames: 20, sheets: ['Screen', 'State', 'Clock'] };
+  function beatSource(o) {
+    o = o || {};
+    return '(cartridge "beat"\n  (spec 13)\n  (title "A beat card")\n  (rate ' + (o.rate === undefined ? 30 : o.rate) + ')\n  (screen grid 8 4)\n  (seed 5))\n' +
+      '(sheet "Screen" visible)\n(sheet "State" visible)\n' +
+      '(cell "State" "A1" "count")\n(formula "State" "B1" "=State.last!B1+' + (o.step || 1) + '")\n' +
+      '(cell "State" "A2" "frames a bar")\n(cell "State" "B2" 4)\n' +
+      (o.beat === false ? '' : '(formula "Clock" "B4" "=MOD(Clock!B1,State!B2)=State!B2-1")\n') +
+      '(formula "Screen" "A1" "=State!B1")\n(formula "Screen" "B1" "=Clock!B1")\n' + (o.extra || '');
+  }
+  // The count at each frame of the case's run, by hand: its step 1 to frame 3; 10 from frame 4, the frame after the first
+  // beat; 100 from frame 6, applied at once; 7 from frame 10, at once again, the apply that waited let go; 3 from frame
+  // 16, the frame after the beat at 15, pressed while the loop was paused; and 2 from frame 18, the frame after the
+  // first whose beat a person's edit made the number 1.
+  function beatWant(f) {
+    var steps = [[18, 2], [16, 3], [10, 7], [6, 100], [4, 10], [1, 1]], n = 0;
+    for (var g = 1; g <= f; g++) for (var i = 0; i < steps.length; i++) if (g >= steps[i][0]) { n += steps[i][1]; break; }
+    return n;
+  }
+  // The editor (IDE.1's first slice; docs/SPEC.md section 7.8). Pure: its buffers' list, a library's box and tab, and
+  // the page's own markup held to them; the lines a gutter numbers; a find's query, its places round a text's end, its
+  // count and its words; the line a refusal names; and the line of a source that wrote a row. Then an editor made over a box of the stage, as the player makes
+  // its own: two buffers, one shown and the other out of the page's layout; the gutter's numbers held to where the browser
+  // itself lays the lines they number, at the text's top, scrolled and at its end; the gutter as wide as its digits; a
+  // buffer's scroll and caret kept while the other shows; a refusal's mark, its band level with its line, its flag and its
+  // tab's dot, kept by an edit inside a line and gone with a line gained; a find, selected, banded, lit and counted, round
+  // the text's end and back, let go by an edit; a line gone to; and the last answer said. Over the engine's module, the
+  // beat: the beat card run 20 frames at its rate beside a twin that writes the same rows by hand as a person's edits; an
+  // apply that waits for the beat and another in its place, landed at the frame after it and said so; an apply at once,
+  // and one that lets a waiting apply go; an apply pressed while the loop is paused; a beat that is a number; every frame's
+  // count and beat by hand and its records the twin's; a rebuilt card holding a row no write takes, refused with the row
+  // and its line; and four cards of their own, one applied to before its first frame, the beat a formula with no value
+  // yet, one at rate 0, where an apply is an act's step, one whose rate a person writes to 0 while an apply waits, and
+  // one that names no beat.
+  function caseEditor() {
+    var P = [], k = { buffers: 0, markup: 0, gutter: 0, queries: 0, found: 0, counted: 0, words: 0, named: 0, shown: 0, numbers: 0, widths: 0, kept: 0, marks: 0, view: 0, finds: 0, lit: 0, went: 0, stood: 0, across: 0, said: 0,
+                      sourced: 0, module: 0, built: 0, frames: 0, hand: 0, twin: 0, waited: 0, landed: 0, now: 0, letGo: 0, paused: 0, number: 0, stray: 0, unvalued: 0, atZero: 0, rateFell: 0, unnamed: 0 };
+    function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+    // ---- the buffers, and the page's markup held to them ----
+    var libs = { common: { path: 'cartridges/common.vla' }, modular: { path: 'cartridges\\modular.vla' } }, list = bufferList(['common', 'modular'], libs), bare = bufferList([], {});
+    if (same(list.map(function (b) { return b.name; }), ['source', 'library:common', 'library:modular', 'cartridge', 'replay', 'keys'])) k.buffers++;
+    else P.push('editor: the buffers of a page with two libraries are named ' + JSON.stringify(list.map(function (b) { return b.name; })) + ', where the source, a library each by the name its draft is kept under, the cartridge, the replay and the keys are due in the tabs\' order');
+    if (same(list.map(function (b) { return b.label; }), ['Source', 'common.vla', 'modular.vla', 'Cartridge', 'Replay', 'Keys']) && list[1].path === 'cartridges/common.vla') k.buffers++;
+    else P.push('editor: the buffers\' tabs read ' + JSON.stringify(list.map(function (b) { return b.label; })) + ', where a library\'s reads its file\'s name');
+    if (list.every(function (b) { return EDITOR_PLACES.indexOf(b.place) >= 0 && COMMANDS.some(function (c) { return c.name === b.command; }); }) && same(bare.map(function (b) { return b.place; }), ['source', 'cartridge', 'replay', 'keys'])) k.buffers++;
+    else P.push('editor: a buffer\'s place is no place of the editor\'s, or its command no command of the page');
+    var lb = editorBox(list[1]), lt = editorTab(list[1]);
+    if (lb.id === 'ed-box-common' && lb.hidden && lb.className === 'box ed-box' && lb.getAttribute('contenteditable') === 'plaintext-only' && lb.getAttribute('role') === 'textbox' && lb.getAttribute('aria-multiline') === 'true' &&
+        lt.getAttribute('data-command') === 'library' && lt.getAttribute('role') === 'tab' && lt.getAttribute('aria-controls') === 'ed-box-common' && lt.textContent === 'common.vla' && keepsTheKeys(lt) && !keepsTheKeys(lb)) k.buffers++;
+    else P.push('editor: a library\'s box is ' + lb.outerHTML.slice(0, 120) + ' and its tab ' + lt.outerHTML.slice(0, 120) + ', where the box is the page\'s own, plain text a person edits, hidden until shown, and the tab the library command\'s button');
+    var ids = { source: 'eng-src', cartridge: 'eng-cart', replay: 'eng-replay', keys: 'eng-keys' }, pageFrame = document.getElementById('ed-frame'), wrong = [];
+    ['ed-tabs', 'ed-path', 'ed-gutter', 'ed-numbers', 'ed-marks', 'ed-find', 'ed-find-input', 'ed-find-count', 'ed-said'].forEach(function (id) { if (!document.getElementById(id)) wrong.push('no ' + id); });
+    bare.forEach(function (b) {
+      var el = document.getElementById(ids[b.name]), tab = document.getElementById('ed-tab-' + b.name);
+      if (!(el && tab && pageFrame && pageFrame.contains(el) && el.classList.contains('ed-box') && el.hidden === (b.name !== 'source') && tab.getAttribute('aria-controls') === ids[b.name] && tab.getAttribute('data-command') === b.command && tab.getAttribute('role') === 'tab')) wrong.push('the ' + b.name + ' buffer');
+    });
+    var placesSeen = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#editor .ed-acts'), function (g) {
+      (g.getAttribute('data-for') || '').split(' ').forEach(function (p) { if (EDITOR_PLACES.indexOf(p) < 0) wrong.push('acts for the place ' + JSON.stringify(p)); placesSeen[p] = 1; });
+      if (!g.querySelector('button[data-command]')) wrong.push('a group of acts with no command\'s button');
+    });
+    ['source', 'library', 'cartridge', 'replay', 'keys'].forEach(function (p) { if (!placesSeen[p]) wrong.push('no acts for the place ' + p); });
+    if (!wrong.length) k.markup++; else P.push('editor: the page\'s own markup: ' + wrong.join('; ') + ', where the frame holds the four boxes, the source\'s alone shown, each tab names its box and its command, and each place has its acts');
+    // ---- the lines a gutter numbers ----
+    [[0, 175, 8, 17.5, 1000, 1, 10], [8, 175, 8, 17.5, 1000, 1, 10], [25.5, 175, 8, 17.5, 1000, 2, 11], [17483, 175, 8, 17.5, 1000, 999, 1000], [0, 175, 8, 17.5, 3, 1, 3], [0, 175, 8, 17.5, 0, 1, 1], [99999, 175, 8, 17.5, 10, 10, 10]].forEach(function (x) {
+      var g = gutterLines(x[0], x[1], x[2], x[3], x[4]);
+      if (g.first === x[5] && g.last === x[6]) k.gutter++; else P.push('editor: a box scrolled to ' + x[0] + ', ' + x[1] + ' tall, of ' + x[4] + ' lines, numbers ' + g.first + ' to ' + g.last + ', where ' + x[5] + ' to ' + x[6] + ' are in view');
+    });
+    // ---- a find's query, its places, its count and its words ----
+    [[':212', { line: 212 }], [' :7 ', { line: 7 }], [':0', { line: 1 }], ['env_3', { words: 'env_3', exact: false }], ['Tempo', { words: 'Tempo', exact: true }], [':x', { words: ':x', exact: false }], ['', { words: '', exact: false }], [undefined, { words: '', exact: false }]].forEach(function (x) {
+      var q = findQuery(x[0]);
+      if (same(q, x[1])) k.queries++; else P.push('editor: the find bar\'s text ' + JSON.stringify(x[0]) + ' asks ' + JSON.stringify(q) + ', where ' + JSON.stringify(x[1]) + ' is due');
+    });
+    var T = 'alpha Beta alpha beta ALPHA';
+    [['alpha', 0, 1, 0], ['alpha', 1, 1, 11], ['alpha', 12, 1, 22], ['alpha', 23, 1, 0], ['alpha', 27, 1, 0], ['alpha', 0, -1, 22], ['alpha', 5, -1, 0], ['alpha', 11, -1, 0], ['alpha', 16, -1, 11], ['alpha', 27, -1, 22],
+     ['Beta', 0, 1, 6], ['Beta', 7, 1, 6], ['beta', 7, 1, 17], ['BETA', 0, 1, null], ['gamma', 0, 1, null], ['', 0, 1, null]].forEach(function (x) {
+      var m = findIn(T, findQuery(x[0]), x[1], x[2]), got = m ? m.at : null;
+      if (got === x[3] && (!m || m.len === x[0].length)) k.found++; else P.push('editor: ' + JSON.stringify(x[0]) + ' found from ' + x[1] + (x[2] < 0 ? ' backward' : ' forward') + ' stands at ' + got + ', where ' + x[3] + ' is due');
+    });
+    var many = new Array(10002).join('x ');
+    [['aaaa', 'aa', 2, { n: 2, of: 2 }], ['aaaa', 'aa', 1, { n: 0, of: 2 }], [T, 'alpha', 22, { n: 3, of: 3 }], [many, 'x', 0, { n: 1, of: ED_FIND_MOST }]].forEach(function (x) {
+      var c = findCount(x[0], findQuery(x[1]), x[2]);
+      if (same(c, x[3])) k.counted++; else P.push('editor: ' + JSON.stringify(x[1]) + ' in a text of ' + x[0].length + ' characters, the place at ' + x[2] + ', counts ' + JSON.stringify(c) + ', where ' + JSON.stringify(x[3]) + ' is due');
+    });
+    [[null, 'not found'], [{ line: 212 }, 'line 212'], [{ line: 1234 }, 'line 1,234'], [{ at: 3, len: 2, line: 1, n: 2, of: 12 }, '2 of 12'], [{ at: 1, len: 2, line: 1, n: 0, of: 2 }, '2 found'], [{ at: 0, len: 1, line: 1, n: 1, of: ED_FIND_MOST }, '1 of 9,999 or more']].forEach(function (x) {
+      var w = findWords(x[0]);
+      if (w === x[1]) k.words++; else P.push('editor: the find bar says ' + JSON.stringify(w) + ' of ' + JSON.stringify(x[0]) + ', where ' + JSON.stringify(x[1]) + ' is due');
+    });
+    [['line 12: Ctrl+J names no command: nothing-such', 12], ['lines 31 and 32 both bind Ctrl+J', 31], ['the palette keeps a key', 0], ['an outline 9', 0], ['', 0]].forEach(function (x) {
+      var n = lineNamed(x[0]);
+      if (n === x[1]) k.named++; else P.push('editor: the words ' + JSON.stringify(x[0]) + ' name the line ' + n + ', where ' + x[1] + ' is due');
+    });
+    // ---- the line of a source that wrote a row the pass let through ----
+    var strayRow = '(no-such-module 1 2)';
+    [['(clock\n  (tab "Tempo")) ; the clock\n  (no-such-module   1 2)   ; a module misspelled\n(beat (bar-ends 3))', strayRow, 3, 'the row on a line of its own, its spaces and its comment aside'],
+     ['(clock)\n(no-such-module 1\n  2)\n(beat 3)', strayRow, 2, 'the row over two lines, by the one line that calls its head'],
+     ['(no-such-module 1 3)\n(clock)\n(no-such-module 4 5)', strayRow, 0, 'its head called on two lines'],
+     ['; (no-such-module 1 2) stood here\n(clock) ; (no-such-module 1 2)', strayRow, 0, 'the row in comments alone'],
+     ['(no-such-module-b 1 2)\n(clock)', strayRow, 0, 'a longer name'],
+     ['(clock)\n(note "a ; in a text") (no-such-module 1 2)', strayRow, 2, 'a ; inside a text\'s quotes before it'],
+     ['(clock)', 'no row', 0, 'a row that is no form']].forEach(function (x) {
+      var n = sourceLineOf(x[0], x[1]);
+      if (n === x[2]) k.sourced++; else P.push('editor: ' + x[3] + ' is found on line ' + n + ' of the source, where ' + x[2] + ' is due');
+    });
+    // ---- an editor over a box of the stage ----
+    var stage = document.getElementById('stage'), wrap = document.createElement('div'), boxText = '<div class="box ed-box" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false"></div>';
+    wrap.className = 'case'; wrap.style.cssText = 'width:560px;padding:4px;';
+    wrap.innerHTML = '<div class="ed-tabs"><button type="button" role="tab" data-command="source">Source</button><button type="button" role="tab" data-command="cartridge">Cartridge</button></div>' +
+      '<div class="ed-frame" style="height:191px"><div class="ed-marks"></div><div class="ed-gutter"><div class="ed-numbers"></div></div>' + boxText + boxText + '</div><p class="ed-said" role="status"></p>';
+    stage.appendChild(wrap);
+    try {
+      var frame = wrap.querySelector('.ed-frame'), els = wrap.querySelectorAll('.ed-box'), tabs = wrap.querySelectorAll('button'), numbersEl = wrap.querySelector('.ed-numbers'), marksEl = wrap.querySelector('.ed-marks'), gutterEl = wrap.querySelector('.ed-gutter'), saidEl = wrap.querySelector('.ed-said');
+      var ed = new Editor({ frame: frame, gutter: gutterEl, numbers: numbersEl, marks: marksEl, said: saidEl });
+      ed.add('source', els[0], tabs[0]); ed.add('cartridge', els[1], tabs[1]);
+      var lineOfText = function (i) { return '(knob ' + i + ' (* 0.45 ' + (i % 100 === 0 ? 'Tempo' : 'env_' + (i % 7)) + '))'; };
+      var textOf = function (n) { var a = []; for (var i = 1; i <= n; i++) a.push(lineOfText(i)); return a.join('\n'); };
+      var src = textOf(1234), cart = textOf(40);
+      els[0].value = src; els[1].value = cart;
+      ed.show('source');
+      if (ed.shown() === 'source' && !els[0].hidden && els[1].hidden && tabs[0].getAttribute('aria-selected') === 'true' && tabs[1].getAttribute('aria-selected') === 'false' && ed.nameOf(els[1]) === 'cartridge' && ed.nameOf(frame) === '' &&
+          ed.step(1) === 'cartridge' && ed.step(-1) === 'cartridge' && same(ed.names(), ['source', 'cartridge']) && ed.text('source') === src && !ed.show('nothing-such')) k.shown++;
+      else P.push('editor: of two buffers the source shown, the editor shows ' + JSON.stringify(ed.shown()) + ', the boxes hidden ' + els[0].hidden + ' and ' + els[1].hidden + ', where the source\'s box alone shows and its tab alone is selected');
+      // where line n of a text begins, the box's blocks aside, and where the browser draws a character, its middle
+      var lineAt = function (text, n) { var at = 0; for (var i = 1; i < n; i++) { at = text.indexOf('\n', at); if (at < 0) return text.length; at++; } return at; };
+      var middle = function (node, at) { var g = document.createRange(); g.setStart(node, at); g.setEnd(node, at + 1); var b = g.getBoundingClientRect(); return (b.top + b.bottom) / 2; };
+      var lineMiddle = function (name, n) { var p = ed.box(name).place(lineAt(ed.text(name), n)); return middle(p[0], p[1]); };
+      // The gutter held to the browser's own layout: the lines whose boxes stand in the box's view, each by where its first
+      // character is drawn, are the lines numbered, and each number is drawn level with its line.
+      var gutterHeld = function (name, what) {
+        ed.draw();
+        var el = ed.el(name), box = ed.box(name), whole = box.text(), lh = parseFloat(getComputedStyle(el).lineHeight), r = el.getBoundingClientRect(), top = r.top + el.clientTop, bottom = top + el.clientHeight;
+        var starts = [0], mids = {}, first = 0, last = 0, i;
+        for (i = 0; i < whole.length; i++) if (whole.charCodeAt(i) === 10) starts.push(i + 1);
+        for (i = 1; i <= starts.length; i++) {
+          var p = box.place(starts[i - 1]), m = middle(p[0], p[1]);
+          if (m + lh / 2 > top + 0.5 && m - lh / 2 < bottom - 0.5) { if (!first) first = i; last = i; mids[i] = m; }
+        }
+        var node = numbersEl.firstChild, shown = node && node.nodeType === 3 && !node.nextSibling ? node.data.split('\n') : [], want = [];
+        for (i = first; i <= last; i++) want.push(String(i));
+        if (!first || shown.join(',') !== want.join(',')) return what + ': the gutter numbers ' + (shown.length ? shown[0] + ' to ' + shown[shown.length - 1] : 'nothing') + ', where the browser lays the lines ' + first + ' to ' + last + ' in the box\'s view';
+        for (var at = 0, j = 0; j < shown.length; j++) {
+          var d = middle(node, at) - mids[+shown[j]];
+          if (Math.abs(d) > 0.75) return what + ': the number ' + shown[j] + ' is drawn ' + d.toFixed(2) + ' px from its line';
+          at += shown[j].length + 1;
+        }
+        return '';
+      };
+      [[0, 'at its top'], [350, 'scrolled to 350'], [1000, 'scrolled to 1,000'], [1e9, 'at its end']].forEach(function (x) {
+        els[0].scrollTop = x[0];
+        var bad = gutterHeld('source', 'the source ' + x[1]);
+        if (bad) P.push('editor: ' + bad); else k.numbers++;
+      });
+      // the gutter as wide as the buffer's digits, the box beside it
+      var gutterWide = function () { return parseFloat(frame.style.getPropertyValue('--gutter')); }, leftOf = function (el) { return el.getBoundingClientRect().left - frame.getBoundingClientRect().left - frame.clientLeft; };
+      var wideG = gutterWide();
+      if (wideG > 0 && Math.abs(leftOf(els[0]) - wideG) < 0.5 && Math.abs(gutterEl.getBoundingClientRect().width - wideG) < 0.5) k.widths++;
+      else P.push('editor: the gutter of 1,234 lines is ' + wideG + ' px by its property, ' + gutterEl.getBoundingClientRect().width + ' as laid, and the box begins at ' + leftOf(els[0]) + ', where the three are one');
+      // a buffer's scroll and its caret kept while the other shows
+      els[0].scrollTop = 1000; ed.box('source').select(5000, 5012);
+      ed.show('cartridge');
+      var narrowG = gutterWide(), awayHeld = gutterHeld('cartridge', 'the cartridge shown'), away = els[0].hidden && !els[1].hidden && els[1].scrollTop === 0 && awayHeld === '';
+      if (!away) P.push('editor: with the cartridge shown the source\'s box is hidden ' + els[0].hidden + ' and the cartridge\'s ' + els[1].hidden + ', scrolled to ' + els[1].scrollTop + (awayHeld ? ', ' + awayHeld : '') + ', where the cartridge alone shows, at its top');
+      if (narrowG > 0 && narrowG < wideG && Math.abs(leftOf(els[1]) - narrowG) < 0.5) k.widths++; else P.push('editor: the gutter of 40 lines is ' + narrowG + ' px, where it is narrower than the ' + wideG + ' of 1,234 lines, the box beside it');
+      ed.show('source');
+      var back = gutterHeld('source', 'the source shown again');
+      if (away && Math.abs(els[0].scrollTop - 1000) < 1 && same(ed.box('source').selection(), [5000, 5012]) && back === '') k.kept++;
+      else P.push('editor: the source shown again is scrolled to ' + els[0].scrollTop + ' with ' + JSON.stringify(ed.box('source').selection()) + ' selected' + (back ? ', ' + back : '') + ', where its scroll of 1,000 and its selection are kept while the cartridge shows');
+      // the keys given back to a box keep its view: the browser shows a box given the keys from its start, where it
+      // puts the caret before the page puts it back
+      var elsewhere = document.createElement('input');
+      wrap.appendChild(elsewhere);
+      els[0].scrollTop = 1000; elsewhere.focus(); els[0].focus();
+      var viewAt = els[0].scrollTop, keysAt = document.activeElement === els[0];
+      els[0].blur();
+      if (keysAt && Math.abs(viewAt - 1000) < 1 && same(ed.box('source').selection(), [5000, 5012])) k.view++;
+      else P.push('editor: the keys given back to the source\'s box ' + (keysAt ? 'left' : 'did not reach it, and left') + ' it scrolled at ' + viewAt + ' with ' + JSON.stringify(ed.box('source').selection()) + ' selected, where its view at 1,000 and its selection are kept');
+      // a refusal's mark: at scroll 1,000 the view holds the lines 57 to 68
+      ed.mark('source', 60);
+      var band = marksEl.querySelector('.ed-band.refused'), flag = gutterEl.querySelector('.ed-flag'), level = function (el, n) { var b = el.getBoundingClientRect(); return Math.abs((b.top + b.bottom) / 2 - lineMiddle('source', n)) < 1; };
+      if (band && flag && level(band, 60) && level(flag, 60) && band.getAttribute('data-line') === '60' && tabs[0].classList.contains('refused') && !tabs[1].classList.contains('refused') && same(ed.marked(), { name: 'source', line: 60 })) k.marks++;
+      else P.push('editor: a refusal marked at line 60 of the source draws ' + (band ? 'a band' : 'no band') + ' and ' + (flag ? 'a flag' : 'no flag') + ', where each is level with the line and the tab says so');
+      els[0].scrollTop = 0; ed.draw();
+      if (!marksEl.querySelector('.ed-band.refused') && !gutterEl.querySelector('.ed-flag') && tabs[0].classList.contains('refused') && same(ed.marked(), { name: 'source', line: 60 })) k.marks++;
+      else P.push('editor: with line 60 out of the view its band or its flag is still drawn, or the mark was lost, where the mark stands and nothing is drawn for it');
+      var went = ed.goTo('source', 60), start60 = lineAt(src, 60);
+      band = marksEl.querySelector('.ed-band.refused');
+      if (went && band && level(band, 60) && same(ed.box('source').selection(), [start60, start60]) && gutterHeld('source', 'the source gone to line 60') === '') k.went++;
+      else P.push('editor: gone to line 60, the selection is ' + JSON.stringify(ed.box('source').selection()) + ' and the band ' + (band ? 'drawn' : 'not drawn') + ', where the caret stands at ' + start60 + ' and the line is brought into view');
+      ed.mark('cartridge', 7);
+      var second = same(ed.marked(), { name: 'cartridge', line: 7 }) && tabs[1].classList.contains('refused');
+      ed.mark('cartridge', 0);
+      if (second && same(ed.marked(), { name: 'source', line: 60 }) && !tabs[1].classList.contains('refused')) k.marks++;
+      else P.push('editor: a second mark, made in the cartridge and taken away, leaves ' + JSON.stringify(ed.marked()) + ', where the last made is the one gone to, and the source\'s once it is gone');
+      ed.box('source').splice(3, 0, 'x', 'insertText');   // an edit inside a line: the mark stands
+      var inside = same(ed.marked(), { name: 'source', line: 60 });
+      ed.box('source').splice(0, 0, '; a line gained\n', 'insertText');   // a line gained: the line it named no longer known
+      ed.draw();
+      if (inside && ed.marked() === null && !tabs[0].classList.contains('refused') && !marksEl.querySelector('.ed-band.refused') && !gutterEl.querySelector('.ed-flag')) k.marks++;
+      else P.push('editor: an edit inside a line ' + (inside ? 'kept' : 'lost') + ' the mark, and a line gained left ' + JSON.stringify(ed.marked()) + ', where the first keeps it and the second lets it go');
+      // a find: the cartridge's six places of env_3, its lines 3, 10, 17, 24, 31 and 38
+      ed.show('cartridge'); ed.box('cartridge').select(0, 0);
+      var places = [], from = cart.indexOf('env_3');
+      while (from >= 0) { places.push(from); from = cart.indexOf('env_3', from + 5); }
+      var lit = function () { return !!(window.CSS && window.CSS.highlights && window.CSS.highlights.has('ed-found')); }, canLight = !!(window.CSS && window.CSS.highlights && typeof window.Highlight === 'function');
+      var foundBand = function () { var b = marksEl.querySelector('.ed-band.found'); return b ? +b.getAttribute('data-line') : 0; };
+      var spotLine = function () { var s = gutterEl.querySelector('.ed-spot'); return s ? +s.getAttribute('data-line') : 0; };
+      var held = function (f, i, len, what) {
+        if (f && f.at === places[i] && f.len === len && f.line === 3 + 7 * i && f.n === i + 1 && f.of === 6 && same(ed.box('cartridge').selection(), [places[i], places[i] + len]) && foundBand() === f.line && spotLine() === f.line) { k.finds++; return; }
+        P.push('editor: ' + what + ' answered ' + JSON.stringify(f) + ' with ' + JSON.stringify(ed.box('cartridge').selection()) + ' selected, the band at line ' + foundBand() + ' and the spot at line ' + spotLine() + ', where the place ' + (i + 1) + ' of 6, at ' + places[i] + ' on line ' + (3 + 7 * i) + ', is selected, banded and spotted');
+      };
+      var f1 = ed.find('env_3', 1, true);
+      held(f1, 0, 5, 'a find of env_3 from the text\'s start');
+      if (canLight ? lit() : true) k.lit++; else P.push('editor: the words found are not lit, where the browser has the CSS Custom Highlight API');
+      held(ed.find('env_3', 1, false), 1, 5, 'the next place');
+      held(ed.find('env_3)', 1, true), 1, 6, 'a character typed further');
+      ed.box('cartridge').select(places[0], places[0] + 5);
+      held(ed.find('env_3', -1, false), 5, 5, 'the place before the first');
+      held(ed.find('env_3', 1, false), 0, 5, 'the place after the last');
+      var none = ed.find('ENV_3', 1, false);
+      if (none === null && same(ed.box('cartridge').selection(), [places[0], places[0] + 5]) && !foundBand() && !spotLine() && (canLight ? !lit() : true)) k.finds++;
+      else P.push('editor: ENV_3, typed with capitals, answered ' + JSON.stringify(none) + ', where it stands nowhere, the selection is kept and nothing is banded, spotted or lit');
+      ed.find('env_3', 1, true);
+      ed.box('cartridge').splice(0, 0, 'y', 'insertText');   // an edit lets the words found go
+      ed.draw();
+      if (!foundBand() && (canLight ? !lit() : true)) k.finds++; else P.push('editor: an edit of the text left the words found banded or lit, where it lets them go');
+      // without case in a text of capitals, brought into view from the text's start; and a line gone to by the find bar
+      ed.show('source'); ed.box('source').select(0, 0); els[0].scrollTop = 0;
+      var nowText = ed.text('source'), tempoAt = nowText.indexOf('Tempo'), tempoLine = nowText.slice(0, tempoAt).split('\n').length, ft = ed.find('tempo', 1, true);
+      if (ft && ft.at === tempoAt && ft.line === tempoLine && ft.n === 1 && ft.of === 12 && foundBand() === tempoLine && gutterHeld('source', 'the source at the word found') === '' && ed.find('TEMPO', 1, true) === null) k.finds++;
+      else P.push('editor: tempo, typed without a capital, answered ' + JSON.stringify(ft) + ', where Tempo at ' + tempoAt + ' on line ' + tempoLine + ', the first of 12, is found and brought into view, and TEMPO stands nowhere');
+      var g1 = ed.find(':1200', 1, true), s1200 = lineAt(nowText, 1200), total = nowText.split('\n').length;
+      var seen = (numbersEl.firstChild ? numbersEl.firstChild.data : '').split('\n');
+      if (g1 && g1.line === 1200 && g1.at === undefined && same(ed.box('source').selection(), [s1200, s1200]) && seen.indexOf('1200') >= 0 && gutterHeld('source', 'the source gone to line 1,200') === '' && foundBand() === 1200 && spotLine() === 1200 && (canLight ? !lit() : true)) k.went++;
+      else P.push('editor: :1200 answered ' + JSON.stringify(g1) + ' with ' + JSON.stringify(ed.box('source').selection()) + ' selected, the gutter at ' + seen[0] + ', the band at line ' + foundBand() + ' and the spot at line ' + spotLine() + ', where the caret stands at line 1,200, the line in view, banded and spotted, and no words lit');
+      // the keys given back to the text, as Escape gives them from the find bar: the place found stands, in view
+      elsewhere.focus();
+      var seenTop = els[0].scrollTop;
+      els[0].focus();
+      var givenBack = document.activeElement === els[0] && ed.moved() === false && foundBand() === 1200 && spotLine() === 1200 && seenTop > 0 && Math.abs(els[0].scrollTop - seenTop) < 1 && same(ed.box('source').selection(), [s1200, s1200]);
+      els[0].blur();
+      if (givenBack) k.stood++;
+      else P.push('editor: the keys given back to the text after :1200 left the band at line ' + foundBand() + ', the box scrolled at ' + els[0].scrollTop + ' from ' + seenTop + ' and ' + JSON.stringify(ed.box('source').selection()) + ' selected, where the place found stands, in view, the caret on its line');
+      // a place found stands while the caret is on its line, here at the line's end, and is let go once it is on another
+      ed.box('source').select(lineAt(nowText, 1201) - 1, lineAt(nowText, 1201) - 1);
+      var stayed = ed.moved() === false && foundBand() === 1200 && spotLine() === 1200;
+      ed.box('source').select(s1200 - 1, s1200 - 1);
+      var letGo = ed.moved() === true && !foundBand() && !spotLine();
+      if (stayed && letGo) k.stood++;
+      else P.push('editor: the band at a line gone to ' + (stayed ? 'stays after the caret leaves its line' : 'is let go while the caret stands on its line') + ', where a place found stands until the caret is on another line');
+      var g2 = ed.find(':99999', 1, true);
+      if (g2 && g2.line === total && ed.box('source').selection()[0] === lineAt(nowText, total)) k.went++; else P.push('editor: :99999 answered ' + JSON.stringify(g2) + ', where the text\'s last line, ' + total + ', is gone to');
+      // across: a place far along a long line is brought across to it, and one that shows from its line's start is
+      // shown from there, though the box stood a little across
+      ed.box('source').splice(0, 0, new Array(301).join('x') + ' needle\n0123456789 nearby\n', 'insertText');
+      ed.draw(); ed.box('source').select(0, 0); els[0].scrollTop = 0; els[0].scrollLeft = 0;
+      var far = ed.find('needle', 1, true), farLeft = els[0].scrollLeft, farX = ed.padLeft + 301 * ed.ch - farLeft;
+      els[0].scrollLeft = 40;
+      var stoodAcross = els[0].scrollLeft, near = ed.find('nearby', 1, true), nearLeft = els[0].scrollLeft;
+      if (far && near && farLeft > 0 && farX > 0 && farX < els[0].clientWidth && stoodAcross === 40 && nearLeft === 0) k.across++;
+      else P.push('editor: a place 301 characters along its line left the box scrolled across by ' + farLeft + ', and one 11 along by ' + nearLeft + ' from ' + stoodAcross + ', where the first is brought into view and the second is shown from its line\'s start');
+      wrap.removeChild(elsewhere);
+      // the last answer said
+      ed.say('frame 4: applied beat.vla to the running game.', false);
+      if (saidEl.textContent === 'frame 4: applied beat.vla to the running game.' && saidEl.className === 'ed-said' && !ed.said.refused) k.said++; else P.push('editor: an answer is said ' + JSON.stringify(saidEl.textContent) + ' in the class ' + saidEl.className);
+      ed.say('The pass refused beat.source.vla.', true);
+      if (saidEl.textContent === 'The pass refused beat.source.vla.' && saidEl.className === 'ed-said refused' && ed.said.refused) k.said++; else P.push('editor: a refusal is said ' + JSON.stringify(saidEl.textContent) + ' in the class ' + saidEl.className + ', where it is red');
+      ed.unfind();
+    } finally { stage.removeChild(wrap); }
+    // ---- the beat, over the engine's module ----
+    var wasm = builtModule();
+    if (!wasm) return { counters: k, problems: P };
+    var bytes = bytesOfBase64(wasm), hosts = [];
+    k.module = bytes.length;
+    function made() { var h = new HOST({ drive: 'manual', budget: 0, now: frozen }); hosts.push(h); return h.attach(HOST.instantiateSync(bytes)).ok ? h : null; }
+    try {
+      var H = made(), M = made();
+      if (!H || !M) { P.push('editor: a host refused the module'); return { counters: k, problems: P }; }
+      var SOURCES = { A: {}, B0: { step: 5 }, B: { step: 10 }, C: { step: 100 }, D: { step: 1000 }, E: { step: 7 }, F: { step: 3 }, G: { step: 2 }, I: { step: 4 },
+                      Z0: { rate: 0 }, Z1: { rate: 0, step: 10 }, N0: { beat: false }, N1: { beat: false, step: 10 }, S: { step: 2, extra: strayRow + '\n' } }, built = {};
+      for (var name in SOURCES) {
+        if (!Object.prototype.hasOwnProperty.call(SOURCES, name)) continue;
+        var b = H.expand(beatSource(SOURCES[name]), BEAT.path, []);
+        if (!b.ok) { P.push('editor: the page\'s pass refused the beat card ' + name + ': ' + b.sentence); return { counters: k, problems: P }; }
+        built[name] = b.text; k.built++;
+      }
+      var rowOf = function (step) { return '(formula "State" "B1" "=State.last!B1+' + step + '")'; };
+      var ldH = H.load(built.A, BEAT.file), ldM = M.load(built.A, BEAT.file);
+      if (!ldH.ok || !ldM.ok) { P.push('editor: the beat card did not load: ' + (ldH.sentence || ldM.sentence)); return { counters: k, problems: P }; }
+      var events = [];
+      H.on('applied', function (e) { events.push(e); });
+      var records = function (h) { return BEAT.sheets.map(function (s) { return h.viewRecord(s, ''); }).join('\n--\n'); };
+      var saidTimes = function (h, words) { return h.sentences().filter(function (s) { return s.text === words; }).length; };
+      var lastSaid = function (h) { var s = h.sentences(); return s.length ? s[s.length - 1].text : ''; };
+      var eventAt = function (frame) { return events.filter(function (e) { return e.frame === frame; })[0] || null; };
+      var waits = function (r) { return !!r && r.ok && r.waits === 'beat' && r.rows === 1 && r.formulas === 1; }, atOnce = function (r) { return !!r && r.ok && r.waits === undefined && r.rows === 1; };
+      var t = 1000, r, r2, e, c;
+      H.start(); M.start(); H.tick(t); M.tick(t);
+      for (var f = 1; f <= BEAT.frames; f++) {
+        var at = 'editor, the beat, frame ' + f;
+        if (f === 2) {   // after the first frame: an apply waits, and the next in its place
+          r = H.apply(built.B0);
+          var first = 'frame 1: beat.vla waits for the beat (Clock!B4): 1 formula row, 1 cell to write at the frame after it. Apply now writes them at the next frame.';
+          if (waits(r) && saidTimes(H, first) === 1) k.waited++; else P.push(at + ': an apply at a rate answered ' + JSON.stringify(r) + ' and said ' + JSON.stringify(lastSaid(H)) + ', where it waits for the beat');
+          r = H.apply(built.B);
+          var again = 'frame 1: beat.vla waits for the beat (Clock!B4), in the place of the one that waited: 1 formula row, 1 cell to write at the frame after it. Apply now writes them at the next frame.';
+          if (waits(r) && saidTimes(H, again) === 1 && H.counters().beatWaits === 2) k.waited++; else P.push(at + ': a second apply answered ' + JSON.stringify(r) + ' and said ' + JSON.stringify(lastSaid(H)) + ', where it waits in the place of the first');
+        }
+        if (f === 4) M.edit(rowOf(10));
+        if (f === 6) {   // an apply at once
+          r = H.apply(built.C, undefined, 'now'); M.edit(rowOf(100));
+          if (!atOnce(r)) P.push(at + ': an apply at once answered ' + JSON.stringify(r) + ', where it waits for no beat');
+        }
+        if (f === 9) { r = H.apply(built.D); if (!waits(r)) P.push(at + ': an apply at a rate answered ' + JSON.stringify(r) + ', where it waits for the beat'); }
+        if (f === 10) {   // an apply at once lets the one that waited go
+          r = H.apply(built.E, undefined, 'now'); M.edit(rowOf(7));
+          if (!atOnce(r) || H.counters().beatLetGo !== 1) P.push(at + ': an apply at once over one that waited answered ' + JSON.stringify(r) + ' with ' + H.counters().beatLetGo + ' let go, where the one that waited is let go');
+        }
+        if (f === 14) {   // pressed while the loop is paused: it waits for the beat, which Run brings
+          H.stop();
+          r = H.apply(built.F);
+          var pausedWords = 'frame 13: beat.vla waits for the beat (Clock!B4): 1 formula row, 1 cell to write at the frame after it, which Run brings. Apply now writes them at the next frame.';
+          if (waits(r) && saidTimes(H, pausedWords) === 1) k.paused++; else P.push(at + ': an apply while paused answered ' + JSON.stringify(r) + ' and said ' + JSON.stringify(lastSaid(H)) + ', where it waits for the beat, which Run brings');
+          H.start(); H.tick(t);
+        }
+        if (f === 16) M.edit(rowOf(3));
+        if (f === 17) {   // a person writes the beat the number 1: every frame one from here
+          r = H.apply(built.G);
+          if (!waits(r)) P.push(at + ': an apply at a rate answered ' + JSON.stringify(r) + ', where it waits for the beat');
+          H.edit('(cell "Clock" "B4" 1)'); M.edit('(cell "Clock" "B4" 1)');
+        }
+        if (f === 18) M.edit(rowOf(2));
+        t += 1000 / 30; H.tick(t); M.tick(t);
+        c = H.counters();
+        if (c.frame !== f || M.counters().frame !== f) { P.push(at + ': after its tick the host is at frame ' + c.frame + ' and its twin at ' + M.counters().frame + ', where an apply keeps the frame number'); break; }
+        k.frames++;
+        var st = deviceCells(H.viewRecord('State', '')), ck = deviceCells(H.viewRecord('Clock', '')), wantBeat = f >= 17 ? 1 : f % 4 === 3;
+        if (st.B1 === beatWant(f) && ck.B4 === wantBeat && ck.A4 === 'beat') k.hand++; else P.push(at + ': the count is ' + st.B1 + ' and the Clock\'s fourth row ' + JSON.stringify(ck.A4) + ', ' + JSON.stringify(ck.B4) + ', where the count is ' + beatWant(f) + ' and the row reads beat, ' + wantBeat);
+        var now = records(H), twin = records(M);
+        if (now === twin) k.twin++; else P.push(at + ': the run\'s records are not the twin\'s, which wrote the same rows by hand at the frame after each beat');
+        if (f === 3 && (c.applied !== 0 || c.beatLands !== 1 || events.length)) P.push(at + ': at the beat ' + c.applied + ' applied and ' + c.beatLands + ' joined the edits, where the apply joins them and is written at the next frame');
+        if (f === 4) {
+          e = eventAt(4);
+          var landedWords = 'frame 4: applied beat.vla to the running game after the beat at frame 3: 1 formula row, 1 cell written, the frame number and every other cell kept.';
+          if (e && e.ok && e.beat === 3 && e.text === landedWords && saidTimes(H, landedWords) === 1 && c.applied === 1 && events.length === 1) k.landed++;
+          else P.push(at + ': the apply that waited told ' + JSON.stringify(e) + ' with ' + c.applied + ' applied, where it lands at the frame after the beat at 3, once, and says so');
+        }
+        if (f === 6) { e = eventAt(6); if (e && e.ok && e.beat === undefined && e.text.indexOf('after the beat') < 0 && c.applied === 2) k.now++; else P.push(at + ': the apply at once told ' + JSON.stringify(e) + ', where it lands at the next frame and names no beat'); }
+        if (f === 12) { if (c.applied === 3 && c.beatLands === 1 && c.beatLetGo === 1 && !eventAt(12) && eventAt(10)) k.letGo++; else P.push(at + ': after the beat at 11 the host counts ' + c.applied + ' applied, ' + c.beatLands + ' landed at a beat and ' + c.beatLetGo + ' let go, where the apply that waited was let go at frame 10 and nothing lands'); }
+        if (f === 16) { e = eventAt(16); if (e && e.ok && e.beat === 15 && c.applied === 4) k.landed++; else P.push(at + ': the apply pressed while paused told ' + JSON.stringify(e) + ', where it lands at the frame after the beat at 15'); }
+        if (f === 18) { e = eventAt(18); if (e && e.ok && e.beat === 17 && c.applied === 5 && !eventAt(17)) k.number++; else P.push(at + ': with the beat the number 1 from frame 17 the apply told ' + JSON.stringify(e) + ', where it lands at frame 18, the frame after'); }
+      }
+      // a row the pass let through, a module's name misspelled: refused with the row and its line of the rebuilt cartridge,
+      // which the page reads back to the line of the source that wrote it
+      r = H.apply(built.S);
+      var strayLine = built.S.split('\n').map(function (l) { return l.trim(); }).indexOf(strayRow) + 1;   // the pass's line ends are its own
+      if (r && !r.ok && r.row === strayRow && strayLine > 0 && r.line === strayLine && r.sentence.indexOf('it writes ' + strayRow + ', a row that is no cell or formula row') >= 0 && sourceLineOf(beatSource(SOURCES.S), r.row) === beatSource(SOURCES.S).split('\n').indexOf(strayRow) + 1) k.stray++;
+      else P.push('editor, the beat: a rebuilt card with the row ' + strayRow + ' answered ' + JSON.stringify(r) + ', where it is refused with the row and its line, ' + strayLine + ', of the rebuilt cartridge');
+      // before the first frame the beat is a formula with no value yet, and named all the same: an apply waits, and is
+      // written at frame 4, the frame after the first beat, the count 1, 2, 3 and then 13
+      var U = made();
+      if (U && U.load(built.A, BEAT.file).ok) {
+        U.start(); U.tick(1000);
+        r = U.apply(built.B);
+        for (var g = 1; g <= 4; g++) U.tick(1000 + g * 1000 / 30);
+        c = U.counters();
+        if (waits(r) && c.frame === 4 && c.applied === 1 && c.beatLands === 1 && deviceCells(U.viewRecord('State', '')).B1 === 13) k.unvalued++;
+        else P.push('editor, the beat: an apply before the first frame, the beat a formula with no value yet, answered ' + JSON.stringify(r) + ', the host at frame ' + c.frame + ' with ' + c.applied + ' applied and the count ' + deviceCells(U.viewRecord('State', '')).B1 + ', where it waits for the beat at frame 3 and is written at frame 4, the count 13');
+      } else P.push('editor, the beat: the card applied to before its first frame did not load');
+      // a card at rate 0: a frame is an act's, and an apply is one, stepped at once
+      var Z = made();
+      if (Z && Z.load(built.Z0, BEAT.file).ok) {
+        Z.start();
+        r = Z.apply(built.Z1); c = Z.counters();
+        if (atOnce(r) && c.frame === 1 && c.applied === 1 && c.beatWaits === 0 && deviceCells(Z.viewRecord('State', '')).B1 === 10) k.atZero++;
+        else P.push('editor, the beat: at rate 0 an apply answered ' + JSON.stringify(r) + ' at frame ' + c.frame + ' with ' + c.beatWaits + ' waiting, where it is an act\'s step, at once');
+      } else P.push('editor, the beat: the card at rate 0 did not load');
+      // a rate a person writes to 0 while an apply waits: no beat comes of itself any longer, and the apply is written
+      var Y = made();
+      if (Y && Y.load(built.A, BEAT.file).ok) {
+        Y.start(); Y.tick(1000);
+        r = Y.apply(built.B); Y.edit('(cell "Clock" "B2" 0)');
+        Y.tick(1000 + 1000 / 30); Y.tick(1000 + 2000 / 30);
+        c = Y.counters();
+        if (waits(r) && c.frame === 2 && c.applied === 1 && c.beatLands === 1 && deviceCells(Y.viewRecord('State', '')).B1 === 11) k.rateFell++;
+        else P.push('editor, the beat: an apply waiting as the rate fell to 0 answered ' + JSON.stringify(r) + ', the host at frame ' + c.frame + ' with ' + c.applied + ' applied, where it is written at the frame after the rate\'s, the count 11');
+      } else P.push('editor, the beat: the card whose rate falls did not load');
+      // a cartridge written to version 13 that names no beat: an apply lands at the next frame, as before
+      var N = made();
+      if (N && N.load(built.N0, BEAT.file).ok) {
+        N.start(); N.tick(1000);
+        r = N.apply(built.N1);
+        N.tick(1000 + 1000 / 30);
+        c = N.counters();
+        if (atOnce(r) && c.frame === 1 && c.applied === 1 && c.beatWaits === 0 && deviceCells(N.viewRecord('State', '')).B1 === 10) k.unnamed++;
+        else P.push('editor, the beat: on a card that names no beat an apply answered ' + JSON.stringify(r) + ' at frame ' + c.frame + ', where it lands at the next frame');
+      } else P.push('editor, the beat: the card that names no beat did not load');
+    } finally { hosts.forEach(function (h) { h.destroy(); }); }
+    return { counters: k, problems: P };
+  }
   // The keymap (ENGINE.23's second slice): the page's own read clean; every refusal of a crafted text, whole and by its
   // line and words, nothing applied; the command a key presses in each place, a box's typing and editing keys its own;
   // a command of a person's own run step by step and listed in the palette; the keymap kept, read again and forgotten
@@ -9490,8 +10427,8 @@
   function caseKeys() {
     var P = [], k = { defaults: 0, refused: 0, places: 0, steps: 0, lines: 0, kept: 0, spelled: 0, said: 0, sheets: 0, last: 0, game: 0 };
     var map = readKeymap(KEYMAP_DEFAULTS, COMMANDS);
-    if (map.ok && map.bindings.length === 23 && !map.order.length && ['palette', 'save', 'save-as', 'copy', 'cut', 'paste', 'undo', 'redo'].every(function (n) { return map.bindings.some(function (b) { return b.command === n; }); })) k.defaults++;
-    else P.push('keys: the page\'s own keymap reads ' + (map.ok ? map.bindings.length + ' binding(s)' : 'refused: ' + map.problems.join('; ')) + ', where 23 bindings, the palette\'s, Save\'s and Open\'s, since ENGINE.39 the clipboard\'s three, since ENGINE.49 Save as\'s and since ENGINE.30 undo\'s and redo\'s three among them, are due');
+    if (map.ok && map.bindings.length === 30 && !map.order.length && ['palette', 'save', 'save-as', 'copy', 'cut', 'paste', 'undo', 'redo', 'apply', 'apply-now', 'build', 'find', 'find-next', 'find-previous', 'next-buffer', 'previous-buffer', 'to-refusal'].every(function (n) { return map.bindings.some(function (b) { return b.command === n; }); })) k.defaults++;
+    else P.push('keys: the page\'s own keymap reads ' + (map.ok ? map.bindings.length + ' binding(s)' : 'refused: ' + map.problems.join('; ')) + ', where 30 bindings, the palette\'s, Save\'s and Open\'s, since ENGINE.39 the clipboard\'s three, since ENGINE.49 Save as\'s, since ENGINE.30 undo\'s and redo\'s three and since IDE.1 the editor\'s, Apply now\'s, the find\'s three, the buffers\' two and the refusal\'s, among them, are due');
     // every refusal whole, by its line and its words
     var base = KEYMAP_DEFAULTS + '\n', at = base.split('\n').length;
     var noPalette = KEYMAP_DEFAULTS.replace('(bind "Ctrl+K" palette)\n', '').replace('(bind "Control+Shift+[Backquote]" palette)\n', '');
@@ -9502,6 +10439,7 @@
      [base + '(bind "Ctrl+Alt+K" run)', 'line ' + at + ': Ctrl+Alt+K is AltGr on Windows'],
      [base + '(bind "Ctrl+J" run)\n(bind "Ctrl+J" pause)', 'lines ' + at + ' and ' + (at + 1) + ' both bind Ctrl+J'],
      [base + '(bind "Ctrl+Enter" run)', 'both bind Ctrl+Enter in'],
+     [base + '(bind "F8" run find)', 'both bind F8 in the find bar'],
      [base + '(bind "Ctrl+J" run nowhere)', 'line ' + at + ': no place named nowhere'],
      [base + '(bind "Ctrl+J" sheet)', 'line ' + at + ': sheet needs a sheet\'s name'],
      [base + '(bind "Ctrl+J" run "x")', 'line ' + at + ': run takes nothing after its name'],
@@ -9527,10 +10465,19 @@
       function press(init, place) { var b = keymapFind(m, init, place); return b ? b.command + (b.arg ? ' ' + b.arg : '') : 'nothing'; }
       [[{ key: 'j', code: 'KeyJ' }, 'screen', 'run'], [{ key: 'j', code: 'KeyJ' }, 'page', 'run'], [{ key: 'j', code: 'KeyJ' }, 'source', 'nothing'],
        [{ ctrlKey: true, key: 'z', code: 'KeyZ' }, 'screen', 'undo'], [{ ctrlKey: true, key: 'z', code: 'KeyZ' }, 'source', 'nothing'], [{ key: 'F2', code: 'F2' }, 'source', 'drawer'],
-       [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'source', 'build'], [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'library', 'build'],
+       [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'source', 'apply'], [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'library', 'apply'],
        [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'cartridge', 'load'], [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'edit', 'write'],
        [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'replay', 'play-replay'], [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'keys', 'apply-keys'],
-       [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'screen', 'nothing'], [{ ctrlKey: true, shiftKey: true, key: 'Enter', code: 'Enter' }, 'source', 'apply'],
+       [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'screen', 'nothing'], [{ ctrlKey: true, shiftKey: true, key: 'Enter', code: 'Enter' }, 'source', 'apply-now'],
+       // the editor's keys (IDE.1's first slice): Apply now and Build in the source and a library alone; the find, the buffers and
+       // the refusal in every buffer and the find bar, and in no other place, the edit row and the Screen among them
+       [{ ctrlKey: true, shiftKey: true, key: 'Enter', code: 'Enter' }, 'library', 'apply-now'], [{ ctrlKey: true, altKey: true, key: 'Enter', code: 'Enter' }, 'source', 'build'],
+       [{ ctrlKey: true, altKey: true, key: 'Enter', code: 'Enter' }, 'library', 'build'], [{ ctrlKey: true, altKey: true, key: 'Enter', code: 'Enter' }, 'cartridge', 'nothing'],
+       [{ ctrlKey: true, key: 'f', code: 'KeyF' }, 'source', 'find'], [{ ctrlKey: true, key: 'f', code: 'KeyF' }, 'keys', 'find'], [{ ctrlKey: true, key: 'f', code: 'KeyF' }, 'find', 'find'],
+       [{ ctrlKey: true, key: 'f', code: 'KeyF' }, 'edit', 'nothing'], [{ ctrlKey: true, key: 'f', code: 'KeyF' }, 'screen', 'nothing'],
+       [{ key: 'F3', code: 'F3' }, 'library', 'find-next'], [{ shiftKey: true, key: 'F3', code: 'F3' }, 'find', 'find-previous'], [{ key: 'F3', code: 'F3' }, 'viewer', 'nothing'],
+       [{ altKey: true, key: 'PageDown', code: 'PageDown' }, 'replay', 'next-buffer'], [{ altKey: true, key: 'PageUp', code: 'PageUp' }, 'cartridge', 'previous-buffer'],
+       [{ altKey: true, key: 'PageDown', code: 'PageDown' }, 'screen', 'nothing'], [{ key: 'F8', code: 'F8' }, 'cartridge', 'to-refusal'], [{ key: 'F8', code: 'F8' }, 'screen', 'nothing'],
        [{ ctrlKey: true, shiftKey: true, key: 'Enter', code: 'Enter' }, 'cartridge', 'apply-cartridge'], [{ key: 'Enter', code: 'Enter' }, 'edit', 'write'],
        [{ key: 'Enter', code: 'Enter' }, 'source', 'nothing'], [{ ctrlKey: true, key: 'k', code: 'KeyK' }, 'source', 'palette'],
        [{ ctrlKey: true, altKey: true, key: 'PageDown', code: 'PageDown' }, 'source', 'next-sheet'], [{ metaKey: true, key: 'PageUp', code: 'PageUp' }, 'page', 'previous-sheet'],
@@ -9553,7 +10500,10 @@
       m.order.forEach(function (n) { var c = m.customs[n]; cmds.push({ name: c.name, words: c.words, keys: commandKeys(m, c.name), custom: true }); });
       var lp = paletteLines('pr', cmds, [], [])[0], lb = paletteLines('build', cmds, [], [])[0], lq = paletteLines('palette', cmds, [], [])[0];
       if (lp && lp.key === 'custom:pr' && lp.keys === 'Alt+Shift+P') k.lines++; else P.push('keys: the palette\'s first line for "pr" is ' + JSON.stringify(lp) + ', where the command pr with Alt+Shift+P is due');
-      if (lb && lb.keys === 'Ctrl+Enter in the source\'s box, in a library\'s box') k.lines++; else P.push('keys: build\'s line says its keys ' + JSON.stringify(lb && lb.keys) + ', where Ctrl+Enter in the source\'s box, in a library\'s box is due');
+      if (lb && lb.keys === 'Ctrl+Alt+Enter in the source\'s box, in a library\'s box') k.lines++; else P.push('keys: build\'s line says its keys ' + JSON.stringify(lb && lb.keys) + ', where Ctrl+Alt+Enter in the source\'s box, in a library\'s box is due');
+      // a binding in the editor says the editor, its six places one word, and a place beside them is said beside it
+      var lf = commandKeys(m, 'find'), le = commandKeys(readKeymap(base + '(bind "Ctrl+J" run editor edit)\n', COMMANDS), 'run');
+      if (lf === 'Ctrl+F in the editor' && le === 'Ctrl+J in the edit row, in the editor') k.lines++; else P.push('keys: find\'s keys are said ' + JSON.stringify(lf) + ' and a binding in the editor and the edit row ' + JSON.stringify(le) + ', where Ctrl+F in the editor and Ctrl+J in the edit row, in the editor are due');
       if (!lq || lq.key !== 'command:palette') k.lines++; else P.push('keys: the palette lists its own command, where it lists none');
     }
     // the keymap kept, read again and forgotten, through a double of the browser's storage
@@ -9815,16 +10765,16 @@
     else P.push('commands: an empty palette lists ' + JSON.stringify(empty.slice(0, 4)) + ' first and ' + empty[empty.length - 1] + ' last, where ' + JSON.stringify(due) + ' first and the sheet last are due');
     var tie = paletteLines('ru', COMMANDS.map(function (c) { return { name: c.name, words: c.words, arg: c.arg, hidden: c.hidden, keys: '' }; }).concat([{ name: 'run-twice', words: 'run, then run', keys: '', custom: true }]), [], [])[0];
     if (tie && tie.key === 'custom:run-twice') k.order++; else P.push('commands: the palette\'s first line for "ru" is ' + JSON.stringify(tie && tie.key) + ', where the person\'s run-twice, before the page\'s run of the same score, is due');
-    var m2 = readKeymap(base + '(bind "U" commandcard.count-up)\n(bind "F8" commandcard.nope)\n(bind "B" kairos.boost)\n(command "twice" "count up twice" (commandcard.count-up) (commandcard.count-up))\n', COMMANDS);
+    var m2 = readKeymap(base + '(bind "U" commandcard.count-up)\n(bind "F9" commandcard.nope)\n(bind "B" kairos.boost)\n(command "twice" "count up twice" (commandcard.count-up) (commandcard.count-up))\n', COMMANDS);
     if (!m2.ok) { P.push('commands: the list\'s keymap was refused: ' + m2.problems.join('; ')); return; }
     var keysOf = function (n) { return commandKeys(m2, n); }, listed = keyListEntries(COMMANDS, m2, games, 'commandcard', keysOf), entry = function (n) { return listed.filter(function (e) { return e.name === n; })[0] || {}; };
     var seq = listed.slice(0, 7).map(function (e) { return e.name + (e.tag ? ' (' + e.tag + ')' : ''); }).join(', ');
     var seqDue = 'twice (custom), commandcard.count-up (game), commandcard.count-down (game), commandcard.note (game), commandcard.nope (game), kairos.boost (game), ' + COMMANDS[0].name;
     if (seq === seqDue && listed.length === COMMANDS.length + 6) k.order++; else P.push('commands: the list begins ' + JSON.stringify(seq) + ', where ' + JSON.stringify(seqDue) + ' is due');
     var cd = entry('commandcard.count-down'), np = entry('commandcard.nope'), kb = entry('kairos.boost'), cu = entry('commandcard.count-up');
-    if (cd.words === 'take one, holding not now' && np.words === 'a name commandcard\'s Commands sheet does not hold, so its keys press nothing' && np.keys === 'F8' &&
+    if (cd.words === 'take one, holding not now' && np.words === 'a name commandcard\'s Commands sheet does not hold, so its keys press nothing' && np.keys === 'F9' &&
         kb.words === 'a command of kairos, which is not loaded, so its keys press nothing' && cu.keys === 'U on the Screen; U') k.order++;
-    else P.push('commands: the list says ' + JSON.stringify([cd.words, np.words, np.keys, kb.words, cu.keys]) + ', where count-down holding not, nope a name the card lacks on F8, boost a cartridge not loaded and count-up\'s two keys are due');
+    else P.push('commands: the list says ' + JSON.stringify([cd.words, np.words, np.keys, kb.words, cu.keys]) + ', where count-down holding not, nope a name the card lacks on F9, boost a cartridge not loaded and count-up\'s two keys are due');
     var under = keyListEntries(COMMANDS, m2, [], 'kairos', keysOf).filter(function (e) { return e.name === 'commandcard.count-up'; })[0];
     if (under && under.words === 'a command of commandcard, which is not loaded, so its keys press nothing' && under.keys === 'U') k.order++;
     else P.push('commands: with Kairos loaded the list says of commandcard.count-up ' + JSON.stringify(under) + ', where a command of a cartridge not loaded on U is due');
@@ -12848,7 +13798,7 @@
     var cases = [['rate30', caseRate30], ['rate0', caseRate0], ['yield', caseYield], ['slice', caseSlice], ['pace', casePace], ['memory', caseMemory], ['abi', caseAbi], ['refusals', caseRefusals],
                  ['scale', caseScale], ['engine', caseEngine], ['parity', caseParity], ['plane', casePlane], ['pass', casePass], ['input', caseInput], ['replay', caseReplay],
                  ['audio', caseAudio], ['sound', caseSound], ['grid', caseGrid], ['tabs', caseTabs], ['empty', caseEmpty], ['still', caseStill], ['views', caseViews], ['changes', caseChanges],
-                 ['continue', caseContinue], ['palette', casePalette], ['drawer', caseDrawer], ['keys', caseKeys], ['commands', caseCommands], ['settle', caseSettle], ['widths', caseWidths], ['modes', caseModes], ['save', caseSave], ['keep', caseKeep],
+                 ['continue', caseContinue], ['palette', casePalette], ['drawer', caseDrawer], ['editor', caseEditor], ['keys', caseKeys], ['commands', caseCommands], ['settle', caseSettle], ['widths', caseWidths], ['modes', caseModes], ['save', caseSave], ['keep', caseKeep],
                  ['clipboard', caseClipboard], ['file', caseFile], ['undo', caseUndo], ['watch', caseWatch], ['look', caseLook], ['follow', caseFollow], ['graph', caseGraph]];
     if (asked) {
       var unknown = asked.filter(function (n) { return !cases.some(function (c) { return c[0] === n; }); });
@@ -12858,7 +13808,7 @@
     // On a game's page (ENGINE.16) a case runs when it needs nothing of Alonzo's own files, over the page's own
     // blocks; every other case is Alonzo's own, proven in Alonzo's CI for the release the page was built from,
     // and says so in one line.
-    var GAME_CASES = { abi: 1, pass: 1, replay: 1, grid: 1, empty: 1, still: 1, views: 1, changes: 1, 'continue': 1, palette: 1, drawer: 1, keys: 1, commands: 1, settle: 1, widths: 1, modes: 1, save: 1, keep: 1, clipboard: 1, file: 1, undo: 1, watch: 1, look: 1, follow: 1, graph: 1 }, absent = 0;
+    var GAME_CASES = { abi: 1, pass: 1, replay: 1, grid: 1, empty: 1, still: 1, views: 1, changes: 1, 'continue': 1, palette: 1, drawer: 1, editor: 1, keys: 1, commands: 1, settle: 1, widths: 1, modes: 1, save: 1, keep: 1, clipboard: 1, file: 1, undo: 1, watch: 1, look: 1, follow: 1, graph: 1 }, absent = 0;
     function failed(e) { return { counters: { error: 1 }, problems: ['error: ' + (e && e.message ? e.message : e)] }; }
     // a case's notes, each a line of its own under it, say what it ran without (a replay held without a hand)
     function record(name, res) { out.push(loopLine(name, res.counters, res.problems)); (res.notes || []).forEach(function (n) { out.push('  note: ' + n); }); if (!res.problems.length) ok++; }

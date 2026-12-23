@@ -277,10 +277,10 @@ builds a game's page, from a scratch folder holding Kairos alone, its
 cartridge, source, replay, golden and hand and the library its source
 includes, and runs its loop at a ratio of 1: abi, pass, replay with the
 hand, grid over an empty set, empty and, since ENGINE.17, ENGINE.18,
-ENGINE.19, ENGINE.7, ENGINE.23, ENGINE.25, CART.12, ENGINE.26, SPEC.5, ENGINE.5, ENGINE.39, CART.16, ENGINE.30, ENGINE.55 and CART.5's
-third slice, still, views, changes, continue, palette, drawer, keys, commands, settle, widths, modes, save, keep, clipboard,
-file, undo, watch, look, follow and graph must be OK at their own floors, each of Alonzo's fifteen other cases must say it
-is not on this page, and the last line must count twenty-five cases.
+ENGINE.19, ENGINE.7, ENGINE.23, ENGINE.25, CART.12, ENGINE.26, SPEC.5, ENGINE.5, ENGINE.39, CART.16, ENGINE.30, ENGINE.55, CART.5's
+third slice and IDE.1's first, still, views, changes, continue, palette, drawer, editor, keys, commands, settle, widths, modes, save, keep,
+clipboard, file, undo, watch, look, follow and graph must be OK at their own floors, each of Alonzo's fifteen other cases must say it
+is not on this page, and the last line must count twenty-six cases.
 
 THE BROWSER, as tools/check_render_oracle.ps1 finds and launches it:
 -Browser, else $env:ALONZO_BROWSER, else Google Chrome, Microsoft Edge or
@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds three hundred and seventy mutant pages through tools/build_web.ps1 and runs
+-Control builds three hundred and ninety-six mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -938,7 +938,14 @@ $continueFloors = @{ built = 10; compared = 3; frames = 20; hand = 20; twin = 21
 # twenty bindings, Save as's Ctrl+Shift+S among them, and a keymap kept before Save as gaining it, once (offered 6).
 # 2026-11-24, ENGINE.30's first slice: the page's own keymap twenty-three bindings, Ctrl+Z undo and Ctrl+Y and
 # Ctrl+Shift+Z redo among them, and a keymap kept before undo gaining the three, once (offered 7).
-$keysFloors = @{ defaults = 1; refused = 18; places = 25; steps = 3; lines = 3; kept = 5; spelled = 6; said = 21; sheets = 14; last = 9; game = 5; offered = 7 }
+# 2026-12-23, IDE.1's first slice: the page's own keymap thirty bindings, the editor's among them, Ctrl+Enter apply,
+# Ctrl+Shift+Enter apply-now and Ctrl+Alt+Enter build in the source's box and a library's, and Ctrl+F, F3, Shift+F3,
+# Alt+PageDown, Alt+PageUp and F8 in the editor, its buffers' boxes and its find bar; a nineteenth text refused, F8
+# bound a second time in the find bar, a binding written for the editor read as holding in each of its six places
+# (refused 19); 42 keys held to the command each presses in its place, the editor's keys in its places and in no
+# other, the edit row and the Screen among them (places 42); and a fourth of the palette's lines, a binding in the
+# editor said as the editor, a place beside it said beside it (lines 4).
+$keysFloors = @{ defaults = 1; refused = 19; places = 42; steps = 3; lines = 4; kept = 5; spelled = 6; said = 21; sheets = 14; last = 9; game = 5; offered = 7 }
 # 2026-10-20, CART.9's second slice: the palette case's cell edits, needing no module: 12 rows a cell opens, typed or
 # opened, each with its caret; 6 of where the palette opens, fixed or floating; 7 of a cell's edit in the palette, its
 # prompt and caret, Enter, Tab, Shift+Enter and Shift+Tab each moving the selection once, a refused row, Escape and a
@@ -962,7 +969,50 @@ $keysFloors = @{ defaults = 1; refused = 18; places = 25; steps = 3; lines = 3; 
 # kept and drawn (caret 4); Enter, Shift+Enter and Enter over two blocks the page's (breaks 3); a delete at a block's
 # start and at its end (merged 2); a paste of 1,200 lines (pasted 1); a copy and a cut (copied 2); the history's seven
 # steps and a value written forgetting it (undone 8); and the page's own edits told (told 1).
-$drawerFloors = @{ contained = 1; buttons = 22; summaries = 4; boxes = 9; pressed = 6; regions = 5; blocks = 1; read = 11; caret = 4; breaks = 3; merged = 2; pasted = 1; copied = 2; undone = 8; told = 1 }
+# 2026-12-23, IDE.1's first slice: the drawer's five boxes one editor. Thirty buttons of the player, the editor's tabs,
+# its acts and its find bar's two among them (buttons 30); two sections' summaries where four were, the editor no
+# section of the drawer (summaries 2); nine boxes and lists still, the find bar's among them where a fifth box was
+# (boxes 9); and four boxes of the markup the page's own, a library's made by the player for each the page holds
+# (regions 4).
+$drawerFloors = @{ contained = 1; buttons = 30; summaries = 2; boxes = 9; pressed = 6; regions = 4; blocks = 1; read = 11; caret = 4; breaks = 3; merged = 2; pasted = 1; copied = 2; undone = 8; told = 1 }
+# 2026-12-23, IDE.1's first slice: the forty-first case, editor, on both pages (docs/SPEC.md sections 3.5 and 7.8).
+# Its page half, needing no module. Pure: the buffers' names, their tabs' words, their places and commands, and a
+# library's box and tab as the page makes them (buffers 4); the page's own markup held to them, the frame's four
+# boxes, the source's alone shown, each tab naming its box and its command, each place its acts (markup 1); the
+# lines a gutter numbers for a box scrolled, seven (gutter 7); a find bar's text read as a line to go to or as
+# words, without case unless a capital is typed (queries 8); the words' places round a text's end, forward and
+# backward (found 16); their count and which place of it (counted 4); the find bar's words (words 6); the line a
+# refusal's words name (named 5); and the line of a source that wrote a row the pass let through, the row on a line
+# of its own, by the one line that calls its head, and no line where two do (sourced 7). Then an editor over a box
+# of the stage, two buffers of 1,234 and 40 lines: one shown and the other out of the page's layout (shown 1); the
+# gutter's numbers held to where the browser itself lays the lines they number, at the text's top, scrolled twice and
+# at its end, each number level with its line (numbers 4); the gutter as wide as its buffer's digits, the box beside
+# it (widths 2); a buffer's scroll and its selection kept while the other shows (kept 1); a refusal's mark, its band
+# and its flag level with the line and its tab dotted, nothing drawn for a line out of view, the last mark made the
+# one gone to, kept by an edit inside a line and gone with a line gained (marks 4); a find selected, banded, spotted
+# in the gutter and counted, the next place, a character typed further on the place it extends, round the text's end
+# backward and forward, a capital's query that stands nowhere, an edit letting the words go, and a word found without
+# case and brought into view (finds 8), its words lit where the browser has the CSS Custom Highlight API (lit 1); a
+# line gone to by the mark, by :1200, banded and spotted as a place found, and by a number past the last (went 3);
+# and the last answer said, a refusal red (said 2). Since the owner's hand test of the slice, a place found shown: a
+# box given the keys back keeping its view, where the browser shows it from its top (view 1); the place found
+# standing, in view, when the keys go back to the text, as Escape gives them from the find bar, standing while the
+# caret is on its line and let go once it is on another (stood 2); and a place far along a long line brought across
+# to it, one that shows from its line's start shown from there (across 1).
+# Over the module, the beat, a card of the page's own written to version 13 whose Clock's fourth row is true at the
+# last of every four frames: fourteen sources built by the page's pass (built 14); 20 frames beside a twin that
+# writes the same rows by hand as a person's edits, the frame number kept at each (frames 20), the count and the
+# Clock's fourth row by hand (hand 20) and every sheet's record the twin's (twin 20); an apply after the first
+# frame and a second in its place, each said (waited 2); the apply landed at the frame after the beat, once, and
+# said so, and one pressed while the loop was paused landed after the next (landed 2); an apply at once naming no
+# beat (now 1), one that lets a waiting apply go (letGo 1), the paused one's words, which Run brings (paused 1),
+# and a beat that is the number 1 (number 1); a rebuilt card holding a row no write takes refused with the row and
+# its line, which the page reads back to its line of the source (stray 1); and four cards of their own, one
+# applied to before its first frame, the beat a formula with no value yet and named all the same (unvalued 1), one
+# at rate 0, where an apply is an act's step (atZero 1), one whose rate a person writes to 0 while an apply waits
+# (rateFell 1), and one that names no beat (unnamed 1).
+$editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; went = 3; stood = 2; across = 1; said = 2 }
+$editorFloors = @{ built = 14; frames = 20; hand = 20; twin = 20; waited = 2; landed = 2; now = 1; letGo = 1; paused = 1; number = 1; stray = 1; unvalued = 1; atZero = 1; rateFell = 1; unnamed = 1 }
 # 2026-11-26, ENGINE.30's first slice, the owner's word at its hand test: a cell's own row, opened by Enter, F2 or a
 # double click, entered as it opened by Enter and by Tab writing nothing, the selection moved, and changed or opened as
 # no cell's own written (looked 3).
@@ -1264,6 +1314,11 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # (159 applicable without).
 # 2026-12-22, CART.5's third slice: QQ to QV, the graph case's over the module, and QW, the audio case's over the double,
 # take it, with CART.5's second slice's QO and QP, to three hundred and seventy (160 applicable without).
+# 2026-12-23, IDE.1's first slice: QX to RG, the editor case's, and RH and RI, the keys case's, each needing no
+# module, and RJ to RP, the editor case's over the module, the beat's, take it to three hundred and eighty-nine (172
+# applicable without).
+# 2026-12-23, IDE.1's first slice, the owner's hand test: RQ to RW, the editor case's, a place found shown, each
+# needing no module, take it to three hundred and ninety-six (179 applicable without).
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -1508,6 +1563,7 @@ $floors = @(
     @{ Case = 'continue'; Min = @{}; WithModule = $continueFloors },
     @{ Case = 'palette';  Min = $paletteFloors },
     @{ Case = 'drawer';   Min = $drawerFloors },
+    @{ Case = 'editor';   Min = $editorPageFloors; WithModule = $editorFloors },
     @{ Case = 'keys';     Min = $keysFloors },
     @{ Case = 'commands'; Min = $commandsPageFloors; WithModule = $commandsFloors },
     @{ Case = 'settle';   Min = $settleDoubleFloors; WithModule = $settleFloors },
@@ -1524,16 +1580,16 @@ $floors = @(
     @{ Case = 'graph';    Min = @{ rule = 1 }; WithModule = $graphFloors }
 )
 $zero = @('live', 'misfrees', 'filled', 'alone')
-$expectedCases = 40
+$expectedCases = 41
 # ENGINE.16: a game's page, built on every run from a scratch folder holding Kairos alone, its cartridge, source,
-# replay, golden and hand and the library its source includes. Its loop runs the twenty-five cases that need nothing
+# replay, golden and hand and the library its source includes. Its loop runs the twenty-six cases that need nothing
 # of Alonzo's own files, over its own blocks, still since ENGINE.17, views since ENGINE.18, changes since
 # ENGINE.19, continue since ENGINE.7, palette and keys since ENGINE.23, commands since ENGINE.25, settle since CART.12,
 # widths since ENGINE.26, modes since SPEC.5, save since ENGINE.5, keep since ENGINE.38, drawer since CART.3's
 # third slice, clipboard since ENGINE.39's second, Brickwork's Ctrl+X its one part left to Alonzo's own page, and file
 # since CART.16's second, Afterlife's reel its one part left to Alonzo's own page, undo since ENGINE.30's first
-# slice, watch since its second and look since its third, follow since ENGINE.55, and graph since CART.5's third
-# slice, among them, and each of the
+# slice, watch since its second and look since its third, follow since ENGINE.55, graph since CART.5's third
+# slice, and editor since IDE.1's first, among them, and each of the
 # fifteen others says it is not on the page.
 $gameFloors = @(
     @{ Case = 'abi';    Min = @{ refused = 3 }; WithModule = @{ attached = 1 } },
@@ -1547,6 +1603,7 @@ $gameFloors = @(
     @{ Case = 'continue'; Min = @{}; WithModule = $continueFloors },
     @{ Case = 'palette'; Min = $paletteFloors },
     @{ Case = 'drawer'; Min = $drawerFloors },
+    @{ Case = 'editor'; Min = $editorPageFloors; WithModule = $editorFloors },
     @{ Case = 'keys'; Min = $keysFloors },
     @{ Case = 'commands'; Min = $commandsPageFloors; WithModule = $commandsFloors },
     @{ Case = 'settle'; Min = $settleDoubleFloors; WithModule = $settleFloors },
@@ -1563,7 +1620,7 @@ $gameFloors = @(
     @{ Case = 'graph'; Min = @{ rule = 1 }; WithModule = $graphGameFloors }
 )
 $gameAbsent = @('rate30', 'rate0', 'yield', 'slice', 'pace', 'memory', 'refusals', 'scale', 'engine', 'parity', 'plane', 'input', 'audio', 'sound', 'tabs')
-$gameCases = 25
+$gameCases = 26
 $gameFiles = @('kairos/kairos.vla', 'kairos/kairos.source.vla', 'kairos/kairos.replay.vla', 'kairos/kairos.golden.vla', 'kairos/kairos.hand.js', 'common.vla')
 # The engine's artifact: a page built beside it must hold it.
 $artifact = Join-Path $repoRoot 'target/wasm32-unknown-unknown/release/alonzo.wasm'
@@ -3006,7 +3063,82 @@ if ($Control) {
             @{ L = 'qv'; Name = 'the cables left sounding at a pause'; File = 'host'; Module = $true; Case = 'graph'; Anchor = '      for (var c = 0; c < g.cables.length; c++) { var cb = g.cables[c]; cb.gain.gain.cancelScheduledValues(now); cb.gain.gain.setTargetAtTime(0, now, GAIN_TAU); cb.target = 0; }'; With = '      // the cables left sounding at a pause, by the control'
                Want = 'case graph.*graph, the card, the pause: the host.s call \d+ on the graph is' },
             @{ L = 'qw'; Name = 'every version given the graph'; File = 'host'; Case = 'audio'; Anchor = '  Host.prototype._twelve = function () { return !!this.cart && this.cart.spec >= 12; };'; With = '  Host.prototype._twelve = function () { return !!this.cart && this.cart.spec >= 1; };   // every version given the graph, by the control'
-               Want = 'case audio.*over the double, the start: the host.s call \d+ on the graph is' }
+               Want = 'case audio.*over the double, the start: the host.s call \d+ on the graph is' },
+            # QX to RG (IDE.1's first slice), the editor case's, each by name and needing no module: the gutter's numbers
+            # placed without the box's padding, each eight pixels from its line; the first line in view counted without
+            # it, a line early far down a text; the buffer that showed left showing beside the next (a buffer's scroll is
+            # held by no mutant: Chrome keeps a hidden box's itself, measured, the page without its two lines passing); a
+            # refusal's mark kept across a line gained, naming a line it no longer knows; a find that stops at the text's
+            # end; a query typed further stepping to the next place; the words found kept across an edit; a line gone to
+            # left out of view; a refusal's words blind to "lines", a keymap's two; and a row's head called on two lines
+            # marked at the second.
+            @{ L = 'qx'; Name = 'the gutter''s numbers placed without the box''s padding'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    els.numbers.style.top = (this.pad + (v.first - 1) * this.lh - top) + ''px'';'; With = '    els.numbers.style.top = ((v.first - 1) * this.lh - top) + ''px'';   // the numbers placed without the box''s padding, by the control'
+               Want = 'case editor.*editor: the source at its top: the number 1 is drawn -?\d+\.\d+ px from its line' },
+            @{ L = 'qy'; Name = 'the first line in view counted without the padding'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    var first = Math.max(1, Math.floor((top - pad) / lh) + 1), last = Math.max(1, Math.ceil((top + height - pad) / lh));'; With = '    var first = Math.max(1, Math.floor(top / lh) + 1), last = Math.max(1, Math.ceil((top + height - pad) / lh));   // the first line counted without the padding, by the control'
+               Want = 'case editor.*editor: a box scrolled to 17483, 175 tall, of 1000 lines, numbers 1000 to 1000, where 999 to 1000 are in view' },
+            @{ L = 'qz'; Name = 'the buffer that showed left showing'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      was.el.hidden = true;'; With = '      // the buffer that showed left showing, by the control'
+               Want = 'case editor.*editor: with the cartridge shown the source.s box is hidden false' },
+            @{ L = 'ra'; Name = 'a mark kept across a line gained'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (this.marks[name] && this.lines(name) !== b.markedAt) this.mark(name, 0);'; With = '    // a mark kept across a line gained, by the control'
+               Want = 'case editor.*editor: an edit inside a line kept the mark, and a line gained left \{"name":"source","line":60\}' },
+            @{ L = 'rb'; Name = 'a find that stops at the text''s end'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    else { at = hay.indexOf(w, Math.max(0, from)); if (at < 0) at = hay.indexOf(w); }'; With = '    else { at = hay.indexOf(w, Math.max(0, from)); }   // a find that stops at the text''s end, by the control'
+               Want = 'case editor.*editor: "alpha" found from 23 forward stands at null, where 0 is due' },
+            @{ L = 'rc'; Name = 'a query typed further stepping to the next place'; Module = $false; File = 'template'; Case = 'editor'; Anchor = 'sel = b.box.selection(), m = findIn(whole, q, fresh || dir < 0 ? sel[0] : sel[1], dir);'; With = 'sel = b.box.selection(), m = findIn(whole, q, dir < 0 ? sel[0] : sel[1], dir);   // a query typed further stepping on, by the control'
+               Want = 'case editor.*editor: a character typed further answered' },
+            @{ L = 'rd'; Name = 'the words found kept across an edit'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (this.found && this.found.name === name) { this.found = null; this.light(null); }'; With = '    // the words found kept across an edit, by the control'
+               Want = 'case editor.*editor: an edit of the text left the words found banded or lit, where it lets them go' },
+            @{ L = 're'; Name = 'a line gone to left out of view'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    this.bring(name, at);'; With = '    // a line gone to left out of view, by the control'
+               Want = 'case editor.*editor: gone to line 60, the selection is' },
+            @{ L = 'rf'; Name = 'a refusal''s words blind to two lines'; Module = $false; File = 'template'; Case = 'editor'; Anchor = 'function lineNamed(text) { var m = /\blines? (\d+)\b/.exec('; With = 'function lineNamed(text) { var m = /\bline (\d+)\b/.exec('
+               Want = 'case editor.*editor: the words "lines 31 and 32 both bind Ctrl\+J" name the line 0, where 31 is due' },
+            @{ L = 'rg'; Name = 'a row''s head called on two lines marked at the second'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (at) return 0;'; With = '      // a head called on two lines marked at the second, by the control'
+               Want = 'case editor.*editor: its head called on two lines is found on line 3 of the source, where 0 is due' },
+            # RH and RI (IDE.1's first slice), the keys case's, needing no module: the find bar no place of the editor's,
+            # Ctrl+F pressed in it finding nothing; and Ctrl+Enter building as it did, where it applies.
+            @{ L = 'rh'; Name = 'the find bar no place of the editor''s'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '  var EDITOR_PLACES = [''source'', ''library'', ''cartridge'', ''replay'', ''keys'', ''find''];'; With = '  var EDITOR_PLACES = [''source'', ''library'', ''cartridge'', ''replay'', ''keys''];   // the find bar no place of the editor''s, by the control'
+               Want = 'case keys.*keys: \{"ctrlKey":true,"key":"f","code":"KeyF"\} in the place find presses nothing, where find is due' },
+            @{ L = 'ri'; Name = 'Ctrl+Enter building as it did'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '(bind "Ctrl+Enter" apply source library)'; With = '(bind "Ctrl+Enter" build source library)'
+               Want = 'case keys.*keys: \{"ctrlKey":true,"key":"Enter","code":"Enter"\} in the place source presses build, where apply is due' },
+            # RJ to RP (IDE.1's first slice, version 13), the editor case's over the module, the beat's: an apply never
+            # waiting; a beat named only once its formula has a value, the card applied to before its first frame alone;
+            # an apply at once leaving the one that waited, which lands after it at the next beat; a number no beat; a
+            # rate fallen to 0 leaving the apply waiting for a beat no frame brings; the row no write takes handed
+            # back to no one, no line to show it at; and the landing told to no page.
+            @{ L = 'rj'; Name = 'an apply never waiting for the beat'; File = 'host'; Module = $true; Case = 'editor'; Anchor = '    if (how !== ''now'' && this._waitsForBeat()) {'; With = '    if (false) {   // an apply never waiting for the beat, by the control'
+               Want = 'case editor.*editor, the beat, frame 2: an apply at a rate answered' },
+            @{ L = 'rk'; Name = 'a beat named only once it has a value'; File = 'host'; Module = $true; Case = 'editor'; Anchor = '    this.beatNamed = v !== undefined;'; With = '    this.beatNamed = v !== undefined && v !== null;   // a beat named only once it has a value, by the control'
+               Want = 'case editor.*editor, the beat: an apply before the first frame, the beat a formula with no value yet, answered' },
+            @{ L = 'rl'; Name = 'an apply at once leaving the one that waited'; File = 'host'; Module = $true; Case = 'editor'; Anchor = '    this._letBeatGo();   // an apply at once takes the place of one that waited for the beat'; With = '    // an apply at once leaving the one that waited, by the control'
+               Want = 'case editor.*editor, the beat, frame 10: an apply at once over one that waited answered .* with 0 let go' },
+            @{ L = 'rm'; Name = 'a number no beat'; File = 'host'; Module = $true; Case = 'editor'; Anchor = '    this.beatNow = v === true || (typeof v === ''number'' && v !== 0);'; With = '    this.beatNow = v === true;   // a number no beat, by the control'
+               Want = 'case editor.*editor, the beat, frame 18: with the beat the number 1 from frame 17 the apply told' },
+            @{ L = 'rn'; Name = 'a rate fallen to 0 leaving the apply waiting'; File = 'host'; Module = $true; Case = 'editor'; Anchor = '    if (!h || !this.cart || !(this.beatNow || !this.beatNamed || this.cart.rate === 0)) return;'; With = '    if (!h || !this.cart || !(this.beatNow || !this.beatNamed)) return;   // a rate fallen to 0 leaving the apply waiting, by the control'
+               Want = 'case editor.*editor, the beat: an apply waiting as the rate fell to 0 answered' },
+            @{ L = 'ro'; Name = 'the row no write takes handed back to no one'; File = 'host'; Module = $true; Case = 'editor'; Anchor = '      if (cmp.stray !== null) { cannot.row = cmp.stray; cannot.line = linesOf(next, [cmp.stray])[0] || 0; }   // the row no write takes and its line of the rebuilt cartridge (IDE.1)'; With = '      // the row no write takes handed back to no one, by the control'
+               Want = 'case editor.*editor, the beat: a rebuilt card with the row \(no-such-module 1 2\) answered' },
+            @{ L = 'rp'; Name = 'the landing told to no page'; File = 'host'; Module = $true; Case = 'editor'; Anchor = '      this._emit(''applied'', { ok: true, frame: this.frame + 1, beat: b.beat, file: b.file, text: landed });   // the apply landed, for a page''s editor to say (IDE.1)'; With = '      // the landing told to no page, by the control'
+               Want = 'case editor.*editor, the beat, frame 4: the apply that waited told null' },
+            # RQ to RW (IDE.1's first slice, the owner's hand test: a place found is shown), the editor case's, each by
+            # name and needing no module: a box given the keys shown from its top, the view a person left lost; a line
+            # gone to by the find bar left unmarked; a place found with no spot in the gutter; the spot of the place
+            # before left there; a place found held to its first character, let go by a caret moved along its line; one
+            # kept with the caret on a line above; and a place that shows from its line's start left across, its line's
+            # first words cut off. The band's and the spot's colors, the find bar's Escape and the page's listener of a
+            # caret's move are held by no mutant: the first are a person's eyes', the others the player's own wiring,
+            # driven in the built page.
+            @{ L = 'rq'; Name = 'a box given the keys shown from its top'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (el.scrollTop !== top) el.scrollTop = top;'; With = '      // a box given the keys shown from its top, by the control'
+               Want = 'case editor.*editor: the keys given back to the source.s box left it scrolled at 0 with' },
+            @{ L = 'rr'; Name = 'a line gone to by the find bar left unmarked'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      this.found = { name: b.name, at: this.lineStart(b.name, to), len: 0, line: to };'; With = '      this.found = null;   // a line gone to by the find bar left unmarked, by the control'
+               Want = 'case editor.*editor: :1200 answered [^;]* the band at line 0 and the spot at line 0' },
+            @{ L = 'rs'; Name = 'a place found with no spot in the gutter'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      flag.className = w[0] === ''refused'' ? ''ed-flag'' : ''ed-spot'';'; With = '      flag.className = ''ed-flag''; if (w[0] !== ''refused'') return;   // a place found with no spot in the gutter, by the control'
+               Want = 'case editor.*editor: a find of env_3 from the text.s start answered [^;]* the band at line 3 and the spot at line 0' },
+            @{ L = 'rt'; Name = 'the spot of the place before left in the gutter'; Module = $false; File = 'template'; Case = 'editor'; Anchor = 'flags = gutter.querySelectorAll(''.ed-flag, .ed-spot'');'; With = 'flags = gutter.querySelectorAll(''.ed-flag'');   // the spot of the place before left in the gutter, by the control'
+               Want = 'case editor.*editor: the next place answered [^;]* the band at line 10 and the spot at line 3' },
+            @{ L = 'ru'; Name = 'a place found held to its first character'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (this.lineOf(f.name, this.buffers[f.name].box.selection()[0]) === f.line) return false;'; With = '    if (this.buffers[f.name].box.selection()[0] === f.at) return false;   // a place found held to its first character, by the control'
+               Want = 'case editor.*editor: the band at a line gone to is let go while the caret stands on its line' },
+            @{ L = 'rv'; Name = 'a place found kept with the caret on another line'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (!f || f.name !== this.at) return false;'; With = '    if (!f || f.name !== this.at || this.buffers[f.name].box.selection()[0] < f.at) return false;   // a place found kept with the caret on a line above, by the control'
+               Want = 'case editor.*editor: the band at a line gone to stays after the caret leaves its line' },
+            @{ L = 'rw'; Name = 'a place that shows from its line''s start left across'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    var left = x <= w - 8 * this.ch ? 0 : el.scrollLeft;   // a place that shows from its line''s start is shown from there'; With = '    var left = el.scrollLeft;   // a place that shows from its line''s start left across, by the control'
+               Want = 'case editor.*editor: a place 301 characters along its line left the box scrolled across by \d+, and one 11 along by 40 from 40' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]
@@ -3882,7 +4014,7 @@ if ($Control) {
         Write-Output ("control: the ladder's mutants in Seiyaku's hand: " + $ladderNote)
         Write-Output ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'three hundred and seventy' } else { 'one hundred and sixty applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'three hundred and ninety-six' } else { 'one hundred and seventy-nine applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'
@@ -4023,7 +4155,7 @@ try {
 }
 Write-Output ''
 if ($failed.Count -eq 0) {
-    Write-Output "=== CHECK: clean - every case OK, the replay, sound, save and keep cases at the first ratio and every other at both, every count at or above its floor, and the game's page's twenty-five cases OK with Alonzo's fifteen said absent ==="
+    Write-Output "=== CHECK: clean - every case OK, the replay, sound, save and keep cases at the first ratio and every other at both, every count at or above its floor, and the game's page's twenty-six cases OK with Alonzo's fifteen said absent ==="
     exit 0
 }
 Write-Output "=== CHECK: $($failed.Count) problem(s) ==="

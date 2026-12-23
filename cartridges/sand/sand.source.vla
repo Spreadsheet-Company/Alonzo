@@ -138,7 +138,7 @@
   ("B1" (if (painting) Input!B11 -999))
   ("B2" (if (painting) Input!B12 -999))
   ; the radius: 3 at the start, then the wheel's notches, larger away from the user
-  ("B3" (if (<= Clock!B1 1) 3 (max 1 (min 8 (- Brush.last!B3 Input!B16)))))
+  ("B3" (if (<= Clock!B1 1) 3 (held-within (- Brush.last!B3 Input!B16) 1 8)))
   ; the right button paints empty, and the left the material picked
   ("B4" (if (= Input!B14 1) 0 State!B1)))
 

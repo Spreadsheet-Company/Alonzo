@@ -405,7 +405,7 @@ without the engine the player runs against the fake module and says so.
 Press Full screen for the browser's fullscreen over the whole player, the bar
 kept; Esc leaves it, pressed twice where the page holds Escape (below). Press Drawer, and the drawer opens at the right and
 pushes the Screen aside, which refits. A click on a button of the page or on a section of the drawer leaves the keys
-where they were, as the command's key does, so a game keeps them while the drawer opens; and the drawer's boxes are
+where they were, as the command's key does, so a game keeps them while the drawer opens; and the editor's boxes are
 the page's own, their text in blocks of a hundred lines, so that a long text, a long game's replay among them, selects
 and scrolls as a short one does, with the page's own undo (`CART.3`'s third slice). Type a
 row in its edit box and press
@@ -418,21 +418,39 @@ see its record live through the cells in view, viewed again about five
 times a second while the loop runs, at every scroll and whenever it stops,
 so that at a pause the sheet and the frame line say the same frame; edit the
 cartridge's `(rate 30)` to `(rate 0)` and press Load to see a step on every
-edit. Open The source and the cartridge to see both texts: the
-source a person writes, its palette one macro call, and the cartridge the
-pass writes from it. Press Build the cartridge to run the pass in the page,
-the function `cargo run --release --example expand` runs, to the same bytes:
-it puts the cartridge it built in the second box and loads nothing, so the
-cartridge running goes on running until Load loads what was built. Press
-Apply the source instead to build it and apply it to the game that runs:
-change a rule of Sand's source while the sand falls, and the next frame
-falls by the new rule, every grain where it was (`ENGINE.7`). Every act of
-the drawer is a key too, its button a convenience (`ENGINE.22`), Cmd for
-Ctrl on a Mac: in the source's box Ctrl+Enter builds and Ctrl+Shift+Enter
-applies, the caret staying where it was, so a rule is tuned without leaving
-the box, and a library's box does the same; in the cartridge's box
-Ctrl+Enter loads it from frame 0 and Ctrl+Shift+Enter applies it as it
-stands; in the replay's box Ctrl+Enter plays it. Every act of the player is
+edit. The editor heads the drawer (`IDE.1`'s first slice), one text at a
+time, a tab a buffer: Source, what a person writes, its palette one macro
+call; a tab for each library the sources include, `common.vla` and
+`modular.vla` here; Cartridge, what the pass writes from the source and a
+load takes; Replay; and Keys. Each keeps its caret, its scroll and its
+history while another shows, the lines are numbered beside the text, and
+Alt+PageDown and Alt+PageUp walk the tabs. Press Build to run the pass in
+the page, the function `cargo run --release --example expand` runs, to the
+same bytes: it puts the cartridge it built in the Cartridge buffer and loads
+nothing, so the cartridge running goes on running until Load loads what was
+built. Press Apply instead to build the source and apply it to the game that
+runs: change a rule of Sand's source while the sand falls, and the next
+frame falls by the new rule, every grain where it was (`ENGINE.7`). A
+cartridge written to version 13 that names a beat has an apply wait for it:
+change a knob's piece of Fragments' source while it plays and press Apply,
+and the editor says the change waits for the beat, and at the next downbeat
+that it was written; Apply now writes it at the next frame. A refusal is
+said under the text, in red, and its line is marked, a band, a flag beside
+its number and a dot on its tab: the pass's in the source, a load's in the
+cartridge, a keymap's in the keys, and F8 goes to it. Ctrl+F opens the find
+bar: words, found without case unless you type a capital, Enter or F3 the
+next place and Shift+Enter or Shift+F3 the one before, round the text's
+end, or a colon and a number, `:212`, a line to go to. The place found is
+marked while you step, since the find bar has the keys and the text draws
+no caret: its line a band, a spot beside its number, and its words lit.
+Escape gives the keys back to the text there, the mark standing until the
+caret leaves the line. Every act of the drawer is a key too, its button a
+convenience (`ENGINE.22`), Cmd for Ctrl on a Mac: in the source's box and a
+library's, Ctrl+Enter applies, Ctrl+Shift+Enter applies now and
+Ctrl+Alt+Enter builds, the caret staying where it was, so a rule is tuned
+without leaving the text; in the cartridge's box Ctrl+Enter loads it from
+frame 0 and Ctrl+Shift+Enter applies it as it stands; in the replay's box
+Ctrl+Enter plays it. Every act of the player is
 a command too (`ENGINE.23`), run from the palette: press Ctrl+K, Cmd+K on a
 Mac, or Ctrl+Shift+`, Frazaro's CLI key, anywhere on the page or the Commands
 button, and type a command's name, `run`, `pause`, `drawer`, `source`,
@@ -497,13 +515,15 @@ drops a hint from the top, and a second within three seconds leaves full
 screen, as Escape held does, the browser's own way out. Firefox and Safari
 keep Escape, which leaves full screen at once, and the hint says so as full
 screen begins, naming the browser's own full screen, F11, which leaves
-Escape to the page. Open The keys in the drawer, or type `keys` in the
+Escape to the page. Press the editor's Keys tab, or type `keys` in the
 palette (`ENGINE.23`'s second slice): the page's keymap is a text, a
 binding a line, `(bind "Ctrl+K" palette)`, and yours to change. Bind a key,
 `(bind "Ctrl+J" pause)`, or a key in one place alone, `(bind "Ctrl+Shift+Enter"
-run screen)`, and press Apply the keys, or Ctrl+Enter in the box. A keymap
+run screen)`, or in the editor's six places, its buffers and its find bar,
+by one word, `(bind "Ctrl+J" find editor)`, and press Apply the keys, or
+Ctrl+Enter in the box. A keymap
 is read whole and refused whole, every problem said by its line and nothing
-changed: a line that names no command, a key Windows keeps (Alt+Tab, Alt+F4,
+changed, the first one's line marked: a line that names no command, a key Windows keeps (Alt+Tab, Alt+F4,
 Ctrl+Alt+Delete), Ctrl with Alt and a letter, which is AltGr on Windows,
 two lines binding one key in one place, or no key left for the palette.
 Write commands of your own, a name, its words and the steps it runs in
@@ -511,7 +531,7 @@ order, each a command of the page's, one of yours, or a row of VLA written
 as a person's edit: `(command "again" "the cartridge loaded again and run"
 (load) (run))`, then type `again` in the palette, or bind it, `(bind
 "Alt+Shift+A" again)`. Record a key writes the next key pressed into the box
-at the caret, as the keymap spells it. Under the box every command is
+at the caret, as the keymap spells it. Under Every command and its keys, lower in the drawer, every command is
 listed with its words and its keys, yours and the game's first, and each button's
 tip says the same;
 the list says, too, what keeps a key from the page, Ctrl+W a window's
@@ -630,7 +650,7 @@ player 1; I, K, J, L, U, O, Y, P, 9 and 0 for player 2), the mouse's three
 buttons and a cursor under the pointer in their colors, the wheel panning
 the card with the cursor still under the pointer, the frame's bits, and the
 seed's and the dice's from the seed the host chose; write `(cell "Clock"
-"B2" 1)` to watch it step once a second. Open The replay: the input card's
+"B2" 1)` to watch it step once a second. Press the editor's Replay tab: the input card's
 own replay waits in its box, the loop oracle's run of the card; press Play
 the replay and watch it, the frame line saying which frame of the 26 it
 plays, until it pauses at its end. Play the card yourself, press Copy the
@@ -641,7 +661,7 @@ slide under a swell, the notes falling down the Screen in each voice's
 color; press Z or an arrow for a tick; write `(cell "Knobs" "B1" "saw")`
 and the log says voice 4's wave is no wave and the tick is silent, then
 `(cell "Knobs" "B1" "square")` for a square one; Pause and the sound stops,
-Run and it sounds again. Open The replay with the sound card picked: its
+Run and it sounds again. Press the editor's Replay tab with the sound card picked: its
 own replay waits in the box, the loop oracle's run of it, 240 frames; press
 Play the replay with the sound on and hear that run again, six presses of
 Z, five of them ticks and the one while the knob says "saw" silent, and ten
@@ -659,7 +679,7 @@ color. Its Stay sheet, the cells that keep their occupant this frame, 2
 where it is water, its Side sheet, the cells occupied once the water has
 moved sideways, its Parity column and its Tally, each row's codes and
 occupied cells, are among the drawer's sheets, each viewed through the cells
-in view, where the whole of Stay is 34 MB of record. Open The replay with Sand picked:
+in view, where the whole of Stay is 34 MB of record. Press the Replay tab with Sand picked:
 its own replay waits in the box, a person's painting session, 2,085 frames;
 press Play the replay and watch sand painted into the rain, water after the
 key 3, sand after the key 1, a wall after the key 2, water again with the
@@ -674,7 +694,7 @@ level 15 wins the major, and WIN flashes. Its Levels sheet, each level's
 speed and window, and its State sheet, the game's thirty-one cells, are among
 the drawer's sheets; write `(cell "Levels" "D3" 1)` and level 2's row stops
 where it stands only in the first frame of each place, a column on after it,
-the cabinet rigged in the open. Open The replay with Kairos picked: its own
+the cabinet rigged in the open. Press the Replay tab with Kairos picked: its own
 replay waits in the box, the owner's two games, 3,469 frames; press Play the
 replay and watch the major prize won, every row stopped over the one beneath
 and the minor refused at level 11, then a second game that loses a light at
@@ -743,7 +763,7 @@ machine being able to read what the browser keeps for files, with Turn on
 Autosave and Keep Autosave off, `autosave-on` and `autosave-off` in the
 palette, your answer kept beside the keymap. The page gives the Screen the
 keys as it opens, so that typing goes into the grid without a click. What you
-type in the drawer's boxes is kept the same way (`ENGINE.40`): the source, a
+type in the editor's buffers and the edit row is kept the same way (`ENGINE.40`): the source, a
 library, the cartridge, the edit row, the replay and the keymap, each from
 your first keystroke, the line saying `with its source typed`, Restore putting
 each back as you left it, a keymap or a replay in its box until you apply or
@@ -1199,8 +1219,8 @@ viewport, not an Excel clone.
   - `source-<name>`, its source, and `replay-<name>` with `golden-<name>`
     when it has them;
   - `library-<name>`, each library a source includes, at the path the
-    source's includes resolve to, so that Build in the drawer runs the pass
-    over them as the command line does;
+    source's includes resolve to, each a tab of the drawer's editor, so that
+    Apply and Build there run the pass over them as the command line does;
   - `hand-<name>` (`ENGINE.16`), the game written a third time in
     JavaScript, the one block that is a script:
     `<script id="hand-NAME" data-path="PATH">TEXT</script>`, which the page

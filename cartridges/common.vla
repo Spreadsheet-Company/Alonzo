@@ -19,7 +19,10 @@
 ; a name, so that a formula reads as what it means and not where its cells are; and
 ; since vla-lang 0.14.0, Frazaro's VLA.16, a loop names an entry's parts, so that a
 ; template reads aloud as what it does; and since ENGINE.55 follow, the cell a page
-; keeps in view.
+; keeps in view; and since CART.5's lifts the expressions four cartridges wrote alike by
+; hand, the start, a value held within two bounds, a number typed and the next die, and
+; the writers of version 12's Nodes and Cables sheets, the rack's until then; and since
+; IDE.1 beat, the frame a change of the program waits for.
 ;
 ; The rules each macro here keeps, which are the language's:
 ;   - Template macros only. A parameter is replaced by the form the caller passes; no
@@ -308,6 +311,57 @@
   (headers "Audio" "A1" "voice" "wave" "note" "volume")
   (labels "Audio" "A2" 1 2 3 4))
 
+; ---- the Nodes and Cables sheets (docs/SPEC.md section 3.13) ------------------------------
+; The patch as a sheet, for a cartridge written to (spec 12): the Nodes sheet, a node of the
+; Web Audio graph a row, its name, its kind and its settings, frequency, q, boost, time, level
+; and pan; and the Cables sheet, a cable a row, from a voice's number or a node's name to a
+; node's name or out, the speakers, at a level. graph writes the two headers; a node and a
+; cable are each written in the row their caller names, and a node's setting by its header's
+; word, a text, so that no macro's parameter of the same word replaces it. A value there is a
+; number or a word as written, or a list, which is a formula, as a rule's expression is. A
+; setting the Nodes sheet has no column for is written as a not-a-node-setting row, which the
+; load refuses by name. The rack's modules of sound wrote these first (modular.vla, CART.5's
+; third slice); they live here since its lifts, beside the writers of every other device
+; sheet, so that a cartridge puts a filter after a voice without the rack.
+
+(defmacro (graph)
+  "the Nodes and Cables sheets' headers, each column's name as the host reads it"
+  (cells "Nodes" ("A1" "node") ("B1" "kind") ("C1" "frequency") ("D1" "q") ("E1" "boost") ("F1" "time") ("G1" "level") ("H1" "pan"))
+  (cells "Cables" ("A1" "from") ("B1" "to") ("C1" "level")))
+
+(defmacro (graph-cell sheet address value)
+  "a cell of the graph's two sheets: a number or a word as written, or a list, a formula"
+  (quote-if (list? value)
+    (rule sheet address value)
+    (cell sheet address value)))
+
+(defmacro (graph-node line node kind)
+  "a node of the Nodes sheet in its row: its name, and its kind, a word or a formula"
+  (cell "Nodes" (&expand "A" line) node)
+  (graph-cell "Nodes" (&expand "B" line) kind))
+
+(defmacro (graph-setting line setting value)
+  "a node's setting in its row, by its header's word as a text, \"frequency\", \"q\", \"boost\", \"time\", \"level\" or \"pan\": a number, or a formula"
+  (graph-setting-in line setting value
+    (assoc-expand setting
+      (quote (("frequency" "C") ("q" "D") ("boost" "E") ("time" "F") ("level" "G") ("pan" "H"))))))
+
+(defmacro (graph-setting-in line setting value entry)
+  "the setting's cell in the column its entry gives, or the word written as a not-a-node-setting row when the Nodes sheet has no such column"
+  (quote-if (null? entry)
+    (not-a-node-setting setting)
+    (graph-cell "Nodes" (&expand (car (cdr entry)) line) value)))
+
+(defmacro (graph-cable line from to)
+  "a cable of the Cables sheet in its row, from a voice's number or a node's name to a node's name or out, its level left empty, which is 1"
+  (cell "Cables" (&expand "A" line) from)
+  (cell "Cables" (&expand "B" line) to))
+
+(defmacro (graph-cable-at line from to level)
+  "a cable at a level, a number or a formula"
+  (graph-cable line from to)
+  (graph-cell "Cables" (&expand "C" line) level))
+
 ; ---- the Camera (docs/SPEC.md section 3.8) -----------------------------------------------
 ; Two cells the host places the Screen's window by, each beside its label. A still
 ; Camera holds two values, which only a person's edit moves; with a Camera, the Screen
@@ -334,6 +388,18 @@
   (rule "Camera" "B4" cell-row)
   (cell "Camera" "A5" "follow-column")
   (rule "Camera" "B5" cell-column))
+
+; ---- the Clock's beat (docs/SPEC.md section 3.5) ------------------------------------------
+; The frame a change of the program waits for, for a cartridge written to (spec 13): an
+; expression in the Clock's fourth row, true or a number other than 0 at a frame a change
+; may follow. A source applied to the game while it runs waits for the next such frame and
+; is written at the start of the frame after it, so a piece that marks the last frame of
+; its bar changes on its downbeat. A cartridge that writes no beat changes at the next
+; frame, as every cartridge did.
+
+(defmacro (beat frame-marked)
+  "The frame a change of the program waits for. Its expression is written in the Clock's fourth row, true at a frame the change may follow."
+  (rule "Clock" "B4" frame-marked))
 
 ; ---- the Format sheet (docs/SPEC.md section 3.11) ----------------------------------------
 ; A file's lines, said once, for a cartridge written to (spec 9): the file's type, the
@@ -399,7 +465,7 @@
 
 (defmacro (first-frame sheet range start rule)
   "the first frame's value, then the rule every later frame: =IF(Clock!$B$1=1,start,rule)"
-  (formula sheet range (formula-expand (if (= Clock!$B$1 1) start rule))))
+  (formula sheet range (formula-expand (if (the-start) start rule))))
 
 ; A board's interior (ENGINE.9): first-frame over every cell of a board but its border,
 ; one cell wide, which stays empty and reads as 0. The board's size comes first, its
@@ -435,7 +501,7 @@
 
 (defmacro (dice sheet at)
   "Park and Miller's minimal standard in one cell (docs/SPEC.md section 3.5): the seed in the first frame, then the last value times 16807, modulo 2147483647; one cell, since its Clock references are relative and a fill would move them"
-  (formula sheet at (formula-expand (if (= Clock!B1 1) Clock!B3 (mod (* (its-last sheet at) 16807) 2147483647)))))
+  (formula sheet at (formula-expand (if (= Clock!B1 1) Clock!B3 (next-die (its-last sheet at))))))
 
 (defmacro (every sheet range counted n)
   "1 in every nth frame of a count and 0 in the others, the clock divider of docs/SPEC.md section 12 over any count: =IF(MOD(count,n)=0,1,0)"
@@ -470,6 +536,38 @@
       (if (car (car clauses))
           (car (cdr (car clauses)))
           (quasiquote (priority (unquote-splicing (cdr clauses))))))))
+
+; ---- the start, a value held within its bounds, a number typed, the next die ------------
+; Four more expressions a piece may hold, each written alike by hand in more than one
+; cartridge before it came here (CART.5's lifts). The start is the first frame as a test,
+; which first-frame writes and a rule of several branches asks for itself; it reads the
+; Clock anchored, as first-frame does, so that it stands in a fill, where dice reads it
+; relative in its one cell. A value held within two bounds is the lowest where it is under
+; and the highest where it is over. A number typed is a cell a person types into as a rule
+; reads it: the number, held within its bounds, or another value where the cell holds no
+; number, so that nothing typed stops a game; whole-typed is the same for a count, the
+; number's whole part. And the next die is Park and Miller's step (docs/SPEC.md section
+; 3.5), which dice writes for one cell and a chain of dice writes a cell after a cell.
+
+(defmacro (the-start)
+  "the first frame, as a test any piece may hold: Clock!$B$1=1"
+  (= Clock!$B$1 1))
+
+(defmacro (held-within x lowest highest)
+  "x held within two bounds, the lowest where it is under and the highest where it is over: MAX(lowest,MIN(highest,x))"
+  (max lowest (min highest x)))
+
+(defmacro (number-typed typed lowest highest otherwise)
+  "what a person typed, as a rule reads it: the number, held within its bounds, or another value where the cell holds no number"
+  (if (isnumber typed) (held-within typed lowest highest) otherwise))
+
+(defmacro (whole-typed typed lowest highest otherwise)
+  "what a person typed, as a count: the number's whole part, held within its bounds, or another value where the cell holds no number"
+  (if (isnumber typed) (held-within (int typed) lowest highest) otherwise))
+
+(defmacro (next-die die)
+  "Park and Miller's next number after a die: the die times 16807, modulo 2147483647"
+  (mod (* die 16807) 2147483647))
 
 ; ---- pictures -----------------------------------------------------------------------
 ; A picture is rows of text: each string one row of cells, down from a top-left cell,

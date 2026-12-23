@@ -156,6 +156,23 @@ fn line_of(f: &Form) -> u32 {
     f.as_list().map(|l| l.line).unwrap_or(0)
 }
 
+/// The line a reader's refusal names, or 0. The language's refusal carries no
+/// line of its own: its reader says where in its words alone, "missing ')'
+/// for the list opened at vla line 12", "unexpected ')' at vla line 3". The
+/// pass reads the number back, so that a parenthesis lost in a source is
+/// refused at a line as every other refusal of the pass is (`IDE.1`).
+fn line_in_words(text: &str) -> u32 {
+    text.rsplit_once("vla line ")
+        .map(|(_, after)| {
+            after
+                .chars()
+                .take_while(char::is_ascii_digit)
+                .collect::<String>()
+        })
+        .and_then(|digits| digits.parse().ok())
+        .unwrap_or(0)
+}
+
 /// The source's forms with every include spliced in, each with the source
 /// line it stands on: its own, or its include's.
 struct Spliced {
@@ -178,7 +195,16 @@ impl Spliced {
             return Err(raised(anchor, "vla-include-too-deep", &[("label", label)]));
         }
         let lines: Vec<&str> = text.split('\n').collect();
-        let forms = read_forms(text).map_err(|r| refused(anchor, r))?;
+        // What the reader refuses stands on the line its words name, in the
+        // source itself; in an include, on the include's line as its forms do.
+        let forms = read_forms(text).map_err(|r| {
+            let at = if anchor == 0 {
+                line_in_words(&r.text)
+            } else {
+                anchor
+            };
+            refused(at, r)
+        })?;
         for f in forms {
             let own = line_of(&f);
             let at = if anchor == 0 { own } else { anchor };
@@ -523,6 +549,29 @@ mod tests {
         // No manifest at all.
         let r = expand("(sheet \"S\" visible)\n", "t.source.vla", &[]).expect_err("none");
         assert_eq!(r.refusal.id, "cart-manifest-invalid");
+        // What the reader refuses stands on the line its words name
+        // (`IDE.1`): a parenthesis lost, on the line its list opened, the
+        // manifest on 1 to 6 and the row on 8 and 9; one too many, on its own.
+        let lost = format!("{MANIFEST}\n(cell \"S\" \"A1\"\n  1\n(cell \"S\" \"A2\" 2)\n");
+        let r = expand(&lost, "t.source.vla", &[]).expect_err("a parenthesis lost");
+        assert_eq!(r.refusal.id, "vla-unbalanced-parens");
+        assert_eq!(r.line, 8, "{}", r.refusal.text);
+        let extra = format!("{MANIFEST}\n(cell \"S\" \"A1\" 1)\n(cell \"S\" \"A2\" 2))\n");
+        let r = expand(&extra, "t.source.vla", &[]).expect_err("a parenthesis too many");
+        assert_eq!(r.refusal.id, "vla-unexpected-close-paren");
+        assert_eq!(r.line, 9, "{}", r.refusal.text);
+        // In an included library it stands on the include's line, as the
+        // library's forms do, though its words name the library's own.
+        let torn = files(&[(
+            "lib.vla",
+            "; a library\n(defmacro (two a b)\n  (cell \"S\" a b)\n",
+        )]);
+        let source = format!("(include \"lib.vla\")\n{MANIFEST}");
+        let r = expand(&source, "t.source.vla", &torn).expect_err("a library torn");
+        assert_eq!(r.refusal.id, "vla-unbalanced-parens");
+        assert_eq!(r.line, 1, "{}", r.refusal.text);
+        assert_eq!(line_in_words(&r.refusal.text), 2);
+        assert_eq!(line_in_words("no line named"), 0);
     }
 
     /// A door's values (`ENGINE.9`, decision 2; since `ENGINE.30`'s pin to
@@ -745,7 +794,10 @@ mod tests {
     /// load refuses; `its-last`; and a twin by the formula syntax's `last`,
     /// where the kit's character walks wrote it. Since `ENGINE.55`, `follow`,
     /// the cell a page keeps in view, its row and its column each an
-    /// expression.
+    /// expression. Since `CART.5`'s lifts, the expressions four cartridges
+    /// wrote alike by hand, `the-start`, `held-within`, `number-typed`,
+    /// `whole-typed` and `next-die`; and version 12's two sheets, `graph`,
+    /// a node, its settings by their words and a cable.
     #[test]
     fn the_kit_s_verbs_write_the_rows_they_name() {
         let Some(library) = crate::repository::read("common.vla") else {
@@ -1105,6 +1157,90 @@ mod tests {
                     r#"(formula "Camera" "B5" "=State!B47+1")"#,
                 ],
             ),
+            // The frame a change of the program waits for (IDE.1): its
+            // expression in the Clock's fourth row, the label the engine's.
+            (
+                r#"(beat (= (mod Clock!B1 16) 15))"#,
+                &[r#"(formula "Clock" "B4" "=MOD(Clock!B1,16)=15")"#],
+            ),
+            // CART.5's lifts: the expressions four cartridges wrote alike by
+            // hand. The start, anchored, so that it stands in a fill; a value
+            // held within two bounds; a number typed, held, or its whole part,
+            // or another value where the cell holds none; and the next die.
+            (
+                r#"(rule "S" "A1:B2" (if (the-start) 0 (held-within (+ S.last!A1 1) 0 9)))"#,
+                &[r#"(formula "S" "A1:B2" "=IF(Clock!$B$1=1,0,MAX(0,MIN(9,S.last!A1+1)))")"#],
+            ),
+            (
+                r#"(rule "S" "A1" (number-typed Pace!B2 1 60 30))"#,
+                &[r#"(formula "S" "A1" "=IF(ISNUMBER(Pace!B2),MAX(1,MIN(60,Pace!B2)),30)")"#],
+            ),
+            (
+                r#"(rule "S" "A1" (whole-typed Pace!B2 1 60 30))"#,
+                &[r#"(formula "S" "A1" "=IF(ISNUMBER(Pace!B2),MAX(1,MIN(60,INT(Pace!B2))),30)")"#],
+            ),
+            (
+                r#"(rule "S" "A2:A9" (next-die A1))"#,
+                &[r#"(formula "S" "A2:A9" "=MOD(A1*16807,2147483647)")"#],
+            ),
+            // Version 12's two sheets: their headers; a node and its settings
+            // by their words, a number a cell and a list a formula; a setting
+            // the Nodes sheet has no column for, a row the load refuses; and a
+            // cable, with a level and without.
+            (
+                r#"(graph)"#,
+                &[
+                    r#"(cell "Nodes" "A1" "node")"#,
+                    r#"(cell "Nodes" "B1" "kind")"#,
+                    r#"(cell "Nodes" "C1" "frequency")"#,
+                    r#"(cell "Nodes" "D1" "q")"#,
+                    r#"(cell "Nodes" "E1" "boost")"#,
+                    r#"(cell "Nodes" "F1" "time")"#,
+                    r#"(cell "Nodes" "G1" "level")"#,
+                    r#"(cell "Nodes" "H1" "pan")"#,
+                    r#"(cell "Cables" "A1" "from")"#,
+                    r#"(cell "Cables" "B1" "to")"#,
+                    r#"(cell "Cables" "C1" "level")"#,
+                ],
+            ),
+            (
+                r#"(graph-node 2 "warmth" "lowpass") (graph-setting 2 "frequency" (+ Patch!$B$4 12)) (graph-setting 2 "q" -6) (graph-setting 2 "boost" 3) (graph-setting 2 "time" 0.25) (graph-setting 2 "level" (* 0.5 Patch!$B$5)) (graph-setting 2 "pan" 0.5)"#,
+                &[
+                    r#"(cell "Nodes" "A2" "warmth")"#,
+                    r#"(cell "Nodes" "B2" "lowpass")"#,
+                    r#"(formula "Nodes" "C2" "=Patch!$B$4+12")"#,
+                    r#"(cell "Nodes" "D2" -6)"#,
+                    r#"(cell "Nodes" "E2" 3)"#,
+                    r#"(cell "Nodes" "F2" 0.25)"#,
+                    r#"(formula "Nodes" "G2" "=0.5*Patch!$B$5")"#,
+                    r#"(cell "Nodes" "H2" 0.5)"#,
+                ],
+            ),
+            // A node's kind a formula, as the rack's filters write their mode.
+            (
+                r#"(graph-node 3 "filter 1" (if (= Patch!$B$180 "notch") "notch" "lowpass"))"#,
+                &[
+                    r#"(cell "Nodes" "A3" "filter 1")"#,
+                    r#"(formula "Nodes" "B3" "=IF(Patch!$B$180=\"notch\",\"notch\",\"lowpass\")")"#,
+                ],
+            ),
+            (
+                r#"(graph-setting 2 "volume" 1)"#,
+                &[r#"(not-a-node-setting "volume")"#],
+            ),
+            (
+                r#"(graph-cable 2 1 "warmth") (graph-cable-at 3 "warmth" "out" (* 0.5 Patch!$B$5)) (graph-cable-at 4 "warmth" "echo" 0.25)"#,
+                &[
+                    r#"(cell "Cables" "A2" 1)"#,
+                    r#"(cell "Cables" "B2" "warmth")"#,
+                    r#"(cell "Cables" "A3" "warmth")"#,
+                    r#"(cell "Cables" "B3" "out")"#,
+                    r#"(formula "Cables" "C3" "=0.5*Patch!$B$5")"#,
+                    r#"(cell "Cables" "A4" "warmth")"#,
+                    r#"(cell "Cables" "B4" "echo")"#,
+                    r#"(cell "Cables" "C4" 0.25)"#,
+                ],
+            ),
             // Verbs inside on, the sheet named once.
             (
                 r#"(on "Score" (pressed "C11" Input!B13) (count "D1:D2" 1))"#,
@@ -1305,5 +1441,122 @@ mod tests {
         assert_eq!(got[319], r#"(cell "Screen" "LH1" 1)"#);
         assert_eq!(got[got.len() - 1], r#"(cell "Screen" "A200" 1)"#);
         assert_eq!(got, want);
+    }
+
+    /// The rack's modules take their pieces by name (`CART.5`'s lifts, over
+    /// the language's named pieces, Frazaro's `VLA.9`): a knob left out takes
+    /// the module's own default, the value its circuit falls back to, and a
+    /// trigger left out 0, so that a patch of the places, the jacks and the
+    /// tables alone writes the rows a patch with every default written out
+    /// writes; the pieces stand in any order; and a place left out is refused
+    /// by name at the call's line.
+    #[test]
+    fn the_rack_s_knobs_left_out_take_their_defaults() {
+        let (Some(kit), Some(rack)) = (
+            crate::repository::read("common.vla"),
+            crate::repository::read("modular.vla"),
+        ) else {
+            return;
+        };
+        let fs = files(&[
+            ("cartridges/common.vla", kit.as_str()),
+            ("cartridges/modular.vla", rack.as_str()),
+        ]);
+        let head = format!(
+            "(include \"../common.vla\")\n(include \"../modular.vla\")\n{MANIFEST}(parameter rack-zoom 1)\n"
+        );
+        let patch_of = |calls: &str| -> Result<String, LineRefusal> {
+            let source = format!("{head}{calls}\n");
+            expand(&source, "cartridges/patch/patch.source.vla", &fs).map(|e| lf(&e.text))
+        };
+        // Each module that has a knob: its places, its jacks and its tables
+        // alone, then the same call with every knob's default written out.
+        let cases: &[(&str, &str, &str)] = &[
+            (
+                "the clock",
+                r#"(clock (tab "T") (block 3) (pulse-jack p) (step-jack s) (steps-jack ss) (downbeat-jack d) (bars-jack bb)"#,
+                r#" (frames-a-step 9) (steps-a-bar 16)"#,
+            ),
+            (
+                "the tracker",
+                r#"(steps-grid (tab "T") (block 3) (jacks (g_1 g_2 g_3 g_4)) (lines (("a" (1 2)) ("b" (3 4)) ("c" (5 6)) ("d" (7 8))))"#,
+                r#" (density 1) (clock-in 0) (column-in 1)"#,
+            ),
+            (
+                "the random module",
+                r#"(random (tab "T") (block 3) (loop-jack l) (moved-jack m) (held-1-jack h_1) (held-2-jack h_2) (noise-jack n)"#,
+                r#" (loop-length 8) (chance-of-a-change 0.1) (clocks-a-move 2) (clock-in 0) (hold-1-on 0) (hold-2-on 0)"#,
+            ),
+            (
+                "the weather",
+                r#"(chaos (tab "T") (block 3) (x-jack cx) (y-jack cy) (z-jack cz)"#,
+                r#" (speed 0.0015) (sigma 10) (rho 28) (beta 2.6667)"#,
+            ),
+            (
+                "the chords",
+                r#"(harmony (tab "T") (block 3) (chord-jack ch) (tone-jacks (t_1 t_2 t_3 t_4 t_5 t_6 t_7 t_8)) (note-jacks (n_a n_b n_c)) (chords (("one" (57 60 64 69 72 76 81 84))))"#,
+                r#" (bars-a-chord 4) (chords-in-use 4) (transpose 0) (bar-in 0) (voltages-in (0 0 0))"#,
+            ),
+            (
+                "the voices",
+                r#"(voices (tab "T") (block 3) (jacks (p_1 p_2 p_3 p_4)) (channels ((sine 60 1 0) (sine 60 1 0) (sine 60 1 0) (sine 60 1 0)))"#,
+                r#" (master 0.8)"#,
+            ),
+            (
+                "the form",
+                r#"(scenes (tab "T") (block 3) (scene-jack sc) (macro-jacks (m_1 m_2 m_3 m_4)) (macro-heads ("a" "b" "c" "d")) (sections (("one" 8 0.5 0.5 0.5 0.5)))"#,
+                r#" (bar-in 0) (sections-in-use 1) (glide-seconds 20)"#,
+            ),
+            (
+                "the echo",
+                r#"(echo (tab "T") (block 3) (nodes-from 2) (cables-from 2) (node "echo")"#,
+                r#" (time 0.45) (feedback 0.45) (tone 88) (level 0.5) (width 0.7)"#,
+            ),
+            (
+                "the space",
+                r#"(space (tab "T") (block 3) (nodes-from 2) (cables-from 2) (node "space")"#,
+                r#" (size 1.5) (decay 0.9) (damping 100) (level 0.5) (width 0.8)"#,
+            ),
+        ];
+        for (what, places, knobs) in cases {
+            let bare = patch_of(&format!("{places})"))
+                .unwrap_or_else(|r| panic!("{what}, bare: {} {}", r.refusal.id, r.refusal.text));
+            let written = patch_of(&format!("{places}{knobs})"))
+                .unwrap_or_else(|r| panic!("{what}, written: {} {}", r.refusal.id, r.refusal.text));
+            assert_eq!(bare, written, "{what}");
+            // A knob's piece before a place's: the same rows.
+            let open = places.find(' ').expect("a call's name and its pieces");
+            let turned = format!("{}{knobs}{})", &places[..open], &places[open..]);
+            let turned = patch_of(&turned)
+                .unwrap_or_else(|r| panic!("{what}, turned: {} {}", r.refusal.id, r.refusal.text));
+            assert_eq!(turned, written, "{what}, its pieces in another order");
+        }
+        // The echo's knobs as its tab shows them: each default in its cell.
+        let echo =
+            patch_of(r#"(echo (tab "T") (block 3) (nodes-from 2) (cables-from 2) (node "echo"))"#)
+                .expect("the echo");
+        for row in [
+            r#"(cell "T" "B4" 0.45)"#,
+            r#"(cell "T" "B5" 0.45)"#,
+            r#"(cell "T" "B6" 88)"#,
+            r#"(cell "T" "B7" 0.5)"#,
+            r#"(cell "T" "B8" 0.7)"#,
+        ] {
+            assert!(echo.lines().any(|l| l == row), "{row}");
+        }
+        // A place has no default: left out, it is refused by name at the
+        // call's line, the two includes on 1 and 2, the manifest on 3 to 8,
+        // the zoom on 9 and the call on 10. So is a piece no module declares.
+        let r = patch_of(r#"(echo (tab "T") (nodes-from 2) (cables-from 2) (node "echo"))"#)
+            .expect_err("the echo's block left out");
+        assert_eq!(r.refusal.id, "vla-macro-piece-missing");
+        assert_eq!(r.line, 10);
+        assert!(r.refusal.text.contains("block"), "{}", r.refusal.text);
+        let r = patch_of(
+            r#"(echo (tab "T") (block 3) (nodes-from 2) (cables-from 2) (node "echo") (wetness 1))"#,
+        )
+        .expect_err("a piece the echo does not declare");
+        assert_eq!(r.refusal.id, "vla-macro-piece-unknown");
+        assert_eq!(r.line, 10);
     }
 }

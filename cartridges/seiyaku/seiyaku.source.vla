@@ -208,7 +208,7 @@
            (and (a-command "infer") (= Lab.last!B13 1)))))
 
 (rules "Lab"
-  ("B5" (if (or (= Clock!$B$1 1) (<> Lab!B2 Lab.last!B2)) Lab!B4 Lab.last!B5))
+  ("B5" (if (or (the-start) (<> Lab!B2 Lab.last!B2)) Lab!B4 Lab.last!B5))
   ("B6" (if (= Lab!B16 1) Ladder.last!$B$2 Lab!B19))   ; the value assigned: the inference's, or the person's
   ("B7" (+ (each (k (1 2 3 4 5 6 7 8 9)) (named-as "domain-" k))))
   ("B8" (if (a-command "retract") 1 0))

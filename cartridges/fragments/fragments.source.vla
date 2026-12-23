@@ -12,8 +12,9 @@
 ; second oscillator in whole. Each module names its jacks at its foot, the words a cable reads,
 ; and the Patch tab shows every jack's value as it moves. A knob typed past its bounds is held
 ; at its bound, and a word that is no number at the module's own default, so nothing typed
-; stops the music. This file can be edited while it plays too: in the drawer, Build and then
-; apply it to the running piece.
+; stops the music. This file can be edited while it plays too: in the drawer's editor,
+; Ctrl+Enter applies it to the running piece at the next downbeat, its state kept, and
+; Ctrl+Shift+Enter at once.
 ;
 ; What it plays, as patched below. A master clock at 400 steps a minute, sixteen to a bar; a
 ; tracker of chances, its four gates opening at a step with the chance written under it, the
@@ -44,7 +45,7 @@
 ; them. Hidden: the Scope, the Roll's column of now; the Audio sheet; the Screen and the Camera.
 
 (cartridge "fragments"
-  (spec 12)                         ; the version of docs/SPEC.md this cartridge is written to: (bound ...), the keyboard's sheets and the graph's two sheets
+  (spec 13)                         ; the version of docs/SPEC.md this cartridge is written to: (bound ...), the keyboard's sheets, the graph's two sheets and the Clock's beat
   (title "Fragments")               ; what the host shows
   (rate 60)                         ; frames a second: a step is nine of them
   (screen grid 64 48)               ; the Screen, hidden: the Camera shows the Roll in its place
@@ -57,8 +58,9 @@
   (notes "Fragments: a generative ambient piece that plays itself. Press Sound on. Each tab after the Roll is a module of a rack: type into its knobs, a number, or a formula naming a jack, which is a cable, =0.45*env_3. The Patch tab shows every jack's value as it moves."))
 
 ; The libraries whose macros this source calls: common.vla's sheets, cells, rules, labels,
-; widths, heights, camera and audio; and modular.vla's modules, rack-looks, the block's rows and
-; the graph's.
+; widths, heights, camera and audio, and under the rack its expressions and the graph's
+; writers; and modular.vla's modules, each called by its pieces' names, rack-looks, the
+; block's rows and the graph's headers.
 (include "../common.vla")
 (include "../modular.vla")
 
@@ -117,190 +119,204 @@
   (column "C" (*expand rack-zoom 14) shown 8)
   (gridlines off))
 
-; ---- the patch: a module a call, one argument a line ----------------------------------------
-; Each module names its jacks, and a jack is a word for every form after its call, so the
-; modules are called in the order their cables run: a module reads only the jacks of those
-; called before it. The tabs keep the order of the sheets above.
-(clock                              ; the master clock: the Tempo tab
-  "Tempo"                           ;   its tab
-  3                                 ;   its block: the Patch sheet's rows 3 to 12
-  pulse                             ;   a jack: 1 at the first frame of every step
-  step                              ;   a jack: the step in its bar
-  steps                             ;   a jack: the steps since the start
-  downbeat                          ;   a jack: 1 at the first frame of every bar
-  bars                              ;   a jack: the bars since the start
-  9                                 ;   frames a step: 400 steps a minute at 60 frames a second
-  16)                               ;   steps a bar
+; ---- the patch: a module a call, one piece a line -------------------------------------------
+; A module's pieces are named, so that each line says what it is and stands in any order: a
+; knob's piece is its label on the module's tab, (frames-a-step 9) the knob the Tempo tab calls
+; "frames a step". A knob takes a number or a word as written, or a formula of jacks, which is
+; a cable: (cable pulse) for a jack alone, (* 0.42 env_3) for one turned down. A table, a
+; module's channels, the tracker's lines, the chords, the form's sections, is one piece, its
+; rows as the tab shows them. Each module names its jacks, and a jack is a word for every form
+; after its call, so the modules are called in the order their cables run: a module reads only
+; the jacks of those called before it. The tabs keep the order of the sheets above.
+(clock                              ; the master clock
+  (tab "Tempo")                     ;   its tab
+  (block 3)                         ;   its block: the Patch sheet's rows 3 to 12
+  (pulse-jack pulse)                ;   a jack: 1 at the first frame of every step
+  (step-jack step)                  ;   a jack: the step in its bar
+  (steps-jack steps)                ;   a jack: the steps since the start
+  (downbeat-jack downbeat)          ;   a jack: 1 at the first frame of every bar
+  (bars-jack bars)                  ;   a jack: the bars since the start
+  (frames-a-step 9)                 ;   400 steps a minute at 60 frames a second
+  (steps-a-bar 16))                 ;   sixteen, the Steps grid's columns
 
-(scenes                             ; the form: the Scenes tab
-  "Scenes"                          ;   its tab
-  233                               ;   its block: rows 233 to 250
-  scene                             ;   a jack: the section in play
-  (scene_density scene_bright scene_echo scene_space)   ;   jacks: the four macros, each 0 to 1, the patch as written at 0.5
-  ("density" "brightness" "echo" "space")              ;   their heads on the panel
-  (cable downbeat)                  ;   bar in: the master clock's downbeat
-  6                                 ;   sections in use
-  20                                ;   glide: twenty seconds a change
-  (("opening" 16 0.2 0.3 0.6 0.8)   ;   the sections: a name, its bars, and its marks for density, brightness, echo and space
-   ("rising" 24 0.45 0.45 0.5 0.6)
-   ("full" 32 0.7 0.65 0.4 0.5)
-   ("bloom" 24 0.6 0.8 0.7 0.7)
-   ("thinning" 24 0.35 0.4 0.6 0.85)
-   ("night" 16 0.15 0.2 0.8 0.95)))
+; The beat: a change of this patch applied while the piece plays waits for the last frame
+; of a bar of the master clock, and is written at the downbeat's frame, so that it is
+; heard from the top of a bar. Apply now, in the editor, waits for nothing.
+(beat (bar-ends 3))                 ; the clock's block, row 3
 
-(chaos                              ; Lorenz's weather: the Chaos tab
-  "Chaos"                           ;   its tab
-  63                                ;   its block: rows 63 to 73
-  chaos_x                           ;   a jack: x, 0 to 1
-  chaos_y                           ;   a jack: y, 0 to 1
-  chaos_z                           ;   a jack: z, 0 to 1
-  0.0015                            ;   speed: a slow weather, a turn of the attractor in some seconds
-  10                                ;   sigma, Lorenz's
-  28                                ;   rho, Lorenz's
-  2.6667)                           ;   beta, Lorenz's 8/3
+(scenes                             ; the form
+  (tab "Scenes")                    ;   its tab
+  (block 233)                       ;   its block: rows 233 to 249
+  (scene-jack scene)                ;   a jack: the section in play
+  (macro-jacks (scene_density scene_bright scene_echo scene_space))   ; jacks: the four macros, each 0 to 1, the patch as written at 0.5
+  (macro-heads ("density" "brightness" "echo" "space"))               ; their heads on the panel
+  (bar-in (cable downbeat))         ;   the master clock's downbeat
+  (sections-in-use 6)               ;   the table's first six
+  (glide-seconds 20)                ;   twenty seconds a change
+  (sections                         ;   a section a row: its name, its bars, and its marks for density, brightness, echo and space
+    (("opening" 16 0.2 0.3 0.6 0.8)
+     ("rising" 24 0.45 0.45 0.5 0.6)
+     ("full" 32 0.7 0.65 0.4 0.5)
+     ("bloom" 24 0.6 0.8 0.7 0.7)
+     ("thinning" 24 0.35 0.4 0.6 0.85)
+     ("night" 16 0.15 0.2 0.8 0.95))))
 
-(lfos                               ; four slow oscillators: the LFOs tab
-  "LFOs"                            ;   its tab
-  75                                ;   its block: rows 75 to 103
-  (lfo_1 lfo_2 lfo_3 lfo_4)         ;   its jacks
-  ((37 sine 0 1)                    ;   the first: seconds a cycle, its shape, its lowest, its highest: the drone's swell
-   (13 triangle 0.3 1)              ;   the second: the plucks' drift
-   (61 sine 0 1)                    ;   the third: how freely the loop changes
-   (7 ramp 0 1)))                   ;   the fourth: free, for a cable of your own
+(chaos                              ; Lorenz's weather
+  (tab "Chaos")                     ;   its tab
+  (block 63)                        ;   its block: rows 63 to 73
+  (x-jack chaos_x)                  ;   a jack: x, 0 to 1
+  (y-jack chaos_y)                  ;   a jack: y, 0 to 1
+  (z-jack chaos_z)                  ;   a jack: z, 0 to 1
+  (speed 0.0015)                    ;   a slow weather, a turn of the attractor in some seconds
+  (sigma 10)                        ;   Lorenz's
+  (rho 28)                          ;   Lorenz's
+  (beta 2.6667))                    ;   Lorenz's 8/3
 
-(steps-grid                         ; the tracker of chances: the Steps tab
-  "Steps"                           ;   its tab
-  14                                ;   its block: rows 14 to 25
-  (gate_1 gate_2 gate_3 gate_4)     ;   its jacks, a gate a line of the grid
-  (* 2 scene_density (+ 0.6 (* 0.8 chaos_x)))   ; density: the weather's x, so the gates come thick and thin, and the form's density
-  (cable pulse)                     ;   clock in: the master clock's pulse
-  (cable step)                      ;   column in: the step in its bar
-  (("drone" (50 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0))         ; a breath at some downbeats
-   ("pad" (70 0 0 0 0 0 0 0 25 0 0 0 0 0 0 0))          ; a swell at most bars
-   ("bells" (80 0 20 0 50 0 15 10 60 0 20 0 45 10 25 0)) ; the melody's rhythm
-   ("plucks" (0 0 15 0 0 20 0 0 0 0 15 0 0 25 0 10))))  ; a few between
+(lfos                               ; four slow oscillators
+  (tab "LFOs")                      ;   their tab
+  (block 75)                        ;   their block: rows 75 to 103
+  (jacks (lfo_1 lfo_2 lfo_3 lfo_4)) ;   their jacks
+  (channels                         ;   an oscillator a row: its seconds a cycle, its shape, its lowest, its highest
+    ((37 sine 0 1)                  ;   the first: the drone's swell
+     (13 triangle 0.3 1)            ;   the second: the plucks' drift
+     (61 sine 0 1)                  ;   the third: how freely the loop changes
+     (7 ramp 0 1))))                ;   the fourth: free, for a cable of your own
 
-(random                             ; the loop and the noise: the Random tab
-  "Random"                          ;   its tab
-  27                                ;   its block: rows 27 to 61
-  loop                              ;   a jack: the loop's voltage at its place
-  loop_moved                        ;   a jack: 1 at the frame the loop moves
-  held_1                            ;   a jack: noise held at the first trigger
-  held_2                            ;   a jack: noise held at the second trigger
-  noise                             ;   a jack: a new value every frame
-  8                                 ;   loop length, in steps
-  (+ 0.02 (* 0.2 lfo_3))            ;   chance of a change: a slow oscillator lets the loop wander, then holds it
-  2                                 ;   clocks a move: an eighth note
-  (cable pulse)                     ;   clock in
-  (cable gate_4)                    ;   hold 1 on: a new note at each pluck
-  (cable gate_2))                   ;   hold 2 on: a new note at each swell of the pad
+(steps-grid                         ; the tracker of chances
+  (tab "Steps")                     ;   its tab
+  (block 14)                        ;   its block: rows 14 to 25
+  (jacks (gate_1 gate_2 gate_3 gate_4))   ; its jacks, a gate a line of the grid
+  (density (* 2 scene_density (+ 0.6 (* 0.8 chaos_x))))   ; the weather's x, so the gates come thick and thin, and the form's density
+  (clock-in (cable pulse))          ;   the master clock's pulse
+  (column-in (cable step))          ;   the step in its bar
+  (lines                            ;   a gate a line: its name, and its chance in a hundred at each of sixteen steps
+    (("drone" (50 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0))         ; a breath at some downbeats
+     ("pad" (70 0 0 0 0 0 0 0 25 0 0 0 0 0 0 0))          ; a swell at most bars
+     ("bells" (80 0 20 0 50 0 15 10 60 0 20 0 45 10 25 0)) ; the melody's rhythm
+     ("plucks" (0 0 15 0 0 20 0 0 0 0 15 0 0 25 0 10)))))  ; a few between
 
-(harmony                            ; the chords and the quantizers: the Harmony tab
-  "Harmony"                         ;   its tab
-  105                               ;   its block: rows 105 to 125
-  chord                             ;   a jack: the chord in play, 1 to 4
-  (tone_1 tone_2 tone_3 tone_4 tone_5 tone_6 tone_7 tone_8)   ;   jacks: the chord's eight tones
-  (note_a note_b note_c)            ;   jacks: each quantizer's note
-  4                                 ;   bars a chord
-  4                                 ;   chords in use
-  0                                 ;   transpose
-  (cable downbeat)                  ;   bar in
-  ((cable loop)                     ;   quantizer 1: the loop, for the bells
-   (cable held_2)                   ;   quantizer 2: noise held at the pad's gate, for the pad
-   (cable held_1))                  ;   quantizer 3: noise held at each pluck
-  (("A minor" (57 60 64 69 72 76 81 84))   ; the chords: a name, then eight tones, MIDI numbers, lowest first
-   ("F major" (53 60 65 69 72 77 81 84))
-   ("C major" (48 60 64 67 72 76 79 84))
-   ("G major" (55 59 62 67 71 74 79 83))))
+(random                             ; the loop and the noise
+  (tab "Random")                    ;   its tab
+  (block 27)                        ;   its block: rows 27 to 61
+  (loop-jack loop)                  ;   a jack: the loop's voltage at its place
+  (moved-jack loop_moved)           ;   a jack: 1 at the frame the loop moves
+  (held-1-jack held_1)              ;   a jack: noise held at the first trigger
+  (held-2-jack held_2)              ;   a jack: noise held at the second trigger
+  (noise-jack noise)                ;   a jack: a new value every frame
+  (loop-length 8)                   ;   in steps
+  (chance-of-a-change (+ 0.02 (* 0.2 lfo_3)))   ; a slow oscillator lets the loop wander, then holds it
+  (clocks-a-move 2)                 ;   an eighth note
+  (clock-in (cable pulse))          ;   the master clock's pulse
+  (hold-1-on (cable gate_4))        ;   a new note at each pluck
+  (hold-2-on (cable gate_2)))       ;   a new note at each swell of the pad
 
-(envelopes                          ; four envelopes: the Envelopes tab
-  "Envelopes"                       ;   its tab
-  127                               ;   its block: rows 127 to 151
-  (env_1 env_2 env_3 env_4)         ;   its jacks
-  (((cable gate_1) 3 9)             ;   the first: its trigger, attack and decay in seconds: the drone's breath
-   ((cable gate_2) 2.5 7)           ;   the second: the pad's swell
-   ((cable gate_3) 0 1.8)           ;   the third: the bells, struck
-   ((cable gate_4) 0 3.5)))         ;   the fourth: the plucks
+(harmony                            ; the chords and the quantizers
+  (tab "Harmony")                   ;   its tab
+  (block 105)                       ;   its block: rows 105 to 125
+  (chord-jack chord)                ;   a jack: the chord in play, 1 to 4
+  (tone-jacks (tone_1 tone_2 tone_3 tone_4 tone_5 tone_6 tone_7 tone_8))   ; jacks: the chord's eight tones
+  (note-jacks (note_a note_b note_c))   ; jacks: each quantizer's note
+  (bars-a-chord 4)                  ;   four bars each
+  (chords-in-use 4)                 ;   all four of the table
+  (transpose 0)                     ;   semitones
+  (bar-in (cable downbeat))         ;   the master clock's downbeat
+  (voltages-in                      ;   what each quantizer puts onto the chord in play:
+    ((cable loop)                   ;     the loop, for the bells
+     (cable held_2)                 ;     noise held at the pad's gate, for the pad
+     (cable held_1)))               ;     noise held at each pluck
+  (chords                           ;   a chord a row: its name, then eight tones, MIDI numbers, lowest first
+    (("A minor" (57 60 64 69 72 76 81 84))
+     ("F major" (53 60 65 69 72 77 81 84))
+     ("C major" (48 60 64 67 72 76 79 84))
+     ("G major" (55 59 62 67 71 74 79 83)))))
 
-(voices                             ; the four voices: the Voices tab, and the Audio sheet
-  "Voices"                          ;   its tab
-  153                               ;   its block: rows 153 to 174
-  (pitch_1 pitch_2 pitch_3 pitch_4) ;   its jacks: the note each voice sounds, gliding
-  1                                 ;   master level
-  ((sawtooth                        ;   the drone: its wave,
-    (- tone_1 12)                   ;     its pitch, the chord's root an octave down,
-    (* 0.4 (+ 0.3 (* 0.35 lfo_1) (* 0.35 env_1)))   ; its level, a swell and a breath,
-    0.1)                            ;     its glide, semitones a frame
-   (sawtooth                        ;   the pad
-    (cable note_b)                  ;     a tone picked at its gate
-    (* 0.3 env_2 (+ 0.6 (* 0.4 chaos_y)))   ; its swell, the weather in it
-    0.08)
-   (sine                            ;   the bells
-    (+ note_a 12)                   ;     a tone the loop picks, an octave up
-    (* 0.42 env_3)                  ;     struck
-    0)
-   (square                          ;   the plucks
-    (cable note_c)                  ;     a tone the noise picks
-    (* 0.16 env_4 lfo_2)            ;     plucked, drifting, a square louder than a triangle at a level
-    0)))
+(envelopes                          ; four envelopes
+  (tab "Envelopes")                 ;   their tab
+  (block 127)                       ;   their block: rows 127 to 151
+  (jacks (env_1 env_2 env_3 env_4)) ;   their jacks
+  (channels                         ;   an envelope a row: its trigger, its attack and its decay in seconds
+    (((cable gate_1) 3 9)           ;   the first: the drone's breath
+     ((cable gate_2) 2.5 7)         ;   the second: the pad's swell
+     ((cable gate_3) 0 1.8)         ;   the third: the bells, struck
+     ((cable gate_4) 0 3.5))))      ;   the fourth: the plucks
+
+(voices                             ; the four voices, and the Audio sheet
+  (tab "Voices")                    ;   their tab
+  (block 153)                       ;   their block: rows 153 to 174
+  (jacks (pitch_1 pitch_2 pitch_3 pitch_4))   ; their jacks: the note each voice sounds, gliding
+  (master 1)                        ;   the master level
+  (channels                         ;   a voice a row: its wave, its pitch, its level and its glide
+    ((sawtooth                      ;   the drone: its wave,
+      (- tone_1 12)                 ;     its pitch, the chord's root an octave down,
+      (* 0.4 (+ 0.3 (* 0.35 lfo_1) (* 0.35 env_1)))   ; its level, a swell and a breath,
+      0.1)                          ;     its glide, semitones a frame
+     (sawtooth                      ;   the pad
+      (cable note_b)                ;     a tone picked at its gate
+      (* 0.3 env_2 (+ 0.6 (* 0.4 chaos_y)))   ; its swell, the weather in it
+      0.08)
+     (sine                          ;   the bells
+      (+ note_a 12)                 ;     a tone the loop picks, an octave up
+      (* 0.42 env_3)                ;     struck
+      0)
+     (square                        ;   the plucks
+      (cable note_c)                ;     a tone the noise picks
+      (* 0.16 env_4 lfo_2)          ;     plucked, drifting, a square louder than a triangle at a level
+      0))))
 
 ; ---- the modules of sound: the graph the speakers play (version 12) -------------------------
 ; Each voice through its filter and its channel of the mixer, then dry into the speakers and
 ; sent into the echo and the space. Each module writes its nodes and cables into the Nodes and
 ; Cables sheets from the rows named here, which no two modules share.
-(filters                            ; four filters, a voice's each: the Filters tab
-  "Filters"                         ;   its tab
-  179                               ;   its block: rows 179 to 191
-  2                                 ;   its nodes: the Nodes sheet's rows 2 to 5
-  2                                 ;   its cables: the Cables sheet's rows 2 to 5, one from each voice
-  (("filter 1"                      ;   the drone's: its node's name,
-    lowpass                         ;     its mode,
-    (+ pitch_1 6 (* 24 scene_bright) (* 26 lfo_1))   ; its cutoff, tracking the drone's note, opening as it swells and with the form's brightness,
-    3)                              ;     its resonance, decibels
-   ("filter 2" lowpass (+ pitch_2 (* 24 scene_bright) (* 30 env_2)) 6)   ; the pad's, opening with its swell
-   ("filter 3" lowpass 135 0)                           ; the bells', open
-   ("filter 4" lowpass (- (+ pitch_4 (* 24 scene_bright) (* 44 env_4)) 8) 8)))   ; the plucks', snapping open at each pluck
+(filters                            ; four filters, a voice's each
+  (tab "Filters")                   ;   their tab
+  (block 179)                       ;   their block: rows 179 to 191
+  (nodes-from 2)                    ;   their nodes: the Nodes sheet's rows 2 to 5
+  (cables-from 2)                   ;   their cables: the Cables sheet's rows 2 to 5, one from each voice
+  (channels                         ;   a filter a row: its node's name, its mode, its cutoff as a note, its resonance in decibels
+    (("filter 1"                    ;   the drone's:
+      lowpass                       ;     its mode,
+      (+ pitch_1 6 (* 24 scene_bright) (* 26 lfo_1))   ; its cutoff, tracking the drone's note, opening as it swells and with the form's brightness,
+      3)                            ;     its resonance
+     ("filter 2" lowpass (+ pitch_2 (* 24 scene_bright) (* 30 env_2)) 6)   ; the pad's, opening with its swell
+     ("filter 3" lowpass 135 0)                           ; the bells', open
+     ("filter 4" lowpass (- (+ pitch_4 (* 24 scene_bright) (* 44 env_4)) 8) 8))))   ; the plucks', snapping open at each pluck
 
-(mixer                              ; where each voice goes: the Mixer tab
-  "Mixer"                           ;   its tab
-  193                               ;   its block: rows 193 to 209
-  6                                 ;   its nodes: the Nodes sheet's rows 6 to 9, a pan a voice
-  6                                 ;   its cables: the Cables sheet's rows 6 to 21, four a voice
-  "echo"                            ;   the echo's node, where a send goes in
-  "space"                           ;   the space's node
-  (("filter 1"                      ;   the drone: the node it takes,
-    "pan 1"                         ;     its pan's name,
-    0                               ;     its pan, in the middle,
-    1                               ;     its dry level,
-    0                               ;     into the echo,
-    0.45)                           ;     into the space
-   ("filter 2" "pan 2" -0.35 0.8 0.2 0.7)                     ; the pad: to the left, deep in the space
-   ("filter 3" "pan 3" 0.4 0.6 0.55 0.8)                      ; the bells: to the right, answered by the echo
-   ("filter 4" "pan 4" (* 1.4 (- lfo_2 0.65)) 0.75 0.35 0.5)))  ; the plucks: drifting across with the second oscillator
+(mixer                              ; where each voice goes
+  (tab "Mixer")                     ;   its tab
+  (block 193)                       ;   its block: rows 193 to 209
+  (nodes-from 6)                    ;   its nodes: the Nodes sheet's rows 6 to 9, a pan a voice
+  (cables-from 6)                   ;   its cables: the Cables sheet's rows 6 to 21, four a voice
+  (echo-node "echo")                ;   the echo's node, where a send goes in
+  (space-node "space")              ;   the space's node
+  (channels                         ;   a voice a row: the node it takes, its pan's name, its pan, its dry level, into the echo, into the space
+    (("filter 1" "pan 1" 0 1 0 0.45)                             ; the drone: in the middle, dry, some of it in the space
+     ("filter 2" "pan 2" -0.35 0.8 0.2 0.7)                      ; the pad: to the left, deep in the space
+     ("filter 3" "pan 3" 0.4 0.6 0.55 0.8)                       ; the bells: to the right, answered by the echo
+     ("filter 4" "pan 4" (* 1.4 (- lfo_2 0.65)) 0.75 0.35 0.5))))  ; the plucks: drifting across with the second oscillator
 
-(echo                               ; answers from side to side: the Echo tab
-  "Echo"                            ;   its tab
-  211                               ;   its block: rows 211 to 217
-  10                                ;   its nodes: the Nodes sheet's rows 10 to 15
-  22                                ;   its cables: the Cables sheet's rows 22 to 29
-  "echo"                            ;   its node's name, where a send goes in
-  0.45                              ;   time: three steps of the clock at 400 steps a minute
-  (+ 0.25 (* 0.4 scene_echo))       ;   feedback, with the form's echo
-  88                                ;   tone: E6, each answer darker above it
-  (* 1.2 scene_echo)                ;   level, the form's echo
-  0.7)                              ;   width
+(echo                               ; answers from side to side
+  (tab "Echo")                      ;   its tab
+  (block 211)                       ;   its block: rows 211 to 217
+  (nodes-from 10)                   ;   its nodes: the Nodes sheet's rows 10 to 15
+  (cables-from 22)                  ;   its cables: the Cables sheet's rows 22 to 29
+  (node "echo")                     ;   its node's name, where a send goes in
+  (time 0.45)                       ;   three steps of the clock at 400 steps a minute
+  (feedback (+ 0.25 (* 0.4 scene_echo)))   ; with the form's echo
+  (tone 88)                         ;   E6, each answer darker above it
+  (level (* 1.2 scene_echo))        ;   the form's echo
+  (width 0.7))                      ;   how far apart its two sides sit
 
-(space                              ; a room of delays: the Space tab
-  "Space"                           ;   its tab
-  219                               ;   its block: rows 219 to 231
-  16                                ;   its nodes: the Nodes sheet's rows 16 to 36
-  30                                ;   its cables: the Cables sheet's rows 30 to 65
-  "space"                           ;   its node's name, where a send goes in
-  1.5                               ;   size
-  (+ 0.84 (* 0.12 scene_space))     ;   decay: some four seconds of ringing at the form's middle, longer with its space
-  100                               ;   damping: E7, the ringing darker above it
-  (* 1.4 scene_space)               ;   level, the form's space
-  0.8)                              ;   width
+(space                              ; a room of delays
+  (tab "Space")                     ;   its tab
+  (block 219)                       ;   its block: rows 219 to 231
+  (nodes-from 16)                   ;   its nodes: the Nodes sheet's rows 16 to 36
+  (cables-from 30)                  ;   its cables: the Cables sheet's rows 30 to 65
+  (node "space")                    ;   its node's name, where a send goes in
+  (size 1.5)                        ;   the room's size, its six delays' times
+  (decay (+ 0.84 (* 0.12 scene_space)))    ; some four seconds of ringing at the form's middle, longer with its space
+  (damping 100)                     ;   E7, the ringing darker above it
+  (level (* 1.4 scene_space))       ;   the form's space
+  (width 0.8))                      ;   how far apart its two sides sit
 
 ; The graph's two sheets, read-only, the rack's card: a node a row and a cable a row, a node's name and a
 ; cable's ends as the Patch sheet draws a jack, a kind as a label, and a number to four places.

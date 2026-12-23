@@ -190,11 +190,11 @@
 
 (defmacro (inside-rows a-row)
   "a row held inside the sheet and its frame, so that no lookup reads past them"
-  (max 1 (min (+expand sheet-height 2) a-row)))
+  (held-within a-row 1 (+expand sheet-height 2)))
 
 (defmacro (inside-columns a-column)
   "a column held inside the sheet and its frame"
-  (max 1 (min (+expand sheet-width 2) a-column)))
+  (held-within a-column 1 (+expand sheet-width 2)))
 
 (defmacro (stands-at a-row a-column)
   "this cell is the one a row and a column name"
@@ -409,12 +409,9 @@
         0
         (if (= closes 1) next-column (if (= house-closes 1) house-next-column (last circle-column))))))
 
-; the dice: three at every step, Park and Miller's, the first after the seed at the first
-; frame and after the third since; a door's whim is its die's last three digits under 500
-(defmacro (next-die die)
-  "Park and Miller's next number after a die"
-  (mod (* die 16807) 2147483647))
-
+; the dice: three at every step, Park and Miller's, each the kit's next die, the first after
+; the seed at the first frame and after the third since; a door's whim is its die's last three
+; digits under 500
 (at die-1
   (rule (if (= frame 1) (next-die seed) (if (= step 1) (next-die (last die-3)) (last die-1)))))
 (at die-2 (rule (if (or (= frame 1) (= step 1)) (next-die die-1) (last die-2))))

@@ -234,7 +234,7 @@
   var HISTORY_LINES = 2000;
   var MAX_SEED = 2147483646;         // the highest seed, so a Park and Miller cell never sticks at 0 (section 3.5)
   var MAX_RATE = 120;                // the highest rate, in frames a second (section 10)
-  var SPEC = 12;                     // the page's version this host implements; a replay's header names its
+  var SPEC = 13;                     // the page's version this host implements; a replay's header names its
                                      // cartridge's, 3 for a cartridge written to 1 to 3 (ENGINE.18, decision 7)
   // A cell kept in view (version 11, ENGINE.55; docs/SPEC.md section 3.8). The margin kept about the cell is the page's
   // own rule and no row of the device, as its keymap is, so that it is tuned with no version: a quarter of the cells in
@@ -817,9 +817,11 @@
   // A rebuilt cartridge against the one the grid was last given (decisions 2 to 5): why a write cannot carry the change,
   // each difference in words, the manifest's first, then the sheets, the sheet rows, the rows no write takes, and a
   // removed row's cells that no rebuilt row writes; and the rows to write, the rebuilt cartridge's changed and added
-  // cell and formula rows in its own order, with their count by kind and their cells.
+  // cell and formula rows in its own order, with their count by kind and their cells. stray: the first row the rebuilt
+  // cartridge writes that no write takes, whole as the reader spells it, for a page to show its line (IDE.1): a form
+  // the pass knew no macro for is such a row.
   function compareCartridges(baseText, nextText) {
-    var A = rowsOf(baseText), B = rowsOf(nextText), why = [], m = manifestChange(A.manifest, B.manifest), i;
+    var A = rowsOf(baseText), B = rowsOf(nextText), why = [], m = manifestChange(A.manifest, B.manifest), i, stray = null;
     if (m) why.push(m);
     B.sheets.forEach(function (name, key) { if (!A.sheets.has(key)) why.push('it adds the sheet ' + name + ', which a write cannot make'); });
     A.sheets.forEach(function (name, key) { if (!B.sheets.has(key)) why.push('it drops the sheet ' + name + ', which a write cannot remove'); });
@@ -829,6 +831,7 @@
       break;
     }
     [[B.other, A.other, 'it writes '], [A.other, B.other, 'it no longer writes ']].forEach(function (d) { d[0].forEach(function (n, s) { if ((d[1].get(s) || 0) < n) why.push(d[2] + shortly(s) + ', a row that is no cell or formula row, which a write cannot carry'); }); });
+    B.other.forEach(function (n, s) { if (stray === null && (A.other.get(s) || 0) < n) stray = s; });
     var ranges = {};
     B.carried.forEach(function (v) { var key = v.sheet.toLowerCase(); (ranges[key] = ranges[key] || []).push(VP().parseRange(v.range)); });
     A.carried.forEach(function (v, key) {
@@ -840,7 +843,7 @@
     B.carried.forEach(function (v, key) { var o = A.carried.get(key); if (!o || o.text !== v.text) write.push(v); });
     write.sort(function (p, q) { return p.at - q.at; });
     for (i = 0; i < write.length; i++) { if (write[i].head === 'formula') formulas++; else values++; cells += cellsOf(write[i].range); }
-    return { why: why, rows: write.map(function (v) { return v.text; }), formulas: formulas, values: values, cells: cells };
+    return { why: why, rows: write.map(function (v) { return v.text; }), formulas: formulas, values: values, cells: cells, stray: stray };
   }
   // A command's name in a sentence, in single quotes (the owner's word at CART.9's fourth slice's hand test).
   function commandWords(name) { return 'command \'' + name + '\''; }
@@ -1037,6 +1040,7 @@
     this.acc = 0; this.lastTs = null; this.deltas = []; this.interval = DEFAULT_INTERVAL_MS;
     this.cellsPerMs = 0; this.frameCells = 0;
     this.pending = []; this.edits = [];
+    this.atBeat = null; this.beatNamed = false; this.beatNow = false;   // a rebuilt cartridge held for the beat, and the Clock's fourth row as last read (IDE.1)
     this.held = Object.create(null); this.lastKey = null; this.notches = 0;
     this.pointer = { col: 0, row: 0, left: 0, right: 0, middle: 0, sheetCell: false };   // sheetCell: a sheet's own cell, no Camera added (ENGINE.18)
     this.keymap = null; this.window = ''; this.camera = { row: 1, col: 1 }; this.badCamera = {};
@@ -1088,6 +1092,7 @@
                keyframes: 0, restores: 0, pastes: 0, pastesRefused: 0, undos: 0, redos: 0, undosRefused: 0, letGo: 0,
                watchesHeld: 0, watchPauses: 0, pastKeys: 0, looks: 0, lookStops: 0, lookLoads: 0, lookSteps: 0, lookEnds: 0, lookRefused: 0,
                brought: 0,   // the frames a cell the Camera names was brought into view by a scroll (ENGINE.55)
+               beatWaits: 0, beatLands: 0, beatLetGo: 0,   // version 13's beat: applies held for it, landed at it, and let go unwritten (IDE.1)
                nodesMade: 0, cablesMade: 0, graphLetGo: 0 };   // version 12's graph: nodes and cables made, and nodes let go (CART.5)
   };
 
@@ -1118,7 +1123,7 @@
     this.cartBytes = null; this.cartFile = '';
     var b = this.m.put(bytes), n = this.m.text(name || ''), r;
     try { r = this.m.call('alonzo_load', [b.ptr, b.len, n.ptr, n.len]); } finally { this.m.release(b); this.m.release(n); }
-    if (r.status !== 0) return this._answerFailed('The cartridge was refused: ' + words(r) + '.');
+    if (r.status !== 0) { var refused = this._answerFailed('The cartridge was refused: ' + words(r) + '.'); refused.line = r.line || 0; refused.id = r.id || ''; return refused; }   // its line of the cartridge (IDE.1)
     var f = first(r.text, 'cartridge');
     if (!f) return this._answerFailed('The module answered the load with ' + r.text.trim() + ', not a cartridge row.');
     this.handle = num(f[1]);
@@ -1151,6 +1156,7 @@
     if (c.devices.palette) this._readPalette();
     if (c.devices.keys) this._readKeys();
     if (c.devices.commands) this._readCommands();   // version 5's commands, as loaded (ENGINE.25)
+    if (this._thirteen() && c.devices.clock) { var clk = this._cells('Clock'); if (clk) this._readBeat(clk.B4); }   // version 13's beat, named or not, as loaded (IDE.1)
     // A save loaded past frame 0 owes the derived writes its run made at its next frame (ENGINE.30's decision 13; docs/SPEC.md
     // section 7.5): its Write sheet read as after a step, so that the page's Open, a restore's keyframe and a replay played on
     // a save go on as the run went; a cartridge loaded at frame 0 owes none, its formulas having no value yet.
@@ -1247,7 +1253,7 @@
     var parts = [];
     for (var i = 0; i < (files || []).length; i++) parts.push(String(files[i][0]), String(files[i][1]));
     var t0 = this.now(), r = this.m.texts('alonzo_expand', [], [source, path, parts.join('\u0000')]), ms = this.now() - t0;
-    if (r.status !== 0) return this._answerFailed('The pass refused ' + name + ': ' + words(r) + '.');
+    if (r.status !== 0) { var refused = this._answerFailed('The pass refused ' + name + ': ' + words(r) + '.'); refused.line = r.line || 0; refused.id = r.id || ''; return refused; }   // its line of the source, for a page to show it at (IDE.1)
     var rows = Math.max(0, VP().readForms(r.text).length - 1);
     this._answer('Built ' + name.replace(/\.source\.vla$/i, '.vla') + ' from ' + name + ' by the pass: its manifest and ' + thousands(rows) + ' row' + (rows === 1 ? '' : 's') + ', and nothing loaded.');
     return { ok: true, text: r.text, rows: rows, ms: ms };
@@ -1261,24 +1267,89 @@
   // the rebuilt cartridge loaded in a second handle and given back at once, so that nothing Load would refuse is
   // applied; then the rows it changed or added, one act in the place of a person's edits at the next frame's start, a
   // press waiting replaced by the next; at rate zero, one edit and one step. name: the file's name in the sentences, the
-  // name the cartridge loaded was given by default.
-  Host.prototype.apply = function (text, name) {
+  // name the cartridge loaded was given by default. A refusal that names a line of the rebuilt cartridge hands the line
+  // back, for a page to show it at (IDE.1), and one of a row no write takes the row and its line. how: 'now' for an apply that waits for no beat. A cartridge written to
+  // version 13 that names a beat (IDE.1's first slice; docs/SPEC.md sections 3.5 and 7.8) has an apply made at a rate
+  // held until a frame's end leaves the beat true, the latest in the place of one that waited, and written at the start
+  // of the frame after; said so at once, and the rows compared again at the beat, against the cartridge the grid holds
+  // then.
+  Host.prototype.apply = function (text, name, how) {
     if (!this.m) return this._answerFailed('There is no engine module to apply a cartridge to.');
     if (!this.handle || !this.cart || !this.cartBytes) return this._answerFailed('No cartridge is loaded to apply a rebuilt one to: Load starts one from frame 0.');
     var file = name || this.cartFile || 'the cartridge', next = String(text || '');
     if (this.look) { this.c.lookRefused++; return this._answerFailed('The rebuilt ' + file + ' was not applied: ' + this._lookingWhy()); }   // a look back (ENGINE.30)
     if (this.player) return this._answerFailed('The rebuilt ' + file + ' was not applied: a replay is playing, frame ' + this.frame + ' of ' + this.player.last + ', and a person\'s edits wait until it ends, so that what plays is the replay alone.');
     var cmp = compareCartridges(this._given(), next), at = 'frame ' + this.frame + ': ';
-    if (cmp.why.length) return this._answerFailed(at + file + ' cannot be applied to the running game: ' + cmp.why[0] + (cmp.why.length > 1 ? ', and ' + (cmp.why.length - 1) + ' more' : '') + '. Load starts it from frame 0.');
-    if (!cmp.rows.length) { this._answer(at + file + ' changes no cell or formula row of the cartridge the running game holds: nothing to apply.'); return { ok: true, rows: 0, cells: 0, formulas: 0, values: 0 }; }
+    if (cmp.why.length) {
+      var cannot = this._answerFailed(at + file + ' cannot be applied to the running game: ' + cmp.why[0] + (cmp.why.length > 1 ? ', and ' + (cmp.why.length - 1) + ' more' : '') + '. Load starts it from frame 0.');
+      if (cmp.stray !== null) { cannot.row = cmp.stray; cannot.line = linesOf(next, [cmp.stray])[0] || 0; }   // the row no write takes and its line of the rebuilt cartridge (IDE.1)
+      return cannot;
+    }
+    if (!cmp.rows.length) {
+      var letGo = this._letBeatGo();   // an apply that waited for the beat is the older text's: let go, the grid as it stands the one asked for
+      this._answer(at + file + ' changes no cell or formula row of the cartridge the running game holds: nothing to apply' + (letGo ? ', and the apply that waited for the beat is let go.' : '.'));
+      return { ok: true, rows: 0, cells: 0, formulas: 0, values: 0 };
+    }
     var r = this._checkLoad(next, file);
-    if (r) return this._answerFailed(at + file + ' cannot be applied to the running game, since a load refuses it: ' + words(r) + '; nothing was written.');
+    if (r) { var refused = this._answerFailed(at + file + ' cannot be applied to the running game, since a load refuses it: ' + words(r) + '; nothing was written.'); refused.line = r.line || 0; refused.id = r.id || ''; return refused; }
     for (var i = this.edits.length - 1; i >= 0; i--) if (typeof this.edits[i] !== 'string') this.edits.splice(i, 1);   // a press waiting, replaced
     var b = { text: next, file: file, rows: cmp.rows, lines: linesOf(next, cmp.rows), formulas: cmp.formulas, values: cmp.values, cells: cmp.cells };
+    if (how !== 'now' && this._waitsForBeat()) {
+      var again = !!this.atBeat;
+      this.atBeat = { text: next, file: file };
+      this.c.beatWaits++;
+      this._answer(at + file + ' waits for the beat (Clock!B4)' + (again ? ', in the place of the one that waited' : '') + ': ' + appliedWords(b) + ' to write at the frame after it' + (this.running ? '' : ', which Run brings') + '. Apply now writes them at the next frame.');
+      return { ok: true, waits: 'beat', rows: cmp.rows.length, cells: cmp.cells, formulas: cmp.formulas, values: cmp.values };
+    }
+    this._letBeatGo();   // an apply at once takes the place of one that waited for the beat
     this.edits.push(b);
     if (!this.inFrame && this.cart.rate === 0) this._editFrames(this._window());
     else if (!this.running && this.cart.rate > 0) this._answer(at + file + ' waits for the next frame, which Run brings: ' + appliedWords(b) + ' to write; the loop is paused at ' + this.cart.rate + ' frame' + (this.cart.rate === 1 ? '' : 's') + ' a second.');
     return { ok: true, rows: cmp.rows.length, cells: cmp.cells, formulas: cmp.formulas, values: cmp.values };
+  };
+  // Whether an apply waits for a beat (IDE.1): the cartridge written to version 13, its Clock's fourth row holding
+  // anything, and the loop's rate above 0, where frames come of themselves; at rate 0 a frame is an act's, and the
+  // apply is one.
+  Host.prototype._waitsForBeat = function () { return this._thirteen() && this.beatNamed && this.cart.rate > 0; };
+  // The apply held for the beat let go unwritten: true where one waited.
+  Host.prototype._letBeatGo = function () {
+    if (!this.atBeat) return false;
+    this.atBeat = null; this.c.beatLetGo++;
+    return true;
+  };
+  // The Clock's fourth row as a frame's end, or the load, leaves it (IDE.1; docs/SPEC.md section 3.5), a cartridge's
+  // written to version 13: named where the cell holds anything, a formula before its first value among them; a beat
+  // where it is true or a number other than 0, and no beat for any other value, a text and an error among them.
+  Host.prototype._readBeat = function (v) {
+    this.beatNamed = v !== undefined;
+    this.beatNow = v === true || (typeof v === 'number' && v !== 0);
+  };
+  // A frame's end (IDE.1): the apply held for the beat joins the person's edits where the frame is a beat, where the
+  // cartridge names none any longer, or where the rate has fallen to 0, and is written at the start of the next frame,
+  // one act, as an apply made between two frames is. Its rows are compared again with the cartridge the grid holds now,
+  // which an apply made at once since may have changed: what a write can no longer carry is said, and nothing written.
+  Host.prototype._beatDue = function () {
+    var h = this.atBeat;
+    if (!h || !this.cart || !(this.beatNow || !this.beatNamed || this.cart.rate === 0)) return;
+    this.atBeat = null;
+    var cmp = compareCartridges(this._given(), h.text), at = 'frame ' + this.frame + ': ';
+    var said;
+    if (cmp.why.length) {
+      this.c.beatLetGo++;
+      said = at + h.file + ', which waited for the beat, can no longer be applied to the running game: ' + cmp.why[0] + (cmp.why.length > 1 ? ', and ' + (cmp.why.length - 1) + ' more' : '') + '. Load starts it from frame 0.';
+      this._answerRefused(said);
+      this._emit('applied', { ok: false, frame: this.frame, beat: this.frame, file: h.file, line: 0, text: said });
+      return;
+    }
+    if (!cmp.rows.length) {
+      this.c.beatLetGo++;
+      said = at + h.file + ', which waited for the beat, changes no cell or formula row of the cartridge the running game holds now: nothing to apply.';
+      this._answer(said);
+      this._emit('applied', { ok: true, frame: this.frame, beat: this.frame, file: h.file, rows: 0, text: said });
+      return;
+    }
+    this.c.beatLands++;
+    this.edits.push({ text: h.text, file: h.file, rows: cmp.rows, lines: linesOf(h.text, cmp.rows), formulas: cmp.formulas, values: cmp.values, cells: cmp.cells, beat: this.frame });
   };
   // The rebuilt cartridge loaded in a second handle of the same module and given back at once (decision 6): false when
   // it loads, else the load's refusal, its line the rebuilt cartridge's. The grid that runs is the first handle's alone.
@@ -1565,13 +1636,17 @@
       }
       this.given = b.text; this.actRead = null;   // the rebuilt rows read again for an act's place and press
       this._emit('wrote', { rows: b.rows, move: false });   // the rows that landed, which a page's cut is let go by (ENGINE.39)
-      this._answer('frame ' + (this.frame + 1) + ': applied ' + b.file + ' to the running game: ' + appliedWords(b) + ' written, the frame number and every other cell kept.');
+      var landed = 'frame ' + (this.frame + 1) + ': applied ' + b.file + ' to the running game' + (b.beat !== undefined ? ' after the beat at frame ' + b.beat : '') + ': ' + appliedWords(b) + ' written, the frame number and every other cell kept.';
+      this._answer(landed);
+      this._emit('applied', { ok: true, frame: this.frame + 1, beat: b.beat, file: b.file, text: landed });   // the apply landed, for a page's editor to say (IDE.1)
       return true;
     }
     this.c.appliedRefused++;
     var k = r.line >= 1 && r.line <= b.rows.length ? r.line - 1 : -1;
     var where = k >= 0 ? ', its row ' + shortly(b.rows[k]) + (b.lines[k] ? ' at line ' + b.lines[k] : '') : '';
-    this._answerRefused('frame ' + (this.frame + 1) + ': ' + b.file + ' was not applied: the write of its rows was refused' + where + ': ' + r.text + ' [' + r.id + ']; nothing was written, and the game runs on under the rules it had. Load starts the rebuilt cartridge from frame 0' + (atRateZero ? '; no step.' : '.'));
+    var refused = 'frame ' + (this.frame + 1) + ': ' + b.file + ' was not applied: the write of its rows was refused' + where + ': ' + r.text + ' [' + r.id + ']; nothing was written, and the game runs on under the rules it had. Load starts the rebuilt cartridge from frame 0' + (atRateZero ? '; no step.' : '.');
+    this._answerRefused(refused);
+    this._emit('applied', { ok: false, frame: this.frame + 1, beat: b.beat, file: b.file, line: k >= 0 ? b.lines[k] || 0 : 0, text: refused });   // refused at its line of the rebuilt cartridge (IDE.1)
     return false;
   };
   Host.prototype._issueEdit = function (row, atRateZero, act) {
@@ -1660,6 +1735,7 @@
     if (d.file) this._readFile();
     if (d.write) this._readWrite();
     if (d.clock) this._readClock();
+    if (this.atBeat) this._beatDue();   // an apply held for the beat joins the edits at the frame that is one (IDE.1)
     if (d.audio && !this._restoring()) this._sound();   // step 6, the sound, after the Clock's rate that times it (ENGINE.4)
     // an act's sentence: stepped once for it; for a cartridge that settles (CART.12), said when its settle ends, with its
     // frames and what each was for, or that K stopped it with the grid still moving (SD-30)
@@ -2031,6 +2107,7 @@
   // Version 11's cell kept in view (ENGINE.55): a cartridge written to 11 names it in its Camera's fourth and fifth rows.
   Host.prototype._eleven = function () { return !!this.cart && this.cart.spec >= 11; };
   Host.prototype._twelve = function () { return !!this.cart && this.cart.spec >= 12; };   // the patch as a sheet (CART.5)
+  Host.prototype._thirteen = function () { return !!this.cart && this.cart.spec >= 13; };   // the Clock's beat (IDE.1)
   // Whether the cartridge is written to version 6 and stands at rate 0, where an act has a place and a press over a cell
   // is an act (CART.12); and whether it settles, (settle K), each act then stepped again while the grid moves.
   Host.prototype._sixAtZero = function () { return !!this.cart && this.cart.spec >= 6 && this.cart.rate === 0; };
@@ -2388,6 +2465,7 @@
   Host.prototype._readClock = function () {
     var cells = this._cells('Clock');
     if (!cells) return;
+    if (this._thirteen()) this._readBeat(cells.B4);   // version 13's beat, read before the rate (IDE.1)
     var v = cells.B2, c = this.cart;
     if (typeof v !== 'number' || Math.floor(v) !== v || v < 0 || v > MAX_RATE || v === c.rate) return;
     var was = c.rate;

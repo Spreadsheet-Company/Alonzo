@@ -116,8 +116,12 @@ fn refused(line: u32, id: &str, slots: &[(&str, &str)]) -> LineRefusal {
 /// voices, the host's to build the graph from at every frame (`CART.5`'s third slice,
 /// the patch as a sheet), a cartridge's written to it alone, so that a cartridge
 /// written to 1 to 11 loads and describes as it did, a sheet it names Nodes or Cables
-/// its own.
-pub const SPECS: [u32; 12] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+/// its own. Version 13 adds a row to a layout, the Clock's fourth, `beat`, a cell the
+/// cartridge writes and the host reads: the frame a change of the program waits for,
+/// a rebuilt source applied to a running game landing at the frame after it (`IDE.1`'s
+/// first slice), which a cartridge written to it alone has, so that a cartridge
+/// written to 1 to 12 loads and describes as it did.
+pub const SPECS: [u32; 13] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
 /// The most settle steps an act takes, version 6's `(settle K)` (`CART.12`, decision
 /// 57): fifty times the deepest cascade the scoping measured, 1,315 frames.
 pub const MAX_SETTLE: u32 = 65_536;
@@ -686,8 +690,9 @@ impl Device {
     /// the command that runs, and the Commands sheet (`ENGINE.25`); from
     /// version 8 the Commands sheet's fifth column, `repeats` (`ENGINE.39`); from
     /// version 11 the Camera's fourth and fifth rows, the cell kept in view
-    /// (`ENGINE.55`); from version 12 the Nodes and Cables sheets (`CART.5`); the
-    /// Screen's window is the manifest's.
+    /// (`ENGINE.55`); from version 12 the Nodes and Cables sheets (`CART.5`); from
+    /// version 13 the Clock's fourth row, the beat (`IDE.1`); the Screen's window
+    /// is the manifest's.
     fn layout(self, spec: u32) -> &'static [Rect] {
         match self {
             Device::Screen => &[],
@@ -696,6 +701,7 @@ impl Device {
             Device::Input if spec >= 4 => &[(1, 1, 10, 5), (11, 1, 19, 2)],
             Device::Input => &[(1, 1, 10, 5), (11, 1, 18, 2)],
             Device::Keys => &[(1, 1, 10, 5)],
+            Device::Clock if spec >= 13 => &[(1, 1, 4, 2)],
             Device::Clock => &[(1, 1, 3, 2)],
             Device::Audio => &[(1, 1, 5, 4)],
             Device::File => &[(1, 1, 3, 2)],
@@ -723,8 +729,9 @@ impl Device {
         }
     }
 
-    /// The cells no derived write lands in: the Input sheet, the Clock and
-    /// the File's first two rows (section 3.9).
+    /// The cells no derived write lands in: the Input sheet, the Clock's first
+    /// three rows and the File's first two (section 3.9). Version 13's fourth
+    /// row of the Clock, the beat, is the cartridge's own, and takes one.
     fn derived_blocked(self, spec: u32) -> &'static [Rect] {
         match self {
             Device::Input if spec >= 5 => &[(1, 1, 20, 5)],
@@ -1304,6 +1311,11 @@ fn make_own_sheets(draft: &mut Draft, m: &Manifest, name: &str, size: usize) -> 
         (Seed::Host, None) => {
             draft.take(clock, 3, 2);
         }
+    }
+    // Version 13's fourth row, the beat (`IDE.1`): its label the engine's, its
+    // cell the cartridge's own, a formula or nothing, left as the rows wrote it.
+    if m.spec >= 13 {
+        draft.put(clock, 4, 1, Content::Text("beat".to_string()));
     }
     let file = draft.ensure_sheet("File");
     let shown = if name.is_empty() {
@@ -2308,18 +2320,18 @@ mod tests {
 
     #[test]
     fn a_later_spec_is_refused_before_its_directives() {
-        let text = small(30).replacen("(spec 2)", "(spec 13)\n  (layers 2)", 1);
+        let text = small(30).replacen("(spec 2)", "(spec 14)\n  (layers 2)", 1);
         let r = load(&text).expect_err("a later page is refused");
         assert_eq!(r.refusal.id, "cart-spec-unsupported");
         assert_eq!(r.line, 2, "the spec's own line");
+        assert!(r.refusal.text.contains("(spec 14)"), "{}", r.refusal.text);
         assert!(r.refusal.text.contains("(spec 13)"), "{}", r.refusal.text);
-        assert!(r.refusal.text.contains("(spec 12)"), "{}", r.refusal.text);
         // Version 3 adds no row and no directive, version 4's rows and version 5's
         // sheet and row are their cartridges' alone, version 6's directive is its
         // own cartridges', version 7 adds nothing the engine reads, version 8's
         // column is its own cartridges', and so are version 9's sheet, version
-        // 10's directive, version 11's rows and version 12's sheets: every page's
-        // loads alike.
+        // 10's directive, version 11's rows, version 12's sheets and version
+        // 13's row: every page's loads alike.
         for spec in [
             "(spec 1)",
             "(spec 3)",
@@ -2332,6 +2344,7 @@ mod tests {
             "(spec 10)",
             "(spec 11)",
             "(spec 12)",
+            "(spec 13)",
         ] {
             assert_eq!(
                 id_of(load(&small(30).replacen("(spec 2)", spec, 1))),
@@ -2339,6 +2352,104 @@ mod tests {
                 "{spec}"
             );
         }
+    }
+
+    /// Version 13's row (`IDE.1`'s first slice): the Clock's fourth, the beat,
+    /// is a (spec 13) cartridge's alone, its label the engine's and its cell the
+    /// cartridge's own, a formula or a value, the host's to read. A cartridge
+    /// written to 1 to 12 is refused it where version 12 refused it, its layout
+    /// named as before, and describes a Clock of three rows; at 13 the Clock
+    /// is four rows whether the cartridge writes the cell or not, a fifth row is
+    /// outside the layout, the three cells above stay the host's, and a
+    /// person's edit of the cell lands as an edit of any cell of the
+    /// cartridge's does.
+    #[test]
+    fn version_thirteen_s_row_is_a_version_thirteen_cartridge_s_alone() {
+        let twelve = small(30).replacen("(spec 2)", "(spec 12)", 1);
+        let thirteen = small(30).replacen("(spec 2)", "(spec 13)", 1);
+        let beat = "(formula \"Clock\" \"B4\" \"=IF(MOD(Clock!$B$1,4)=3,1,0)\")\n";
+        let refused = text_of(load(&format!("{twelve}{beat}")));
+        assert!(
+            refused.starts_with("cart-device-cell-outside")
+                && refused.contains("Clock!B4")
+                && refused.contains("Clock!A1:B3"),
+            "{refused}"
+        );
+        let old = load(&twelve).expect("a (spec 12) cartridge loads");
+        assert!(
+            old.describe()
+                .contains("(device \"Clock\" \"A1:B3\" input)\n"),
+            "{}",
+            old.describe()
+        );
+        assert_eq!(cell_text(&old, "Clock", "A4"), "");
+        // At 13 the label stands whether the cartridge names a beat or not, and
+        // the cell is empty until a row writes it.
+        let bare = load(&thirteen).expect("a (spec 13) cartridge that names no beat loads");
+        assert!(
+            bare.describe()
+                .contains("(device \"Clock\" \"A1:B4\" input)\n"),
+            "{}",
+            bare.describe()
+        );
+        assert_eq!(
+            cell_text(&bare, "Clock", "A4"),
+            "(cell \"Clock\" \"A4\" \"beat\")"
+        );
+        assert_eq!(cell_text(&bare, "Clock", "B4"), "");
+        let mut c = load(&format!("{thirteen}{beat}")).expect("a (spec 13) beat loads");
+        assert_eq!(
+            cell_text(&c, "Clock", "A4"),
+            "(cell \"Clock\" \"A4\" \"beat\")"
+        );
+        // The beat is a formula's value after a step: frames 3 and 7 of the
+        // first eight, by the frame the step itself wrote.
+        let mut beats = Vec::new();
+        for frame in 1..=8 {
+            assert!(c.step(0).done, "frame {frame}");
+            let Ok(Viewed::Text(values)) = c.view("values", "Clock", Some("B4")) else {
+                panic!("the Clock's record");
+            };
+            if values.contains("(value \"Clock\" \"B4\" 1)") {
+                beats.push(frame);
+            }
+        }
+        assert_eq!(beats, [3, 7]);
+        // A person's edit of the cell lands, a value or a formula; the three
+        // cells above stay the host's, a formula there refused as before; and a
+        // fifth row is outside the layout, at the load and at a write.
+        assert_eq!(c.write("(cell \"Clock\" \"B4\" 0)"), Ok(1));
+        // The grid may write the beat too, a derived write into the value the
+        // cell holds, where the three cells above refuse one (section 3.9); and
+        // into a formula there it is refused as into any formula.
+        assert_eq!(c.write("(derived \"Clock\" \"B4\" 1)"), Ok(1));
+        let r = c
+            .write("(derived \"Clock\" \"B3\" 7)")
+            .expect_err("the seed takes no derived write");
+        assert_eq!(r.refusal.id, "cart-write-derived");
+        assert_eq!(c.write("(formula \"Clock\" \"B4\" \"=1\")"), Ok(1));
+        let r = c
+            .write("(derived \"Clock\" \"B4\" 1)")
+            .expect_err("a derived write lands in no formula");
+        assert_eq!(r.refusal.id, "grid-write-derived");
+        let r = c
+            .write("(formula \"Clock\" \"B3\" \"=1\")")
+            .expect_err("the seed is the host's");
+        assert_eq!(r.refusal.id, "cart-device-cell-formula");
+        let r = c
+            .write("(cell \"Clock\" \"B5\" 1)")
+            .expect_err("outside the layout");
+        assert_eq!(r.refusal.id, "cart-device-cell-outside");
+        assert!(r.refusal.text.contains("Clock!A1:B4"), "{}", r.refusal.text);
+        let past = text_of(load(&format!(
+            "{thirteen}{beat}(cell \"Clock\" \"A5\" \"bar\")\n"
+        )));
+        assert!(
+            past.starts_with("cart-device-cell-outside")
+                && past.contains("Clock!A5")
+                && past.contains("Clock!A1:B4"),
+            "{past}"
+        );
     }
 
     /// Version 4's two rows (`ENGINE.18`, decision 1): the Input sheet's
@@ -11553,6 +11664,70 @@ mod tests {
             fragments_holds(&c, &rack, frame % roll_every == 0 || frame == frames);
         }
         rack
+    }
+
+    /// Fragments' beat (`IDE.1`'s first slice, the rack's `bar-ends` handed to
+    /// the kit's `beat`): the Clock's fourth row is true at the frame before
+    /// each downbeat of the master clock and at no other, so that a change of
+    /// the patch written at the frame after a beat is heard from the top of a
+    /// bar; at the tempo as patched, at a quicker one typed, and in bars of
+    /// seven steps. The rule is said a second way here, by the hand's downbeat
+    /// a frame later, and the label is the engine's.
+    #[test]
+    fn fragments_marks_the_frame_before_each_downbeat() {
+        let Some(text) = fragments() else {
+            return;
+        };
+        let mut c = Cartridge::load(&text, "fragments.vla", text.len()).expect("Fragments loads");
+        assert_eq!(
+            cell_text(&c, "Clock", "A4"),
+            "(cell \"Clock\" \"A4\" \"beat\")"
+        );
+        assert_eq!(c.write("(cell \"Clock\" \"B3\" 12345)"), Ok(1));
+        let mut rack = fr::Rack::load(12345);
+        // Each knob typed at a frame in the middle of a step, where no bar ends.
+        let typed = [
+            (100, "(cell \"Tempo\" \"B4\" 5)"),
+            (203, "(cell \"Tempo\" \"B5\" 7)"),
+        ];
+        let (mut marked, mut beats, mut downbeats) = (None, 0, Vec::new());
+        for frame in 1..=1200_u32 {
+            for (_, row) in typed.iter().filter(|(f, _)| *f == frame) {
+                c.write(row)
+                    .unwrap_or_else(|e| panic!("frame {frame}: {row}: {e:?}"));
+                rack.write(&read_forms(row).expect("a row reads"));
+            }
+            assert!(c.step(0).done, "frame {frame} completes");
+            rack.step();
+            let down = rack.get("downbeat") == 1.0;
+            if let Some(was) = marked {
+                assert_eq!(
+                    was,
+                    down,
+                    "frame {frame}: the beat at the frame before is {was}, and the downbeat here {down}"
+                );
+            }
+            if down {
+                downbeats.push(frame);
+            }
+            let cells = record_cells(&c, "values", "Clock", "B4");
+            let now = match cells.get("B4").map(String::as_str) {
+                Some("true") => true,
+                Some("false") => false,
+                other => panic!("frame {frame}: Clock!B4 is {other:?}, where true or false"),
+            };
+            beats += u32::from(now);
+            marked = Some(now);
+        }
+        // The first bar ends early, its last steps at the quicker tempo; then
+        // bars of 80 frames, and of 35 once a bar is seven steps: a beat before
+        // every downbeat but the first, which no frame comes before.
+        assert_eq!(downbeats[..5], [1, 125, 205, 240, 275], "{downbeats:?}");
+        assert_eq!(
+            (beats, downbeats.len()),
+            (30, 31),
+            "the beats and the downbeats of 1,200 frames"
+        );
     }
 
     /// Two minutes of Fragments as patched, and a person at the knobs, every
