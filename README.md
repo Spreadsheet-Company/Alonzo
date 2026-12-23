@@ -6,6 +6,8 @@ whose devices are sheets, and whose telos is Frazaro, a spreadsheet generator).*
 
 ---
 
+Demo: [https://spreadsheet-company.github.io/Alonzo/index.html](https://spreadsheet-company.github.io/Alonzo/index.html)
+
 ## What is Alonzo?
 
 > Preamble: A Lisp machine was a computer whose language went all the way down:
