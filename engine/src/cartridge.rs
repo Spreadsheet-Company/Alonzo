@@ -111,8 +111,13 @@ fn refused(line: u32, id: &str, slots: &[(&str, &str)]) -> LineRefusal {
 /// two rows to a layout, the Camera's fourth and fifth, the row and the column of a
 /// cell the game asks a page to keep in view (`ENGINE.55`), the host's to read, which
 /// a cartridge written to it alone has, so that a cartridge written to 1 to 10 loads
-/// and describes as it did.
-pub const SPECS: [u32; 11] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+/// and describes as it did. Version 12 adds two devices, the Nodes and Cables sheets,
+/// the Web Audio graph's own nodes as rows and the cables between them and the
+/// voices, the host's to build the graph from at every frame (`CART.5`'s third slice,
+/// the patch as a sheet), a cartridge's written to it alone, so that a cartridge
+/// written to 1 to 11 loads and describes as it did, a sheet it names Nodes or Cables
+/// its own.
+pub const SPECS: [u32; 12] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 /// The most settle steps an act takes, version 6's `(settle K)` (`CART.12`, decision
 /// 57): fifty times the deepest cascade the scoping measured, 1,315 frames.
 pub const MAX_SETTLE: u32 = 65_536;
@@ -575,10 +580,12 @@ pub enum Device {
     Write,
     Commands,
     Format,
+    Nodes,
+    Cables,
 }
 
 /// The devices, in the order describe lists them.
-pub const DEVICES: [Device; 11] = [
+pub const DEVICES: [Device; 13] = [
     Device::Screen,
     Device::Palette,
     Device::Input,
@@ -590,7 +597,21 @@ pub const DEVICES: [Device; 11] = [
     Device::Write,
     Device::Commands,
     Device::Format,
+    Device::Nodes,
+    Device::Cables,
 ];
+
+/// The most nodes a Nodes sheet holds, its rows 2 to 129, and the most cables a
+/// Cables sheet holds, its rows 2 to 257 (`CART.5`'s third slice; `docs/SPEC.md`
+/// section 3.13).
+pub const MAX_NODES: u32 = 128;
+pub const MAX_CABLES: u32 = 256;
+/// The Nodes sheet, version 12's: its headers, then a node a row, its name, its
+/// kind and six parameters, `frequency`, `q`, `boost`, `time`, `level` and `pan`.
+const NODES_LAYOUT: [Rect; 1] = [(1, 1, MAX_NODES + 1, 8)];
+/// The Cables sheet, version 12's: its headers, then a cable a row, `from`, `to` and
+/// `level`.
+const CABLES_LAYOUT: [Rect; 1] = [(1, 1, MAX_CABLES + 1, 3)];
 
 /// The most commands a Commands sheet holds, its rows 2 to 101 (`ENGINE.25`;
 /// `docs/SPEC.md` section 3.10).
@@ -617,16 +638,19 @@ impl Device {
             Device::Write => "Write",
             Device::Commands => "Commands",
             Device::Format => "Format",
+            Device::Nodes => "Nodes",
+            Device::Cables => "Cables",
         }
     }
 
     /// The version of the page that made it a device: the Commands sheet version
-    /// 5's (`ENGINE.25`), the Format sheet version 9's (`CART.16`), every other the
-    /// first's.
+    /// 5's (`ENGINE.25`), the Format sheet version 9's (`CART.16`), the Nodes and
+    /// Cables sheets version 12's (`CART.5`), every other the first's.
     pub fn since(self) -> u32 {
         match self {
             Device::Commands => 5,
             Device::Format => 9,
+            Device::Nodes | Device::Cables => 12,
             _ => 1,
         }
     }
@@ -662,7 +686,8 @@ impl Device {
     /// the command that runs, and the Commands sheet (`ENGINE.25`); from
     /// version 8 the Commands sheet's fifth column, `repeats` (`ENGINE.39`); from
     /// version 11 the Camera's fourth and fifth rows, the cell kept in view
-    /// (`ENGINE.55`); the Screen's window is the manifest's.
+    /// (`ENGINE.55`); from version 12 the Nodes and Cables sheets (`CART.5`); the
+    /// Screen's window is the manifest's.
     fn layout(self, spec: u32) -> &'static [Rect] {
         match self {
             Device::Screen => &[],
@@ -681,6 +706,8 @@ impl Device {
             Device::Commands if spec >= 8 => &COMMANDS_LAYOUT_EIGHT,
             Device::Commands => &COMMANDS_LAYOUT,
             Device::Format => &FORMAT_LAYOUT,
+            Device::Nodes => &NODES_LAYOUT,
+            Device::Cables => &CABLES_LAYOUT,
         }
     }
 
@@ -2281,17 +2308,18 @@ mod tests {
 
     #[test]
     fn a_later_spec_is_refused_before_its_directives() {
-        let text = small(30).replacen("(spec 2)", "(spec 12)\n  (layers 2)", 1);
+        let text = small(30).replacen("(spec 2)", "(spec 13)\n  (layers 2)", 1);
         let r = load(&text).expect_err("a later page is refused");
         assert_eq!(r.refusal.id, "cart-spec-unsupported");
         assert_eq!(r.line, 2, "the spec's own line");
+        assert!(r.refusal.text.contains("(spec 13)"), "{}", r.refusal.text);
         assert!(r.refusal.text.contains("(spec 12)"), "{}", r.refusal.text);
-        assert!(r.refusal.text.contains("(spec 11)"), "{}", r.refusal.text);
         // Version 3 adds no row and no directive, version 4's rows and version 5's
         // sheet and row are their cartridges' alone, version 6's directive is its
         // own cartridges', version 7 adds nothing the engine reads, version 8's
         // column is its own cartridges', and so are version 9's sheet, version
-        // 10's directive and version 11's rows: every page's loads alike.
+        // 10's directive, version 11's rows and version 12's sheets: every page's
+        // loads alike.
         for spec in [
             "(spec 1)",
             "(spec 3)",
@@ -2303,6 +2331,7 @@ mod tests {
             "(spec 9)",
             "(spec 10)",
             "(spec 11)",
+            "(spec 12)",
         ] {
             assert_eq!(
                 id_of(load(&small(30).replacen("(spec 2)", spec, 1))),
@@ -2463,6 +2492,90 @@ mod tests {
         );
         // The two rows without the third: the fourth and fifth alone load too.
         assert_eq!(id_of(load(&format!("{eleven}{cell}"))), "loaded");
+    }
+
+    /// Version 12's two sheets (`CART.5`'s third slice, the patch as a sheet): the
+    /// Nodes sheet, held to `A1:H129`, and the Cables sheet, held to `A1:C257`,
+    /// devices of a (spec 12) cartridge alone, described after the others, each cell
+    /// a value or a formula, the host's to read. A cartridge written to 1 to 11 may
+    /// hold sheets of those names of its own, any cell of them, never described as
+    /// devices.
+    #[test]
+    fn version_twelve_s_sheets_are_a_version_twelve_cartridge_s_alone() {
+        let eleven = small(30).replacen("(spec 2)", "(spec 11)", 1);
+        let twelve = small(30).replacen("(spec 2)", "(spec 12)", 1);
+        let graph = "(cell \"Nodes\" \"A1\" \"node\")\n(cell \"Nodes\" \"B1\" \"kind\")\n\
+                     (cell \"Nodes\" \"A2\" \"tone\")\n(cell \"Nodes\" \"B2\" \"lowpass\")\n\
+                     (formula \"Nodes\" \"C2\" \"=60+Seed!$B$2\")\n(cell \"Nodes\" \"D2\" 4)\n\
+                     (cell \"Nodes\" \"A129\" \"last\")\n(cell \"Nodes\" \"H129\" 0.5)\n\
+                     (cell \"Cables\" \"A1\" \"from\")\n(cell \"Cables\" \"B1\" \"to\")\n\
+                     (cell \"Cables\" \"A2\" 1)\n(cell \"Cables\" \"B2\" \"tone\")\n\
+                     (cell \"Cables\" \"A3\" \"tone\")\n(cell \"Cables\" \"B3\" \"out\")\n\
+                     (cell \"Cables\" \"C257\" 0.25)\n";
+        // At 11 the two sheets are the cartridge's own: a cell anywhere, no device.
+        let own = load(&format!(
+            "{eleven}{graph}(cell \"Nodes\" \"Z500\" 1)\n(cell \"Cables\" \"D1\" 1)\n"
+        ))
+        .expect("at version 11 the sheets are the cartridge's own");
+        let d = own.describe();
+        assert!(
+            !d.contains("(device \"Nodes\"") && !d.contains("(device \"Cables\""),
+            "{d}"
+        );
+        let mut c = load(&format!("{twelve}{graph}")).expect("a (spec 12) graph loads");
+        let d = c.describe();
+        assert!(d.contains("(device \"Nodes\" \"A1:H129\" effect)\n"), "{d}");
+        assert!(
+            d.contains("(device \"Cables\" \"A1:C257\" effect)\n"),
+            "{d}"
+        );
+        assert!(
+            d.find("(device \"Audio\"")
+                .map_or(true, |a| a < d.find("(device \"Nodes\"").unwrap()),
+            "{d}"
+        );
+        // A parameter is a formula's value after a step, as any cell of a device is.
+        assert!(c.step(0).done, "the step");
+        let Ok(Viewed::Text(values)) = c.view("values", "Nodes", Some("A2:D2")) else {
+            panic!("the Nodes sheet's record");
+        };
+        assert!(
+            values.contains("(value \"Nodes\" \"C2\" ")
+                && values.contains("(cell \"Nodes\" \"D2\" 4)"),
+            "{values}"
+        );
+        // A person's edit lands; a cell past either layout is refused at the load and at a
+        // write, the layout named.
+        assert_eq!(c.write("(cell \"Cables\" \"C2\" 0.5)"), Ok(1));
+        for (row, cell, layout) in [
+            ("(cell \"Nodes\" \"I2\" 1)\n", "Nodes!I2", "Nodes!A1:H129"),
+            (
+                "(cell \"Nodes\" \"A130\" \"more\")\n",
+                "Nodes!A130",
+                "Nodes!A1:H129",
+            ),
+            (
+                "(cell \"Cables\" \"D2\" 1)\n",
+                "Cables!D2",
+                "Cables!A1:C257",
+            ),
+            (
+                "(cell \"Cables\" \"A258\" 1)\n",
+                "Cables!A258",
+                "Cables!A1:C257",
+            ),
+        ] {
+            let past = text_of(load(&format!("{twelve}{graph}{row}")));
+            assert!(
+                past.starts_with("cart-device-cell-outside")
+                    && past.contains(cell)
+                    && past.contains(layout),
+                "{past}"
+            );
+            let r = c.write(row.trim_end()).expect_err("outside the layout");
+            assert_eq!(r.refusal.id, "cart-device-cell-outside");
+            assert!(r.refusal.text.contains(layout), "{}", r.refusal.text);
+        }
     }
 
     /// Version 5's sheet and row (`ENGINE.25`, decision 6): the Commands sheet a
@@ -11349,17 +11462,26 @@ mod tests {
     }
 
     /// One frame of Fragments held to the rack by hand: every row of the
-    /// Patch sheet the rack computes, a value to the bit, and the voices'
-    /// waves; the Audio sheet's four voices; and, when asked, every cell of
-    /// the Roll.
+    /// Patch sheet the rack computes, a value to the bit, the voices' waves and
+    /// the filters' modes; the Audio sheet's four voices; and, when asked, every
+    /// cell of the Roll.
     fn fragments_holds(c: &Cartridge, rack: &fr::Rack, roll: bool) {
         let frame = rack.frame;
-        let patch = record_cells(c, "values", "Patch", "B1:B177");
+        let patch = record_cells(c, "values", "Patch", &format!("B1:B{}", fr::PATCH_ROWS - 1));
         for (row, want) in rack.patch_rows() {
             let got = spelled_number(patch.get(&format!("B{row}")));
             assert!(
                 got == want,
                 "frame {frame}: Patch!B{row} is {got}, and the rack's {want}"
+            );
+        }
+        for (f, mode) in rack.modes.iter().enumerate() {
+            let row = fr::FILTERS + 1 + 3 * f;
+            assert_eq!(
+                patch.get(&format!("B{row}")).map(String::as_str),
+                Some(mode.as_str()),
+                "frame {frame}: Patch!B{row}, filter {}'s mode",
+                f + 1
             );
         }
         let audio = record_cells(c, "values", "Audio", "B2:D5");
@@ -11441,7 +11563,10 @@ mod tests {
     /// typed past its bound and then patched from an oscillator the frame
     /// reaches after it, a word typed into a number's knob, a cable into a
     /// decay, a pasted row of levels, an emptied cell, and the master turned
-    /// down. Every voice sounds, and the Roll draws each of them.
+    /// down; and at the modules of sound (the third slice), a filter's mode
+    /// typed with capitals, a cable into the bells' echo, the space's size typed
+    /// past its bound, a word that is no mode, and a word in the echo's time.
+    /// Every voice sounds, and the Roll draws each of them.
     #[test]
     fn a_performance_of_fragments_holds_every_frame_to_the_rack_by_hand() {
         let Some(text) = fragments() else {
@@ -11454,7 +11579,7 @@ mod tests {
             (2000, "(cell \"Tempo\" \"B4\" 6)"),
             (2500, "(cell \"Harmony\" \"B6\" -3)"),
             (3000, "(cell \"Steps\" \"F11\" 100)"),
-            (3500, "(cell \"Voices\" \"B5\" \"sawtooth\")"),
+            (3500, "(cell \"Voices\" \"B5\" \"triangle\")"),
             (3600, "(cell \"Voices\" \"B5\" \"sinus\")"),
             (4000, "(cell \"Random\" \"B5\" 0)"),
             (4500, "(cell \"Chaos\" \"B4\" 5)"),
@@ -11464,10 +11589,35 @@ mod tests {
             (5800, "(cell \"LFOs\" \"B7:E7\" 0.2)"),
             (5900, "(empty \"Envelopes\" \"E6\")"),
             (6000, "(cell \"Harmony\" \"B5\" 2)"),
+            (6200, "(cell \"Filters\" \"C5\" \"Bandpass\")"),
+            (6300, "(formula \"Mixer\" \"D7\" \"=0.9*env_3\")"),
+            (6400, "(cell \"Space\" \"B4\" 3)"),
             (6500, "(cell \"Voices\" \"B10\" 0.5)"),
+            (6600, "(cell \"Filters\" \"E5\" \"hipass\")"),
+            (6700, "(cell \"Echo\" \"B4\" \"slow\")"),
         ];
         let rack = fragments_session(&text, 12345, 7200, &typed, 97);
         assert_eq!(rack.waves[0], "sine", "a word that is no wave plays a sine");
+        assert_eq!(
+            [rack.modes[1].as_str(), rack.modes[3].as_str()],
+            ["bandpass", "lowpass"],
+            "a mode typed with capitals, and a word that is no mode a lowpass"
+        );
+        assert_eq!(
+            rack.now[fr::SPACE + 1],
+            2.0,
+            "the space's size held at its bound"
+        );
+        assert_eq!(
+            rack.now[fr::ECHO + 1],
+            0.45,
+            "a word in the echo's time, its fallback"
+        );
+        assert_eq!(
+            rack.now[fr::MIXER + 1 + 4 * 2 + 2],
+            0.9 * rack.get("env_3"),
+            "the bells' echo patched from their envelope"
+        );
         assert_eq!(
             rack.now[fr::LFOS + 8],
             10.0,

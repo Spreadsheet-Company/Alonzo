@@ -234,7 +234,7 @@
   var HISTORY_LINES = 2000;
   var MAX_SEED = 2147483646;         // the highest seed, so a Park and Miller cell never sticks at 0 (section 3.5)
   var MAX_RATE = 120;                // the highest rate, in frames a second (section 10)
-  var SPEC = 11;                     // the page's version this host implements; a replay's header names its
+  var SPEC = 12;                     // the page's version this host implements; a replay's header names its
                                      // cartridge's, 3 for a cartridge written to 1 to 3 (ENGINE.18, decision 7)
   // A cell kept in view (version 11, ENGINE.55; docs/SPEC.md section 3.8). The margin kept about the cell is the page's
   // own rule and no row of the device, as its keymap is, so that it is tuned with no version: a quarter of the cells in
@@ -276,12 +276,29 @@
   var RELEASE_TAUS = 10;             // an unload stops the oscillators this many time constants after their silence
   var MAX_NOTE = 127;                // MIDI's highest note, below every Nyquist frequency from 25 kHz
   var WAVES = ['square', 'triangle', 'sawtooth', 'sine'];   // the OscillatorNode's own words
+  // ---- the patch as a sheet (version 12, CART.5's third slice; docs/SPEC.md section 3.13) ----
+  var MAX_NODES = 128, MAX_CABLES = 256;   // the Nodes sheet's rows 2 to 129, the Cables sheet's 2 to 257
+  var DELAY_MAX = 4;                 // s: a delay node's longest time, its buffer made with it
+  var MAX_CUTOFF = 135;              // a filter's frequency is a note, as a voice's is: 135 is 19.9 kHz
+  var FILTERS = ['lowpass', 'highpass', 'bandpass', 'lowshelf', 'highshelf', 'peaking', 'notch', 'allpass'];   // the BiquadFilterNode's own words
+  var KINDS = FILTERS.concat(['delay', 'gain', 'pan']);
+  // Each kind's parameters, in the columns' order: the column, its header, the node's AudioParam, its range, the words
+  // a notice gives it, and the graph's own value, which an empty cell leaves (and a notice names, with its unit).
+  var NODE_PARAMS = {
+    filter: [{ col: 'C', name: 'frequency', param: 'frequency', lo: 0, hi: MAX_CUTOFF, note: true, want: 'a note from 0 to ' + MAX_CUTOFF, own: 350, ownWords: '350 Hz' },
+             { col: 'D', name: 'q', param: 'Q', lo: -30, hi: 30, want: 'a number from -30 to 30', own: 1, ownWords: '1' },
+             { col: 'E', name: 'boost', param: 'gain', lo: -40, hi: 40, want: 'a number of decibels from -40 to 40', own: 0, ownWords: '0 dB' }],
+    delay: [{ col: 'F', name: 'time', param: 'delayTime', lo: 0, hi: DELAY_MAX, want: 'a number of seconds from 0 to ' + DELAY_MAX, own: 0, ownWords: '0 s' }],
+    gain: [{ col: 'G', name: 'level', param: 'gain', lo: -1, hi: 1, want: 'a number from -1 to 1', own: 1, ownWords: '1' }],
+    pan: [{ col: 'H', name: 'pan', param: 'pan', lo: -1, hi: 1, want: 'a number from -1 to 1', own: 0, ownWords: '0' }]
+  };
   var ABI = 1;
   var RULES = {
     abi: ABI, capMs: ACCUMULATOR_CAP_MS, firstBudget: FIRST_BUDGET, minBudget: MIN_BUDGET,
     sliceFraction: SLICE_FRACTION, snapMs: SNAP_MS, intervalSamples: INTERVAL_SAMPLES, logLines: LOG_LINES,
     lookahead: LOOKAHEAD, gainTau: GAIN_TAU, voiceShare: VOICE_SHARE,
-    bringShare: BRING.share, bringMost: BRING.most, bringViews: BRING_VIEWS
+    bringShare: BRING.share, bringMost: BRING.most, bringViews: BRING_VIEWS,
+    nodes: MAX_NODES, cables: MAX_CABLES, delayMax: DELAY_MAX, maxCutoff: MAX_CUTOFF, kinds: KINDS.join(' ')
   };
   var EXPORTS = ['alonzo_abi_version', 'alonzo_version_text', 'alonzo_alloc', 'alonzo_free', 'alonzo_load',
                  'alonzo_describe', 'alonzo_write', 'alonzo_step', 'alonzo_view', 'alonzo_unload'];
@@ -318,6 +335,34 @@
   function valueKey(v) { return v === null || v === undefined || v === '' ? '' : (typeof v === 'object' ? 'error ' + v.error : typeof v + ' ' + v); }
   // A cell's value as a notice shows it: a text in quotes, an error by its name, a number or a truth value as itself.
   function shownValue(v) { return typeof v === 'string' ? '"' + v + '"' : (v && typeof v === 'object' ? 'an error, ' + v.error : String(v)); }
+  // ---- version 12's graph read (CART.5's third slice) ----
+  // A cell that holds nothing a row of the two sheets is: nothing, or the empty text a formula gives.
+  function isBlank(v) { return v === undefined || v === null || v === ''; }
+  // The rows from lo to hi a device's cells hold anything in, in order.
+  function graphRowsOf(cells, lo, hi) {
+    var seen = {}, rows = [];
+    for (var a in cells) { var m = /^[A-Z]+(\d+)$/.exec(a); if (m) { var r = +m[1]; if (r >= lo && r <= hi && !seen[r]) { seen[r] = true; rows.push(r); } } }
+    return rows.sort(function (x, y) { return x - y; });
+  }
+  // A kind's parameters' name in NODE_PARAMS: the eight filters share theirs.
+  function paramsOf(kind) { return kind === 'delay' || kind === 'gain' || kind === 'pan' ? kind : 'filter'; }
+  // Whether a cable from a node to a node closes a loop through no delay: a way back from its to to its from along the
+  // cables taken already, every node on it and both ends no delay; a node's to, the nodes its cables taken go to.
+  function loopsThroughNoDelay(from, to) {
+    if (from.delay || to.delay) return false;
+    if (from === to) return true;
+    var seen = [to], stack = [to];
+    while (stack.length) {
+      var n = stack.pop();
+      for (var i = 0; i < n.to.length; i++) {
+        var m = n.to[i];
+        if (m.delay || seen.indexOf(m) >= 0) continue;
+        if (m === from) return true;
+        seen.push(m); stack.push(m);
+      }
+    }
+    return false;
+  }
   // A cartridge's command's name (ENGINE.25; docs/SPEC.md section 3.10), as a cartridge's own name is spelled: lowercase
   // letters, digits and hyphens; and a key's code, as a Keys sheet spells one (section 3.4): KeyB, Digit1, Space, F2.
   var COMMAND_NAME = /^[a-z0-9-]+$/;
@@ -956,8 +1001,10 @@
     this.cartBytes = null; this.cartFile = '';   // the cartridge loaded, as its load was given it: a replay reloads it
     this.running = false; this.hidden = false; this.raf = 0;
     // The sound (ENGINE.4): the audio context and the voices' nodes, the host's own state (SD-23), kept
-    // across loads; made at Sound on, or handed in (options.audio) with its clock (options.audioNow).
-    this.snd = { ctx: null, injected: false, on: false, now: null, master: null, voices: null, end: null, silent: true, bad: {}, wanted: false };
+    // across loads; made at Sound on, or handed in (options.audio) with its clock (options.audioNow). A
+    // version 12 load's graph is its own, patch (CART.5's third slice), and what the graph let go waits in
+    // retired until its fade is over, kept across loads.
+    this.snd = { ctx: null, injected: false, on: false, now: null, master: null, voices: null, patch: null, retired: [], end: null, silent: true, bad: {}, wanted: false };
     if (options.audio) {
       var actx = options.audio;
       this.snd.ctx = actx; this.snd.injected = true; this.snd.on = true;
@@ -995,6 +1042,7 @@
     this.keymap = null; this.window = ''; this.camera = { row: 1, col: 1 }; this.badCamera = {};
     this.table = null; this.paletteText = ''; this.paletteCount = 0;
     this.audio = []; this.saveValue = 0; this.plane = null; this.record = null; this.followed = null; this.timing = null; this.said1 = {};
+    this.graphCells = { nodes: {}, cables: {} };   // version 12's two sheets as last read (CART.5's third slice)
     this.windowsSeen = {};
     // { vp, text, model, patches, frame, sheet, range, values, rec } a viewport, or null for a host without one: the record
     // the host last loaded into it and the model it made (ENGINE.17); the viewport's patches then, the frame the record
@@ -1039,7 +1087,8 @@
                settles: 0, settleSteps: 0, unsettled: 0, presses: 0, playedShown: 0, editsRead: 0, keysRead: 0, keysStray: 0,
                keyframes: 0, restores: 0, pastes: 0, pastesRefused: 0, undos: 0, redos: 0, undosRefused: 0, letGo: 0,
                watchesHeld: 0, watchPauses: 0, pastKeys: 0, looks: 0, lookStops: 0, lookLoads: 0, lookSteps: 0, lookEnds: 0, lookRefused: 0,
-               brought: 0 };   // the frames a cell the Camera names was brought into view by a scroll (ENGINE.55)
+               brought: 0,   // the frames a cell the Camera names was brought into view by a scroll (ENGINE.55)
+               nodesMade: 0, cablesMade: 0, graphLetGo: 0 };   // version 12's graph: nodes and cables made, and nodes let go (CART.5)
   };
 
   // The module: its ABI number asked first, then every export the loop calls.
@@ -1169,6 +1218,7 @@
     if (!this.m || !this.handle) return;
     this.stop();
     this._release();   // the oscillators stopped after the silence, the next load making its own (ENGINE.4, decision 6)
+    this._letPatchGo();   // a version 12 load's graph let go once its fade is over (CART.5's third slice)
     var r = this.m.call('alonzo_unload', [this.handle]);
     if (r.status !== 0) this._answerRefused('The unload was refused: ' + words(r) + '.');
     this.handle = 0; this.cart = null; this.inFrame = false; this.progress = null; this.plane = null;
@@ -1606,6 +1656,7 @@
     if (d.keys) this._readKeys();
     if (d.commands) this._readCommands();   // after the Keys sheet, whose codes a command's key goes before (ENGINE.25)
     if (d.audio) this._readAudio();
+    if (this._twelve() && (d.nodes || d.cables)) this._readGraph();   // version 12's graph, read with the voices (CART.5)
     if (d.file) this._readFile();
     if (d.write) this._readWrite();
     if (d.clock) this._readClock();
@@ -1979,6 +2030,7 @@
   Host.prototype._nine = function () { return !!this.cart && this.cart.spec >= 9; };
   // Version 11's cell kept in view (ENGINE.55): a cartridge written to 11 names it in its Camera's fourth and fifth rows.
   Host.prototype._eleven = function () { return !!this.cart && this.cart.spec >= 11; };
+  Host.prototype._twelve = function () { return !!this.cart && this.cart.spec >= 12; };   // the patch as a sheet (CART.5)
   // Whether the cartridge is written to version 6 and stands at rate 0, where an act has a place and a press over a cell
   // is an act (CART.12); and whether it settles, (settle K), each act then stepped again while the grid moves.
   Host.prototype._sixAtZero = function () { return !!this.cart && this.cart.spec >= 6 && this.cart.rate === 0; };
@@ -2313,6 +2365,12 @@
     for (var r = 2; r <= 5; r++) voices.push({ voice: cells['A' + r], wave: cells['B' + r], note: cells['C' + r], volume: cells['D' + r] });
     this.audio = voices;
   };
+  // Version 12's two sheets (CART.5's third slice; docs/SPEC.md section 3.13), as the frame left them: the cells by address,
+  // a sheet the cartridge lacks none, read with the voices and judged where the frame sounds.
+  Host.prototype._readGraph = function () {
+    var d = this.cart.devices;
+    this.graphCells = { nodes: (d.nodes && this._cells('Nodes')) || {}, cables: (d.cables && this._cells('Cables')) || {} };
+  };
   Host.prototype._readFile = function () {
     var cells = this._cells('File');
     if (!cells) return;
@@ -2384,19 +2442,27 @@
     s.end = c.rate > 0 ? at + 1 / c.rate : null;
     s.silent = false;
     this._graph();
-    for (var i = 0; i < 4; i++) this._voiceAt(s.voices[i], this._voiceOf(i), at);
+    this._sweep(now);   // what the graph let go, once its fade is over (CART.5's third slice)
+    var V = this._voices();
+    for (var i = 0; i < 4; i++) this._voiceAt(V[i], this._voiceOf(i), at);
+    if (s.patch) this._graphAt(this._graphWant(), at);   // version 12's nodes and cables after the voices
     this.c.sounded++;
   };
   // The sound on: a context the host was handed, or one made at Sound on that the browser runs.
   Host.prototype._soundOn = function () { var s = this.snd; return s.on && !!s.ctx && (s.injected || s.ctx.state === 'running'); };
   // The graph, made once for its context (decision 2): one gain into the destination and a gain a voice into
-  // it, each voice silent until a frame sounds it; an oscillator is made when its voice first sounds.
+  // it, each voice silent until a frame sounds it; an oscillator is made when its voice first sounds. A
+  // cartridge written to version 12 has a graph of its own over the one gain into the destination, made at
+  // its load's first frame sounded: four voices' gains, which its cables connect (CART.5's third slice).
   Host.prototype._graph = function () {
     var s = this.snd;
+    if (!s.master) {
+      s.master = s.ctx.createGain();
+      s.master.gain.value = 1;
+      s.master.connect(s.ctx.destination);
+    }
+    if (this._twelve()) { if (!s.patch) s.patch = this._makePatch(); return; }
     if (s.voices) return;
-    s.master = s.ctx.createGain();
-    s.master.gain.value = 1;
-    s.master.connect(s.ctx.destination);
     s.voices = [];
     for (var i = 0; i < 4; i++) {
       var g = s.ctx.createGain();
@@ -2405,6 +2471,8 @@
       s.voices.push({ gain: g, osc: null, wave: null, freq: null, target: 0 });
     }
   };
+  // The voices a frame sounds: a version 12 load's own, or the context's.
+  Host.prototype._voices = function () { var s = this.snd; return s.patch ? s.patch.voices : s.voices; };
   // A voice's row judged (decision 4): the volume first, empty 0 and a number from 0 to 1 itself, 0 a rest
   // whatever the rest of the row holds; above it, the wave one of the four words, compared without case as
   // the model compares names, and the note a number from 0 to 127, a fraction allowed, its frequency the
@@ -2466,38 +2534,227 @@
   // The voices stopped with the loop (decision 6): every voice's later events canceled and its gain
   // approaching 0 from the audio clock's now; the timeline and each voice's pitch forgotten, so that the
   // next frame sets every voice whole. A voice already silent since its last silence is left alone.
+  // A version 12 load's graph silenced too (CART.5's third slice): every cable's later events canceled and its gain
+  // approaching 0 from now, so that no echo rings on through a pause, and every node's parameters' later events
+  // canceled and forgotten, so that the next frame sets each whole.
   Host.prototype._silence = function () {
-    var s = this.snd;
+    var s = this.snd, V = this._voices();
     s.end = null;
-    if (s.silent || !s.voices) return;
+    if (s.silent || !V) return;
     var now = s.now();
     for (var i = 0; i < 4; i++) {
-      var v = s.voices[i];
+      var v = V[i];
       v.gain.gain.cancelScheduledValues(now);
       this._target(v, 0, now);
       if (v.osc) { v.osc.frequency.cancelScheduledValues(now); v.freq = null; }
+    }
+    if (s.patch) {
+      var g = s.patch;
+      for (var c = 0; c < g.cables.length; c++) { var cb = g.cables[c]; cb.gain.gain.cancelScheduledValues(now); cb.gain.gain.setTargetAtTime(0, now, GAIN_TAU); cb.target = 0; }
+      for (var n = 0; n < g.nodes.length; n++) {
+        var nd = g.nodes[n], ps = NODE_PARAMS[paramsOf(nd.kind)];
+        for (var p = 0; p < ps.length; p++) { nd.node[ps[p].param].cancelScheduledValues(now); nd.set[ps[p].name] = null; }
+      }
     }
     s.silent = true;
     this.c.silences++;
   };
   // At an unload and at Sound off, after the silence: the oscillators stopped once the release is over.
   Host.prototype._release = function () {
-    var s = this.snd;
-    if (!s.voices) return;
+    var s = this.snd, V = this._voices();
+    if (!V) return;
     var now = s.now();
     for (var i = 0; i < 4; i++) {
-      var v = s.voices[i];
+      var v = V[i];
       if (!v.osc) continue;
       v.osc.stop(now + RELEASE_TAUS * GAIN_TAU);
       v.osc = null; v.wave = null; v.freq = null;
     }
   };
+  // ---- version 12: the patch as a sheet (CART.5's third slice; docs/SPEC.md section 3.13) ----
+  // A load's graph, made at its first frame sounded: the four voices' gains, each silent, its cables connecting it, and
+  // the nodes and cables the two sheets ask for, none yet.
+  Host.prototype._makePatch = function () {
+    var ctx = this.snd.ctx, voices = [];
+    for (var i = 0; i < 4; i++) {
+      var g = ctx.createGain();
+      g.gain.value = 0;
+      voices.push({ gain: g, osc: null, wave: null, freq: null, target: 0 });
+    }
+    return { voices: voices, nodes: [], cables: [] };
+  };
+  // At an unload, after the release: the load's whole graph let go once the release is over, its voices' gains, its
+  // cables and its nodes, each silent by then.
+  Host.prototype._letPatchGo = function () {
+    var s = this.snd, g = s.patch;
+    if (!g) return;
+    var due = s.now() + RELEASE_TAUS * GAIN_TAU, i;
+    for (i = 0; i < g.cables.length; i++) s.retired.push({ node: g.cables[i].gain, due: due });
+    for (i = 0; i < g.nodes.length; i++) s.retired.push({ node: g.nodes[i].node, due: due });
+    for (i = 0; i < 4; i++) s.retired.push({ node: g.voices[i].gain, due: due });
+    s.patch = null;
+  };
+  // What the graph let go, each disconnected at the first frame sounded once its fade is over: a disconnection takes
+  // effect when the JavaScript runs and cannot be scheduled, as a wave cannot.
+  Host.prototype._sweep = function (now) {
+    var s = this.snd;
+    if (!s.retired.length) return;
+    var keep = [];
+    for (var i = 0; i < s.retired.length; i++) {
+      var r = s.retired[i];
+      if (r.due <= now) { r.node.disconnect(); this.c.graphLetGo++; } else keep.push(r);
+    }
+    s.retired = keep;
+  };
+  // The graph the two sheets ask for at a frame. Each row of the Nodes sheet whose name and kind both hold something is
+  // a node: its name a text no row above it holds and not out, compared without case as the model compares names; its
+  // kind one of the eleven words; each of its kind's parameters a value in its range, or the graph's own where its cell
+  // is empty. Each row of the Cables sheet whose from and to both hold something is a cable: from a voice, its number 1
+  // to 4, or a node made; to a node made or out, the speakers; and a level from -1 to 1, 1 where it is empty. A row
+  // holding one of the two alone is none and unsaid, a row being typed. A cable that would close a loop through no delay
+  // is left out, since the browser silences one. A voice no cable leaves goes to out, as before version 12. A row that is
+  // no node or no cable is said once for its cell and the value shown, as a voice's cell is; a parameter or a level that
+  // is out of its range is said once too, and takes the graph's own value or 0.
+  Host.prototype._graphWant = function () {
+    var N = this.graphCells.nodes, C = this.graphCells.cables, self = this, nodes = [], byName = Object.create(null), seen = Object.create(null), cables = [], from = {};
+    graphRowsOf(N, 2, MAX_NODES + 1).forEach(function (r) {
+      var name = N['A' + r], kind = N['B' + r];
+      if (isBlank(name) || isBlank(kind)) return;
+      var text = typeof name === 'string', key = text ? name.toLowerCase() : '';
+      if (!text || key === 'out' || seen[key]) {
+        var why = key === 'out' ? ', the speakers\' name' : (text ? ', a name Nodes!A' + seen[key] + ' holds already' : ', not a node\'s name, a text');
+        self._graphBad('Nodes!A' + r, name, why + '; the row is no node');
+        return;
+      }
+      seen[key] = r;
+      self._graphGood('Nodes!A' + r);
+      var k = typeof kind === 'string' ? kind.toLowerCase() : null;
+      if (KINDS.indexOf(k) < 0) { self._graphBad('Nodes!B' + r, kind, ', node ' + shownValue(name) + '\'s kind, not ' + KINDS.slice(0, -1).join(', ') + ' or ' + KINDS[KINDS.length - 1] + '; the row is no node'); return; }
+      self._graphGood('Nodes!B' + r);
+      var ps = NODE_PARAMS[paramsOf(k)], values = {};
+      for (var p = 0; p < ps.length; p++) {
+        var P = ps[p], v = N[P.col + r], cell = 'Nodes!' + P.col + r;
+        if (isBlank(v)) { self._graphGood(cell); values[P.name] = P.own; continue; }
+        if (typeof v !== 'number' || !(v >= P.lo && v <= P.hi)) { self._graphBad(cell, v, ', node ' + shownValue(name) + '\'s ' + P.name + ', not ' + P.want + '; the node takes its own, ' + P.ownWords); values[P.name] = P.own; continue; }
+        self._graphGood(cell);
+        values[P.name] = P.note ? 440 * Math.pow(2, (v - 69) / 12) : v;
+      }
+      var n = { key: key + ':' + k, name: name, kind: k, row: r, values: values, delay: k === 'delay', to: [] };
+      byName[key] = n;
+      nodes.push(n);
+    });
+    graphRowsOf(C, 2, MAX_CABLES + 1).forEach(function (r) {
+      var a = C['A' + r], b = C['B' + r], lv = C['C' + r];
+      if (isBlank(a) || isBlank(b)) return;
+      var voice = typeof a === 'number' && Math.floor(a) === a && a >= 1 && a <= 4 ? a : 0;
+      var src = voice ? null : (typeof a === 'string' ? byName[a.toLowerCase()] : null);
+      if (!voice && !src) { self._graphBad('Cables!A' + r, a, ', the cable\'s from, not a voice\'s number, 1 to 4, or the name of a node the Nodes sheet makes; the row is no cable'); return; }
+      self._graphGood('Cables!A' + r);
+      var out = typeof b === 'string' && b.toLowerCase() === 'out', dst = !out && typeof b === 'string' ? byName[b.toLowerCase()] : null;
+      if (!out && !dst) { self._graphBad('Cables!B' + r, b, ', the cable\'s to, not out or the name of a node the Nodes sheet makes; the row is no cable'); return; }
+      self._graphGood('Cables!B' + r);
+      if (src && dst && loopsThroughNoDelay(src, dst)) {
+        self._graphBad('Cables!A' + r + ':B' + r, shownValue(src.name) + ' to ' + shownValue(dst.name), ', a cable that closes a loop through no delay, which the browser silences; the row is no cable', true);
+        return;
+      }
+      self._graphGood('Cables!A' + r + ':B' + r);
+      var level = 1;
+      if (!isBlank(lv)) {
+        if (typeof lv !== 'number' || !(lv >= -1 && lv <= 1)) { self._graphBad('Cables!C' + r, lv, ', the cable\'s level, not a number from -1 to 1; the cable is silent'); level = 0; }
+        else { self._graphGood('Cables!C' + r); level = lv; }
+      } else self._graphGood('Cables!C' + r);
+      if (src && dst) src.to.push(dst);
+      if (voice) from[voice] = true;
+      cables.push({ key: 'r' + r + ' ' + (voice ? 'voice ' + voice : src.key) + ' > ' + (out ? 'out' : dst.key), voice: voice, from: src, to: out ? null : dst, level: level });
+    });
+    for (var v = 1; v <= 4; v++) if (!from[v]) cables.push({ key: 'voice ' + v + ' > out', voice: v, from: null, to: null, level: 1 });
+    return { nodes: nodes, cables: cables };
+  };
+  // The graph at a frame's time: what the sheets no longer ask for let go, each cable faded out from the frame's time; the
+  // new nodes made, each parameter set at once, since no cable into it sounds yet; the new cables made, each at 0 and
+  // approaching its level from the frame's time, so that a cable patched in or out, a node made or one whose kind changed,
+  // is heard without a click; then each node's parameters and each cable's level, only what changed, approached from the
+  // frame's time with the gains' time constant. A node is its name and its kind, and a cable its row and its two ends,
+  // so that a node whose kind changes is a new node, its cables new cables.
+  Host.prototype._graphAt = function (want, at) {
+    var s = this.snd, g = s.patch, due = at + RELEASE_TAUS * GAIN_TAU, i, keep = Object.create(null), had = Object.create(null);
+    for (i = 0; i < want.cables.length; i++) keep[want.cables[i].key] = true;
+    for (i = 0; i < want.nodes.length; i++) keep[want.nodes[i].key] = true;
+    for (i = 0; i < g.cables.length; i++) {
+      var c = g.cables[i];
+      if (keep[c.key]) { had[c.key] = c; continue; }
+      c.gain.gain.setTargetAtTime(0, at, GAIN_TAU);
+      s.retired.push({ node: c.gain, due: due });
+    }
+    for (i = 0; i < g.nodes.length; i++) {
+      var n = g.nodes[i];
+      if (keep[n.key]) { had[n.key] = n; continue; }
+      s.retired.push({ node: n.node, due: due });
+    }
+    var made = Object.create(null), nodes = [], cables = [];
+    for (i = 0; i < want.nodes.length; i++) {
+      var w = want.nodes[i];
+      nodes.push(made[w.key] = had[w.key] || this._makeNode(w));
+    }
+    for (i = 0; i < want.cables.length; i++) {
+      var wc = want.cables[i];
+      cables.push(had[wc.key] || this._makeCable(wc, made));
+    }
+    g.nodes = nodes; g.cables = cables;
+    for (i = 0; i < want.nodes.length; i++) {
+      var nd = nodes[i], ps = NODE_PARAMS[paramsOf(nd.kind)];
+      for (var p = 0; p < ps.length; p++) {
+        var x = want.nodes[i].values[ps[p].name];
+        if (x !== nd.set[ps[p].name]) { nd.node[ps[p].param].setTargetAtTime(x, at, GAIN_TAU); nd.set[ps[p].name] = x; }
+      }
+    }
+    for (i = 0; i < want.cables.length; i++) {
+      var cb = cables[i], lv = want.cables[i].level;
+      if (lv !== cb.target) { cb.gain.gain.setTargetAtTime(lv, at, GAIN_TAU); cb.target = lv; }
+    }
+  };
+  // A node of its kind, each parameter the sheet gives set at once, the others the graph's own.
+  Host.prototype._makeNode = function (w) {
+    var ctx = this.snd.ctx, node;
+    if (w.kind === 'delay') node = ctx.createDelay(DELAY_MAX);
+    else if (w.kind === 'gain') node = ctx.createGain();
+    else if (w.kind === 'pan') node = ctx.createStereoPanner();
+    else { node = ctx.createBiquadFilter(); node.type = w.kind; }
+    var made = { key: w.key, kind: w.kind, node: node, set: {} }, ps = NODE_PARAMS[paramsOf(w.kind)];
+    for (var p = 0; p < ps.length; p++) {
+      var x = w.values[ps[p].name];
+      if (x !== ps[p].own) node[ps[p].param].value = x;
+      made.set[ps[p].name] = x;
+    }
+    this.c.nodesMade++;
+    return made;
+  };
+  // A cable: a gain from its from to its to, at 0 until its level is approached.
+  Host.prototype._makeCable = function (w, made) {
+    var s = this.snd, gain = s.ctx.createGain();
+    gain.gain.value = 0;
+    (w.voice ? s.patch.voices[w.voice - 1].gain : made[w.from.key].node).connect(gain);
+    gain.connect(w.to ? made[w.to.key].node : s.master);
+    this.c.cablesMade++;
+    return { key: w.key, gain: gain, target: 0 };
+  };
+  // A cell of the two sheets that is no node, no cable or no value in its range: said once for each cell and each value
+  // shown, as a voice's cell is (section 3.6), a notice and never a refusal; as is, given, a value the notice spells.
+  // Nothing is said at frame 0, the cartridge as loaded, whose formulas no step has computed yet.
+  Host.prototype._graphBad = function (cell, v, why, as) {
+    var shown = as ? v : (isBlank(v) ? 'empty' : (typeof v === 'string' ? '"' + v + '"' : (typeof v === 'object' ? 'an error, ' + v.error : String(v))));
+    if (this.frame === 0 || this.snd.bad[cell] === shown) return;
+    this.snd.bad[cell] = shown;
+    this._say('frame ' + this.frame + ': ' + cell + ' is ' + shown + why + '.');
+  };
+  Host.prototype._graphGood = function (cell) { this.snd.bad[cell] = undefined; };
   // The loop started, or the page shown again (decision 6): the frame the grid holds sounds at once, a
   // lookahead ahead, its Audio sheet read as it stands.
   Host.prototype._resound = function () {
     var c = this.cart;
     if (!this.handle || !c || !c.devices.audio || !this.running || this.hidden || this.inFrame || !this._soundOn()) return;
     this._readAudio();
+    if (this._twelve() && (c.devices.nodes || c.devices.cables)) this._readGraph();
     this.snd.end = null;
     this._sound();
   };
@@ -4022,6 +4279,8 @@
     o.settling = this.settling;   // the last step's answer left the grid settling (CART.12)
     o.look = this.look ? this.look.at : null;   // the frame a look back shows, frame its own while it shows (ENGINE.30)
     o.present = this.look ? this.look.present : this.frame;
+    var g = this.snd.patch;   // version 12's graph as built, its nodes and its cables (CART.5's third slice)
+    o.nodes = g ? g.nodes.length : 0; o.cables = g ? g.cables.length : 0; o.retired = this.snd.retired.length;
     return o;
   };
   Host.prototype.sentences = function () { return this.history.slice(); };

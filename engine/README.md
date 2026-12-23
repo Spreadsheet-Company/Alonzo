@@ -206,7 +206,13 @@ every voltage's range over ten minutes, and every voice sounding. Since its
 second slice the hand keeps the knobs' cells, reads a cable's formula itself,
 and computes a module when a cable first asks for its jack, so the replay law
 holds Fragments' replay to it frame by frame, as the page's twin,
-`fragments.hand.js`, holds it in the loop oracle's replay case.
+`fragments.hand.js`, holds it in the loop oracle's replay case. Since its third
+slice the cartridge is written to version 12, whose two devices, the Nodes
+and Cables sheets (`Device::Nodes` and `Device::Cables` in
+`src/cartridge.rs`, held to `A1:H129` and `A1:C257`), are the Web Audio
+graph its modules of sound patch; the hand computes those modules' blocks too,
+the filters, the mixer, the echo and the space, the filters' modes held as
+the voices' waves are.
 
 Afterlife, `cartridges/afterlife/`, is a tool and no game (`CART.16`): a
 reel's Prolog facts in eight tabs, a tab a relation, a column an argument and

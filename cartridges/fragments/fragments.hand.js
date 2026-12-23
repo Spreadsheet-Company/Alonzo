@@ -7,7 +7,8 @@
 // it stands, and it registers one constructor under its cartridge's name in window.AlonzoHands. The loop oracle's
 // replay case answers it each frame of Fragments' committed replay and holds the frame to what it answers: every row
 // of the Patch sheet it computes, the voices' waves, the Audio sheet's four voices, and the Roll whole at every 64th
-// frame.
+// frame. Since the third slice the Patch sheet's blocks of the modules of sound too, the filters, the mixer, the echo and
+// the space, whose rows the Nodes and Cables sheets read (version 12, the patch as a sheet), and the filters' modes.
 //
 // A knob is the cell a person types into, kept as the replay's rows leave it: a number, a word, or a cable, a formula
 // the hand reads itself, sums, differences, products and quotients of numbers and jacks, a sign, MIN, MAX and ABS; a
@@ -18,8 +19,9 @@
   'use strict';
   var MODULUS = 2147483647, MULTIPLIER = 16807, RATE = 60;
   var TEMPO = 3, STEPS = 14, RANDOM = 27, CHAOS = 63, LFOS = 75, HARMONY = 105, ENVELOPES = 127, VOICES = 153, ROLL = 176;
-  var PATCH_ROWS = 178, ROLL_TOP = 3, ROLL_ROWS = 60, ROLL_STEPS = 64, STEPS_DICE = 2017, RANDOM_DICE = 7001;
-  var WAVES = ['sine', 'triangle', 'sawtooth', 'square'];
+  var FILTERS = 179, MIXER = 193, ECHO = 211, SPACE = 219, SPACE_TIMES = [0.0297, 0.0371, 0.0411, 0.0437, 0.0473, 0.0531];
+  var PATCH_ROWS = 232, ROLL_TOP = 3, ROLL_ROWS = 60, ROLL_STEPS = 64, STEPS_DICE = 2017, RANDOM_DICE = 7001;
+  var WAVES = ['sine', 'triangle', 'sawtooth', 'square'], MODES = ['lowpass', 'highpass', 'bandpass', 'notch'];
   // The knobs' cells as the patch writes them: a number, a word ('...) or a formula (=...).
   var PATCH = [
     ['Tempo', 'B4', '9'], ['Tempo', 'B5', '16'],
@@ -36,11 +38,21 @@
     ['Envelopes', 'B5', '=gate_1'], ['Envelopes', 'C5', '=gate_2'], ['Envelopes', 'D5', '=gate_3'], ['Envelopes', 'E5', '=gate_4'],
     ['Envelopes', 'B6', '3'], ['Envelopes', 'B7', '9'], ['Envelopes', 'C6', '2.5'], ['Envelopes', 'C7', '7'],
     ['Envelopes', 'D6', '0'], ['Envelopes', 'D7', '1.8'], ['Envelopes', 'E6', '0'], ['Envelopes', 'E7', '3.5'],
-    ['Voices', 'B5', "'triangle"], ['Voices', 'B6', '=tone_1-12'], ['Voices', 'B7', '=0.4*(0.3+0.35*lfo_1+0.35*env_1)'], ['Voices', 'B8', '0.1'],
-    ['Voices', 'C5', "'triangle"], ['Voices', 'C6', '=note_b'], ['Voices', 'C7', '=0.3*env_2*(0.6+0.4*chaos_y)'], ['Voices', 'C8', '0.08'],
+    ['Voices', 'B5', "'sawtooth"], ['Voices', 'B6', '=tone_1-12'], ['Voices', 'B7', '=0.4*(0.3+0.35*lfo_1+0.35*env_1)'], ['Voices', 'B8', '0.1'],
+    ['Voices', 'C5', "'sawtooth"], ['Voices', 'C6', '=note_b'], ['Voices', 'C7', '=0.3*env_2*(0.6+0.4*chaos_y)'], ['Voices', 'C8', '0.08'],
     ['Voices', 'D5', "'sine"], ['Voices', 'D6', '=note_a+12'], ['Voices', 'D7', '=0.42*env_3'], ['Voices', 'D8', '0'],
-    ['Voices', 'E5', "'triangle"], ['Voices', 'E6', '=note_c'], ['Voices', 'E7', '=0.22*env_4*lfo_2'], ['Voices', 'E8', '0'],
-    ['Voices', 'B10', '0.8']
+    ['Voices', 'E5', "'square"], ['Voices', 'E6', '=note_c'], ['Voices', 'E7', '=0.16*env_4*lfo_2'], ['Voices', 'E8', '0'],
+    ['Voices', 'B10', '1'],
+    ['Filters', 'B5', "'lowpass"], ['Filters', 'B6', '=pitch_1+18+26*lfo_1'], ['Filters', 'B7', '3'],
+    ['Filters', 'C5', "'lowpass"], ['Filters', 'C6', '=pitch_2+12+30*env_2'], ['Filters', 'C7', '6'],
+    ['Filters', 'D5', "'lowpass"], ['Filters', 'D6', '135'], ['Filters', 'D7', '0'],
+    ['Filters', 'E5', "'lowpass"], ['Filters', 'E6', '=pitch_4+4+44*env_4'], ['Filters', 'E7', '8'],
+    ['Mixer', 'B5', '0'], ['Mixer', 'B6', '1'], ['Mixer', 'B7', '0'], ['Mixer', 'B8', '0.45'],
+    ['Mixer', 'C5', '-0.35'], ['Mixer', 'C6', '0.8'], ['Mixer', 'C7', '0.2'], ['Mixer', 'C8', '0.7'],
+    ['Mixer', 'D5', '0.4'], ['Mixer', 'D6', '0.6'], ['Mixer', 'D7', '0.55'], ['Mixer', 'D8', '0.8'],
+    ['Mixer', 'E5', '=1.4*(lfo_2-0.65)'], ['Mixer', 'E6', '0.75'], ['Mixer', 'E7', '0.35'], ['Mixer', 'E8', '0.5'],
+    ['Echo', 'B4', '0.45'], ['Echo', 'B5', '0.45'], ['Echo', 'B6', '88'], ['Echo', 'B7', '0.6'], ['Echo', 'B8', '0.7'],
+    ['Space', 'B4', '1.5'], ['Space', 'B5', '0.9'], ['Space', 'B6', '100'], ['Space', 'B7', '0.7'], ['Space', 'B8', '0.8']
   ];
   var GRID = [
     [50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -150,7 +162,7 @@
 
   // ---- the units a frame is computed in, each when its first jack is asked for ----
   var TEMPO_UNIT = 0, CHAOS_UNIT = 1, LFO_UNIT = 2, STEPS_UNIT = 6, RANDOM_UNIT = 7, HARMONY_UNIT = 8, QUANTIZER_UNIT = 9;
-  var ENVELOPE_UNIT = 12, MASTER_UNIT = 16, VOICE_UNIT = 17, ROLL_UNIT = 21, UNITS = 22;
+  var ENVELOPE_UNIT = 12, MASTER_UNIT = 16, VOICE_UNIT = 17, ROLL_UNIT = 21, FILTER_UNIT = 22, MIXER_UNIT = 26, ECHO_UNIT = 30, SPACE_UNIT = 31, UNITS = SPACE_UNIT + 1;
   function unitName(u) {
     if (u === TEMPO_UNIT) return 'the clock';
     if (u === CHAOS_UNIT) return 'the weather';
@@ -162,7 +174,10 @@
     if (u >= 12 && u <= 15) return 'envelope ' + (u - ENVELOPE_UNIT + 1);
     if (u === MASTER_UNIT) return 'the master';
     if (u >= 17 && u <= 20) return 'voice ' + (u - VOICE_UNIT + 1);
-    return 'the Roll';
+    if (u === ROLL_UNIT) return 'the Roll';
+    if (u >= 22 && u <= 25) return 'filter ' + (u - FILTER_UNIT + 1);
+    if (u >= 26 && u <= 29) return 'the mixer\'s channel ' + (u - MIXER_UNIT + 1);
+    return u === ECHO_UNIT ? 'the echo' : 'the space';
   }
   var JACKS = {
     pulse: [TEMPO_UNIT, TEMPO + 4], step: [TEMPO_UNIT, TEMPO + 5], steps: [TEMPO_UNIT, TEMPO + 6], downbeat: [TEMPO_UNIT, TEMPO + 7], bars: [TEMPO_UNIT, TEMPO + 8],
@@ -182,7 +197,7 @@
   // ---- the rack ----
   function FragmentsHand(seed) {
     this.seed = seed; this.at = 0; this.cells = {}; this.rowsRead = 0; this.cables = 0;
-    this.now = []; this.was = []; this.waves = ['sine', 'sine', 'sine', 'sine']; this.roll = []; this.scope = []; this.status = [];
+    this.now = []; this.was = []; this.waves = ['sine', 'sine', 'sine', 'sine']; this.modes = [MODES[0], MODES[0], MODES[0], MODES[0]]; this.roll = []; this.scope = []; this.status = [];
     for (var r = 0; r < PATCH_ROWS; r++) { this.now.push(NaN); this.was.push(0); }
     for (var n = 0; n < ROLL_ROWS; n++) { var line = []; for (var s = 0; s < ROLL_STEPS; s++) line.push(0); this.roll.push(line); this.scope.push(0); }
     for (var i = 0; i < PATCH.length; i++) {
@@ -287,7 +302,11 @@
     else if (u >= 12 && u <= 15) this.envelope(u - ENVELOPE_UNIT);
     else if (u === MASTER_UNIT) this.master();
     else if (u >= 17 && u <= 20) this.voice(u - VOICE_UNIT);
-    else this.rollUnit();
+    else if (u === ROLL_UNIT) this.rollUnit();
+    else if (u >= 22 && u <= 25) this.filter(u - FILTER_UNIT);
+    else if (u >= 26 && u <= 29) this.channel(u - MIXER_UNIT);
+    else if (u === ECHO_UNIT) this.echo();
+    else this.space();
     this.status[u] = 2;
   };
   FragmentsHand.prototype.step = function () {
@@ -445,6 +464,44 @@
         else if (first) this.roll[rr][c] = 0;
       }
   };
+  // A filter: its mode, the first of the four words its knob holds without case, or a lowpass; its cutoff, a note; and
+  // its resonance.
+  FragmentsHand.prototype.filter = function (c) {
+    var col = colName(c + 2), k = FILTERS + 1 + 3 * c, mode = MODES[0];
+    for (var m = 1; m < MODES.length; m++) if (this.is('Filters', col + 5, MODES[m])) { mode = MODES[m]; break; }
+    this.modes[c] = mode;
+    this.now[k + 1] = this.knob('Filters', col + 6, 0, 135, 135);
+    this.now[k + 2] = this.knob('Filters', col + 7, 0, 20, 0);
+  };
+  // A channel of the mixer: its pan, its dry level and its two sends.
+  FragmentsHand.prototype.channel = function (c) {
+    var col = colName(c + 2), k = MIXER + 1 + 4 * c;
+    this.now[k] = this.knob('Mixer', col + 5, -1, 1, 0);
+    this.now[k + 1] = this.knob('Mixer', col + 6, 0, 1, 1);
+    this.now[k + 2] = this.knob('Mixer', col + 7, 0, 1, 0);
+    this.now[k + 3] = this.knob('Mixer', col + 8, 0, 1, 0);
+  };
+  // The echo: its five knobs, and the left side's pan, the width less than 0.
+  FragmentsHand.prototype.echo = function () {
+    var b = ECHO;
+    this.now[b + 1] = this.knob('Echo', 'B4', 0.02, 2, 0.45);
+    this.now[b + 2] = this.knob('Echo', 'B5', 0, 0.9, 0.45);
+    this.now[b + 3] = this.knob('Echo', 'B6', 0, 135, 88);
+    this.now[b + 4] = this.knob('Echo', 'B7', 0, 1, 0.5);
+    this.now[b + 5] = this.knob('Echo', 'B8', 0, 1, 0.7);
+    this.now[b + 6] = 0 - this.v(b + 5);
+  };
+  // The space: its five knobs, the left side's pan, and its six delays' times, each its time at a size of 1 times the size.
+  FragmentsHand.prototype.space = function () {
+    var b = SPACE;
+    this.now[b + 1] = this.knob('Space', 'B4', 0.25, 2, 1.5);
+    this.now[b + 2] = this.knob('Space', 'B5', 0, 0.97, 0.9);
+    this.now[b + 3] = this.knob('Space', 'B6', 0, 135, 100);
+    this.now[b + 4] = this.knob('Space', 'B7', 0, 1, 0.5);
+    this.now[b + 5] = this.knob('Space', 'B8', 0, 1, 0.8);
+    this.now[b + 6] = 0 - this.v(b + 5);
+    for (var n = 0; n < SPACE_TIMES.length; n++) this.now[b + 7 + n] = SPACE_TIMES[n] * this.v(b + 1);
+  };
   // One frame of the replay: its rows written into the knobs, the frame computed, and the cells the hand holds it to.
   FragmentsHand.prototype.frame = function (n, rows) {
     this.write(rows);
@@ -458,6 +515,7 @@
       out['Audio!B' + (v + 2)] = this.waves[v];
       out['Audio!C' + (v + 2)] = this.now[vr + 3];
       out['Audio!D' + (v + 2)] = this.now[vr + 4];
+      out['Patch!B' + (FILTERS + 1 + 3 * v)] = this.modes[v];
     }
     if (n % 64 === 0) for (r = 0; r < ROLL_ROWS; r++) for (var s = 0; s < ROLL_STEPS; s++) out['Roll!' + address(r + ROLL_TOP, s + 2)] = this.roll[r][s];
     return { cells: out };

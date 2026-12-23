@@ -1,6 +1,8 @@
 ; SPDX-License-Identifier: 0BSD
 ; modular.vla - a rack of modules for the Audio device, as template macros a patch's source
-; includes after common.vla (docs/SPEC.md section 7.8 and Appendix C; CART.5). 0BSD with the
+; includes after common.vla (docs/SPEC.md section 7.8 and Appendix C; CART.5), and since its third
+; slice modules of sound, a filter, a mixer, an echo and a space, patched into the Web Audio
+; graph's own nodes on version 12's Nodes and Cables sheets (section 3.13). 0BSD with the
 ; cartridges, so it is copied freely: a module here is an example to read, copy and outgrow.
 ;
 ; The shape. A module is a tab and a block. Its tab is the module's panel, a work sheet a
@@ -667,3 +669,256 @@
   (rule "Audio" (&expand "B" line) (block-value at k))
   (rule "Audio" (&expand "C" line) (block-value at (+expand k 3)))
   (rule "Audio" (&expand "D" line) (block-value at (+expand k 4))))
+
+; ---- the graph: the Web Audio graph's own nodes, and the cables between them ---------------
+; Version 12's two sheets (docs/SPEC.md section 3.13): the Nodes sheet, a node a row, its name,
+; its kind and its parameters, frequency, q, boost, time, level and pan; and the Cables sheet, a
+; cable a row, from a voice's number or a node's name to a node's name or out, the speakers, at a
+; level. The host builds the graph from them at every frame, so that a cable patched in or out
+; while the piece plays is heard at once. A loop of cables is the patch's to keep under 1: a
+; delay's answer fed back at a level comes back that much quieter only where nothing on the way
+; is louder than it went, and a lowpass's q, in decibels, peaks above 1 at its cutoff from about
+; -3, so a lowpass inside a loop here says -6 (measured: the space's combs at 0.9 through a
+; lowpass of the graph's own q, 1, grew tenfold a second). A module of sound writes its nodes and its cables there,
+; each from a row its caller names, and their parameters read its block, so that its knobs are
+; turned on its panel as any other module's are. A node's name is a text the Cables sheet reads,
+; never a jack: no cable of a knob reads it.
+
+(defmacro (graph-heads)
+  "the two sheets' headers, each column's name as the host reads it"
+  (cells "Nodes" ("A1" "node") ("B1" "kind") ("C1" "frequency") ("D1" "q") ("E1" "boost") ("F1" "time") ("G1" "level") ("H1" "pan"))
+  (cells "Cables" ("A1" "from") ("B1" "to") ("C1" "level"))
+  (style "Nodes" "A1:H1" 9)
+  (style "Cables" "A1:C1" 9))
+
+(defmacro (graph-cell sheet address value)
+  "a cell of the graph's two sheets: a number or a word as written, or a list, a formula of the block"
+  (quote-if (list? value)
+    (rule sheet address value)
+    (cell sheet address value)))
+
+(defmacro (graph-node row name kind)
+  "a node of the Nodes sheet in its row: its name, and its kind, a word or a formula"
+  (cell "Nodes" (&expand "A" row) name)
+  (graph-cell "Nodes" (&expand "B" row) kind))
+
+(defmacro (graph-cable row from to)
+  "a cable of the Cables sheet in its row, from a voice's number or a node's name to a node's name or out, its level 1"
+  (cell "Cables" (&expand "A" row) from)
+  (cell "Cables" (&expand "B" row) to))
+
+(defmacro (graph-cable-at row from to level)
+  "a cable at a level, a number or a formula of the block"
+  (graph-cable row from to)
+  (graph-cell "Cables" (&expand "C" row) level))
+
+; ---- the filters: one a voice -------------------------------------------------------------
+; Four filters, a voice's each: its mode, the graph's own word, lowpass, highpass, bandpass or
+; notch; its cutoff a note, as a voice's pitch is, from 0 to 135, 135 open, so that a cable may
+; track the pitch it filters; and its resonance in decibels at the cutoff. Each is a node of the
+; Nodes sheet and a cable into it from its voice; where its sound goes after is the mixer's. Its
+; block is thirteen rows, three a channel after its title.
+
+(defmacro (filters tab at node-row cable-row channels)
+  "four filters: their tab, their block's first cell, their first rows of the Nodes and Cables sheets, and four channels, each its node's name, its mode, its cutoff and its resonance"
+  (panel tab "Filters" "Four filters, a voice's each: its mode, its cutoff as a note, and its resonance.")
+  (channel-heads tab 4 2 "filter" 4)
+  (channel-label tab 5 "mode" "lowpass, highpass, bandpass or notch" 5)
+  (channel-label tab 6 "cutoff" "a note, 0 to 135: 60 is middle C, 135 open" 5)
+  (channel-label tab 7 "resonance" "0 to 20 decibels at the cutoff" 5)
+  (cell tab "A9" "nodes") (style tab "A9" 9) (row tab 9 (*expand rack-zoom 20) shown)
+  (cell tab "F9" "the names the Cables sheet reads") (style tab "F9" 5)
+  (column tab "A" (*expand rack-zoom 22) shown 8)
+  (widths tab 2 5 (*expand rack-zoom 11) 8)
+  (column tab "F" (*expand rack-zoom 36) shown 8)
+  (block-title at 0 "Filters")
+  (each-index (c (name mode cutoff resonance) channels 2)
+    (filter-channel tab at node-row cable-row c name mode cutoff resonance)))
+
+(defmacro (filter-channel tab at node-row cable-row c name mode cutoff resonance)
+  "one filter in its tab's column c, from B: its three knobs and its node's name under them, its block's rows, its node and its voice's cable"
+  (word-knob tab (address-expand 5 c) mode)
+  (knob tab (address-expand 6 c) cutoff)
+  (knob tab (address-expand 7 c) resonance)
+  (cell tab (address-expand 9 c) name)
+  (style tab (address-expand 9 c) 7)
+  (filter-rows tab at (+expand 1 (*expand 3 (-expand c 2))) (column-letters-expand c) (-expand c 1) name
+    (+expand node-row (-expand c 2)) (+expand cable-row (-expand c 2))))
+
+(defmacro (filter-rows tab at k letter v name node-row cable-row)
+  "one filter's three rows of a block from its row k, its knobs in its tab's column; its node, and a cable into it from voice v"
+  (block-row at k (&expand "filter " v ", its mode")
+    (priority
+      ((= (ref tab (&expand letter "5")) "highpass") "highpass")
+      ((= (ref tab (&expand letter "5")) "bandpass") "bandpass")
+      ((= (ref tab (&expand letter "5")) "notch") "notch")
+      (else "lowpass")))
+  (block-knob at (+expand k 1) (&expand "filter " v ", its cutoff") (ref tab (&expand letter "6")) 0 135 135)
+  (block-knob at (+expand k 2) (&expand "filter " v ", its resonance") (ref tab (&expand letter "7")) 0 20 0)
+  (graph-node node-row name (block-value at k))
+  (rule "Nodes" (&expand "C" node-row) (block-value at (+expand k 1)))
+  (rule "Nodes" (&expand "D" node-row) (block-value at (+expand k 2)))
+  (graph-cable cable-row v name))
+
+; ---- the mixer: where each voice goes -----------------------------------------------------
+; Four channels, a voice's each, taking the node its caller names, the voice's filter: a pan from
+; -1, the left, to 1, the right; and three cables out of it, its dry level into the speakers and
+; its sends into the echo and into the space, each 0 to 1. Its block is seventeen rows, four a
+; channel after its title.
+
+(defmacro (mixer tab at node-row cable-row echo space channels)
+  "the mixer: its tab, its block's first cell, its first rows of the Nodes and Cables sheets, the echo's node and the space's, and four channels, each the node it takes, its pan's name, its pan, its dry level and its two sends"
+  (panel tab "Mixer" "Four channels, a voice's each: where it sits from left to right, and how much of it goes dry, into the echo and into the space.")
+  (channel-heads tab 4 2 "voice" 4)
+  (channel-label tab 5 "pan" "-1, the left, to 1, the right" 5)
+  (channel-label tab 6 "dry" "0 to 1: its level into the speakers" 5)
+  (channel-label tab 7 "echo" "0 to 1: its send into the echo" 5)
+  (channel-label tab 8 "space" "0 to 1: its send into the space" 5)
+  (cell tab "A10" "nodes") (style tab "A10" 9) (row tab 10 (*expand rack-zoom 20) shown)
+  (cell tab "F10" "the names the Cables sheet reads") (style tab "F10" 5)
+  (column tab "A" (*expand rack-zoom 22) shown 8)
+  (widths tab 2 5 (*expand rack-zoom 11) 8)
+  (column tab "F" (*expand rack-zoom 36) shown 8)
+  (block-title at 0 "Mixer")
+  (each-index (c (input name pan dry echo-send space-send) channels 2)
+    (mixer-channel tab at node-row cable-row echo space c input name pan dry echo-send space-send)))
+
+(defmacro (mixer-channel tab at node-row cable-row echo space c input name pan dry echo-send space-send)
+  "one channel in its tab's column c, from B: its four knobs and its pan's name under them, its block's rows, its node and its cables"
+  (knob tab (address-expand 5 c) pan)
+  (knob tab (address-expand 6 c) dry)
+  (knob tab (address-expand 7 c) echo-send)
+  (knob tab (address-expand 8 c) space-send)
+  (cell tab (address-expand 10 c) name)
+  (style tab (address-expand 10 c) 7)
+  (mixer-rows tab at (+expand 1 (*expand 4 (-expand c 2))) (column-letters-expand c) (-expand c 1) input name echo space
+    (+expand node-row (-expand c 2)) (+expand cable-row (*expand 4 (-expand c 2)))))
+
+(defmacro (mixer-rows tab at k letter v input name echo space node-row cable-row)
+  "one channel's four rows of a block from its row k: its pan, its dry level and its two sends; its pan's node, and its four cables, from its input into its pan, and from its pan to the speakers, the echo and the space"
+  (block-knob at k (&expand "voice " v ", its pan") (ref tab (&expand letter "5")) -1 1 0)
+  (block-knob at (+expand k 1) (&expand "voice " v ", dry") (ref tab (&expand letter "6")) 0 1 1)
+  (block-knob at (+expand k 2) (&expand "voice " v ", into the echo") (ref tab (&expand letter "7")) 0 1 0)
+  (block-knob at (+expand k 3) (&expand "voice " v ", into the space") (ref tab (&expand letter "8")) 0 1 0)
+  (graph-node node-row name "pan")
+  (rule "Nodes" (&expand "H" node-row) (block-value at k))
+  (graph-cable cable-row input name)
+  (graph-cable-at (+expand cable-row 1) name "out" (block-value at (+expand k 1)))
+  (graph-cable-at (+expand cable-row 2) name echo (block-value at (+expand k 2)))
+  (graph-cable-at (+expand cable-row 3) name space (block-value at (+expand k 3))))
+
+; ---- the echo: answers from side to side ---------------------------------------------------
+; A delay that answers from side to side: what is sent into its node goes into the left side's
+; delay, which answers after its time and hands each answer to the right's, which answers again
+; and hands it back, through a lowpass, its tone, at the feedback's level, so that each answer is
+; quieter and darker than the last. Each side is panned out by the width. Six nodes and eight
+; cables, from the rows its caller names; its block is seven rows.
+
+(defmacro (echo tab at node-row cable-row name time feedback tone level width)
+  "the echo: its tab, its block's first cell, its first rows of the Nodes and Cables sheets, its node's name, and its five knobs"
+  (panel tab "Echo" "Answers from side to side: what is sent into the echo comes back after its time, again and again, darker each time.")
+  (knob-line tab 4 "time" time "0.02 to 2 seconds between answers")
+  (knob-line tab 5 "feedback" feedback "0 to 0.9: how much of each answer comes back")
+  (knob-line tab 6 "tone" tone "a note, 0 to 135: each answer darker above it")
+  (knob-line tab 7 "level" level "0 to 1: the answers' level into the speakers")
+  (knob-line tab 8 "width" width "0 to 1: how far apart the two sides sit")
+  (cell tab "A10" "node") (style tab "A10" 9) (row tab 10 (*expand rack-zoom 20) shown)
+  (cell tab "B10" name) (style tab "B10" 7)
+  (cell tab "C10" "a send's node: a cable into it is heard in the echo") (style tab "C10" 5)
+  (panel-columns tab 22 10 3 58)
+  (block-title at 0 "Echo")
+  (block-knob at 1 "time" (ref tab "B4") 0.02 2 0.45)
+  (block-knob at 2 "feedback" (ref tab "B5") 0 0.9 0.45)
+  (block-knob at 3 "tone" (ref tab "B6") 0 135 88)
+  (block-knob at 4 "level" (ref tab "B7") 0 1 0.5)
+  (block-knob at 5 "width" (ref tab "B8") 0 1 0.7)
+  (block-fraction at 6 "the left side's pan" (- 0 (block-value at 5)))
+  (graph-node node-row name "gain")
+  (graph-node (+expand node-row 1) (&expand name " left") "delay")
+  (rule "Nodes" (&expand "F" (+expand node-row 1)) (block-value at 1))
+  (graph-node (+expand node-row 2) (&expand name " right") "delay")
+  (rule "Nodes" (&expand "F" (+expand node-row 2)) (block-value at 1))
+  (graph-node (+expand node-row 3) (&expand name " tone") "lowpass")
+  (rule "Nodes" (&expand "C" (+expand node-row 3)) (block-value at 3))
+  (cell "Nodes" (&expand "D" (+expand node-row 3)) -6)
+  (graph-node (+expand node-row 4) (&expand name " out left") "pan")
+  (rule "Nodes" (&expand "H" (+expand node-row 4)) (block-value at 6))
+  (graph-node (+expand node-row 5) (&expand name " out right") "pan")
+  (rule "Nodes" (&expand "H" (+expand node-row 5)) (block-value at 5))
+  (graph-cable cable-row name (&expand name " left"))
+  (graph-cable (+expand cable-row 1) (&expand name " left") (&expand name " right"))
+  (graph-cable (+expand cable-row 2) (&expand name " right") (&expand name " tone"))
+  (graph-cable-at (+expand cable-row 3) (&expand name " tone") (&expand name " left") (block-value at 2))
+  (graph-cable (+expand cable-row 4) (&expand name " left") (&expand name " out left"))
+  (graph-cable (+expand cable-row 5) (&expand name " right") (&expand name " out right"))
+  (graph-cable-at (+expand cable-row 6) (&expand name " out left") "out" (block-value at 4))
+  (graph-cable-at (+expand cable-row 7) (&expand name " out right") "out" (block-value at 4)))
+
+; ---- the space: a room of delays -----------------------------------------------------------
+; A room made of the graph's own nodes, as Schroeder made one in 1962: what is sent into its node
+; goes into six delays of their own times, each fed back into itself through a lowpass, its
+; damping, at the decay's level, so that each rings and fades as a wall answers; three of them on
+; the left and three on the right, each side's sum smeared by a delay that passes everything at
+; every frequency, an allpass, and panned out by the width. The size stretches the six times. The
+; times are Schroeder's 29.7, 37.1, 41.1 and 43.7 ms and two more, 47.3 and 53.1, each prime in
+; samples to the others at a common rate, so that the rings never fall in step; the smears' are
+; 12.6 and 10 ms, longer than a quantum of the graph's, which a delay inside a loop never goes
+; under. Twenty-one nodes and thirty-six cables; its block is thirteen rows.
+
+(defmacro (space tab at node-row cable-row name size decay damping level width)
+  "the space: its tab, its block's first cell, its first rows of the Nodes and Cables sheets, its node's name, and its five knobs"
+  (panel tab "Space" "A room of six delays that ring and fade: what is sent into the space lingers as a hall's walls answer.")
+  (knob-line tab 4 "size" size "0.25 to 2: the room's size, its six delays' times")
+  (knob-line tab 5 "decay" decay "0 to 0.97: how long it rings")
+  (knob-line tab 6 "damping" damping "a note, 0 to 135: the ringing darker above it")
+  (knob-line tab 7 "level" level "0 to 1: the room's level into the speakers")
+  (knob-line tab 8 "width" width "0 to 1: how far apart its two sides sit")
+  (cell tab "A10" "node") (style tab "A10" 9) (row tab 10 (*expand rack-zoom 20) shown)
+  (cell tab "B10" name) (style tab "B10" 7)
+  (cell tab "C10" "a send's node: a cable into it is heard in the space") (style tab "C10" 5)
+  (panel-columns tab 22 10 3 58)
+  (block-title at 0 "Space")
+  (block-knob at 1 "size" (ref tab "B4") 0.25 2 1.5)
+  (block-knob at 2 "decay" (ref tab "B5") 0 0.97 0.9)
+  (block-knob at 3 "damping" (ref tab "B6") 0 135 100)
+  (block-knob at 4 "level" (ref tab "B7") 0 1 0.5)
+  (block-knob at 5 "width" (ref tab "B8") 0 1 0.8)
+  (block-fraction at 6 "the left side's pan" (- 0 (block-value at 5)))
+  (graph-node node-row name "gain")
+  (space-comb at 7 node-row cable-row name 1 0.0297 "left")
+  (space-comb at 8 node-row cable-row name 2 0.0371 "right")
+  (space-comb at 9 node-row cable-row name 3 0.0411 "left")
+  (space-comb at 10 node-row cable-row name 4 0.0437 "right")
+  (space-comb at 11 node-row cable-row name 5 0.0473 "left")
+  (space-comb at 12 node-row cable-row name 6 0.0531 "right")
+  (space-smear at (+expand node-row 13) (+expand cable-row 24) name "left" 0.0126 6)
+  (space-smear at (+expand node-row 17) (+expand cable-row 29) name "right" 0.01 5)
+  (graph-cable-at (+expand cable-row 34) (&expand name " out left") "out" (block-value at 4))
+  (graph-cable-at (+expand cable-row 35) (&expand name " out right") "out" (block-value at 4)))
+
+(defmacro (space-comb at k node-row cable-row name n seconds side)
+  "the space's comb n, its time in its block's row k: a delay and its lowpass, nodes 2n-1 and 2n after the space's own, and its four cables, 4n-4 to 4n-1 after the space's first: in from the space, through the lowpass and back at the decay, and out to its side"
+  (block-fraction at k (&expand "delay " n ", its time") (* seconds (block-value at 1)))
+  (graph-node (+expand node-row (-expand (*expand 2 n) 1)) (&expand name " delay " n) "delay")
+  (rule "Nodes" (&expand "F" (+expand node-row (-expand (*expand 2 n) 1))) (block-value at k))
+  (graph-node (+expand node-row (*expand 2 n)) (&expand name " damping " n) "lowpass")
+  (rule "Nodes" (&expand "C" (+expand node-row (*expand 2 n))) (block-value at 3))
+  (cell "Nodes" (&expand "D" (+expand node-row (*expand 2 n))) -6)
+  (graph-cable-at (+expand cable-row (*expand 4 (-expand n 1))) name (&expand name " delay " n) 0.25)
+  (graph-cable (+expand cable-row (+expand (*expand 4 (-expand n 1)) 1)) (&expand name " delay " n) (&expand name " damping " n))
+  (graph-cable-at (+expand cable-row (+expand (*expand 4 (-expand n 1)) 2)) (&expand name " damping " n) (&expand name " delay " n) (block-value at 2))
+  (graph-cable (+expand cable-row (+expand (*expand 4 (-expand n 1)) 3)) (&expand name " delay " n) (&expand name " smear " side)))
+
+(defmacro (space-smear at node-row cable-row name side seconds pan-row)
+  "a side of the space: its allpass, Schroeder's, a sum, its delay and its out, the sum fed back at 0.6 and passed on at -0.6, three nodes and four cables; then its pan, out by the width at its block's row pan-row, and the cable into it"
+  (graph-node node-row (&expand name " smear " side) "gain")
+  (graph-node (+expand node-row 1) (&expand name " smear " side " delay") "delay")
+  (cell "Nodes" (&expand "F" (+expand node-row 1)) seconds)
+  (graph-node (+expand node-row 2) (&expand name " smeared " side) "gain")
+  (graph-cable cable-row (&expand name " smear " side) (&expand name " smear " side " delay"))
+  (graph-cable-at (+expand cable-row 1) (&expand name " smear " side " delay") (&expand name " smear " side) 0.6)
+  (graph-cable-at (+expand cable-row 2) (&expand name " smear " side) (&expand name " smeared " side) -0.6)
+  (graph-cable (+expand cable-row 3) (&expand name " smear " side " delay") (&expand name " smeared " side))
+  (graph-cable (+expand cable-row 4) (&expand name " smeared " side) (&expand name " out " side))
+  (graph-node (+expand node-row 3) (&expand name " out " side) "pan")
+  (rule "Nodes" (&expand "H" (+expand node-row 3)) (block-value at pan-row)))

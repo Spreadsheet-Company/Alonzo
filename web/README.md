@@ -90,6 +90,22 @@ or where the cell is in view already, so a sheet its box holds never moves;
 row or column, half a cell, a cell outside the Screen's window and a plane's
 cell are each said once.
 
+A cartridge written to version 12 may patch its voices through the Web Audio
+graph's own nodes, a node a row of its Nodes sheet and a cable a row of its
+Cables sheet (`docs/SPEC.md` section 3.13, `CART.5`'s third slice). The host
+reads both with the Audio sheet after each step (`_readGraph`), judges them
+where the frame sounds (`_graphWant`), and wires the graph at the frame's
+time (`_graphAt`): a version 12 load's graph its own, four voices' gains over
+the context's one gain into the destination; a node made or a cable
+patched in faded in from 0, a cable patched out faded to 0 and let go ten
+time constants later (`_sweep`), a node whose kind changes a new node, and a
+parameter or a level approached only where it changed. A voice no cable
+leaves sounds at out as before. A row that is no node or no cable is said
+once for its cell and value, a loop through no delay among them, and nothing
+at frame 0. `counters()` tells `nodes`, `cables`, `retired`, `nodesMade`,
+`cablesMade` and `graphLetGo`; a cartridge written to 1 to 11 makes the calls
+on the graph it made before, line for line.
+
 The host keeps the replay of every load's run (`docs/SPEC.md` section 7.6,
 `ENGINE.3`'s second slice). Its header names the cartridge by the SHA-256 of
 its text with LF line ends, a digest the host computes itself, at once, and
@@ -1227,7 +1243,7 @@ viewport, not an Excel clone.
   The page opens on the empty sheet whatever it holds and offers its
   cartridges in the picker, each by its manifest's title, its notes in the
   drawer. A page that does not hold Alonzo's own cartridges and records is
-  a game's (`ENGINE.16`). Its `?loop=1` runs the twenty-four cases that need
+  a game's (`ENGINE.16`). Its `?loop=1` runs the twenty-five cases that need
   nothing of Alonzo's own files, over its own blocks: `abi`; `pass`, every
   source to its cartridge; `replay`, every replay to its golden and its
   recording, every frame to its hand; `grid`, every grid cartridge's drawn
@@ -1303,9 +1319,12 @@ viewport, not an Excel clone.
   frame, a person's scroll kept while the cell rests, a work sheet and a
   read-only one never scrolled, a save opened where a sheet opens, the rows a
   cartridge may write wrong each said once, an act's cell judged at its rest,
-  and a card whose game is its Screen. Each of the fifteen
+  and a card whose game is its Screen; and `graph` (`CART.5`'s third slice),
+  the page's own graph card, written to version 12, its nodes and cables
+  moved by the Clock and a person, every call on the graph held to the page's
+  own arithmetic of version 12 and its notices each said once. Each of the fifteen
   others prints `case <name>: not on this page`, being proven in Alonzo's CI,
-  and the last line reads `loop ok cases=24 dpr=1; 15 of Alonzo's own not on
+  and the last line reads `loop ok cases=25 dpr=1; 15 of Alonzo's own not on
   this page` at a ratio of 1. A replay with no hand is held to its golden alone, counted `alone`
   and said in a note under the case. Every other mode of the bench is
   Alonzo's own and says so on a game's page; `?frames=1` and `?blit=1` over

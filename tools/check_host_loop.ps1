@@ -277,10 +277,10 @@ builds a game's page, from a scratch folder holding Kairos alone, its
 cartridge, source, replay, golden and hand and the library its source
 includes, and runs its loop at a ratio of 1: abi, pass, replay with the
 hand, grid over an empty set, empty and, since ENGINE.17, ENGINE.18,
-ENGINE.19, ENGINE.7, ENGINE.23, ENGINE.25, CART.12, ENGINE.26, SPEC.5, ENGINE.5, ENGINE.39, CART.16, ENGINE.30 and ENGINE.55, still,
-views, changes, continue, palette, drawer, keys, commands, settle, widths, modes, save, keep, clipboard, file, undo,
-watch, look and follow must be OK at their own floors, each of Alonzo's fifteen other cases must say it is not on this page,
-and the last line must count twenty-four cases.
+ENGINE.19, ENGINE.7, ENGINE.23, ENGINE.25, CART.12, ENGINE.26, SPEC.5, ENGINE.5, ENGINE.39, CART.16, ENGINE.30, ENGINE.55 and CART.5's
+third slice, still, views, changes, continue, palette, drawer, keys, commands, settle, widths, modes, save, keep, clipboard,
+file, undo, watch, look, follow and graph must be OK at their own floors, each of Alonzo's fifteen other cases must say it
+is not on this page, and the last line must count twenty-five cases.
 
 THE BROWSER, as tools/check_render_oracle.ps1 finds and launches it:
 -Browser, else $env:ALONZO_BROWSER, else Google Chrome, Microsoft Edge or
@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds three hundred and sixty-three mutant pages through tools/build_web.ps1 and runs
+-Control builds three hundred and seventy mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -1106,6 +1106,18 @@ $lookGameFloors = @{ range = 1; stops = 13; keyframes = 6; refused = 4; untouche
 # 1). values and texts are what the frames draw, 164 and 26,970 at ratio 1, 27,390 at 1.5, each floor below both.
 $followFloors = @{ frames = 162; opened = 1; held = 162; cells = 162; brought = 82; least = 103; margins = 103; rested = 22; left = 8; once = 79; learned = 2; work = 10; read = 14; back = 5; again = 1; shown = 1;
                    fits = 1; savedOpened = 1; savedResumed = 1; refused = 1; said = 2; loaded = 1; acts = 2; screen = 45; screenBrought = 28; outside = 1; values = 164; texts = 26000 }
+# 2026-12-22, CART.5's third slice, the patch as a sheet, version 12: a fortieth case, graph, on both pages, its counts a
+# function of the plans, the module's and the card's. The rule's numbers the host's (rule 1); over the module, the graph
+# card written in the page, its 130 frames (frames 130) with a person's acts among them, every frame's calls on the
+# graph the page's arithmetic's line for line (held 137, the three starts among them, and calls 697), its graph six
+# nodes and twelve cables at the most (nodes 6, cables 12), eight nodes made, nineteen cables and ten let go (made 8,
+# cablesMade 19, letGo 10), its eight notices each said once (said 8), and its graph let go at a second load and swept
+# by the second's frames (reloaded 1). On Alonzo's own page also Fragments' first 300 frames under the owner's seed
+# (fragmentsFrames 300), its 35 nodes and 64 cables (fragmentsNodes 35, fragmentsCables 64) and its 2,502 calls held the
+# same way (fragmentsCalls 2502); a game's page holds no Fragments.
+$graphFloors = @{ frames = 130; held = 137; nodes = 6; cables = 12; made = 8; cablesMade = 19; letGo = 10; said = 8; reloaded = 1; calls = 697;
+                  fragmentsFrames = 300; fragmentsNodes = 35; fragmentsCables = 64; fragmentsCalls = 2502 }
+$graphGameFloors = @{ frames = 130; held = 137; nodes = 6; cables = 12; made = 8; cablesMade = 19; letGo = 10; said = 8; reloaded = 1; calls = 697 }
 # 2026-10-18, CART.12's viewport slice, a code's text drawn: the twenty-seven cases' counts unchanged but for grid over
 # the module, the grid card's row 16 of codes added, its counts a function of the card: codes 3, the row pinned by name
 # at frames 1, 4 and 5; coded 213, the texts drawn from text rows over the 25 frames, the row's eight constants at the
@@ -1248,6 +1260,8 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # three hundred and fifty-three (159 applicable without).
 # 2026-11-27, ENGINE.55: QG to QN, the follow case's, each over the module, take it to three hundred and sixty-one
 # (159 applicable without).
+# 2026-12-22, CART.5's third slice: QQ to QV, the graph case's over the module, and QW, the audio case's over the double,
+# take it, with CART.5's second slice's QO and QP, to three hundred and seventy (160 applicable without).
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -1324,6 +1338,8 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # 3,778,350); 456 rows a person's or the host's it read (fragmentsRows), twenty of them knobs turned, and the 26 sheets
 # shown (fragmentsShown); nine replays, goldens and recordings. QO and QP, the replay case's, needing the module,
 # Fragments' hand, take the control two pages further.
+# CART.5's third slice, 2026-12-22: Fragments written to version 12, its modules of sound's blocks held too, the filters'
+# modes beside the voices' waves (fragmentsCells 4,534,728); the replay carried, its header restamped, its rows as played.
 # REPO.11, 2026-10-30: HA, the palette case's, needing no module, a blur never shutting the palette, to one hundred and
 # ninety-four, and ninety-four without the module.
 # ENGINE.14's addendum, 2026-10-30: the empty case's opening 3, a body with no mode hidden, the plane's box opening hidden and
@@ -1442,7 +1458,7 @@ $floors = @(
     @{ Case = 'plane';    Min = @{ fakeFrames = 12; fakeEqual = 13; fakeWindows = 2; fakeProbes = 40 }; WithModule = @{ frames = 24; equal = 25; windows = 21; probes = 96; kinds = 31 } },
     @{ Case = 'pass';     Min = @{ declined = 1 }; WithModule = @{ sources = 12; same = 12; refused = 1; handle = 1; ranOn = 1 } },
     @{ Case = 'input';    Min = @{}; WithModule = @{ frames = 26; equal = 26; seed = 1; presses = 5; players = 2; clicks = 2; wheel = 3; typed = 4; code = 1; dice = 1; clicked = 11; pointer = 8; cursor = 16; held = 7; rate = 5; refused = 1 } },
-    @{ Case = 'replay';   Min = @{ vectors = 5; liveFrames = 24; doubleSame = 1; doubleRound = 1; paced = 1; stopped = 1; waited = 1; refused = 6; hands = 7 }; WithModule = @{ digest = 1; seed = 1; recorded = 1; edits = 3; whole = 2; replays = 9; frames = 26; same = 26; golden = 9; round = 9; cardSame = 240; sandFrames = 2085; sandPainted = 453; kairosFrames = 3469; kairosCells = 156105; kairosStops = 30; superpositionFrames = 118; superpositionCells = 60416; superpositionActs = 18; superpositionWorlds = 1; superpositionSettles = 99; superpositionOpened = 637; seiyakuFrames = 158; seiyakuCells = 12956; seiyakuActs = 26; seiyakuInstances = 3; seiyakuSettles = 132; seiyakuLit = 3442; seiyakuSatisfied = 1; naughtFrames = 4807; naughtCells = 1615368; naughtEdits = 38; naughtLit = 208; naughtWritten = 151; naughtPassed = 14; naughtShown = 18; brickworkFrames = 41129; brickworkCells = 4146108; brickworkLit = 120412; brickworkWholes = 1085; brickworkLevel = 81; brickworkLaid = 376; brickworkGames = 1; brickworkTopouts = 1; fragmentsFrames = 16443; fragmentsCells = 3778350; fragmentsRows = 456; fragmentsShown = 26 } },
+    @{ Case = 'replay';   Min = @{ vectors = 5; liveFrames = 24; doubleSame = 1; doubleRound = 1; paced = 1; stopped = 1; waited = 1; refused = 6; hands = 7 }; WithModule = @{ digest = 1; seed = 1; recorded = 1; edits = 3; whole = 2; replays = 9; frames = 26; same = 26; golden = 9; round = 9; cardSame = 240; sandFrames = 2085; sandPainted = 453; kairosFrames = 3469; kairosCells = 156105; kairosStops = 30; superpositionFrames = 118; superpositionCells = 60416; superpositionActs = 18; superpositionWorlds = 1; superpositionSettles = 99; superpositionOpened = 637; seiyakuFrames = 158; seiyakuCells = 12956; seiyakuActs = 26; seiyakuInstances = 3; seiyakuSettles = 132; seiyakuLit = 3442; seiyakuSatisfied = 1; naughtFrames = 4807; naughtCells = 1615368; naughtEdits = 38; naughtLit = 208; naughtWritten = 151; naughtPassed = 14; naughtShown = 18; brickworkFrames = 41129; brickworkCells = 4146108; brickworkLit = 120412; brickworkWholes = 1085; brickworkLevel = 81; brickworkLaid = 376; brickworkGames = 1; brickworkTopouts = 1; fragmentsFrames = 16443; fragmentsCells = 4534728; fragmentsRows = 456; fragmentsShown = 26 } },
     @{ Case = 'audio';    Min = @{ frames = 43; sounded = 41; calls = 80; oscillators = 3; restarts = 5; skipped = 5; silences = 3; notices = 2; rate0 = 3; wanted = 1 }; WithModule = @{ cardFrames = 240; cardEqual = 240; cardSounded = 241; cardCalls = 248; ticks = 5; silenced = 1; cardNotices = 1; slow = 10; waterfall = 240; recorded = 1 } },
     @{ Case = 'sound';    Min = @{ frames = 49; settled = 19; rests = 17; steps = 8; dips = 2; releases = 5; waves = 4; notes = 6; span = 60 } },
     # 2026-10-24, ENGINE.28's first slice: the grid card's rows 17 and 18 are a format's appearance and its stripe starts
@@ -1500,18 +1516,20 @@ $floors = @(
     @{ Case = 'undo';     Min = @{}; WithModule = $undoFloors },
     @{ Case = 'watch';    Min = @{}; WithModule = $watchFloors },
     @{ Case = 'look';     Min = @{ scrubKeys = 11 }; WithModule = $lookFloors },
-    @{ Case = 'follow';   Min = @{ rule = 1 }; WithModule = $followFloors }
+    @{ Case = 'follow';   Min = @{ rule = 1 }; WithModule = $followFloors },
+    @{ Case = 'graph';    Min = @{ rule = 1 }; WithModule = $graphFloors }
 )
 $zero = @('live', 'misfrees', 'filled', 'alone')
-$expectedCases = 39
+$expectedCases = 40
 # ENGINE.16: a game's page, built on every run from a scratch folder holding Kairos alone, its cartridge, source,
-# replay, golden and hand and the library its source includes. Its loop runs the twenty-four cases that need nothing
+# replay, golden and hand and the library its source includes. Its loop runs the twenty-five cases that need nothing
 # of Alonzo's own files, over its own blocks, still since ENGINE.17, views since ENGINE.18, changes since
 # ENGINE.19, continue since ENGINE.7, palette and keys since ENGINE.23, commands since ENGINE.25, settle since CART.12,
 # widths since ENGINE.26, modes since SPEC.5, save since ENGINE.5, keep since ENGINE.38, drawer since CART.3's
 # third slice, clipboard since ENGINE.39's second, Brickwork's Ctrl+X its one part left to Alonzo's own page, and file
 # since CART.16's second, Afterlife's reel its one part left to Alonzo's own page, undo since ENGINE.30's first
-# slice, watch since its second and look since its third, and follow since ENGINE.55, among them, and each of the
+# slice, watch since its second and look since its third, follow since ENGINE.55, and graph since CART.5's third
+# slice, among them, and each of the
 # fifteen others says it is not on the page.
 $gameFloors = @(
     @{ Case = 'abi';    Min = @{ refused = 3 }; WithModule = @{ attached = 1 } },
@@ -1537,10 +1555,11 @@ $gameFloors = @(
     @{ Case = 'undo'; Min = @{}; WithModule = $undoFloors },
     @{ Case = 'watch'; Min = @{}; WithModule = $watchFloors },
     @{ Case = 'look'; Min = @{ scrubKeys = 11 }; WithModule = $lookGameFloors },
-    @{ Case = 'follow'; Min = @{ rule = 1 }; WithModule = $followFloors }
+    @{ Case = 'follow'; Min = @{ rule = 1 }; WithModule = $followFloors },
+    @{ Case = 'graph'; Min = @{ rule = 1 }; WithModule = $graphGameFloors }
 )
 $gameAbsent = @('rate30', 'rate0', 'yield', 'slice', 'pace', 'memory', 'refusals', 'scale', 'engine', 'parity', 'plane', 'input', 'audio', 'sound', 'tabs')
-$gameCases = 24
+$gameCases = 25
 $gameFiles = @('kairos/kairos.vla', 'kairos/kairos.source.vla', 'kairos/kairos.replay.vla', 'kairos/kairos.golden.vla', 'kairos/kairos.hand.js', 'common.vla')
 # The engine's artifact: a page built beside it must hold it.
 $artifact = Join-Path $repoRoot 'target/wasm32-unknown-unknown/release/alonzo.wasm'
@@ -2963,7 +2982,27 @@ if ($Control) {
             @{ L = 'qm'; Name = 'the Screen''s cell never brought into view'; File = 'host'; Module = $true; Case = 'follow'; Anchor = '    if (cell) this._bringAfter(cell);   // the Screen''s record holds its window whole: a paint at the scroll shows the cell'; With = '    // the Screen''s cell never brought into view, by the control'
                Want = 'case follow.*follow, the Screen, frame \d+: the scroller stands at top 0, left 0 after 0 scroll\(s\), where the rule puts Screen!B\d+ at top' },
             @{ L = 'qn'; Name = 'a cell the load holds taken for a change'; File = 'host'; Module = $true; Case = 'follow'; Anchor = '    if (stage === ''load'' || this._restoring()) this.cellRest = this.cellKey;'; With = '    if (this._restoring()) this.cellRest = this.cellKey;   // a cell the load holds taken for a change, by the control'
-               Want = 'case follow.*follow, a save: opened and run to frame 55, the cell at rest at C43, the scroller stands at top \d+, left 0 after 1 scroll' }
+               Want = 'case follow.*follow, a save: opened and run to frame 55, the cell at rest at C43, the scroller stands at top \d+, left 0 after 1 scroll' },
+            # QQ to QW (CART.5's third slice, version 12), the graph case's over the module but QW, the audio case's over the
+            # double: a cable's level set at once, a click where the page's arithmetic approaches it; a loop through no delay
+            # taken, the card's frame 60; a node let go at once, its kind changed at frame 40 cutting its tail; a node that is
+            # its name alone, the kind changed at frame 40 heard through the old filter; a voice cabled into the graph heard
+            # at out besides; the cables left sounding at a pause, an echo ringing on; and every version given the graph,
+            # Life's voices connected to nothing.
+            @{ L = 'qq'; Name = 'a cable''s level set at once'; File = 'host'; Module = $true; Case = 'graph'; Anchor = '      if (lv !== cb.target) { cb.gain.gain.setTargetAtTime(lv, at, GAIN_TAU); cb.target = lv; }'; With = '      if (lv !== cb.target) { cb.gain.gain.setValueAtTime(lv, at); cb.target = lv; }   // a cable''s level set at once, by the control'
+               Want = 'case graph.*graph, the card, [a-z0-9 ]+: the host.s call \d+ on the graph is "gain \d+ gain set ' },
+            @{ L = 'qr'; Name = 'a loop through no delay taken'; File = 'host'; Module = $true; Case = 'graph'; Anchor = '      if (src && dst && loopsThroughNoDelay(src, dst)) {'; With = '      if (false) {   // a loop through no delay taken, by the control'
+               Want = 'case graph.*graph, the card, frame 60: the host.s call \d+ on the graph is' },
+            @{ L = 'qs'; Name = 'a node let go at once'; File = 'host'; Module = $true; Case = 'graph'; Anchor = '      s.retired.push({ node: n.node, due: due });'; With = '      n.node.disconnect();   // a node let go at once, by the control'
+               Want = 'case graph.*graph, the card, frame 40: the host.s call \d+ on the graph is' },
+            @{ L = 'qt'; Name = 'a node its name alone'; File = 'host'; Module = $true; Case = 'graph'; Anchor = '      var n = { key: key + '':'' + k, name: name, kind: k, row: r, values: values, delay: k === ''delay'', to: [] };'; With = '      var n = { key: key, name: name, kind: k, row: r, values: values, delay: k === ''delay'', to: [] };   // a node its name alone, by the control'
+               Want = 'case graph.*graph, the card, frame 40: the host.s call \d+ on the graph is' },
+            @{ L = 'qu'; Name = 'a voice cabled into the graph heard at out besides'; File = 'host'; Module = $true; Case = 'graph'; Anchor = '      if (voice) from[voice] = true;'; With = '      // a voice cabled into the graph heard at out besides, by the control'
+               Want = 'case graph.*graph, the card, [a-z0-9 ]+: the host.s call \d+ on the graph is' },
+            @{ L = 'qv'; Name = 'the cables left sounding at a pause'; File = 'host'; Module = $true; Case = 'graph'; Anchor = '      for (var c = 0; c < g.cables.length; c++) { var cb = g.cables[c]; cb.gain.gain.cancelScheduledValues(now); cb.gain.gain.setTargetAtTime(0, now, GAIN_TAU); cb.target = 0; }'; With = '      // the cables left sounding at a pause, by the control'
+               Want = 'case graph.*graph, the card, the pause: the host.s call \d+ on the graph is' },
+            @{ L = 'qw'; Name = 'every version given the graph'; File = 'host'; Case = 'audio'; Anchor = '  Host.prototype._twelve = function () { return !!this.cart && this.cart.spec >= 12; };'; With = '  Host.prototype._twelve = function () { return !!this.cart && this.cart.spec >= 1; };   // every version given the graph, by the control'
+               Want = 'case audio.*over the double, the start: the host.s call \d+ on the graph is' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]
@@ -3838,7 +3877,7 @@ if ($Control) {
         Write-Output ("control: the ladder's mutants in Seiyaku's hand: " + $ladderNote)
         Write-Output ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'three hundred and sixty-three' } else { 'one hundred and fifty-nine applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'three hundred and seventy' } else { 'one hundred and sixty applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'
@@ -3979,7 +4018,7 @@ try {
 }
 Write-Output ''
 if ($failed.Count -eq 0) {
-    Write-Output "=== CHECK: clean - every case OK, the replay, sound, save and keep cases at the first ratio and every other at both, every count at or above its floor, and the game's page's twenty-four cases OK with Alonzo's fifteen said absent ==="
+    Write-Output "=== CHECK: clean - every case OK, the replay, sound, save and keep cases at the first ratio and every other at both, every count at or above its floor, and the game's page's twenty-five cases OK with Alonzo's fifteen said absent ==="
     exit 0
 }
 Write-Output "=== CHECK: $($failed.Count) problem(s) ==="

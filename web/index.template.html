@@ -4193,7 +4193,7 @@
     }
     if (lifeText.split('(rate 30)').length !== 2 || lifeText.split('(spec 2)').length !== 2) P.push('the anchors (rate 30) and (spec 2) are not in the cartridge exactly once');
     expectLoad(host.load(lifeText.replace('(rate 30)', ''), 'life.vla'), 'cart-manifest-invalid');
-    expectLoad(host.load(lifeText.replace('(spec 2)', '(spec 12)'), 'life.vla'), 'cart-spec-unsupported');
+    expectLoad(host.load(lifeText.replace('(spec 2)', '(spec 13)'), 'life.vla'), 'cart-spec-unsupported');
     expectLoad(host.loadBytes(new Uint8Array([0x28, 0xff, 0xfe, 0x29]), 'bad.vla'), 'is not UTF-8');
     var ok = host.load(lifeText, 'life.vla');
     if (!ok.ok) P.push('Life did not load: ' + ok.sentence);
@@ -4396,7 +4396,7 @@
       var D = new Driver({ exports: exports }), out = [];
       function load(text) { return D.call('alonzo_load', [], [text, 'life.vla']); }
       out.push(['a manifest without its rate', load(lifeText.replace('(rate 30)', ''))]);
-      out.push(['a (spec 12)', load(lifeText.replace('(spec 2)', '(spec 12)'))]);
+      out.push(['a (spec 13)', load(lifeText.replace('(spec 2)', '(spec 13)'))]);
       out.push(['bytes that are not UTF-8', D.call('alonzo_load', [], [new Uint8Array([0x28, 0xff, 0xfe, 0x29]), 'bad.vla'])]);
       var L = load(lifeText), m = /^\(cartridge (\d+) /.exec(L.text);
       if (!m) { P.push('Life did not load for the parity: ' + L.id + ' ' + L.text); return out; }
@@ -7880,7 +7880,7 @@
       var C = doubleHost();
       var wrong = [
         ['another cartridge\'s replay', CARTRIDGES.inputcard.replay, 'a replay plays only on the file it was recorded from'],
-        ['a later version\'s replay', text.replace('(spec 3)', '(spec 12)'), 'this host implements versions 1 to 11'],
+        ['a later version\'s replay', text.replace('(spec 3)', '(spec 13)'), 'this host implements versions 1 to 12'],
         ['a derived row', text.replace('(frame 1\n', '(frame 1\n  (derived "State" "B1" 1)\n'), 'holds a derived row'],
         ['frames out of order', text + '(frame 1)\n', 'frames are out of order'],
         ['a row outside a frame', text.replace('(frame 1\n', '(cell "State" "B1" 1)\n(frame 1\n'), 'outside a frame'],
@@ -8049,6 +8049,16 @@
     n.stop = function (t) { log.push(n.name + ' stop ' + t); };
     return n;
   };
+  // Version 12's nodes (CART.5's third slice): a filter, its type written down as it is set; a delay, its longest time
+  // written down as it is made; a panner.
+  GraphDouble.prototype.createBiquadFilter = function () {
+    var log = this.log, n = this.node('filter'), type = 'lowpass';
+    n.frequency = this.param(n.name, 'frequency', 350); n.Q = this.param(n.name, 'Q', 1); n.gain = this.param(n.name, 'gain', 0);
+    Object.defineProperty(n, 'type', { get: function () { return type; }, set: function (w) { type = w; log.push(n.name + ' type ' + w); } });
+    return n;
+  };
+  GraphDouble.prototype.createDelay = function (most) { var n = this.node('delay'); this.log.push(n.name + ' longest ' + most); n.delayTime = this.param(n.name, 'delayTime', 0); return n; };
+  GraphDouble.prototype.createStereoPanner = function () { var n = this.node('panner'); n.pan = this.param(n.name, 'pan', 0); return n; };
   // The page's own arithmetic of the schedule: the lines the double should hold, decision by decision.
   function SoundModel() { this.lines = []; this.made = 0; this.voices = null; this.end = null; this.at = null; this.silent = true; this.c = { sounded: 0, restarts: 0, skipped: 0, silences: 0 }; }
   SoundModel.prototype.graph = function () {
@@ -8336,6 +8346,371 @@
     var hc3 = sndCounts(card, M2, 'the sound card', P);
     k.cardSounded = hc3.sounded; k.cardCalls = g2.log.length;
     return { counters: k, problems: P };
+  }
+  // ---- CART.5's third slice: the patch as a sheet (version 12; docs/SPEC.md section 3.13) ----
+  // The page's own arithmetic of a version 12 load's graph, over SoundModel's voices and timeline, its rule's numbers and
+  // words written here a second time and held to the host's (HOST.RULES), its judge of the two sheets written apart from
+  // the host's. A load's graph is made at its first frame sounded: four voices' gains over the context's one gain into the
+  // destination, connected by cables alone. Every frame sounded judges the sheets: a node a row whose name and kind both
+  // hold something, a name no row above holds and not out, without case, and a kind of the eleven, each parameter in its
+  // range or the node's own; a cable a row whose from and to both hold something, from a voice 1 to 4 or a node made, to a
+  // node made or out, closing no loop through no delay, its level from -1 to 1, 1 where empty and 0 where it is no number
+  // in range; then a voice no cable leaves, to out. The lines, in their order: what the graph let go disconnected once
+  // due; the voices, as SoundModel has them; the cables no longer wanted aimed at 0 and due ten time constants on, the
+  // nodes no longer wanted due then too; the new nodes made, each value the sheet gives set at once; the new cables made
+  // at 0 and connected; and each node's parameters and each cable's level aimed at from the frame's time where changed.
+  var GRAPH_RULE = { nodes: 128, cables: 256, delayMax: 4, maxCutoff: 135, kinds: 'lowpass highpass bandpass lowshelf highshelf peaking notch allpass delay gain pan' };
+  var GRAPH_KINDS = GRAPH_RULE.kinds.split(' ');
+  // A kind's parameters in their columns' order: [column, name, the node's param, lowest, highest, the node's own, a note].
+  function graphParams(kind) {
+    if (kind === 'delay') return [['F', 'time', 'delayTime', 0, GRAPH_RULE.delayMax, 0]];
+    if (kind === 'gain') return [['G', 'level', 'gain', -1, 1, 1]];
+    if (kind === 'pan') return [['H', 'pan', 'pan', -1, 1, 0]];
+    return [['C', 'frequency', 'frequency', 0, GRAPH_RULE.maxCutoff, 350, true], ['D', 'q', 'Q', -30, 30, 1], ['E', 'boost', 'gain', -40, 40, 0]];
+  }
+  function graphBlank(v) { return v === undefined || v === null || v === ''; }
+  // The rows from lo to hi a record's values hold anything in, in order.
+  function graphRows(cells, lo, hi) {
+    var rows = [];
+    Object.keys(cells).forEach(function (a) { var r = +a.replace(/^[A-Z]+/, ''); if (r >= lo && r <= hi && rows.indexOf(r) < 0) rows.push(r); });
+    return rows.sort(function (x, y) { return x - y; });
+  }
+  // Whether a cable from a node to a node closes a loop through no delay: the nodes its to reaches through no delay, along
+  // the cables taken, hold its from.
+  function graphClosesLoop(from, to) {
+    if (from.delay || to.delay) return false;
+    var reached = [], queue = [to];
+    while (queue.length) {
+      var n = queue.shift();
+      if (n === from) return true;
+      if (reached.indexOf(n) >= 0) continue;
+      reached.push(n);
+      n.to.forEach(function (m) { if (!m.delay) queue.push(m); });
+    }
+    return false;
+  }
+  // The two sheets judged: { nodes, cables } in their rows' order, a voice's cable to out after the rows.
+  function graphWant(N, C) {
+    var nodes = [], made = Object.create(null), names = Object.create(null), cables = [], routed = {};
+    graphRows(N, 2, GRAPH_RULE.nodes + 1).forEach(function (r) {
+      var name = N['A' + r], kind = N['B' + r];
+      if (graphBlank(name) || graphBlank(kind) || typeof name !== 'string') return;
+      var low = name.toLowerCase();
+      if (low === 'out' || names[low]) return;
+      names[low] = true;
+      var k = typeof kind === 'string' ? kind.toLowerCase() : '';
+      if (GRAPH_KINDS.indexOf(k) < 0) return;
+      var values = {};
+      graphParams(k).forEach(function (p) {
+        var v = N[p[0] + r];
+        values[p[1]] = typeof v === 'number' && v >= p[3] && v <= p[4] ? (p[6] ? 440 * Math.pow(2, (v - 69) / 12) : v) : p[5];
+      });
+      var n = { key: low + ':' + k, kind: k, values: values, delay: k === 'delay', to: [] };
+      made[low] = n; nodes.push(n);
+    });
+    graphRows(C, 2, GRAPH_RULE.cables + 1).forEach(function (r) {
+      var a = C['A' + r], b = C['B' + r], lv = C['C' + r];
+      if (graphBlank(a) || graphBlank(b)) return;
+      var voice = [1, 2, 3, 4].indexOf(a) >= 0 ? a : 0, src = !voice && typeof a === 'string' ? made[a.toLowerCase()] : null;
+      if (!voice && !src) return;
+      var toOut = typeof b === 'string' && b.toLowerCase() === 'out', dst = !toOut && typeof b === 'string' ? made[b.toLowerCase()] : null;
+      if (!toOut && !dst) return;
+      if (src && dst && graphClosesLoop(src, dst)) return;
+      var level = graphBlank(lv) ? 1 : (typeof lv === 'number' && lv >= -1 && lv <= 1 ? lv : 0);
+      if (src && dst) src.to.push(dst);
+      if (voice) routed[voice] = true;
+      cables.push({ key: 'r' + r + ' ' + (voice ? 'voice ' + voice : src.key) + ' > ' + (toOut ? 'out' : dst.key), voice: voice, from: src, to: dst, level: level });
+    });
+    for (var v = 1; v <= 4; v++) if (!routed[v]) cables.push({ key: 'voice ' + v + ' > out', voice: v, from: null, to: null, level: 1 });
+    return { nodes: nodes, cables: cables };
+  }
+  function GraphModel() { SoundModel.call(this); this.master = null; this.patch = null; this.retired = []; this.c.nodesMade = 0; this.c.cablesMade = 0; this.c.letGo = 0; }
+  GraphModel.prototype = Object.create(SoundModel.prototype);
+  GraphModel.prototype.graph = function () {
+    var L = this.lines;
+    if (!this.master) { this.master = 'gain ' + (++this.made); L.push(this.master + ' made', this.master + ' gain value 1', this.master + ' connect the destination'); }
+    if (this.patch) return;
+    this.voices = [];
+    for (var i = 0; i < 4; i++) { var g = 'gain ' + (++this.made); L.push(g + ' made', g + ' gain value 0'); this.voices.push({ gain: g, osc: null, wave: null, freq: null, target: 0 }); }
+    this.patch = { nodes: [], cables: [] };
+  };
+  // A frame: SoundModel's timeline, then the graph made, what it let go swept, the voices, and the two sheets wired.
+  GraphModel.prototype.frame = function (wants, sheets, rate, now) {
+    var at;
+    this.at = null;
+    if (rate > 0 && this.end !== null) {
+      at = this.end;
+      if (at < now) { at = now + SND_LOOKAHEAD; this.c.restarts++; }
+      else if (at > now + 2 * SND_LOOKAHEAD) { this.c.skipped++; return; }
+    } else { at = now + SND_LOOKAHEAD; if (rate > 0) this.c.restarts++; }
+    this.at = at;
+    this.end = rate > 0 ? at + 1 / rate : null;
+    this.silent = false;
+    this.graph();
+    this.sweep(now);
+    for (var i = 0; i < 4; i++) this.voice(this.voices[i], wants[i], at);
+    this.wire(graphWant(sheets.nodes, sheets.cables), at);
+    this.c.sounded++;
+  };
+  GraphModel.prototype.start = function (wants, sheets, rate, now) { this.end = null; this.frame(wants, sheets, rate, now); };
+  GraphModel.prototype.sweep = function (now) {
+    var L = this.lines, c = this.c;
+    this.retired = this.retired.filter(function (r) { if (r.due <= now) { L.push(r.name + ' disconnect'); c.letGo++; return false; } return true; });
+  };
+  GraphModel.prototype.wire = function (want, at) {
+    var L = this.lines, g = this.patch, self = this, due = at + SND_RELEASE * SND_TAU, wanted = Object.create(null), had = Object.create(null), byKey = Object.create(null);
+    want.nodes.forEach(function (n) { wanted[n.key] = true; });
+    want.cables.forEach(function (c) { wanted[c.key] = true; });
+    g.cables.forEach(function (c) {
+      if (wanted[c.key]) { had[c.key] = c; return; }
+      L.push(c.name + ' gain target 0 at ' + at + ' tau ' + SND_TAU);
+      self.retired.push({ name: c.name, due: due });
+    });
+    g.nodes.forEach(function (n) { if (wanted[n.key]) had[n.key] = n; else self.retired.push({ name: n.name, due: due }); });
+    g.nodes = want.nodes.map(function (w) { var n = had[w.key] || self.node(w); byKey[w.key] = n; return n; });
+    g.cables = want.cables.map(function (w) { return had[w.key] || self.cable(w, byKey); });
+    want.nodes.forEach(function (w, i) {
+      var n = g.nodes[i];
+      graphParams(w.kind).forEach(function (p) {
+        var x = w.values[p[1]];
+        if (x !== n.set[p[1]]) { L.push(n.name + ' ' + p[2] + ' target ' + x + ' at ' + at + ' tau ' + SND_TAU); n.set[p[1]] = x; }
+      });
+    });
+    want.cables.forEach(function (w, i) {
+      var c = g.cables[i];
+      if (w.level !== c.target) { L.push(c.name + ' gain target ' + w.level + ' at ' + at + ' tau ' + SND_TAU); c.target = w.level; }
+    });
+  };
+  GraphModel.prototype.node = function (w) {
+    var L = this.lines, name;
+    if (w.kind === 'delay') { name = 'delay ' + (++this.made); L.push(name + ' made', name + ' longest ' + GRAPH_RULE.delayMax); }
+    else if (w.kind === 'gain') { name = 'gain ' + (++this.made); L.push(name + ' made'); }
+    else if (w.kind === 'pan') { name = 'panner ' + (++this.made); L.push(name + ' made'); }
+    else { name = 'filter ' + (++this.made); L.push(name + ' made', name + ' type ' + w.kind); }
+    var set = {};
+    graphParams(w.kind).forEach(function (p) {
+      var x = w.values[p[1]];
+      if (x !== p[5]) L.push(name + ' ' + p[2] + ' value ' + x);
+      set[p[1]] = x;
+    });
+    this.c.nodesMade++;
+    return { key: w.key, kind: w.kind, name: name, set: set };
+  };
+  GraphModel.prototype.cable = function (w, byKey) {
+    var L = this.lines, name = 'gain ' + (++this.made);
+    L.push(name + ' made', name + ' gain value 0');
+    L.push((w.voice ? this.voices[w.voice - 1].gain : byKey[w.from.key].name) + ' connect ' + name);
+    L.push(name + ' connect ' + (w.to ? byKey[w.to.key].name : this.master));
+    this.c.cablesMade++;
+    return { key: w.key, name: name, target: 0 };
+  };
+  GraphModel.prototype.silence = function (now) {
+    this.end = null;
+    if (this.silent || !this.voices) return;
+    var L = this.lines;
+    for (var i = 0; i < 4; i++) { var v = this.voices[i]; L.push(v.gain + ' gain cancel ' + now); this.target(v, 0, now); if (v.osc) { L.push(v.osc + ' frequency cancel ' + now); v.freq = null; } }
+    this.patch.cables.forEach(function (c) { L.push(c.name + ' gain cancel ' + now, c.name + ' gain target 0 at ' + now + ' tau ' + SND_TAU); c.target = 0; });
+    this.patch.nodes.forEach(function (n) { graphParams(n.kind).forEach(function (p) { L.push(n.name + ' ' + p[2] + ' cancel ' + now); n.set[p[1]] = null; }); });
+    this.silent = true;
+    this.c.silences++;
+  };
+  // An unload, after the silence and the release: the whole graph due ten time constants on, cables, nodes and voices.
+  GraphModel.prototype.unload = function (now) {
+    if (!this.patch) return;
+    var due = now + SND_RELEASE * SND_TAU, R = this.retired;
+    this.patch.cables.forEach(function (c) { R.push({ name: c.name, due: due }); });
+    this.patch.nodes.forEach(function (n) { R.push({ name: n.name, due: due }); });
+    this.voices.forEach(function (v) { R.push({ name: v.gain, due: due }); });
+    this.patch = null; this.voices = null;
+  };
+  // A record's values by address, as the host reads a device sheet: each datum a number, a text, a truth value or an error.
+  function graphCells(rec) { var out = {}; Object.keys(rec).forEach(function (a) { var v = sndPlain(rec[a]); if (v !== undefined) out[a] = v; }); return out; }
+  // The graph card, the page's own, written here and never a file, so that the case runs on a game's page too: four voices,
+  // voice 3 resting from frame 100 and voice 4 silent; and a graph the Clock moves. A lowpass, tone, its frequency a note that
+  // climbs a semitone a frame through an octave, again and again, its kind a highpass from frame 40; a delay, Echo, made at
+  // frame 20 with its feedback and its return; a gain, space, into a pan, wide, its pan moved at frame 50; from frame 60 to
+  // 69 a cable from space back into tone, a loop through no delay; from frame 70 to 79 seven rows that are no node, no cable
+  // or no value in range, and fuzz, a gain that is no node then; voice 2 cabled into space from frame 90; and voice 1's
+  // cable into tone gone at frame 110, so that it sounds at out again.
+  function graphIf(lo, hi, yes, no) { return '=IF(AND(Clock!$B$1>=' + lo + ',Clock!$B$1<' + hi + '),' + yes + ',' + no + ')'; }
+  function graphRow(sheet, addr, v) { return typeof v === 'string' && v.charAt(0) === '=' ? '(formula "' + sheet + '" "' + addr + '" ' + JSON.stringify(v) + ')' : '(cell "' + sheet + '" "' + addr + '" ' + (typeof v === 'string' ? JSON.stringify(v) : v) + ')'; }
+  var GRAPH_CARD = (function () {
+    var rows = ['(cartridge "graphcard"\n  (spec 12)\n  (title "A graph card")\n  (rate 30)\n  (screen grid 8 6)\n  (seed 1))', '(sheet "Screen" visible)', '(sheet "Audio" visible)', '(sheet "Nodes" visible)', '(sheet "Cables" visible)', '(cell "Screen" "A1" "graph")'];
+    function put(sheet, cells) { Object.keys(cells).forEach(function (a) { rows.push(graphRow(sheet, a, cells[a])); }); }
+    put('Audio', { A1: 'voice', B1: 'wave', C1: 'note', D1: 'volume', A2: 1, B2: 'square', C2: 57, D2: 0.5, A3: 2, B3: 'sawtooth', C3: 45, D3: 0.4,
+                   A4: 3, B4: 'sine', C4: 69, D4: '=IF(Clock!$B$1>=100,0,0.3)', A5: 4, B5: 'triangle', C5: 64, D5: 0 });
+    put('Nodes', { A1: 'node', B1: 'kind', C1: 'frequency', D1: 'q', E1: 'boost', F1: 'time', G1: 'level', H1: 'pan',
+                   A2: 'tone', B2: '=IF(Clock!$B$1>=40,"highpass","lowpass")', C2: '=60+MOD(Clock!$B$1,12)', D2: 4,
+                   A3: '=IF(Clock!$B$1>=20,"Echo","")', B3: '=IF(Clock!$B$1>=20,"delay","")', F3: 0.25,
+                   A4: 'space', B4: 'gain', G4: 0.8, A5: 'wide', B5: 'pan', H5: '=IF(Clock!$B$1>=50,0.5,-0.5)',
+                   A6: graphIf(70, 80, '"TONE"', '""'), B6: graphIf(70, 80, '"gain"', '""'), A7: graphIf(70, 80, '"out"', '""'), B7: graphIf(70, 80, '"gain"', '""'),
+                   A8: 'fuzz', B8: graphIf(70, 80, '"distortion"', '"gain"'), A9: 'lvl', B9: 'gain', G9: graphIf(70, 80, 2, 0.5) });
+    put('Cables', { A1: 'from', B1: 'to', C1: 'level',
+                    A2: '=IF(Clock!$B$1>=110,"",1)', B2: '=IF(Clock!$B$1>=110,"","tone")', A3: 'tone', B3: 'out',
+                    A4: '=IF(Clock!$B$1>=20,"tone","")', B4: '=IF(Clock!$B$1>=20,"echo","")', C4: 0.6,
+                    A5: '=IF(Clock!$B$1>=20,"echo","")', B5: '=IF(Clock!$B$1>=20,"ECHO","")', C5: 0.4,
+                    A6: '=IF(Clock!$B$1>=20,"echo","")', B6: '=IF(Clock!$B$1>=20,"out","")', C6: 0.5,
+                    A7: 'tone', B7: 'space', A8: 'space', B8: 'wide', A9: 'wide', B9: 'out',
+                    A10: graphIf(60, 70, '"space"', '""'), B10: graphIf(60, 70, '"tone"', '""'),
+                    A11: '=IF(Clock!$B$1>=90,2,"")', B11: '=IF(Clock!$B$1>=90,"space","")', C11: 0.5,
+                    A12: graphIf(70, 80, '"nowhere"', '""'), B12: graphIf(70, 80, '"out"', '""'),
+                    A13: graphIf(70, 80, '"tone"', '""'), B13: graphIf(70, 80, 7, '""'),
+                    A14: graphIf(70, 80, '"tone"', '""'), B14: graphIf(70, 80, '"out"', '""'), C14: graphIf(70, 80, '"loud"', 0.2) });
+    return { file: 'graphcard.vla', text: rows.join('\n') + '\n' };
+  })();
+  var GRAPH_FRAMES = 130;
+  // The notices the card's rows are due, each said once at its frame and never again (the host's words, held whole).
+  var GRAPH_SAID = [
+    'frame 60: Cables!A10:B10 is "space" to "tone", a cable that closes a loop through no delay, which the browser silences; the row is no cable.',
+    'frame 70: Nodes!A6 is "TONE", a name Nodes!A2 holds already; the row is no node.',
+    'frame 70: Nodes!A7 is "out", the speakers\' name; the row is no node.',
+    'frame 70: Nodes!B8 is "distortion", node "fuzz"\'s kind, not lowpass, highpass, bandpass, lowshelf, highshelf, peaking, notch, allpass, delay, gain or pan; the row is no node.',
+    'frame 70: Nodes!G9 is 2, node "lvl"\'s level, not a number from -1 to 1; the node takes its own, 1.',
+    'frame 70: Cables!A12 is "nowhere", the cable\'s from, not a voice\'s number, 1 to 4, or the name of a node the Nodes sheet makes; the row is no cable.',
+    'frame 70: Cables!B13 is 7, the cable\'s to, not out or the name of a node the Nodes sheet makes; the row is no cable.',
+    'frame 70: Cables!C14 is "loud", the cable\'s level, not a number from -1 to 1; the cable is silent.'
+  ];
+  // The case. The rule's numbers held to the host's; then over the module, the graph card's 130 frames with a person's
+  // acts among them (graphRun), and Fragments' own graph, on Alonzo's page (graphFragments).
+  function caseGraph() {
+    var P = [], k = { rule: 0, module: 0 }, R = HOST.RULES;
+    if (R.nodes === GRAPH_RULE.nodes && R.cables === GRAPH_RULE.cables && R.delayMax === GRAPH_RULE.delayMax && R.maxCutoff === GRAPH_RULE.maxCutoff && R.kinds === GRAPH_RULE.kinds) k.rule = 1;
+    else P.push('graph: the host\'s rule is ' + JSON.stringify({ nodes: R.nodes, cables: R.cables, delayMax: R.delayMax, maxCutoff: R.maxCutoff, kinds: R.kinds }) + ', where the case\'s is ' + JSON.stringify(GRAPH_RULE) + ': the rule is written twice, and the case moves with it');
+    var wasm = builtModule();
+    if (!wasm) return { counters: k, problems: P };
+    var bytes = bytesOfBase64(wasm);
+    k.module = bytes.length;
+    graphRun(bytes, k, P);
+    if (OWN && CARTRIDGES.fragments) graphFragments(bytes, k, P);
+    return { counters: k, problems: P };
+  }
+  // A host over the module with the double as its audio and the seed a (seed host) cartridge loads with named, so that
+  // Fragments plays one performance at every run: { host, D, graph, clock, M, check }.
+  var GRAPH_SEED = 692809466;
+  function graphHost(bytes, label, P) {
+    var exports = HOST.instantiateSync(bytes), D = new Driver({ exports: exports }), graph = new GraphDouble(), clock = { t: 0 }, M = new GraphModel();
+    var host = new HOST({ drive: 'manual', now: frozen, budget: 0, seed: GRAPH_SEED, audio: graph, audioNow: function () { return clock.t; } });
+    if (!host.attach(exports).ok) { P.push(label + ': the host refused the module'); return null; }
+    return { host: host, D: D, graph: graph, clock: clock, M: M, check: new SoundCheck(graph, M, label, P) };
+  }
+  // A frame's three sheets read off the module, as the host reads them after its step.
+  function graphSheets(D, h) {
+    var au = recordValues(D.call('alonzo_view', [h], ['values', 'Audio', 'A1:D5']).text), wants = [];
+    for (var r = 2; r <= 5; r++) wants.push(sndWant({ wave: sndPlain(au['B' + r]), note: sndPlain(au['C' + r]), volume: sndPlain(au['D' + r]) }));
+    return { wants: wants, sheets: { nodes: graphCells(recordValues(D.call('alonzo_view', [h], ['values', 'Nodes', 'A1:H129']).text)), cables: graphCells(recordValues(D.call('alonzo_view', [h], ['values', 'Cables', 'A1:C257']).text)) } };
+  }
+  // The card's run. At every frame the double's calls are the model's, line for line, the frame's three sheets read off the
+  // module; the host's counts of the graph its; and the nodes and cables it holds the model's. The person's acts: a cable's
+  // level typed at frame 30; Pause before frame 45 and Run before 47; the page hidden before 55 and shown before 57; Sound
+  // off before 85 and on before 87; and after frame 130 the card loaded again, so that the first load's graph is let go and
+  // swept by the second's frames, ten of them. The notices: each of GRAPH_SAID once, and no other of the two sheets'.
+  // The host's counts of the graph and its sound since its load, against the model's since base, its counts then.
+  var GRAPH_COUNTS = [['sounded', 'sounded'], ['restarts', 'restarts'], ['skipped', 'skipped'], ['silences', 'silences'], ['nodesMade', 'nodesMade'], ['cablesMade', 'cablesMade'], ['graphLetGo', 'letGo']];
+  function graphCounts(hc, M, base, label, P) {
+    GRAPH_COUNTS.forEach(function (pair) { var m = M.c[pair[1]] - (base ? base[pair[1]] : 0); if (hc[pair[0]] !== m) P.push(label + ': the host counts ' + hc[pair[0]] + ' ' + pair[0] + ', and the page\'s arithmetic ' + m); });
+    var copy = {}; Object.keys(M.c).forEach(function (key) { copy[key] = M.c[key]; });
+    return copy;
+  }
+  function graphRun(bytes, k, P) {
+    var H = graphHost(bytes, 'graph, the card', P);
+    if (!H) return;
+    var host = H.host, D = H.D, M = H.M, check = H.check, clock = H.clock, h = 0, last = null, t = 1000;
+    k.frames = 0; k.held = 0; k.nodes = 0; k.cables = 0; k.made = 0; k.cablesMade = 0; k.letGo = 0; k.said = 0; k.reloaded = 0;
+    host.on('frame', function (e) {
+      last = graphSheets(D, h);
+      if (!host.soundIs()) return;   // Sound off: the frame steps, and nothing sounds
+      M.frame(last.wants, last.sheets, 30, clock.t); check.at('frame ' + e.frame);
+      if (check.ok) k.held++;
+      var hc = host.counters(), mn = M.patch ? M.patch.nodes.length : 0, mc = M.patch ? M.patch.cables.length : 0;
+      if (hc.nodes !== mn || hc.cables !== mc) P.push('graph, the card, frame ' + e.frame + ': the host holds ' + hc.nodes + ' node(s) and ' + hc.cables + ' cable(s), where the model holds ' + mn + ' and ' + mc);
+      k.nodes = Math.max(k.nodes, hc.nodes); k.cables = Math.max(k.cables, hc.cables);
+    });
+    try {
+      var ld = host.load(GRAPH_CARD.text, GRAPH_CARD.file);
+      if (!ld.ok) { P.push('graph: the graph card did not load: ' + ld.sentence); return; }
+      h = ld.handle;
+      last = graphSheets(D, h);
+      host.start(); M.start(last.wants, last.sheets, 30, clock.t); check.at('the start');
+      host.tick(t);
+      var acts = {
+        30: function () { host.edit('(cell "Cables" "C3" 0.7)'); },
+        45: function () { host.stop(); M.silence(clock.t); check.at('the pause'); },
+        47: function () { host.start(); M.start(last.wants, last.sheets, 30, clock.t); check.at('the run'); },
+        55: function () { host._visibility(true); M.silence(clock.t); check.at('the page hidden'); },
+        57: function () { host._visibility(false); M.start(last.wants, last.sheets, 30, clock.t); check.at('the page shown'); },
+        85: function () { host.soundOff(); M.silence(clock.t); M.release(clock.t); check.at('Sound off'); },
+        87: function () { host.soundOn(); M.start(last.wants, last.sheets, 30, clock.t); check.at('Sound on'); }
+      };
+      for (var i = 1; host.counters().frame < GRAPH_FRAMES && i < 400 && check.ok; i++) {
+        if (acts[i]) acts[i]();
+        t += 1000 / 30; clock.t = (t - 1000) / 1000;
+        host.tick(t);
+      }
+      k.frames = host.counters().frame;
+      if (k.frames !== GRAPH_FRAMES) P.push('graph, the card: the run stopped at frame ' + k.frames + ' of ' + GRAPH_FRAMES);
+      var first = host.counters();
+      k.made = first.nodesMade; k.cablesMade = first.cablesMade; k.letGo = first.graphLetGo;
+      graphCounts(first, M, null, 'graph, the card', P);
+      var said = host.sentences().map(function (s) { return s.text; }), graphSaid = said.filter(function (s) { return /^frame \d+: (Nodes|Cables)!/.test(s); });
+      // the card loaded again: the first load's graph let go at its unload, and swept by the second's frames once due
+      if (check.ok) {
+        var ld2 = host.load(GRAPH_CARD.text, GRAPH_CARD.file);
+        M.silence(clock.t); M.release(clock.t); M.unload(clock.t); check.at('the second load');
+        var base = {};
+        Object.keys(M.c).forEach(function (key) { base[key] = M.c[key]; });
+        if (!ld2.ok) P.push('graph: the graph card did not load again: ' + ld2.sentence);
+        else {
+          h = ld2.handle;
+          last = graphSheets(D, h);
+          host.start(); M.start(last.wants, last.sheets, 30, clock.t); check.at('the second start');
+          for (var j = 0; j < 10 && check.ok; j++) { t += 1000 / 30; clock.t = (t - 1000) / 1000; host.tick(t); }
+          if (check.ok && M.retired.length === 0) k.reloaded = 1;
+          else if (check.ok) P.push('graph, the card: ' + M.retired.length + ' node(s) of the first load are still due ten frames into the second');
+          graphCounts(host.counters(), M, base, 'graph, the card loaded again', P);
+        }
+      }
+      GRAPH_SAID.forEach(function (want) {
+        var n = said.filter(function (s) { return s === want; }).length;
+        if (n === 1) k.said++;
+        else P.push('graph, the card: ' + n + ' sentence(s) say ' + JSON.stringify(want) + ', where it is said once');
+      });
+      if (graphSaid.length !== GRAPH_SAID.length) P.push('graph, the card: the host said ' + graphSaid.length + ' notice(s) of the two sheets, where the card is due ' + GRAPH_SAID.length + ': ' + JSON.stringify(graphSaid.filter(function (s) { return GRAPH_SAID.indexOf(s) < 0; }).slice(0, 3)));
+      var refusals = host.sentences().filter(function (s) { return s.refusal; });
+      if (refusals.length) P.push('graph, the card: the host was refused: ' + refusals[0].text);
+    } finally {
+      host.destroy(); M.silence(clock.t); M.release(clock.t); M.unload(clock.t); check.at('the unload');
+    }
+    k.calls = H.graph.log.length;
+  }
+  // Fragments' own graph over the double: its first 300 frames from the load, every call the model's, its sheets said
+  // clean, and its nodes and cables as many as its patch makes.
+  var GRAPH_FRAGMENTS = 300;
+  function graphFragments(bytes, k, P) {
+    var H = graphHost(bytes, 'graph, Fragments', P);
+    if (!H) return;
+    var host = H.host, D = H.D, M = H.M, check = H.check, clock = H.clock, h = 0, t = 1000, cart = CARTRIDGES.fragments;
+    k.fragmentsFrames = 0; k.fragmentsNodes = 0; k.fragmentsCables = 0; k.fragmentsCalls = 0;
+    host.on('frame', function () {
+      var s = graphSheets(D, h);
+      M.frame(s.wants, s.sheets, 60, clock.t); check.at('frame ' + host.counters().frame);
+    });
+    try {
+      var ld = host.load(cart.text, cart.file);
+      if (!ld.ok) { P.push('graph: Fragments did not load: ' + ld.sentence); return; }
+      h = ld.handle;
+      var s0 = graphSheets(D, h);
+      host.start(); M.start(s0.wants, s0.sheets, 60, clock.t); check.at('the start');
+      host.tick(t);
+      for (var i = 1; host.counters().frame < GRAPH_FRAGMENTS && i < 1000 && check.ok; i++) { t += 1000 / 60; clock.t = (t - 1000) / 1000; host.tick(t); }
+      var hc = host.counters();
+      k.fragmentsFrames = hc.frame; k.fragmentsNodes = hc.nodes; k.fragmentsCables = hc.cables;
+      if (hc.frame !== GRAPH_FRAGMENTS) P.push('graph, Fragments: the run stopped at frame ' + hc.frame + ' of ' + GRAPH_FRAGMENTS);
+      var said = host.sentences().filter(function (x) { return /^frame \d+: (Nodes|Cables)!/.test(x.text); });
+      if (said.length) P.push('graph, Fragments: its sheets are said ' + said.length + ' time(s), where its patch is clean: ' + said[0].text);
+    } finally {
+      host.destroy(); M.silence(clock.t); M.release(clock.t); M.unload(clock.t); check.at('the unload');
+    }
+    k.fragmentsCalls = H.graph.log.length;
   }
   // ---- ENGINE.4's second slice: the sound itself, measured (decision 8) ----
   // The fifteenth case, sound: the host's own voices over the double, Life's manifest at its rate of 30,
@@ -12474,7 +12849,7 @@
                  ['scale', caseScale], ['engine', caseEngine], ['parity', caseParity], ['plane', casePlane], ['pass', casePass], ['input', caseInput], ['replay', caseReplay],
                  ['audio', caseAudio], ['sound', caseSound], ['grid', caseGrid], ['tabs', caseTabs], ['empty', caseEmpty], ['still', caseStill], ['views', caseViews], ['changes', caseChanges],
                  ['continue', caseContinue], ['palette', casePalette], ['drawer', caseDrawer], ['keys', caseKeys], ['commands', caseCommands], ['settle', caseSettle], ['widths', caseWidths], ['modes', caseModes], ['save', caseSave], ['keep', caseKeep],
-                 ['clipboard', caseClipboard], ['file', caseFile], ['undo', caseUndo], ['watch', caseWatch], ['look', caseLook], ['follow', caseFollow]];
+                 ['clipboard', caseClipboard], ['file', caseFile], ['undo', caseUndo], ['watch', caseWatch], ['look', caseLook], ['follow', caseFollow], ['graph', caseGraph]];
     if (asked) {
       var unknown = asked.filter(function (n) { return !cases.some(function (c) { return c[0] === n; }); });
       if (unknown.length) { out.push('loop failed: the cases asked name no case: ' + unknown.join(', ')); document.getElementById('loop').textContent = out.join('\n'); return; }
@@ -12483,7 +12858,7 @@
     // On a game's page (ENGINE.16) a case runs when it needs nothing of Alonzo's own files, over the page's own
     // blocks; every other case is Alonzo's own, proven in Alonzo's CI for the release the page was built from,
     // and says so in one line.
-    var GAME_CASES = { abi: 1, pass: 1, replay: 1, grid: 1, empty: 1, still: 1, views: 1, changes: 1, 'continue': 1, palette: 1, drawer: 1, keys: 1, commands: 1, settle: 1, widths: 1, modes: 1, save: 1, keep: 1, clipboard: 1, file: 1, undo: 1, watch: 1, look: 1, follow: 1 }, absent = 0;
+    var GAME_CASES = { abi: 1, pass: 1, replay: 1, grid: 1, empty: 1, still: 1, views: 1, changes: 1, 'continue': 1, palette: 1, drawer: 1, keys: 1, commands: 1, settle: 1, widths: 1, modes: 1, save: 1, keep: 1, clipboard: 1, file: 1, undo: 1, watch: 1, look: 1, follow: 1, graph: 1 }, absent = 0;
     function failed(e) { return { counters: { error: 1 }, problems: ['error: ' + (e && e.message ? e.message : e)] }; }
     // a case's notes, each a line of its own under it, say what it ran without (a replay held without a hand)
     function record(name, res) { out.push(loopLine(name, res.counters, res.problems)); (res.notes || []).forEach(function (n) { out.push('  note: ' + n); }); if (!res.problems.length) ok++; }

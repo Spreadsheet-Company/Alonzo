@@ -249,7 +249,7 @@ function Test-Template([string]$path, [string]$script, [string]$fake = $fakePath
         }
         if ($pair[1] -ne $hostjs) { continue }
         foreach ($t in $shimAudioTokens) {
-            if ($js.Contains($t.ToLowerInvariant())) { $problems += ("{0} names '{1}', a sound of the host's own or a reach past the Web Audio graph's oscillators and gains, which docs/CHARTER.md section 8 builds no part of (ENGINE.4)" -f $pair[0], $t) }
+            if ($js.Contains($t.ToLowerInvariant())) { $problems += ("{0} names '{1}', a sound of the host's own or a reach past the Web Audio graph's own nodes, its oscillators, gains, filters, delays and panners, which docs/CHARTER.md section 8 builds no part of (ENGINE.4; CART.5's third slice)" -f $pair[0], $t) }
         }
     }
     # Returned without the comma, as Frazaro's twin returns it: the callers wrap the result in @().
@@ -417,7 +417,7 @@ if (Test-Path -LiteralPath $builtPath) {
     $builtNote = ("the built page ({0:N0} characters) holds too, its {1} blocks the folders' files both ways" -f (Get-Item -LiteralPath $builtPath).Length, $owedCount)
 }
 if ($problems.Count -eq 0) {
-    Write-Output ("OK: web/index.template.html, web/viewport.js, web/fake.js, web/host.js and the {0} hand(s) load nothing and link nowhere, no hand makes code of a text, nothing names a store but the template's one localStorage, a person's keymap's, and its one workStore(), a person's unsaved work's, the host names no Web Audio call past the graph's oscillators and gains, the scripts', the module's and the blocks' placeholders each in its one place, and no place naming a file; {1}" -f $handCount, $builtNote)
+    Write-Output ("OK: web/index.template.html, web/viewport.js, web/fake.js, web/host.js and the {0} hand(s) load nothing and link nowhere, no hand makes code of a text, nothing names a store but the template's one localStorage, a person's keymap's, and its one workStore(), a person's unsaved work's, the host names no Web Audio call past the graph's own nodes, the scripts', the module's and the blocks' placeholders each in its one place, and no place naming a file; {1}" -f $handCount, $builtNote)
     exit 0
 }
 Write-Output ("FAIL: the web page has {0} problem(s):" -f $problems.Count)

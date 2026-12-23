@@ -2,7 +2,9 @@
 //! modules of `cartridges/modular.vla` it calls, written again in Rust, frame
 //! by frame, so that the engine's tests hold every frame of the cartridge to
 //! it: every row of the Patch sheet, the four voices of the Audio sheet, and
-//! the Roll.
+//! the Roll. Since the third slice the Patch sheet's blocks of the modules of
+//! sound too, the filters, the mixer, the echo and the space, whose rows the
+//! Nodes and Cables sheets read (version 12, the patch as a sheet).
 //!
 //! The hand keeps the Patch sheet's column B as the cartridge does, a value a
 //! row, and computes each row from this frame's rows and the frame before's.
@@ -42,8 +44,14 @@ pub const HARMONY: usize = 105;
 pub const ENVELOPES: usize = 127;
 pub const VOICES: usize = 153;
 pub const ROLL: usize = 176;
+pub const FILTERS: usize = 179;
+pub const MIXER: usize = 193;
+pub const ECHO: usize = 211;
+pub const SPACE: usize = 219;
 /// One past the Patch sheet's last row.
-pub const PATCH_ROWS: usize = 178;
+pub const PATCH_ROWS: usize = 232;
+/// The space's six delays' times at a size of 1, seconds: Schroeder's four and two more.
+pub const SPACE_TIMES: [f64; 6] = [0.0297, 0.0371, 0.0411, 0.0437, 0.0473, 0.0531];
 
 /// The Roll's notes: its first row, the highest note's, B6, MIDI 95, and the
 /// last, C2's, MIDI 36.
@@ -283,11 +291,11 @@ const PATCH: &[(&str, &str, &str)] = &[
     ("Envelopes", "D7", "1.8"),
     ("Envelopes", "E6", "0"),
     ("Envelopes", "E7", "3.5"),
-    ("Voices", "B5", "'triangle"),
+    ("Voices", "B5", "'sawtooth"),
     ("Voices", "B6", "=tone_1-12"),
     ("Voices", "B7", "=0.4*(0.3+0.35*lfo_1+0.35*env_1)"),
     ("Voices", "B8", "0.1"),
-    ("Voices", "C5", "'triangle"),
+    ("Voices", "C5", "'sawtooth"),
     ("Voices", "C6", "=note_b"),
     ("Voices", "C7", "=0.3*env_2*(0.6+0.4*chaos_y)"),
     ("Voices", "C8", "0.08"),
@@ -295,11 +303,49 @@ const PATCH: &[(&str, &str, &str)] = &[
     ("Voices", "D6", "=note_a+12"),
     ("Voices", "D7", "=0.42*env_3"),
     ("Voices", "D8", "0"),
-    ("Voices", "E5", "'triangle"),
+    ("Voices", "E5", "'square"),
     ("Voices", "E6", "=note_c"),
-    ("Voices", "E7", "=0.22*env_4*lfo_2"),
+    ("Voices", "E7", "=0.16*env_4*lfo_2"),
     ("Voices", "E8", "0"),
-    ("Voices", "B10", "0.8"),
+    ("Voices", "B10", "1"),
+    ("Filters", "B5", "'lowpass"),
+    ("Filters", "B6", "=pitch_1+18+26*lfo_1"),
+    ("Filters", "B7", "3"),
+    ("Filters", "C5", "'lowpass"),
+    ("Filters", "C6", "=pitch_2+12+30*env_2"),
+    ("Filters", "C7", "6"),
+    ("Filters", "D5", "'lowpass"),
+    ("Filters", "D6", "135"),
+    ("Filters", "D7", "0"),
+    ("Filters", "E5", "'lowpass"),
+    ("Filters", "E6", "=pitch_4+4+44*env_4"),
+    ("Filters", "E7", "8"),
+    ("Mixer", "B5", "0"),
+    ("Mixer", "B6", "1"),
+    ("Mixer", "B7", "0"),
+    ("Mixer", "B8", "0.45"),
+    ("Mixer", "C5", "-0.35"),
+    ("Mixer", "C6", "0.8"),
+    ("Mixer", "C7", "0.2"),
+    ("Mixer", "C8", "0.7"),
+    ("Mixer", "D5", "0.4"),
+    ("Mixer", "D6", "0.6"),
+    ("Mixer", "D7", "0.55"),
+    ("Mixer", "D8", "0.8"),
+    ("Mixer", "E5", "=1.4*(lfo_2-0.65)"),
+    ("Mixer", "E6", "0.75"),
+    ("Mixer", "E7", "0.35"),
+    ("Mixer", "E8", "0.5"),
+    ("Echo", "B4", "0.45"),
+    ("Echo", "B5", "0.45"),
+    ("Echo", "B6", "88"),
+    ("Echo", "B7", "0.6"),
+    ("Echo", "B8", "0.7"),
+    ("Space", "B4", "1.5"),
+    ("Space", "B5", "0.9"),
+    ("Space", "B6", "100"),
+    ("Space", "B7", "0.7"),
+    ("Space", "B8", "0.8"),
 ];
 
 /// The tracker's chances, Steps!B9:Q12, a line a gate.
@@ -391,7 +437,14 @@ const ENVELOPE_UNIT: usize = 12; // four, 12 to 15
 const MASTER_UNIT: usize = 16;
 const VOICE_UNIT: usize = 17; // four, 17 to 20
 const ROLL_UNIT: usize = 21;
-const UNITS: usize = 22;
+const FILTER_UNIT: usize = 22; // four, 22 to 25
+const MIXER_UNIT: usize = 26; // four, 26 to 29
+const ECHO_UNIT: usize = 30;
+const SPACE_UNIT: usize = 31;
+const UNITS: usize = SPACE_UNIT + 1;
+
+/// The filters' modes, the graph's words a filter's knob takes, its fallback first.
+const MODES: [&str; 4] = ["lowpass", "highpass", "bandpass", "notch"];
 
 /// A unit's name, for a circle's words.
 fn unit_name(u: usize) -> String {
@@ -406,7 +459,11 @@ fn unit_name(u: usize) -> String {
         12..=15 => format!("envelope {}", u - ENVELOPE_UNIT + 1),
         MASTER_UNIT => "the master".into(),
         17..=20 => format!("voice {}", u - VOICE_UNIT + 1),
-        _ => "the Roll".into(),
+        ROLL_UNIT => "the Roll".into(),
+        22..=25 => format!("filter {}", u - FILTER_UNIT + 1),
+        26..=29 => format!("the mixer's channel {}", u - MIXER_UNIT + 1),
+        ECHO_UNIT => "the echo".into(),
+        _ => "the space".into(),
     }
 }
 
@@ -470,12 +527,14 @@ pub struct Rack {
     pub seed: f64,
     /// The frame computed last, 0 before the first.
     pub frame: u32,
-    /// Patch!B1 to B177 by row, numbers; a row of a text or of nothing NaN.
+    /// Patch!B1 to B231 by row, numbers; a row of a text or of nothing NaN.
     pub now: Vec<f64>,
     /// The same, as the frame before left it.
     pub was: Vec<f64>,
     /// The voices' waves as their rows hold them, Patch!B155, B160, B165 and B170.
     pub waves: [String; 4],
+    /// The filters' modes as their rows hold them, Patch!B180, B183, B186 and B189.
+    pub modes: [String; 4],
     /// Roll!B3:BM62, a row a note from the highest, a column a step.
     pub roll: Vec<[u32; ROLL_STEPS]>,
     /// Scope!A3:A62: the voice and its level's step at each note now.
@@ -515,6 +574,7 @@ impl Rack {
             now: vec![f64::NAN; PATCH_ROWS],
             was: vec![0.0; PATCH_ROWS],
             waves: std::array::from_fn(|_| "sine".to_string()),
+            modes: std::array::from_fn(|_| MODES[0].to_string()),
             roll: vec![[0; ROLL_STEPS]; ROLL_ROWS],
             scope: [0; ROLL_ROWS],
             status: [Status::Todo; UNITS],
@@ -736,7 +796,11 @@ impl Rack {
             12..=15 => self.envelope(u - ENVELOPE_UNIT)?,
             MASTER_UNIT => self.master()?,
             17..=20 => self.voice(u - VOICE_UNIT)?,
-            _ => self.roll()?,
+            ROLL_UNIT => self.roll()?,
+            22..=25 => self.filter(u - FILTER_UNIT)?,
+            26..=29 => self.channel(u - MIXER_UNIT)?,
+            ECHO_UNIT => self.echo()?,
+            _ => self.space()?,
         }
         self.status[u] = Status::Done;
         Ok(())
@@ -1075,6 +1139,62 @@ impl Rack {
         Ok(())
     }
 
+    /// A filter: its mode, the first of the four words its knob holds without
+    /// case, or a lowpass; its cutoff, a note; and its resonance.
+    fn filter(&mut self, c: usize) -> Result<(), String> {
+        let col = address(1, c + 2).trim_end_matches('1').to_string();
+        let at = |r: u32| format!("{col}{r}");
+        let k = FILTERS + 1 + 3 * c;
+        let mode = MODES[1..]
+            .iter()
+            .find(|m| self.is("Filters", &at(5), m))
+            .unwrap_or(&MODES[0]);
+        self.modes[c] = (*mode).to_string();
+        self.now[k + 1] = self.knob("Filters", &at(6), 0.0, 135.0, 135.0)?;
+        self.now[k + 2] = self.knob("Filters", &at(7), 0.0, 20.0, 0.0)?;
+        Ok(())
+    }
+
+    /// A channel of the mixer: its pan, its dry level and its two sends.
+    fn channel(&mut self, c: usize) -> Result<(), String> {
+        let col = address(1, c + 2).trim_end_matches('1').to_string();
+        let at = |r: u32| format!("{col}{r}");
+        let k = MIXER + 1 + 4 * c;
+        self.now[k] = self.knob("Mixer", &at(5), -1.0, 1.0, 0.0)?;
+        self.now[k + 1] = self.knob("Mixer", &at(6), 0.0, 1.0, 1.0)?;
+        self.now[k + 2] = self.knob("Mixer", &at(7), 0.0, 1.0, 0.0)?;
+        self.now[k + 3] = self.knob("Mixer", &at(8), 0.0, 1.0, 0.0)?;
+        Ok(())
+    }
+
+    /// The echo: its five knobs, and the left side's pan, the width less than 0.
+    fn echo(&mut self) -> Result<(), String> {
+        let b = ECHO;
+        self.now[b + 1] = self.knob("Echo", "B4", 0.02, 2.0, 0.45)?;
+        self.now[b + 2] = self.knob("Echo", "B5", 0.0, 0.9, 0.45)?;
+        self.now[b + 3] = self.knob("Echo", "B6", 0.0, 135.0, 88.0)?;
+        self.now[b + 4] = self.knob("Echo", "B7", 0.0, 1.0, 0.5)?;
+        self.now[b + 5] = self.knob("Echo", "B8", 0.0, 1.0, 0.7)?;
+        self.now[b + 6] = 0.0 - self.v(b + 5);
+        Ok(())
+    }
+
+    /// The space: its five knobs, the left side's pan, and its six delays'
+    /// times, each its time at a size of 1 times the size.
+    fn space(&mut self) -> Result<(), String> {
+        let b = SPACE;
+        self.now[b + 1] = self.knob("Space", "B4", 0.25, 2.0, 1.5)?;
+        self.now[b + 2] = self.knob("Space", "B5", 0.0, 0.97, 0.9)?;
+        self.now[b + 3] = self.knob("Space", "B6", 0.0, 135.0, 100.0)?;
+        self.now[b + 4] = self.knob("Space", "B7", 0.0, 1.0, 0.5)?;
+        self.now[b + 5] = self.knob("Space", "B8", 0.0, 1.0, 0.8)?;
+        self.now[b + 6] = 0.0 - self.v(b + 5);
+        for (n, seconds) in SPACE_TIMES.iter().enumerate() {
+            self.now[b + 7 + n] = seconds * self.v(b + 1);
+        }
+        Ok(())
+    }
+
     /// The Audio sheet's four rows: each voice's wave, its note and its level.
     pub fn voice_rows(&self) -> [(String, f64, f64); 4] {
         std::array::from_fn(|c| {
@@ -1084,7 +1204,8 @@ impl Rack {
     }
 
     /// The Patch sheet's rows this hand computes, each with its value: every
-    /// row but the voices' waves, whose texts `waves` holds.
+    /// row but the voices' waves and the filters' modes, whose texts `waves`
+    /// and `modes` hold.
     pub fn patch_rows(&self) -> Vec<(usize, f64)> {
         (1..PATCH_ROWS)
             .filter(|&r| !self.now[r].is_nan())

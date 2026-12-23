@@ -18,44 +18,49 @@
 ; What it plays, as patched below. A master clock at 400 steps a minute, sixteen to a bar; a
 ; tracker of chances, its four gates opening at a step with the chance written under it, the
 ; chances' density following the weather; four chords in turn, A minor, F, C and G, four bars
-; each. Four voices:
-;   - the drone: a triangle on the chord's root an octave down, gliding to the next root, its
-;     level swelling with a slow oscillator and breathing with an envelope at some downbeats;
-;   - the pad: a triangle on a tone of the chord picked at its gate, gliding there as it swells,
-;     the weather's y in its level;
+; each. Four voices, each through a filter of its own:
+;   - the drone: a sawtooth on the chord's root an octave down, gliding to the next root, its
+;     level swelling with a slow oscillator and breathing with an envelope at some downbeats, its
+;     filter opening as it swells;
+;   - the pad: a sawtooth on a tone of the chord picked at its gate, gliding there as it swells,
+;     the weather's y in its level, its filter opening with its swell;
 ;   - the bells: a sine on a tone of the chord a looping random sequence picks, struck at its
 ;     gate, the loop changing a step now and then as a slow oscillator allows;
-;   - the plucks: a triangle on a tone picked by noise held at each pluck, quieter, its level
-;     drifting with a second oscillator.
-; The weather is Lorenz's chaotic system, three slow voltages that never repeat.
+;   - the plucks: a square on a tone picked by noise held at each pluck, quieter, its level
+;     drifting with a second oscillator, its filter snapping open at each pluck.
+; The weather is Lorenz's chaotic system, three slow voltages that never repeat. A mixer places
+; each voice from left to right and sends it into an echo, answering from side to side, and into
+; a space, a room of six delays that ring for some seconds.
 ;
 ; The sheets: the Roll, the piano roll the four voices draw, a playhead sweeping it; the
-; modules, Clock, Steps, Random, Chaos, LFOs, Harmony, Envelopes and Voices, each a person's to
-; type into; and the Patch, read-only, every knob as the circuits read it, their state and
-; every jack. Hidden: the Scope, the Roll's column of now; the Audio sheet; the Screen and the
-; Camera.
+; modules, Tempo, Steps, Random, Chaos, LFOs, Harmony, Envelopes and Voices, and the modules of
+; sound, Filters, Mixer, Echo and Space, each a person's to type into; the Patch, read-only,
+; every knob as the circuits read it, their state and every jack; and the graph the speakers
+; play, read-only: Nodes, a node of the Web Audio graph a row, and Cables, the cables between
+; them. Hidden: the Scope, the Roll's column of now; the Audio sheet; the Screen and the Camera.
 
 (cartridge "fragments"
-  (spec 6)                          ; the version of docs/SPEC.md this cartridge is written to: (bound ...) and the keyboard's sheets
+  (spec 12)                         ; the version of docs/SPEC.md this cartridge is written to: (bound ...), the keyboard's sheets and the graph's two sheets
   (title "Fragments")               ; what the host shows
   (rate 60)                         ; frames a second: a step is nine of them
   (screen grid 64 48)               ; the Screen, hidden: the Camera shows the Roll in its place
   (seed host)                       ; the host's seed, a new performance each load; a seed typed into Clock!B3 plays one again from a load
-  (bound "Roll" "Tempo" "Steps" "Random" "Chaos" "LFOs" "Harmony" "Envelopes" "Voices" "Patch")
-  (read "Roll" "Patch")             ; read-only: the roll and the patch bay, which no key or row of a person's writes
-  (work "Tempo" "Steps" "Random" "Chaos" "LFOs" "Harmony" "Envelopes" "Voices")   ; the modules, a person's to type into
+  (bound "Roll" "Tempo" "Steps" "Random" "Chaos" "LFOs" "Harmony" "Envelopes" "Voices" "Filters" "Mixer" "Echo" "Space" "Patch" "Nodes" "Cables")
+  (read "Roll" "Patch" "Nodes" "Cables")   ; read-only: the roll, the patch bay and the graph, which no key or row of a person's writes
+  (work "Tempo" "Steps" "Random" "Chaos" "LFOs" "Harmony" "Envelopes" "Voices" "Filters" "Mixer" "Echo" "Space")   ; the modules, a person's to type into
   (author "Spreadsheet Company")    ; who wrote it
   (license "0BSD")                  ; the header's twin: copy this file to patch a piece of your own
   (notes "Fragments: a generative ambient piece that plays itself. Press Sound on. Each tab after the Roll is a module of a rack: type into its knobs, a number, or a formula naming a jack, which is a cable, =0.45*env_3. The Patch tab shows every jack's value as it moves."))
 
 ; The libraries whose macros this source calls: common.vla's sheets, cells, rules, labels,
-; widths, heights, camera and audio; and modular.vla's modules, rack-looks and the block's rows.
+; widths, heights, camera and audio; and modular.vla's modules, rack-looks, the block's rows and
+; the graph's.
 (include "../common.vla")
 (include "../modular.vla")
 
 ; ---- the sheets, in tab order ---------------------------------------------------------------
-; The Roll first, the modules in the order a signal runs through them, and the Patch last.
-(sheets "Roll" "Tempo" "Steps" "Random" "Chaos" "LFOs" "Harmony" "Envelopes" "Voices" "Patch")
+; The Roll first, the modules in the order a signal runs through them, the Patch, and the graph.
+(sheets "Roll" "Tempo" "Steps" "Random" "Chaos" "LFOs" "Harmony" "Envelopes" "Voices" "Filters" "Mixer" "Echo" "Space" "Patch" "Nodes" "Cables")
 (sheet "Scope" hidden)
 (sheet "Audio" hidden)
 (sheet "Screen" hidden)
@@ -201,12 +206,12 @@
   "Voices"                          ;   its tab
   153                               ;   its block: rows 153 to 174
   (pitch_1 pitch_2 pitch_3 pitch_4) ;   its jacks: the note each voice sounds, gliding
-  0.8                               ;   master level
-  ((triangle                        ;   the drone: its wave,
+  1                                 ;   master level
+  ((sawtooth                        ;   the drone: its wave,
     (- tone_1 12)                   ;     its pitch, the chord's root an octave down,
     (* 0.4 (+ 0.3 (* 0.35 lfo_1) (* 0.35 env_1)))   ; its level, a swell and a breath,
     0.1)                            ;     its glide, semitones a frame
-   (triangle                        ;   the pad
+   (sawtooth                        ;   the pad
     (cable note_b)                  ;     a tone picked at its gate
     (* 0.3 env_2 (+ 0.6 (* 0.4 chaos_y)))   ; its swell, the weather in it
     0.08)
@@ -214,10 +219,86 @@
     (+ note_a 12)                   ;     a tone the loop picks, an octave up
     (* 0.42 env_3)                  ;     struck
     0)
-   (triangle                        ;   the plucks
+   (square                          ;   the plucks
     (cable note_c)                  ;     a tone the noise picks
-    (* 0.22 env_4 lfo_2)            ;     plucked, drifting
+    (* 0.16 env_4 lfo_2)            ;     plucked, drifting, a square louder than a triangle at a level
     0)))
+
+; ---- the modules of sound: the graph the speakers play (version 12) -------------------------
+; Each voice through its filter and its channel of the mixer, then dry into the speakers and
+; sent into the echo and the space. Each module writes its nodes and cables into the Nodes and
+; Cables sheets from the rows named here, which no two modules share.
+(filters                            ; four filters, a voice's each: the Filters tab
+  "Filters"                         ;   its tab
+  179                               ;   its block: rows 179 to 191
+  2                                 ;   its nodes: the Nodes sheet's rows 2 to 5
+  2                                 ;   its cables: the Cables sheet's rows 2 to 5, one from each voice
+  (("filter 1"                      ;   the drone's: its node's name,
+    lowpass                         ;     its mode,
+    (+ pitch_1 18 (* 26 lfo_1))     ;     its cutoff, tracking the drone's note and opening as it swells,
+    3)                              ;     its resonance, decibels
+   ("filter 2" lowpass (+ pitch_2 12 (* 30 env_2)) 6)   ; the pad's, opening with its swell
+   ("filter 3" lowpass 135 0)                           ; the bells', open
+   ("filter 4" lowpass (+ pitch_4 4 (* 44 env_4)) 8)))  ; the plucks', snapping open at each pluck
+
+(mixer                              ; where each voice goes: the Mixer tab
+  "Mixer"                           ;   its tab
+  193                               ;   its block: rows 193 to 209
+  6                                 ;   its nodes: the Nodes sheet's rows 6 to 9, a pan a voice
+  6                                 ;   its cables: the Cables sheet's rows 6 to 21, four a voice
+  "echo"                            ;   the echo's node, where a send goes in
+  "space"                           ;   the space's node
+  (("filter 1"                      ;   the drone: the node it takes,
+    "pan 1"                         ;     its pan's name,
+    0                               ;     its pan, in the middle,
+    1                               ;     its dry level,
+    0                               ;     into the echo,
+    0.45)                           ;     into the space
+   ("filter 2" "pan 2" -0.35 0.8 0.2 0.7)                     ; the pad: to the left, deep in the space
+   ("filter 3" "pan 3" 0.4 0.6 0.55 0.8)                      ; the bells: to the right, answered by the echo
+   ("filter 4" "pan 4" (* 1.4 (- lfo_2 0.65)) 0.75 0.35 0.5)))  ; the plucks: drifting across with the second oscillator
+
+(echo                               ; answers from side to side: the Echo tab
+  "Echo"                            ;   its tab
+  211                               ;   its block: rows 211 to 217
+  10                                ;   its nodes: the Nodes sheet's rows 10 to 15
+  22                                ;   its cables: the Cables sheet's rows 22 to 29
+  "echo"                            ;   its node's name, where a send goes in
+  0.45                              ;   time: three steps of the clock at 400 steps a minute
+  0.45                              ;   feedback
+  88                                ;   tone: E6, each answer darker above it
+  0.6                               ;   level
+  0.7)                              ;   width
+
+(space                              ; a room of delays: the Space tab
+  "Space"                           ;   its tab
+  219                               ;   its block: rows 219 to 231
+  16                                ;   its nodes: the Nodes sheet's rows 16 to 36
+  30                                ;   its cables: the Cables sheet's rows 30 to 65
+  "space"                           ;   its node's name, where a send goes in
+  1.5                               ;   size
+  0.9                               ;   decay: some four seconds of ringing
+  100                               ;   damping: E7, the ringing darker above it
+  0.7                               ;   level
+  0.8)                              ;   width
+
+; The graph's two sheets, read-only, the rack's card: a node a row and a cable a row, a node's name and a
+; cable's ends as the Patch sheet draws a jack, a kind as a label, and a number to four places.
+(graph-heads)
+(style "Nodes" "A2:A36" 12)
+(style "Nodes" "B2:B36" 1)
+(style "Nodes" "C2:H36" 13)
+(style "Cables" "A2:B65" 12)
+(style "Cables" "C2:C65" 13)
+(on "Nodes"
+  (column "A" (*expand rack-zoom 26) shown 8)
+  (gridlines off))
+(widths "Nodes" 2 8 (*expand rack-zoom 11) 8)
+(on "Cables"
+  (column "A" (*expand rack-zoom 26) shown 8)
+  (column "B" (*expand rack-zoom 26) shown 8)
+  (column "C" (*expand rack-zoom 11) shown 8)
+  (gridlines off))
 
 ; ---- the Roll: the piano roll ---------------------------------------------------------------
 ; Rows 3 to 62 are the notes from B6, MIDI 95, down to C2, 36, a row a semitone; columns B to

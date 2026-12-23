@@ -97,9 +97,10 @@ Commands of its own, Life written to (spec 6) at rate 0 with (settle 8), and
 Life written to (spec 6) bounding its Screen, (bound "Screen"), the grid
 card written to (spec 6), its Screen the game's and read and its Camera read,
 Life written to (spec 6), its Screen read, Life written to (spec 8) with
-its Commands sheet's fifth column, and Life written to (spec 11) with its
-Camera's fourth and fifth rows;
-sixty-two mutants must each fail for its own reason, each
+its Commands sheet's fifth column, Life written to (spec 11) with its
+Camera's fourth and fifth rows, Life written to (spec 12) with a graph of its
+own, and Life written to (spec 11) with a sheet named Nodes of its own;
+sixty-four mutants must each fail for its own reason, each
 asserting its anchor once and proving it applied before the check is asked.
 Fifteen are of life.vla: a directive dropped, a rate of 121, a screen 321
 wide, a cell written twice, a cell outside the Screen, a Palette index out
@@ -107,13 +108,13 @@ of order, a color that is not #RRGGBB, NOW() in the rule, a sheet named
 Board.last, the header dropped, an unknown row kind, since ENGINE.37 a
 format saying nothing and a rule of no test, a formula into
 Input!B1, and the file renamed out of its folder's name, which the count
-must catch. Seven are SPEC.3's: a (spec 12) since ENGINE.55 made 11
+must catch. Seven are SPEC.3's: a (spec 13) since CART.5's third slice made 12
 a page this version reads, a macro left in a cartridge,
 an include before a cartridge's manifest, a source whose cartridge is gone,
 a banner naming a source that is not there, a stray .vla in a cartridge's
 folder, and a second library. Nine are ENGINE.3's, of the input card's
 replay and golden: a digest that is not the cartridge's, a replay named for
-another folder, a (spec 12), a seed of 0, frames out of order, a derived row,
+another folder, a (spec 13), a seed of 0, frames out of order, a derived row,
 a row outside a frame, a golden without its window row, and a golden whose
 replay is gone. Three are ENGINE.4's: the sound card's voice 2 written the
 wave "triangel", and Life given an Audio sheet whose voice 1 has the note
@@ -139,7 +140,8 @@ ENGINE.53's, version 10's directive held to a (spec 10) cartridge at a rate:
 (autosave watched) at (spec 9), at (rate 0), and (autosave acted). Two are
 ENGINE.55's, version 11's rows held to a (spec 11) cartridge: Life given a
 Camera's fourth row at (spec 10), and a sixth at (spec 11), each outside its
-layout.
+layout. Two are CART.5's third slice's, version 12's sheets held to their
+layouts: a ninth column of the Nodes sheet and a fourth of the Cables sheet.
 
 SINCE ENGINE.18 (2026-10-15; docs/REARVIEW.md, decision 1): (spec 4) is read,
 for a cartridge and for a replay's header, and version 4's two rows, the
@@ -194,6 +196,13 @@ cartridge and for a replay's header, and version 11's two rows, the Camera's
 fourth and fifth (A4:B5), the row and the column of the cell a game asks a
 page to keep in view, are inside the Camera's layout for a (spec 11) cartridge
 alone; a cartridge written to 4 to 10 keeps the Camera at A1:B3.
+
+SINCE CART.5'S THIRD SLICE (2026-12-22; docs/REARVIEW.md): (spec 12) is read, for
+a cartridge and for a replay's header, and version 12's two sheets, the Nodes
+sheet (A1:H129), the Web Audio graph's own nodes a row, and the Cables sheet
+(A1:C257), the cables between them and the voices, are a (spec 12) cartridge's
+alone, sheets of the cartridge's own before it; what their cells say the host
+reads and the loop oracle's graph case holds.
 
 SINCE REPO.8 (2026-10-24): within one run a cartridge's verdict is kept by
 its path and its bytes, a replay's by its path, its bytes and its
@@ -392,6 +401,8 @@ if ($Root -eq '') { $Root = $repoRoot }
 # frame of two performances, a person at the knobs in one, to the rack by hand.
 # 2026-12-22, CART.5's second slice: Fragments' replay, the owner's performance at its hand test, 16,443 frames and
 # twenty knobs turned; its golden the Patch sheet's record at its last frame: nine replays and nine goldens.
+# 2026-12-22, CART.5's third slice: Fragments 1759 -> 2532, written to (spec 12), its modules of sound, the filters,
+# the mixer, the echo and the space, their blocks and the graph's two sheets, Nodes and Cables, 35 nodes and 64 cables.
 $expectedCartridges = 15
 $expectedSources = 15
 $expectedLibraries = 2
@@ -448,7 +459,7 @@ $expectedGoldens = 9
 # heights on the Arena and on the Layout.
 # 2026-11-27, ENGINE.55: Cycles 531 -> 535, written to (spec 11), its Camera's fourth and fifth rows, the cell the page
 # keeps in view, your cursor's row and column: two labels and two formulas; the other thirteen's rows unchanged.
-$rowFloors = @{ 'cartridges/life/life.vla' = 51; 'cartridges/gun/gun.vla' = 88; 'cartridges/testcard/testcard.vla' = 112; 'cartridges/inputcard/inputcard.vla' = 136; 'cartridges/soundcard/soundcard.vla' = 117; 'cartridges/sand/sand.vla' = 87; 'cartridges/gridcard/gridcard.vla' = 318; 'cartridges/kairos/kairos.vla' = 378; 'cartridges/brickwork/brickwork.vla' = 820; 'cartridges/superposition/superposition.vla' = 636; 'cartridges/seiyaku/seiyaku.vla' = 4111; 'cartridges/naught/naught.vla' = 1379; 'cartridges/afterlife/afterlife.vla' = 1593; 'cartridges/cycles/cycles.vla' = 535; 'cartridges/fragments/fragments.vla' = 1759 }
+$rowFloors = @{ 'cartridges/life/life.vla' = 51; 'cartridges/gun/gun.vla' = 88; 'cartridges/testcard/testcard.vla' = 112; 'cartridges/inputcard/inputcard.vla' = 136; 'cartridges/soundcard/soundcard.vla' = 117; 'cartridges/sand/sand.vla' = 87; 'cartridges/gridcard/gridcard.vla' = 318; 'cartridges/kairos/kairos.vla' = 378; 'cartridges/brickwork/brickwork.vla' = 820; 'cartridges/superposition/superposition.vla' = 636; 'cartridges/seiyaku/seiyaku.vla' = 4111; 'cartridges/naught/naught.vla' = 1379; 'cartridges/afterlife/afterlife.vla' = 1593; 'cartridges/cycles/cycles.vla' = 535; 'cartridges/fragments/fragments.vla' = 2532 }
 $waves = @('square', 'triangle', 'sawtooth', 'sine')   # the OscillatorNode's own words, a voice's wave (docs/SPEC.md section 3.6)
 
 # --- section 7 and section 3, as data ---
@@ -500,6 +511,10 @@ $layouts9 = $layouts8.Clone(); $layouts9['format'] = @((New-Rect 1 1 105 2))
 # Version 11's (ENGINE.55), a (spec 11) cartridge's alone: the Camera's fourth and fifth rows, the row and the column
 # of the cell the game asks a page to keep in view.
 $layouts11 = $layouts9.Clone(); $layouts11['camera'] = @((New-Rect 1 1 5 2))
+# Version 12's (CART.5's third slice), a (spec 12) cartridge's alone: the Nodes sheet, the Web Audio graph's own nodes
+# a row, its headers' row and 128 nodes in eight columns, and the Cables sheet, its headers' row and 256 cables in three;
+# sheets of the cartridge's own before it. What their cells say is the host's to read (web/host.js, _graphWant).
+$layouts12 = $layouts11.Clone(); $layouts12['nodes'] = @((New-Rect 1 1 129 8)); $layouts12['cables'] = @((New-Rect 1 1 257 3))
 $header = '; SPDX-License-Identifier: 0BSD'
 
 # ---- the reader: forms with their lines ----
@@ -627,7 +642,7 @@ function Test-Cartridge([string]$path) {
             switch -CaseSensitive ($dn) {
                 'spec' {
                     if ($args1 -ne 1 -or -not (Test-Whole $d.Items[1])) { $problems.Add("line $($d.Line): cart-manifest-invalid: (spec ...) holds one whole number") }
-                    elseif ([int]$d.Items[1].Text -gt 11 -or [int]$d.Items[1].Text -lt 1) { $problems.Add("line $($d.Line): cart-spec-unsupported: (spec $($d.Items[1].Text)); this version reads 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 and 11") }
+                    elseif ([int]$d.Items[1].Text -gt 12 -or [int]$d.Items[1].Text -lt 1) { $problems.Add("line $($d.Line): cart-spec-unsupported: (spec $($d.Items[1].Text)); this version reads 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 and 12") }
                     else { $specN = [int]$d.Items[1].Text }
                 }
                 'title' { if ($args1 -ne 1 -or -not (Test-Kind $d.Items[1] 'string')) { $problems.Add("line $($d.Line): cart-manifest-invalid: (title `"...`") holds one text") } }
@@ -775,7 +790,7 @@ function Test-Cartridge([string]$path) {
             $vm = [regex]::Match($bare, '(?i)(?<![A-Za-z0-9_.!$])(NOW|TODAY|RANDBETWEEN|RAND)\s*\(')
             if ($vm.Success) { $problems.Add("line $($f.Line): cart-formula-volatile: the formula of $sheet!$($it[2].Value) calls $($vm.Groups[1].Value.ToUpperInvariant()), which reads the wall clock or the dice; the Clock sheet's frame and seed are the only clock and dice (docs/SPEC.md section 3.5)") }
         }
-        $lay = if ($specN -ge 11) { $layouts11 } elseif ($specN -ge 9) { $layouts9 } elseif ($specN -ge 8) { $layouts8 } elseif ($specN -ge 5) { $layouts5 } elseif ($specN -ge 4) { $layouts4 } else { $layouts }; $hosted = if ($specN -ge 5) { $hostCells5 } elseif ($specN -ge 4) { $hostCells4 } else { $hostCells }
+        $lay = if ($specN -ge 12) { $layouts12 } elseif ($specN -ge 11) { $layouts11 } elseif ($specN -ge 9) { $layouts9 } elseif ($specN -ge 8) { $layouts8 } elseif ($specN -ge 5) { $layouts5 } elseif ($specN -ge 4) { $layouts4 } else { $layouts }; $hosted = if ($specN -ge 5) { $hostCells5 } elseif ($specN -ge 4) { $hostCells4 } else { $hostCells }
         if ($lay.ContainsKey($key) -and -not (Test-AllInside $lay[$key] $rect)) { $problems.Add("line $($f.Line): cart-device-cell-outside: $sheet!$($it[2].Value) is outside the layout of the $sheet sheet (docs/SPEC.md section 3)") }
         if ($kind -ceq 'formula' -and $hosted.ContainsKey($key) -and (Test-AnyInside $hosted[$key] $rect)) { $problems.Add("line $($f.Line): cart-device-cell-formula: $sheet!$($it[2].Value) holds a formula where the host writes values") }
         $writes.Add(@{ Key = $key; Sheet = $sheet; Rect = $rect; Line = $f.Line; Text = $it[2].Value; Kind = $kind; Value = $it[3] })
@@ -929,7 +944,7 @@ function Test-Replay([string]$path, [string]$name, [string]$cartridgePath) {
     foreach ($k in @('spec', 'cartridge', 'seed')) { if (-not $given.ContainsKey($k)) { $problems.Add("line $($h.Line): the header has no ($k ...), and a replay's header is $shape") } }
     if ($given.ContainsKey('spec')) {
         $s = $given['spec']
-        if (-not (Test-Whole $s) -or $s.Value -lt 1 -or $s.Value -gt 11) { $problems.Add("line $($h.Line): (spec $(Show-Datum $s)): a replay is written to the page's version 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 or 11") }
+        if (-not (Test-Whole $s) -or $s.Value -lt 1 -or $s.Value -gt 12) { $problems.Add("line $($h.Line): (spec $(Show-Datum $s)): a replay is written to the page's version 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 or 12") }
     }
     if ($given.ContainsKey('cartridge')) {
         $c = $given['cartridge']
@@ -1136,7 +1151,12 @@ if ($Control) {
             @{ Name = 'a formula into Input!B1'; Append = '(formula "Input" "B1" "=1")'; Want = 'cart-device-cell-formula: Input!B1' },
             @{ Name = 'the file renamed out of its folder''s name'; Rename = 'life.txt'; Want = ("found {0} cartridge(s)" -f ($expectedCartridges - 1)) },
             @{ Name = 'Life written to (spec 3)'; Anchor = '(spec 2)'; With = '(spec 3)'; Want = '' },
-            @{ Name = 'a (spec 12)'; Anchor = '(spec 2)'; With = '(spec 12)'; Want = 'cart-spec-unsupported: (spec 12)' },
+            @{ Name = 'a (spec 13)'; Anchor = '(spec 2)'; With = '(spec 13)'; Want = 'cart-spec-unsupported: (spec 13)' },
+            # CART.5's third slice: version 12's sheets, the Nodes and Cables sheets, a (spec 12) cartridge's alone
+            @{ Name = 'Life written to (spec 12), a graph of its own'; Anchor = '(spec 2)'; With = '(spec 12)'; Append = "(cell `"Nodes`" `"A2`" `"tone`")`n(cell `"Nodes`" `"B2`" `"lowpass`")`n(formula `"Nodes`" `"C2`" `"=60+Clock!`$B`$1`")`n(cell `"Nodes`" `"H129`" 0)`n(cell `"Cables`" `"A2`" 1)`n(cell `"Cables`" `"B2`" `"tone`")`n(cell `"Cables`" `"C257`" 1)"; Want = '' },
+            @{ Name = 'a ninth column of Nodes at (spec 12)'; Anchor = '(spec 2)'; With = '(spec 12)'; Append = '(cell "Nodes" "I2" 1)'; Want = 'cart-device-cell-outside: Nodes!I2' },
+            @{ Name = 'a fourth column of Cables at (spec 12)'; Anchor = '(spec 2)'; With = '(spec 12)'; Append = '(cell "Cables" "D2" 1)'; Want = 'cart-device-cell-outside: Cables!D2' },
+            @{ Name = 'a sheet named Nodes of its own at (spec 11)'; Anchor = '(spec 2)'; With = '(spec 11)'; Append = '(cell "Nodes" "Z900" 1)'; Want = '' },
             # ENGINE.55: version 11's rows, the Camera's fourth and fifth, the cell kept in view, a (spec 11) cartridge's alone
             @{ Name = 'Life written to (spec 11), its Camera of five rows'; Anchor = '(spec 2)'; With = '(spec 11)'; Append = "(cell `"Camera`" `"A4`" `"follow-row`")`n(cell `"Camera`" `"B4`" 3)`n(cell `"Camera`" `"A5`" `"follow-column`")`n(formula `"Camera`" `"B5`" `"=Clock!`$B`$1`")"; Want = '' },
             @{ Name = 'a Camera''s fourth row at (spec 10)'; Anchor = '(spec 2)'; With = '(spec 10)'; Append = '(cell "Camera" "B4" 3)'; Want = 'cart-device-cell-outside: Camera!B4' },
@@ -1195,7 +1215,7 @@ if ($Control) {
             # ENGINE.3's second slice: the input card's replay and its golden
             @{ Name = 'a replay naming another digest'; File = 'inputcard/inputcard.replay.vla'; Pattern = '\(cartridge "[0-9A-F]{64}"\)'; With = ('(cartridge "' + ('0' * 64) + '")'); Want = 'a replay plays only on the file it was recorded from' },
             @{ Name = 'a replay named for another folder'; File = 'inputcard/inputcard.replay.vla'; Anchor = '(replay "inputcard"'; With = '(replay "life"'; Want = 'the header names life, and the replay stands in the folder of inputcard' },
-            @{ Name = 'a replay of a (spec 12)'; File = 'inputcard/inputcard.replay.vla'; Anchor = '(spec 3)'; With = '(spec 12)'; Want = '(spec 12): a replay is written to the page''s version 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 or 11' },
+            @{ Name = 'a replay of a (spec 13)'; File = 'inputcard/inputcard.replay.vla'; Anchor = '(spec 3)'; With = '(spec 13)'; Want = '(spec 13): a replay is written to the page''s version 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 or 12' },
             @{ Name = 'a replay''s seed of 0'; File = 'inputcard/inputcard.replay.vla'; Pattern = '\(seed \d+\)\)'; With = '(seed 0))'; Want = '(seed 0): a seed is a whole number from 1 to 2147483646' },
             @{ Name = 'a replay''s frames out of order'; File = 'inputcard/inputcard.replay.vla'; Anchor = "(frame 3`n"; With = "(frame 30`n"; Want = 'follows (frame 30 ...), and a replay''s frames ascend from 1' },
             @{ Name = 'a derived row in a replay'; File = 'inputcard/inputcard.replay.vla'; Anchor = "(frame 1`n"; With = "(frame 1`n  (derived `"Tally`" `"B20`" 1)`n"; Want = 'a (derived ...) row: the host''s derived writes are re-derived' },
@@ -1255,7 +1275,7 @@ if ($Control) {
             else { $ok = $false; $verdicts.Add("$($mu.Name): PASSED but should fail") }
         }
         foreach ($v in $verdicts) { Write-Output ('control: ' + $v) }
-        if ($ok) { Write-Output 'OK: the check passes the clean copy, Life written to (spec 3), Life written to (spec 4) with its Camera''s third row, Life written to (spec 5) with its Commands sheet, Life written to (spec 4) with a sheet named Commands of its own, Life written to (spec 6) at rate 0, settling, Life written to (spec 6), its Screen bound, the grid card written to (spec 6), its sheets by mode, and Life written to (spec 6), its Screen read, and Life written to (spec 8) with its Commands sheet''s fifth column, Life written to (spec 9) with a file''s lines on its Format sheet, and Life written to (spec 8) with a sheet named Format of its own, and Life written to (spec 10), saying (autosave watched), and Life written to (spec 11) with its Camera of five rows, and fails each of the sixty-two mutants for its own reason, each proving it applied'; exit 0 }
+        if ($ok) { Write-Output 'OK: the check passes the clean copy, Life written to (spec 3), Life written to (spec 4) with its Camera''s third row, Life written to (spec 5) with its Commands sheet, Life written to (spec 4) with a sheet named Commands of its own, Life written to (spec 6) at rate 0, settling, Life written to (spec 6), its Screen bound, the grid card written to (spec 6), its sheets by mode, and Life written to (spec 6), its Screen read, and Life written to (spec 8) with its Commands sheet''s fifth column, Life written to (spec 9) with a file''s lines on its Format sheet, and Life written to (spec 8) with a sheet named Format of its own, and Life written to (spec 10), saying (autosave watched), and Life written to (spec 11) with its Camera of five rows, and Life written to (spec 12) with a graph of its own, and Life written to (spec 11) with a sheet named Nodes of its own, and fails each of the sixty-four mutants for its own reason, each proving it applied'; exit 0 }
         Write-Output 'FAIL: the control did not behave as the header says'
         exit 1
     } finally {
