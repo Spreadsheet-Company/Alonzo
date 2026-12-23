@@ -19,13 +19,13 @@
   'use strict';
   var MODULUS = 2147483647, MULTIPLIER = 16807, RATE = 60;
   var TEMPO = 3, STEPS = 14, RANDOM = 27, CHAOS = 63, LFOS = 75, HARMONY = 105, ENVELOPES = 127, VOICES = 153, ROLL = 176;
-  var FILTERS = 179, MIXER = 193, ECHO = 211, SPACE = 219, SPACE_TIMES = [0.0297, 0.0371, 0.0411, 0.0437, 0.0473, 0.0531];
-  var PATCH_ROWS = 232, ROLL_TOP = 3, ROLL_ROWS = 60, ROLL_STEPS = 64, STEPS_DICE = 2017, RANDOM_DICE = 7001;
+  var FILTERS = 179, MIXER = 193, ECHO = 211, SPACE = 219, SCENES = 233, SPACE_TIMES = [0.0297, 0.0371, 0.0411, 0.0437, 0.0473, 0.0531];
+  var PATCH_ROWS = 250, ROLL_TOP = 3, ROLL_ROWS = 60, ROLL_STEPS = 64, STEPS_DICE = 2017, RANDOM_DICE = 7001;
   var WAVES = ['sine', 'triangle', 'sawtooth', 'square'], MODES = ['lowpass', 'highpass', 'bandpass', 'notch'];
   // The knobs' cells as the patch writes them: a number, a word ('...) or a formula (=...).
   var PATCH = [
     ['Tempo', 'B4', '9'], ['Tempo', 'B5', '16'],
-    ['Steps', 'B4', '=0.6+0.8*chaos_x'], ['Steps', 'B5', '=pulse'], ['Steps', 'B6', '=step'],
+    ['Steps', 'B4', '=2*scene_density*(0.6+0.8*chaos_x)'], ['Steps', 'B5', '=pulse'], ['Steps', 'B6', '=step'],
     ['Random', 'B4', '8'], ['Random', 'B5', '=0.02+0.2*lfo_3'], ['Random', 'B6', '2'], ['Random', 'B7', '=pulse'],
     ['Random', 'B8', '=gate_4'], ['Random', 'B9', '=gate_2'],
     ['Chaos', 'B4', '0.0015'], ['Chaos', 'B5', '10'], ['Chaos', 'B6', '28'], ['Chaos', 'B7', '2.6667'],
@@ -43,16 +43,22 @@
     ['Voices', 'D5', "'sine"], ['Voices', 'D6', '=note_a+12'], ['Voices', 'D7', '=0.42*env_3'], ['Voices', 'D8', '0'],
     ['Voices', 'E5', "'square"], ['Voices', 'E6', '=note_c'], ['Voices', 'E7', '=0.16*env_4*lfo_2'], ['Voices', 'E8', '0'],
     ['Voices', 'B10', '1'],
-    ['Filters', 'B5', "'lowpass"], ['Filters', 'B6', '=pitch_1+18+26*lfo_1'], ['Filters', 'B7', '3'],
-    ['Filters', 'C5', "'lowpass"], ['Filters', 'C6', '=pitch_2+12+30*env_2'], ['Filters', 'C7', '6'],
+    ['Filters', 'B5', "'lowpass"], ['Filters', 'B6', '=pitch_1+6+24*scene_bright+26*lfo_1'], ['Filters', 'B7', '3'],
+    ['Filters', 'C5', "'lowpass"], ['Filters', 'C6', '=pitch_2+24*scene_bright+30*env_2'], ['Filters', 'C7', '6'],
     ['Filters', 'D5', "'lowpass"], ['Filters', 'D6', '135'], ['Filters', 'D7', '0'],
-    ['Filters', 'E5', "'lowpass"], ['Filters', 'E6', '=pitch_4+4+44*env_4'], ['Filters', 'E7', '8'],
+    ['Filters', 'E5', "'lowpass"], ['Filters', 'E6', '=pitch_4+24*scene_bright+44*env_4-8'], ['Filters', 'E7', '8'],
     ['Mixer', 'B5', '0'], ['Mixer', 'B6', '1'], ['Mixer', 'B7', '0'], ['Mixer', 'B8', '0.45'],
     ['Mixer', 'C5', '-0.35'], ['Mixer', 'C6', '0.8'], ['Mixer', 'C7', '0.2'], ['Mixer', 'C8', '0.7'],
     ['Mixer', 'D5', '0.4'], ['Mixer', 'D6', '0.6'], ['Mixer', 'D7', '0.55'], ['Mixer', 'D8', '0.8'],
     ['Mixer', 'E5', '=1.4*(lfo_2-0.65)'], ['Mixer', 'E6', '0.75'], ['Mixer', 'E7', '0.35'], ['Mixer', 'E8', '0.5'],
-    ['Echo', 'B4', '0.45'], ['Echo', 'B5', '0.45'], ['Echo', 'B6', '88'], ['Echo', 'B7', '0.6'], ['Echo', 'B8', '0.7'],
-    ['Space', 'B4', '1.5'], ['Space', 'B5', '0.9'], ['Space', 'B6', '100'], ['Space', 'B7', '0.7'], ['Space', 'B8', '0.8']
+    ['Echo', 'B4', '0.45'], ['Echo', 'B5', '=0.25+0.4*scene_echo'], ['Echo', 'B6', '88'], ['Echo', 'B7', '=1.2*scene_echo'], ['Echo', 'B8', '0.7'],
+    ['Space', 'B4', '1.5'], ['Space', 'B5', '=0.84+0.12*scene_space'], ['Space', 'B6', '100'], ['Space', 'B7', '=1.4*scene_space'], ['Space', 'B8', '0.8'],
+    ['Scenes', 'B4', '=downbeat'], ['Scenes', 'B5', '6'], ['Scenes', 'B6', '20']
+  ];
+  // The form's sections, Scenes!A9:F14, a section a line: its name, its bars, and its marks for the four macros.
+  var SECTIONS = [
+    ['opening', 16, [0.2, 0.3, 0.6, 0.8]], ['rising', 24, [0.45, 0.45, 0.5, 0.6]], ['full', 32, [0.7, 0.65, 0.4, 0.5]],
+    ['bloom', 24, [0.6, 0.8, 0.7, 0.7]], ['thinning', 24, [0.35, 0.4, 0.6, 0.85]], ['night', 16, [0.15, 0.2, 0.8, 0.95]]
   ];
   var GRID = [
     [50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -162,7 +168,7 @@
 
   // ---- the units a frame is computed in, each when its first jack is asked for ----
   var TEMPO_UNIT = 0, CHAOS_UNIT = 1, LFO_UNIT = 2, STEPS_UNIT = 6, RANDOM_UNIT = 7, HARMONY_UNIT = 8, QUANTIZER_UNIT = 9;
-  var ENVELOPE_UNIT = 12, MASTER_UNIT = 16, VOICE_UNIT = 17, ROLL_UNIT = 21, FILTER_UNIT = 22, MIXER_UNIT = 26, ECHO_UNIT = 30, SPACE_UNIT = 31, UNITS = SPACE_UNIT + 1;
+  var ENVELOPE_UNIT = 12, MASTER_UNIT = 16, VOICE_UNIT = 17, ROLL_UNIT = 21, FILTER_UNIT = 22, MIXER_UNIT = 26, ECHO_UNIT = 30, SPACE_UNIT = 31, SCENES_UNIT = 32, UNITS = SCENES_UNIT + 1;
   function unitName(u) {
     if (u === TEMPO_UNIT) return 'the clock';
     if (u === CHAOS_UNIT) return 'the weather';
@@ -177,14 +183,16 @@
     if (u === ROLL_UNIT) return 'the Roll';
     if (u >= 22 && u <= 25) return 'filter ' + (u - FILTER_UNIT + 1);
     if (u >= 26 && u <= 29) return 'the mixer\'s channel ' + (u - MIXER_UNIT + 1);
-    return u === ECHO_UNIT ? 'the echo' : 'the space';
+    if (u === ECHO_UNIT) return 'the echo';
+    return u === SPACE_UNIT ? 'the space' : 'the form';
   }
   var JACKS = {
     pulse: [TEMPO_UNIT, TEMPO + 4], step: [TEMPO_UNIT, TEMPO + 5], steps: [TEMPO_UNIT, TEMPO + 6], downbeat: [TEMPO_UNIT, TEMPO + 7], bars: [TEMPO_UNIT, TEMPO + 8],
     chaos_x: [CHAOS_UNIT, CHAOS + 8], chaos_y: [CHAOS_UNIT, CHAOS + 9], chaos_z: [CHAOS_UNIT, CHAOS + 10],
     loop: [RANDOM_UNIT, RANDOM + 31], loop_moved: [RANDOM_UNIT, RANDOM + 13], held_1: [RANDOM_UNIT, RANDOM + 32], held_2: [RANDOM_UNIT, RANDOM + 33], noise: [RANDOM_UNIT, RANDOM + 34],
     chord: [HARMONY_UNIT, HARMONY + 6], note_a: [QUANTIZER_UNIT, HARMONY + 18], note_b: [QUANTIZER_UNIT + 1, HARMONY + 19], note_c: [QUANTIZER_UNIT + 2, HARMONY + 20],
-    playhead: [ROLL_UNIT, ROLL + 1]
+    playhead: [ROLL_UNIT, ROLL + 1], scene: [SCENES_UNIT, SCENES + 6],
+    scene_density: [SCENES_UNIT, SCENES + 13], scene_bright: [SCENES_UNIT, SCENES + 14], scene_echo: [SCENES_UNIT, SCENES + 15], scene_space: [SCENES_UNIT, SCENES + 16]
   };
   for (var c4 = 0; c4 < 4; c4++) {
     JACKS['lfo_' + (c4 + 1)] = [LFO_UNIT + c4, LFOS + 1 + 7 * c4 + 6];
@@ -208,6 +216,11 @@
     }
     for (var g = 0; g < 4; g++) for (var cc = 0; cc < 16; cc++) this.cells[key('Steps', address(9 + g, 2 + cc))] = { num: GRID[g][cc] };
     for (var k = 0; k < 4; k++) for (var tt = 0; tt < 8; tt++) this.cells[key('Harmony', address(10 + k, 2 + tt))] = { num: CHORDS[k][tt] };
+    for (var s = 0; s < SECTIONS.length; s++) {
+      this.cells[key('Scenes', address(9 + s, 1))] = { text: SECTIONS[s][0] };
+      this.cells[key('Scenes', address(9 + s, 2))] = { num: SECTIONS[s][1] };
+      for (var mk = 0; mk < 4; mk++) this.cells[key('Scenes', address(9 + s, 3 + mk))] = { num: SECTIONS[s][2][mk] };
+    }
   }
   // A formula kept with what the hand read in it, or why it read nothing.
   FragmentsHand.prototype.cable = function (text) {
@@ -306,7 +319,8 @@
     else if (u >= 22 && u <= 25) this.filter(u - FILTER_UNIT);
     else if (u >= 26 && u <= 29) this.channel(u - MIXER_UNIT);
     else if (u === ECHO_UNIT) this.echo();
-    else this.space();
+    else if (u === SPACE_UNIT) this.space();
+    else this.scenes();
     this.status[u] = 2;
   };
   FragmentsHand.prototype.step = function () {
@@ -501,6 +515,39 @@
     this.now[b + 5] = this.knob('Space', 'B8', 0, 1, 0.8);
     this.now[b + 6] = 0 - this.v(b + 5);
     for (var n = 0; n < SPACE_TIMES.length; n++) this.now[b + 7 + n] = SPACE_TIMES[n] * this.v(b + 1);
+  };
+  // A section's length as the form reads it: the whole bars its table's cell holds, from 1 to 256, or 8.
+  FragmentsHand.prototype.sectionBars = function (section) { var n = this.number('Scenes', address(8 + section, 2)); return n === null ? 8 : held(1, 256, Math.floor(n)); };
+  // A section's mark for macro k, from 1: the number its cell holds, from 0 to 1, or the middle.
+  FragmentsHand.prototype.mark = function (section, k) { var n = this.number('Scenes', address(8 + section, 2 + k)); return n === null ? 0.5 : held(0, 1, n); };
+  // The form: the bars into the section in play and its turn at the downbeat after its bars, the section, and the glide's
+  // part done, a sum of its frames' steps so that a glide retyped while it runs never jumps, eased by smoothstep; and each
+  // macro from where it stood at the turn to the mark.
+  FragmentsHand.prototype.scenes = function () {
+    var b = SCENES, n;
+    this.now[b + 1] = this.trigger('Scenes', 'B4');
+    this.now[b + 2] = this.whole('Scenes', 'B5', 1, 8, 1);
+    n = this.number('Scenes', 'B6');
+    this.now[b + 3] = n === null ? 1200 : Math.floor(held(0, 600, n) * RATE + 0.5);
+    if (this.start()) this.now[b + 4] = 1;
+    else if (this.v(b + 1) === 1) this.now[b + 4] = this.last(b + 4) >= this.sectionBars(this.last(b + 6)) ? 1 : this.last(b + 4) + 1;
+    else this.now[b + 4] = this.last(b + 4);
+    this.now[b + 5] = this.start() ? 0 : bit(this.v(b + 1) === 1 && this.v(b + 4) === 1);
+    if (this.start()) this.now[b + 6] = 1;
+    else if (this.v(b + 5) === 1) this.now[b + 6] = this.last(b + 6) >= this.v(b + 2) ? 1 : this.last(b + 6) + 1;
+    else this.now[b + 6] = this.last(b + 6);
+    if (this.start() || this.v(b + 3) <= 0) this.now[b + 7] = 1;
+    else if (this.v(b + 5) === 1) this.now[b + 7] = 0;
+    else this.now[b + 7] = Math.min(1, this.last(b + 7) + 1 / this.v(b + 3));
+    var p = this.v(b + 7);
+    this.now[b + 8] = p * p * (3 - 2 * p);
+    for (var k = 1; k <= 4; k++) {
+      if (this.start()) this.now[b + 8 + k] = this.mark(1, k);
+      else if (this.v(b + 5) === 1) this.now[b + 8 + k] = this.last(b + 12 + k);
+      else this.now[b + 8 + k] = this.last(b + 8 + k);
+      var from = this.v(b + 8 + k), mark = this.mark(this.v(b + 6), k);
+      this.now[b + 12 + k] = from + (mark - from) * this.v(b + 8);
+    }
   };
   // One frame of the replay: its rows written into the knobs, the frame computed, and the cells the hand holds it to.
   FragmentsHand.prototype.frame = function (n, rows) {

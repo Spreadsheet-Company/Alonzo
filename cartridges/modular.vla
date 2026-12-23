@@ -670,6 +670,106 @@
   (rule "Audio" (&expand "C" line) (block-value at (+expand k 3)))
   (rule "Audio" (&expand "D" line) (block-value at (+expand k 4))))
 
+; ---- scenes: the form ----------------------------------------------------------------------
+; The piece's form: a table of sections, each a row, its name, its length in bars and where it
+; takes four macros, each 0 to 1; the sections in turn, over as many as are in use, each turning
+; at the downbeat after its bars have passed. At a turn each macro glides from where it stands to
+; the new section's mark over the glide's seconds, eased by smoothstep, 3p^2 - 2p^3, as products;
+; from where it stands, so that a section shorter than its glide never jumps; the glide's part done
+; a sum of its frames' steps, so that a glide retyped while it runs changes the pace of what is left
+; and never jumps. A patch cables the four macros into the knobs they move, a mult each, so that
+; the macros' middle, 0.5, can be the patch as written. A mark typed past 0 to 1 is held at its
+; bound and a word is the middle; a length past 1 to 256 is held, a word 8. Its block is seventeen
+; rows; its table is A9:F16.
+
+(defmacro (scenes tab at scene-jack macros heads bar-in in-use glide sections)
+  "the form: its tab, its block's first cell, the section's jack, four macro jacks and their heads, its three knobs, and its sections, each a name, its bars and four marks"
+  (panel tab "Scenes" "The form: the sections in turn, each its length in bars and where it takes the four macros, gliding there.")
+  (knob-line tab 4 "bar in" bar-in "a trigger: a bar at each 1")
+  (knob-line tab 5 "sections in use" in-use "1 to 8: the table's rows from the first")
+  (knob-line tab 6 "glide, seconds" glide "0 to 600: how long each change takes")
+  (cell tab "A8" "section") (style tab "A8" 9)
+  (cell tab "B8" "bars") (style tab "B8" 6)
+  (each-index (c head heads 3)
+    (begin
+      (cell tab (address-expand 8 c) head)
+      (style tab (address-expand 8 c) 6)))
+  (row tab 8 (*expand rack-zoom 20) shown)
+  (each-index (line (name bars a b c d) sections 9)
+    (begin
+      (cell tab (&expand "A" line) name)
+      (cell tab (&expand "B" line) bars)
+      (cell tab (&expand "C" line) a)
+      (cell tab (&expand "D" line) b)
+      (cell tab (&expand "E" line) c)
+      (cell tab (&expand "F" line) d)))
+  (style tab "A9:F16" 4)
+  (heights tab 9 16 (*expand rack-zoom 20))
+  (cell tab "G9" "a section a row: its bars, its marks 0 to 1") (style tab "G9" 5)
+  (cell tab "A18" "jacks") (style tab "A18" 9) (row tab 18 (*expand rack-zoom 20) shown)
+  (cell tab "B18" (&expand scene-jack)) (style tab "B18" 7)
+  (each-index (c jack macros 3)
+    (begin
+      (cell tab (address-expand 18 c) (&expand jack))
+      (style tab (address-expand 18 c) 7)))
+  (cell tab "G18" "the section in play, then each macro, 0 to 1") (style tab "G18" 5)
+  (column tab "A" (*expand rack-zoom 22) shown 8)
+  (widths tab 2 6 (*expand rack-zoom 14) 8)
+  (column tab "G" (*expand rack-zoom 40) shown 8)
+  (block-title at 0 "Scenes")
+  (block-trigger at 1 "bar in" (ref tab "B4"))
+  (block-whole at 2 "sections in use" (ref tab "B5") 1 8 1)
+  (block-row at 3 "the glide in frames"
+    (if (isnumber (ref tab "B6"))
+        (int (+ (* (max 0 (min 600 (ref tab "B6"))) 60) 0.5))
+        1200))
+  (block-row at 4 "bars into the section"
+    (if (the-start)
+        1
+        (if (= (block-value at 1) 1)
+            (if (>= (block-last at 4) (section-bars tab (block-last at 6))) 1 (+ (block-last at 4) 1))
+            (block-last at 4))))
+  (block-row at 5 "a turn"
+    (if (the-start) 0 (if (and (= (block-value at 1) 1) (= (block-value at 4) 1)) 1 0)))
+  (block-jack at 6 "the section in play" scene-jack
+    (if (the-start)
+        1
+        (if (= (block-value at 5) 1)
+            (if (>= (block-last at 6) (block-value at 2)) 1 (+ (block-last at 6) 1))
+            (block-last at 6))))
+  (block-fraction at 7 "the glide, its part done"
+    (if (the-start)
+        1
+        (if (<= (block-value at 3) 0)
+            1
+            (if (= (block-value at 5) 1) 0 (min 1 (+ (block-last at 7) (/ 1 (block-value at 3))))))))
+  (block-fraction at 8 "the glide, eased"
+    (* (block-value at 7) (block-value at 7) (- 3 (* 2 (block-value at 7)))))
+  (each-index (k jack macros 1)
+    (scene-rows tab at k jack)))
+
+(defmacro (scene-rows tab at k jack)
+  "macro k's two rows: where it glides from, its value at the last turn, and the macro itself, from there to the mark of the section in play"
+  (block-fraction at (+expand 8 k) (&expand "macro " k ", from")
+    (if (the-start)
+        (scene-mark tab 1 k)
+        (if (= (block-value at 5) 1) (block-last at (+expand 12 k)) (block-last at (+expand 8 k)))))
+  (fraction-jack at (+expand 12 k) (&expand "macro " k) jack
+    (+ (block-value at (+expand 8 k))
+       (* (- (scene-mark tab (block-value at 6) k) (block-value at (+expand 8 k))) (block-value at 8)))))
+
+(defmacro (section-bars tab n)
+  "a section's length, a whole number of bars held from 1 to 256, or 8"
+  (if (isnumber (index (ref tab "$B$9:$B$16") n 1))
+      (max 1 (min 256 (int (index (ref tab "$B$9:$B$16") n 1))))
+      8))
+
+(defmacro (scene-mark tab n k)
+  "a section's mark for macro k, held from 0 to 1, or the middle, 0.5"
+  (if (isnumber (index (ref tab "$C$9:$F$16") n k))
+      (max 0 (min 1 (index (ref tab "$C$9:$F$16") n k)))
+      0.5))
+
 ; ---- the graph: the Web Audio graph's own nodes, and the cables between them ---------------
 ; Version 12's two sheets (docs/SPEC.md section 3.13): the Nodes sheet, a node a row, its name,
 ; its kind and its parameters, frequency, q, boost, time, level and pan; and the Cables sheet, a

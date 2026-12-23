@@ -8,7 +8,7 @@
 ; the drone's chance at steps 6 and 11 to 100; and the tempo through 25, 2, 4, 8 and 32 frames a step and back to 8.
 ; Its golden is the Patch sheet's record at its last frame, every knob as its circuit read it, the circuits' state
 ; and every jack.
-(replay "fragments" (spec 12) (cartridge "0CB77890FFACF3319A559F56B21A91FFEC668EC509AF838E2A174001F4821756") (seed 692809466))
+(replay "fragments" (spec 12) (cartridge "51B0E615D36AACB45075924D4D5EC853660821D9D4570B5056956C9A5E93B966") (seed 692809466))
 (frame 1
   (cell "Input" "B1" 0)
   (cell "Input" "C1" 0)

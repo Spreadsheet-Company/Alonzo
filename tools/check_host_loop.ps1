@@ -1115,8 +1115,10 @@ $followFloors = @{ frames = 162; opened = 1; held = 162; cells = 162; brought = 
 # by the second's frames (reloaded 1). On Alonzo's own page also Fragments' first 300 frames under the owner's seed
 # (fragmentsFrames 300), its 35 nodes and 64 cables (fragmentsNodes 35, fragmentsCables 64) and its 2,502 calls held the
 # same way (fragmentsCalls 2502); a game's page holds no Fragments.
+# 2026-12-22, CART.5's fourth slice, the form: Fragments' first 300 frames are its opening's, the tracker's density the
+# opening's mark of 0.2 where it was the 0.5 the third slice left fixed, so fewer notes and fewer calls (fragmentsCalls 1795).
 $graphFloors = @{ frames = 130; held = 137; nodes = 6; cables = 12; made = 8; cablesMade = 19; letGo = 10; said = 8; reloaded = 1; calls = 697;
-                  fragmentsFrames = 300; fragmentsNodes = 35; fragmentsCables = 64; fragmentsCalls = 2502 }
+                  fragmentsFrames = 300; fragmentsNodes = 35; fragmentsCables = 64; fragmentsCalls = 1795 }
 $graphGameFloors = @{ frames = 130; held = 137; nodes = 6; cables = 12; made = 8; cablesMade = 19; letGo = 10; said = 8; reloaded = 1; calls = 697 }
 # 2026-10-18, CART.12's viewport slice, a code's text drawn: the twenty-seven cases' counts unchanged but for grid over
 # the module, the grid card's row 16 of codes added, its counts a function of the card: codes 3, the row pinned by name
@@ -1340,6 +1342,8 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # Fragments' hand, take the control two pages further.
 # CART.5's third slice, 2026-12-22: Fragments written to version 12, its modules of sound's blocks held too, the filters'
 # modes beside the voices' waves (fragmentsCells 4,534,728); the replay carried, its header restamped, its rows as played.
+# CART.5's fourth slice, 2026-12-22: the form's block held too, the section, its glide and its four macros at every frame
+# (fragmentsCells 4,797,816); the replay carried again, none of the owner's twenty knobs a cell the form made a cable.
 # REPO.11, 2026-10-30: HA, the palette case's, needing no module, a blur never shutting the palette, to one hundred and
 # ninety-four, and ninety-four without the module.
 # ENGINE.14's addendum, 2026-10-30: the empty case's opening 3, a body with no mode hidden, the plane's box opening hidden and
@@ -1458,7 +1462,7 @@ $floors = @(
     @{ Case = 'plane';    Min = @{ fakeFrames = 12; fakeEqual = 13; fakeWindows = 2; fakeProbes = 40 }; WithModule = @{ frames = 24; equal = 25; windows = 21; probes = 96; kinds = 31 } },
     @{ Case = 'pass';     Min = @{ declined = 1 }; WithModule = @{ sources = 12; same = 12; refused = 1; handle = 1; ranOn = 1 } },
     @{ Case = 'input';    Min = @{}; WithModule = @{ frames = 26; equal = 26; seed = 1; presses = 5; players = 2; clicks = 2; wheel = 3; typed = 4; code = 1; dice = 1; clicked = 11; pointer = 8; cursor = 16; held = 7; rate = 5; refused = 1 } },
-    @{ Case = 'replay';   Min = @{ vectors = 5; liveFrames = 24; doubleSame = 1; doubleRound = 1; paced = 1; stopped = 1; waited = 1; refused = 6; hands = 7 }; WithModule = @{ digest = 1; seed = 1; recorded = 1; edits = 3; whole = 2; replays = 9; frames = 26; same = 26; golden = 9; round = 9; cardSame = 240; sandFrames = 2085; sandPainted = 453; kairosFrames = 3469; kairosCells = 156105; kairosStops = 30; superpositionFrames = 118; superpositionCells = 60416; superpositionActs = 18; superpositionWorlds = 1; superpositionSettles = 99; superpositionOpened = 637; seiyakuFrames = 158; seiyakuCells = 12956; seiyakuActs = 26; seiyakuInstances = 3; seiyakuSettles = 132; seiyakuLit = 3442; seiyakuSatisfied = 1; naughtFrames = 4807; naughtCells = 1615368; naughtEdits = 38; naughtLit = 208; naughtWritten = 151; naughtPassed = 14; naughtShown = 18; brickworkFrames = 41129; brickworkCells = 4146108; brickworkLit = 120412; brickworkWholes = 1085; brickworkLevel = 81; brickworkLaid = 376; brickworkGames = 1; brickworkTopouts = 1; fragmentsFrames = 16443; fragmentsCells = 4534728; fragmentsRows = 456; fragmentsShown = 26 } },
+    @{ Case = 'replay';   Min = @{ vectors = 5; liveFrames = 24; doubleSame = 1; doubleRound = 1; paced = 1; stopped = 1; waited = 1; refused = 6; hands = 7 }; WithModule = @{ digest = 1; seed = 1; recorded = 1; edits = 3; whole = 2; replays = 9; frames = 26; same = 26; golden = 9; round = 9; cardSame = 240; sandFrames = 2085; sandPainted = 453; kairosFrames = 3469; kairosCells = 156105; kairosStops = 30; superpositionFrames = 118; superpositionCells = 60416; superpositionActs = 18; superpositionWorlds = 1; superpositionSettles = 99; superpositionOpened = 637; seiyakuFrames = 158; seiyakuCells = 12956; seiyakuActs = 26; seiyakuInstances = 3; seiyakuSettles = 132; seiyakuLit = 3442; seiyakuSatisfied = 1; naughtFrames = 4807; naughtCells = 1615368; naughtEdits = 38; naughtLit = 208; naughtWritten = 151; naughtPassed = 14; naughtShown = 18; brickworkFrames = 41129; brickworkCells = 4146108; brickworkLit = 120412; brickworkWholes = 1085; brickworkLevel = 81; brickworkLaid = 376; brickworkGames = 1; brickworkTopouts = 1; fragmentsFrames = 16443; fragmentsCells = 4797816; fragmentsRows = 456; fragmentsShown = 26 } },
     @{ Case = 'audio';    Min = @{ frames = 43; sounded = 41; calls = 80; oscillators = 3; restarts = 5; skipped = 5; silences = 3; notices = 2; rate0 = 3; wanted = 1 }; WithModule = @{ cardFrames = 240; cardEqual = 240; cardSounded = 241; cardCalls = 248; ticks = 5; silenced = 1; cardNotices = 1; slow = 10; waterfall = 240; recorded = 1 } },
     @{ Case = 'sound';    Min = @{ frames = 49; settled = 19; rests = 17; steps = 8; dips = 2; releases = 5; waves = 4; notes = 6; span = 60 } },
     # 2026-10-24, ENGINE.28's first slice: the grid card's rows 17 and 18 are a format's appearance and its stripe starts
@@ -3794,12 +3798,13 @@ if ($Control) {
         # failing the replay case by name at the frame of the replay where it first leaves the engine, found by the replay
         # case over the whole replay (`replays=fragments`) with the mutant's hand: QO, a person's row reaching the rack a
         # frame late, at the owner's first knob turned, the weather's sigma, which the tracker's density reads, frame
-        # 1936; and QP, a glide's step unbounded, a voice jumping to its pitch, at the pad's first glide, frame 289.
+        # 1936; and QP, a glide's step unbounded, a voice jumping to its pitch, at the pad's first glide, frame 433 (289 until
+        # CART.5's fourth slice opened the piece sparser).
         $fragmentsMutants = @(
             @{ L = 'qo'; Name = 'a person''s row a frame late'; Frame = 1936
                Anchor = "    this.write(rows);`n    this.step();"
                With = "    this.step();`n    this.write(rows);" },
-            @{ L = 'qp'; Name = 'a glide''s step unbounded'; Frame = 289
+            @{ L = 'qp'; Name = 'a glide''s step unbounded'; Frame = 433
                Anchor = 'this.now[r + 3] = last + Math.max(0 - glide, Math.min(glide, pitch - last));'
                With = 'this.now[r + 3] = last + (pitch - last);' }
         )

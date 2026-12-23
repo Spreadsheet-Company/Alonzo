@@ -212,7 +212,10 @@ and Cables sheets (`Device::Nodes` and `Device::Cables` in
 `src/cartridge.rs`, held to `A1:H129` and `A1:C257`), are the Web Audio
 graph its modules of sound patch; the hand computes those modules' blocks too,
 the filters, the mixer, the echo and the space, the filters' modes held as
-the voices' waves are.
+the voices' waves are. Since its fourth slice the hand computes the form too,
+the Scenes tab's sections turning at the downbeat after their bars and four
+macros gliding to their marks; its own test holds a turn, the glide, a glide
+retyped while it runs, and a word for a section's bars.
 
 Afterlife, `cartridges/afterlife/`, is a tool and no game (`CART.16`): a
 reel's Prolog facts in eight tabs, a tab a relation, a column an argument and

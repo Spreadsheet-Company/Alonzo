@@ -11565,7 +11565,9 @@ mod tests {
     /// decay, a pasted row of levels, an emptied cell, and the master turned
     /// down; and at the modules of sound (the third slice), a filter's mode
     /// typed with capitals, a cable into the bells' echo, the space's size typed
-    /// past its bound, a word that is no mode, and a word in the echo's time.
+    /// past its bound, a word that is no mode, and a word in the echo's time;
+    /// and at the form (the fourth slice), a glide of five seconds, a mark past
+    /// its bound and a word in a mark, two sections in use and the opening a bar.
     /// Every voice sounds, and the Roll draws each of them.
     #[test]
     fn a_performance_of_fragments_holds_every_frame_to_the_rack_by_hand() {
@@ -11577,15 +11579,19 @@ mod tests {
         let typed = [
             (1500, "(formula \"Voices\" \"D7\" \"=0.7*env_3\")"),
             (2000, "(cell \"Tempo\" \"B4\" 6)"),
+            (2400, "(cell \"Scenes\" \"B6\" 5)"),
             (2500, "(cell \"Harmony\" \"B6\" -3)"),
             (3000, "(cell \"Steps\" \"F11\" 100)"),
             (3500, "(cell \"Voices\" \"B5\" \"triangle\")"),
             (3600, "(cell \"Voices\" \"B5\" \"sinus\")"),
             (4000, "(cell \"Random\" \"B5\" 0)"),
+            (4400, "(cell \"Scenes\" \"C10\" 3)"),
             (4500, "(cell \"Chaos\" \"B4\" 5)"),
+            (4600, "(cell \"Scenes\" \"D10\" \"bright\")"),
             (4800, "(formula \"Chaos\" \"B4\" \"=0.001+0.003*lfo_4\")"),
             (5000, "(cell \"LFOs\" \"C5\" \"fast\")"),
             (5500, "(formula \"Envelopes\" \"D7\" \"=MAX(0.5,2*lfo_1)\")"),
+            (5600, "(cell \"Scenes\" \"B5\" 2)"),
             (5800, "(cell \"LFOs\" \"B7:E7\" 0.2)"),
             (5900, "(empty \"Envelopes\" \"E6\")"),
             (6000, "(cell \"Harmony\" \"B5\" 2)"),
@@ -11595,6 +11601,7 @@ mod tests {
             (6500, "(cell \"Voices\" \"B10\" 0.5)"),
             (6600, "(cell \"Filters\" \"E5\" \"hipass\")"),
             (6700, "(cell \"Echo\" \"B4\" \"slow\")"),
+            (6900, "(cell \"Scenes\" \"B9\" 1)"),
         ];
         let rack = fragments_session(&text, 12345, 7200, &typed, 97);
         assert_eq!(rack.waves[0], "sine", "a word that is no wave plays a sine");
@@ -11617,6 +11624,11 @@ mod tests {
             rack.now[fr::MIXER + 1 + 4 * 2 + 2],
             0.9 * rack.get("env_3"),
             "the bells' echo patched from their envelope"
+        );
+        assert_eq!(
+            (rack.now[fr::SCENES + 2], rack.now[fr::SCENES + 3]),
+            (2.0, 300.0),
+            "two sections in use, and a glide of five seconds"
         );
         assert_eq!(
             rack.now[fr::LFOS + 8],

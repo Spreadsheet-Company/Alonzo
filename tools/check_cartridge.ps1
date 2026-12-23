@@ -403,6 +403,8 @@ if ($Root -eq '') { $Root = $repoRoot }
 # twenty knobs turned; its golden the Patch sheet's record at its last frame: nine replays and nine goldens.
 # 2026-12-22, CART.5's third slice: Fragments 1759 -> 2532, written to (spec 12), its modules of sound, the filters,
 # the mixer, the echo and the space, their blocks and the graph's two sheets, Nodes and Cables, 35 nodes and 64 cables.
+# 2026-12-22, CART.5's fourth slice: Fragments 2532 -> 2725, the form, a Scenes tab of sections and their bars and its
+# block on the Patch sheet, four macros the cables of the steps, the filters, the echo and the space read.
 $expectedCartridges = 15
 $expectedSources = 15
 $expectedLibraries = 2
@@ -459,7 +461,7 @@ $expectedGoldens = 9
 # heights on the Arena and on the Layout.
 # 2026-11-27, ENGINE.55: Cycles 531 -> 535, written to (spec 11), its Camera's fourth and fifth rows, the cell the page
 # keeps in view, your cursor's row and column: two labels and two formulas; the other thirteen's rows unchanged.
-$rowFloors = @{ 'cartridges/life/life.vla' = 51; 'cartridges/gun/gun.vla' = 88; 'cartridges/testcard/testcard.vla' = 112; 'cartridges/inputcard/inputcard.vla' = 136; 'cartridges/soundcard/soundcard.vla' = 117; 'cartridges/sand/sand.vla' = 87; 'cartridges/gridcard/gridcard.vla' = 318; 'cartridges/kairos/kairos.vla' = 378; 'cartridges/brickwork/brickwork.vla' = 820; 'cartridges/superposition/superposition.vla' = 636; 'cartridges/seiyaku/seiyaku.vla' = 4111; 'cartridges/naught/naught.vla' = 1379; 'cartridges/afterlife/afterlife.vla' = 1593; 'cartridges/cycles/cycles.vla' = 535; 'cartridges/fragments/fragments.vla' = 2532 }
+$rowFloors = @{ 'cartridges/life/life.vla' = 51; 'cartridges/gun/gun.vla' = 88; 'cartridges/testcard/testcard.vla' = 112; 'cartridges/inputcard/inputcard.vla' = 136; 'cartridges/soundcard/soundcard.vla' = 117; 'cartridges/sand/sand.vla' = 87; 'cartridges/gridcard/gridcard.vla' = 318; 'cartridges/kairos/kairos.vla' = 378; 'cartridges/brickwork/brickwork.vla' = 820; 'cartridges/superposition/superposition.vla' = 636; 'cartridges/seiyaku/seiyaku.vla' = 4111; 'cartridges/naught/naught.vla' = 1379; 'cartridges/afterlife/afterlife.vla' = 1593; 'cartridges/cycles/cycles.vla' = 535; 'cartridges/fragments/fragments.vla' = 2725 }
 $waves = @('square', 'triangle', 'sawtooth', 'sine')   # the OscillatorNode's own words, a voice's wave (docs/SPEC.md section 3.6)
 
 # --- section 7 and section 3, as data ---

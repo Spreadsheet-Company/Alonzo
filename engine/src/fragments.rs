@@ -48,8 +48,9 @@ pub const FILTERS: usize = 179;
 pub const MIXER: usize = 193;
 pub const ECHO: usize = 211;
 pub const SPACE: usize = 219;
+pub const SCENES: usize = 233;
 /// One past the Patch sheet's last row.
-pub const PATCH_ROWS: usize = 232;
+pub const PATCH_ROWS: usize = 250;
 /// The space's six delays' times at a size of 1, seconds: Schroeder's four and two more.
 pub const SPACE_TIMES: [f64; 6] = [0.0297, 0.0371, 0.0411, 0.0437, 0.0473, 0.0531];
 
@@ -243,7 +244,7 @@ pub enum Value {
 const PATCH: &[(&str, &str, &str)] = &[
     ("Tempo", "B4", "9"),
     ("Tempo", "B5", "16"),
-    ("Steps", "B4", "=0.6+0.8*chaos_x"),
+    ("Steps", "B4", "=2*scene_density*(0.6+0.8*chaos_x)"),
     ("Steps", "B5", "=pulse"),
     ("Steps", "B6", "=step"),
     ("Random", "B4", "8"),
@@ -309,16 +310,16 @@ const PATCH: &[(&str, &str, &str)] = &[
     ("Voices", "E8", "0"),
     ("Voices", "B10", "1"),
     ("Filters", "B5", "'lowpass"),
-    ("Filters", "B6", "=pitch_1+18+26*lfo_1"),
+    ("Filters", "B6", "=pitch_1+6+24*scene_bright+26*lfo_1"),
     ("Filters", "B7", "3"),
     ("Filters", "C5", "'lowpass"),
-    ("Filters", "C6", "=pitch_2+12+30*env_2"),
+    ("Filters", "C6", "=pitch_2+24*scene_bright+30*env_2"),
     ("Filters", "C7", "6"),
     ("Filters", "D5", "'lowpass"),
     ("Filters", "D6", "135"),
     ("Filters", "D7", "0"),
     ("Filters", "E5", "'lowpass"),
-    ("Filters", "E6", "=pitch_4+4+44*env_4"),
+    ("Filters", "E6", "=pitch_4+24*scene_bright+44*env_4-8"),
     ("Filters", "E7", "8"),
     ("Mixer", "B5", "0"),
     ("Mixer", "B6", "1"),
@@ -337,15 +338,29 @@ const PATCH: &[(&str, &str, &str)] = &[
     ("Mixer", "E7", "0.35"),
     ("Mixer", "E8", "0.5"),
     ("Echo", "B4", "0.45"),
-    ("Echo", "B5", "0.45"),
+    ("Echo", "B5", "=0.25+0.4*scene_echo"),
     ("Echo", "B6", "88"),
-    ("Echo", "B7", "0.6"),
+    ("Echo", "B7", "=1.2*scene_echo"),
     ("Echo", "B8", "0.7"),
     ("Space", "B4", "1.5"),
-    ("Space", "B5", "0.9"),
+    ("Space", "B5", "=0.84+0.12*scene_space"),
     ("Space", "B6", "100"),
-    ("Space", "B7", "0.7"),
+    ("Space", "B7", "=1.4*scene_space"),
     ("Space", "B8", "0.8"),
+    ("Scenes", "B4", "=downbeat"),
+    ("Scenes", "B5", "6"),
+    ("Scenes", "B6", "20"),
+];
+
+/// The form's sections, Scenes!A9:F14, a section a line: its name, its bars, and its
+/// marks for the four macros, density, brightness, echo and space; A15:F16 empty.
+const SECTIONS: [(&str, f64, [f64; 4]); 6] = [
+    ("opening", 16.0, [0.2, 0.3, 0.6, 0.8]),
+    ("rising", 24.0, [0.45, 0.45, 0.5, 0.6]),
+    ("full", 32.0, [0.7, 0.65, 0.4, 0.5]),
+    ("bloom", 24.0, [0.6, 0.8, 0.7, 0.7]),
+    ("thinning", 24.0, [0.35, 0.4, 0.6, 0.85]),
+    ("night", 16.0, [0.15, 0.2, 0.8, 0.95]),
 ];
 
 /// The tracker's chances, Steps!B9:Q12, a line a gate.
@@ -441,7 +456,8 @@ const FILTER_UNIT: usize = 22; // four, 22 to 25
 const MIXER_UNIT: usize = 26; // four, 26 to 29
 const ECHO_UNIT: usize = 30;
 const SPACE_UNIT: usize = 31;
-const UNITS: usize = SPACE_UNIT + 1;
+const SCENES_UNIT: usize = 32;
+const UNITS: usize = SCENES_UNIT + 1;
 
 /// The filters' modes, the graph's words a filter's knob takes, its fallback first.
 const MODES: [&str; 4] = ["lowpass", "highpass", "bandpass", "notch"];
@@ -463,7 +479,8 @@ fn unit_name(u: usize) -> String {
         22..=25 => format!("filter {}", u - FILTER_UNIT + 1),
         26..=29 => format!("the mixer's channel {}", u - MIXER_UNIT + 1),
         ECHO_UNIT => "the echo".into(),
-        _ => "the space".into(),
+        SPACE_UNIT => "the space".into(),
+        _ => "the form".into(),
     }
 }
 
@@ -492,6 +509,11 @@ fn jack_place(name: &str) -> Option<(usize, usize)> {
         "note_b" => (QUANTIZER_UNIT + 1, HARMONY + 19),
         "note_c" => (QUANTIZER_UNIT + 2, HARMONY + 20),
         "playhead" => (ROLL_UNIT, ROLL + 1),
+        "scene" => (SCENES_UNIT, SCENES + 6),
+        "scene_density" => (SCENES_UNIT, SCENES + 13),
+        "scene_bright" => (SCENES_UNIT, SCENES + 14),
+        "scene_echo" => (SCENES_UNIT, SCENES + 15),
+        "scene_space" => (SCENES_UNIT, SCENES + 16),
         _ => {
             if let Some(c) = channel("lfo_", 4) {
                 (LFO_UNIT + c, LFOS + 1 + 7 * c + 6)
@@ -565,6 +587,16 @@ impl Rack {
         for (k, chord) in CHORDS.iter().enumerate() {
             for (t, &tone) in chord.iter().enumerate() {
                 cells.insert(key("Harmony", &address(10 + k, 2 + t)), Value::Number(tone));
+            }
+        }
+        for (s, (name, bars, marks)) in SECTIONS.iter().enumerate() {
+            cells.insert(
+                key("Scenes", &address(9 + s, 1)),
+                Value::Text((*name).to_string()),
+            );
+            cells.insert(key("Scenes", &address(9 + s, 2)), Value::Number(*bars));
+            for (k, &mark) in marks.iter().enumerate() {
+                cells.insert(key("Scenes", &address(9 + s, 3 + k)), Value::Number(mark));
             }
         }
         Rack {
@@ -800,7 +832,8 @@ impl Rack {
             22..=25 => self.filter(u - FILTER_UNIT)?,
             26..=29 => self.channel(u - MIXER_UNIT)?,
             ECHO_UNIT => self.echo()?,
-            _ => self.space()?,
+            SPACE_UNIT => self.space()?,
+            _ => self.scenes()?,
         }
         self.status[u] = Status::Done;
         Ok(())
@@ -1195,6 +1228,83 @@ impl Rack {
         Ok(())
     }
 
+    /// A section's length as the form reads it: the whole bars its table's cell
+    /// holds, from 1 to 256, or 8.
+    fn section_bars(&mut self, section: f64) -> Result<f64, String> {
+        Ok(self
+            .number("Scenes", &address(8 + section as usize, 2))?
+            .map_or(8.0, |n| held(1.0, 256.0, n.floor())))
+    }
+
+    /// A section's mark for macro k, from 1: the number its cell holds, from 0 to
+    /// 1, or the middle.
+    fn mark(&mut self, section: f64, k: usize) -> Result<f64, String> {
+        Ok(self
+            .number("Scenes", &address(8 + section as usize, 2 + k))?
+            .map_or(0.5, |n| held(0.0, 1.0, n)))
+    }
+
+    /// The form: the bars into the section in play and its turn at the downbeat
+    /// after its bars, the section, and the glide's part done, a sum of its frames'
+    /// steps so that a glide retyped while it runs never jumps, eased by smoothstep;
+    /// and each macro from where it stood at the turn to the section's mark.
+    fn scenes(&mut self) -> Result<(), String> {
+        let b = SCENES;
+        self.now[b + 1] = self.trigger("Scenes", "B4")?;
+        self.now[b + 2] = self.whole("Scenes", "B5", 1.0, 8.0, 1.0)?;
+        self.now[b + 3] = self
+            .number("Scenes", "B6")?
+            .map_or(1200.0, |n| (held(0.0, 600.0, n) * RATE + 0.5).floor());
+        self.now[b + 4] = if self.start() {
+            1.0
+        } else if self.v(b + 1) == 1.0 {
+            if self.last(b + 4) >= self.section_bars(self.last(b + 6))? {
+                1.0
+            } else {
+                self.last(b + 4) + 1.0
+            }
+        } else {
+            self.last(b + 4)
+        };
+        self.now[b + 5] = if self.start() {
+            0.0
+        } else {
+            bit(self.v(b + 1) == 1.0 && self.v(b + 4) == 1.0)
+        };
+        self.now[b + 6] = if self.start() {
+            1.0
+        } else if self.v(b + 5) == 1.0 {
+            if self.last(b + 6) >= self.v(b + 2) {
+                1.0
+            } else {
+                self.last(b + 6) + 1.0
+            }
+        } else {
+            self.last(b + 6)
+        };
+        self.now[b + 7] = if self.start() || self.v(b + 3) <= 0.0 {
+            1.0
+        } else if self.v(b + 5) == 1.0 {
+            0.0
+        } else {
+            1.0_f64.min(self.last(b + 7) + 1.0 / self.v(b + 3))
+        };
+        let p = self.v(b + 7);
+        self.now[b + 8] = p * p * (3.0 - 2.0 * p);
+        for k in 1..=4 {
+            self.now[b + 8 + k] = if self.start() {
+                self.mark(1.0, k)?
+            } else if self.v(b + 5) == 1.0 {
+                self.last(b + 12 + k)
+            } else {
+                self.last(b + 8 + k)
+            };
+            let (from, mark) = (self.v(b + 8 + k), self.mark(self.v(b + 6), k)?);
+            self.now[b + 12 + k] = from + (mark - from) * self.v(b + 8);
+        }
+        Ok(())
+    }
+
     /// The Audio sheet's four rows: each voice's wave, its note and its level.
     pub fn voice_rows(&self) -> [(String, f64, f64); 4] {
         std::array::from_fn(|c| {
@@ -1260,8 +1370,25 @@ mod tests {
     fn every_voltage_stays_in_its_range_over_ten_minutes() {
         let mut r = Rack::load(2_147_483_646);
         let voltages = [
-            "lfo_1", "lfo_2", "lfo_3", "lfo_4", "env_1", "env_2", "env_3", "env_4", "chaos_x",
-            "chaos_y", "chaos_z", "loop", "held_1", "held_2", "noise",
+            "lfo_1",
+            "lfo_2",
+            "lfo_3",
+            "lfo_4",
+            "env_1",
+            "env_2",
+            "env_3",
+            "env_4",
+            "chaos_x",
+            "chaos_y",
+            "chaos_z",
+            "loop",
+            "held_1",
+            "held_2",
+            "noise",
+            "scene_density",
+            "scene_bright",
+            "scene_echo",
+            "scene_space",
         ];
         for _ in 0..(60 * 600) {
             r.step();
@@ -1344,6 +1471,83 @@ mod tests {
         ] {
             assert!(read_cable(bad).is_err(), "{bad}");
         }
+    }
+
+    /// The form turns at the downbeat after its section's bars, the opening's
+    /// sixteen at the default tempo, a bar 144 frames; each macro glides there over
+    /// the glide's 1,200 frames from where it stood, eased; the sections in use
+    /// cycle, a length typed as a word is 8 bars, and a glide of 0 is a jump.
+    #[test]
+    fn the_form_turns_at_its_bars_and_glides() {
+        let row = |text: &str| -> Vec<Form> { vla_lang::reader::read_forms(text).expect("a row") };
+        let mut r = Rack::load(3);
+        let turn = 16 * 144 + 1;
+        for _ in 0..turn - 1 {
+            r.step();
+        }
+        assert_eq!((r.get("scene"), r.get("scene_density")), (1.0, 0.2));
+        r.step();
+        assert_eq!(
+            (r.frame, r.get("scene"), r.now[SCENES + 7]),
+            (turn, 2.0, 0.0)
+        );
+        assert_eq!(
+            r.get("scene_density"),
+            0.2,
+            "the glide begins where it stood"
+        );
+        let eased = |p: f64| p * p * (3.0 - 2.0 * p);
+        let mut p = 0.0_f64;
+        for _ in 0..600 {
+            r.step();
+            p = 1.0_f64.min(p + 1.0 / 1200.0);
+        }
+        assert_eq!(
+            (r.now[SCENES + 7], r.get("scene_density")),
+            (p, 0.2 + (0.45 - 0.2) * eased(p)),
+            "half way, the part done a sum of the frames' steps"
+        );
+        // The glide retyped while it runs, five seconds where it was twenty: what
+        // is left goes at the new pace from where it stood, and nothing jumps.
+        let before = r.get("scene_density");
+        r.write(&row("(cell \"Scenes\" \"B6\" 5)"));
+        r.step();
+        p = 1.0_f64.min(p + 1.0 / 300.0);
+        assert_eq!(r.now[SCENES + 7], p, "the new pace from where it stood");
+        assert!(
+            r.get("scene_density") - before < 0.002,
+            "a glide retyped never jumps: {before} to {}",
+            r.get("scene_density")
+        );
+        let mut left = 1;
+        while p < 1.0 {
+            r.step();
+            p = 1.0_f64.min(p + 1.0 / 300.0);
+            left += 1;
+        }
+        assert_eq!(
+            (left, r.now[SCENES + 7], r.get("scene_density")),
+            (151, 1.0, 0.45),
+            "the glide done, what was left at the new pace: half of 300 frames and one more, the sum of its steps a rounding under 1 at the 150th"
+        );
+        // Two sections in use, the second's bars a word, 8, typed in its tenth
+        // bar, and no glide: the form turns back to the opening at the next
+        // downbeat, at a jump.
+        while r.frame < turn + 9 * 144 {
+            r.step();
+        }
+        r.write(&row("(cell \"Scenes\" \"B5\" 2)\n(cell \"Scenes\" \"B10\" \"long\")\n(cell \"Scenes\" \"B6\" 0)"));
+        let next = turn + ((r.frame - turn) / 144 + 1) * 144;
+        while r.frame < next - 1 {
+            r.step();
+        }
+        assert_eq!(r.get("scene"), 2.0, "the second section, to its last frame");
+        r.step();
+        assert_eq!(
+            (r.frame, r.get("scene"), r.get("scene_density")),
+            (next, 1.0, 0.2),
+            "the opening again at the next downbeat, at a jump"
+        );
     }
 
     /// A cable may read a jack of a module the frame has not reached in the
