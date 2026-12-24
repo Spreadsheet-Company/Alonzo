@@ -438,7 +438,8 @@ that it was written; Apply now writes it at the next frame. A refusal is
 said under the text, in red, and its line is marked, a band, a flag beside
 its number and a dot on its tab: the pass's in the source, a load's in the
 cartridge, a keymap's in the keys, and F8 goes to it. Ctrl+F opens the find
-bar: words, found without case unless you type a capital, Enter or F3 the
+bar from anywhere on the page, the drawer opened where it was shut: words,
+found without case unless you type a capital, Enter or F3 the
 next place and Shift+Enter or Shift+F3 the one before, round the text's
 end, or a colon and a number, `:212`, a line to go to. The place found is
 marked while you step, since the find bar has the keys and the text draws

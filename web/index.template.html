@@ -284,7 +284,7 @@
   .ed-count { color: #6b6b66; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .ed-said { margin: 4px 0 0; min-height: 1.4em; font-size: 12.5px; color: #4b4b47; overflow-wrap: anywhere; }
   .ed-said.refused { color: #a2262b; }
-  ::highlight(ed-found) { background-color: #ffc83d; color: #1d1d1b; }
+  ::highlight(ed-found) { background-color: #6b4fc8; color: #fff; }
 </style>
 </head>
 <body>
@@ -345,7 +345,7 @@
       <div id="eng-grid" class="grid sheets" aria-label="a sheet of the grid, live"></div>
       <details id="eng-texts">
         <summary>The editor and its texts</summary>
-        <p>The editor at the drawer's head shows one text at a time, a buffer a tab: the source, each library the sources include, the cartridge, the replay and the keys. Each keeps its caret, its scroll and its own history while another shows; Ctrl+Z undoes in a buffer and Ctrl+Y or Ctrl+Shift+Z redoes. The lines are numbered at the left. Ctrl+F finds in the buffer shown: Enter the next place and Shift+Enter the one before, F3 and Shift+F3 from the text, a colon and a number, <code>:212</code>, going to that line, and Escape back to the text. Alt+PageDown and Alt+PageUp show the next buffer and the one before. A refusal that names a line marks it, its tab too, and F8 goes there. Cmd is Ctrl on a Mac, and every key here is the keymap's, yours to move.</p>
+        <p>The editor at the drawer's head shows one text at a time, a buffer a tab: the source, each library the sources include, the cartridge, the replay and the keys. Each keeps its caret, its scroll and its own history while another shows; Ctrl+Z undoes in a buffer and Ctrl+Y or Ctrl+Shift+Z redoes. The lines are numbered at the left. Ctrl+F, from anywhere on the page, finds in the buffer shown: Enter the next place and Shift+Enter the one before, F3 and Shift+F3 from the text, a colon and a number, <code>:212</code>, going to that line, and Escape back to the text. Alt+PageDown and Alt+PageUp show the next buffer and the one before. A refusal that names a line marks it, its tab too, and F8 goes there. Cmd is Ctrl on a Mac, and every key here is the keymap's, yours to move.</p>
         <p>The source is what a person writes: the cartridge's manifest, then its rows written short by template macros, a palette one call and a pattern one picture, a string a row of it, from the libraries the source includes. Apply (Ctrl+Enter in the source or a library) builds it by the pass in the page, the module's <code>alonzo_expand</code>, the function <code>cargo run --release --example expand</code> runs, to the same bytes, and applies the cartridge it writes to the game that runs, edit and continue: the rows it changed are written as a person's edit, the frame number and every other cell kept, and the replay records them. Where the cartridge names a beat, the Clock's fourth row (docs/SPEC.md section 3.5), an apply made while it runs waits for it and is written at the frame after, a patch's change at the top of a bar; Apply now (Ctrl+Shift+Enter) waits for nothing. What a write cannot carry, a line of the manifest, a sheet added or removed, a look, or a row removed, is named, and Load starts the cartridge from frame 0. Build (Ctrl+Alt+Enter) runs the pass alone and puts the cartridge it writes in the Cartridge buffer, to be read before Load loads it: the pass loads nothing, and a cartridge running goes on running (docs/SPEC.md section 7.8). The fake module holds no pass, and says so.</p>
         <p>The cartridge is the file the host loads, picked in the bar or pasted into its buffer. Paste another, edit this one, or build it again from its source, and press Load (Ctrl+Enter in its buffer): change <code>(rate 30)</code> to <code>(rate 0)</code> and the loop has no tick, one step for each edit. Apply the cartridge (Ctrl+Shift+Enter there) applies the buffer as it stands to the game that runs. The engine's module reads it whole, the manifest and every row, and the language computes each cell; the fake module, when no engine is built in, reads the manifest alone and draws its declared tiles whatever the rows say.</p>
         <p>The libraries are template macros, the author's and never the engine's: change one, or write one of your own in a source, and apply or build again. The pass is handed every library the page holds, as edited here.</p>
@@ -721,8 +721,10 @@
   // passing on to the browser's own clipboard event, which the grid answers (clipKeyAct). And since IDE.1's first slice
   // the editor's: Ctrl+Enter in the source or a library applies it, the owner's word (2026-12-23), where it built since
   // 2026-10-16, Ctrl+Shift+Enter applies it at once and Ctrl+Alt+Enter builds, Enter no character's key, so AltGr's
-  // Ctrl with Alt types nothing by it; Ctrl+F, F3 and Shift+F3 find, Alt+PageDown and Alt+PageUp show the next buffer
-  // and the one before, the sheets keeping Ctrl+PageDown, and F8 goes to a refusal's line, each in the editor alone.
+  // Ctrl with Alt types nothing by it; F3 and Shift+F3 find, Alt+PageDown and Alt+PageUp show the next buffer and the
+  // one before, the sheets keeping Ctrl+PageDown, and F8 goes to a refusal's line, each in the editor alone. Ctrl+F finds
+  // from anywhere, the drawer opened and the find bar given the keys: a press on Drawer leaves the keys where they were,
+  // on the Screen, where the key was the browser's own find (the owner's hand test, 2026-12-23).
   var KEYMAP_DEFAULTS = [
     '; The page\'s keys (ENGINE.23), yours to change and apply: a binding a line, (bind "keys" command [argument]',
     '; [place ...]), and a command of your own, (command "name" "its words" step ...), run from the palette by its name',
@@ -765,7 +767,7 @@
     '(bind "Ctrl+Shift+Enter" apply-cartridge cartridge)',
     '(bind "Ctrl+Enter" play-replay replay)',
     '(bind "Ctrl+Enter" apply-keys keys)',
-    '(bind "Ctrl+F" find editor)',
+    '(bind "Ctrl+F" find)',
     '(bind "F3" find-next editor)',
     '(bind "Shift+F3" find-previous editor)',
     '(bind "Alt+PageDown" next-buffer editor)',
@@ -10469,12 +10471,13 @@
        [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'cartridge', 'load'], [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'edit', 'write'],
        [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'replay', 'play-replay'], [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'keys', 'apply-keys'],
        [{ ctrlKey: true, key: 'Enter', code: 'Enter' }, 'screen', 'nothing'], [{ ctrlKey: true, shiftKey: true, key: 'Enter', code: 'Enter' }, 'source', 'apply-now'],
-       // the editor's keys (IDE.1's first slice): Apply now and Build in the source and a library alone; the find, the buffers and
-       // the refusal in every buffer and the find bar, and in no other place, the edit row and the Screen among them
+       // the editor's keys (IDE.1's first slice): Apply now and Build in the source and a library alone; the find's next and
+       // before, the buffers and the refusal in every buffer and the find bar, and in no other place, the Screen and the
+       // drawer's sheets among them; and Ctrl+F, the find, in every place, the edit row and the Screen among them
        [{ ctrlKey: true, shiftKey: true, key: 'Enter', code: 'Enter' }, 'library', 'apply-now'], [{ ctrlKey: true, altKey: true, key: 'Enter', code: 'Enter' }, 'source', 'build'],
        [{ ctrlKey: true, altKey: true, key: 'Enter', code: 'Enter' }, 'library', 'build'], [{ ctrlKey: true, altKey: true, key: 'Enter', code: 'Enter' }, 'cartridge', 'nothing'],
        [{ ctrlKey: true, key: 'f', code: 'KeyF' }, 'source', 'find'], [{ ctrlKey: true, key: 'f', code: 'KeyF' }, 'keys', 'find'], [{ ctrlKey: true, key: 'f', code: 'KeyF' }, 'find', 'find'],
-       [{ ctrlKey: true, key: 'f', code: 'KeyF' }, 'edit', 'nothing'], [{ ctrlKey: true, key: 'f', code: 'KeyF' }, 'screen', 'nothing'],
+       [{ ctrlKey: true, key: 'f', code: 'KeyF' }, 'edit', 'find'], [{ ctrlKey: true, key: 'f', code: 'KeyF' }, 'screen', 'find'],
        [{ key: 'F3', code: 'F3' }, 'library', 'find-next'], [{ shiftKey: true, key: 'F3', code: 'F3' }, 'find', 'find-previous'], [{ key: 'F3', code: 'F3' }, 'viewer', 'nothing'],
        [{ altKey: true, key: 'PageDown', code: 'PageDown' }, 'replay', 'next-buffer'], [{ altKey: true, key: 'PageUp', code: 'PageUp' }, 'cartridge', 'previous-buffer'],
        [{ altKey: true, key: 'PageDown', code: 'PageDown' }, 'screen', 'nothing'], [{ key: 'F8', code: 'F8' }, 'cartridge', 'to-refusal'], [{ key: 'F8', code: 'F8' }, 'screen', 'nothing'],
@@ -10502,8 +10505,8 @@
       if (lp && lp.key === 'custom:pr' && lp.keys === 'Alt+Shift+P') k.lines++; else P.push('keys: the palette\'s first line for "pr" is ' + JSON.stringify(lp) + ', where the command pr with Alt+Shift+P is due');
       if (lb && lb.keys === 'Ctrl+Alt+Enter in the source\'s box, in a library\'s box') k.lines++; else P.push('keys: build\'s line says its keys ' + JSON.stringify(lb && lb.keys) + ', where Ctrl+Alt+Enter in the source\'s box, in a library\'s box is due');
       // a binding in the editor says the editor, its six places one word, and a place beside them is said beside it
-      var lf = commandKeys(m, 'find'), le = commandKeys(readKeymap(base + '(bind "Ctrl+J" run editor edit)\n', COMMANDS), 'run');
-      if (lf === 'Ctrl+F in the editor' && le === 'Ctrl+J in the edit row, in the editor') k.lines++; else P.push('keys: find\'s keys are said ' + JSON.stringify(lf) + ' and a binding in the editor and the edit row ' + JSON.stringify(le) + ', where Ctrl+F in the editor and Ctrl+J in the edit row, in the editor are due');
+      var lf = commandKeys(m, 'find-next'), le = commandKeys(readKeymap(base + '(bind "Ctrl+J" run editor edit)\n', COMMANDS), 'run');
+      if (lf === 'F3 in the editor' && le === 'Ctrl+J in the edit row, in the editor' && commandKeys(m, 'find') === 'Ctrl+F') k.lines++; else P.push('keys: find-next\'s keys are said ' + JSON.stringify(lf) + ', a binding in the editor and the edit row ' + JSON.stringify(le) + ' and find\'s ' + JSON.stringify(commandKeys(m, 'find')) + ', where F3 in the editor, Ctrl+J in the edit row, in the editor and Ctrl+F are due');
       if (!lq || lq.key !== 'command:palette') k.lines++; else P.push('keys: the palette lists its own command, where it lists none');
     }
     // the keymap kept, read again and forgotten, through a double of the browser's storage

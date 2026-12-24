@@ -940,7 +940,8 @@ $continueFloors = @{ built = 10; compared = 3; frames = 20; hand = 20; twin = 21
 # Ctrl+Shift+Z redo among them, and a keymap kept before undo gaining the three, once (offered 7).
 # 2026-12-23, IDE.1's first slice: the page's own keymap thirty bindings, the editor's among them, Ctrl+Enter apply,
 # Ctrl+Shift+Enter apply-now and Ctrl+Alt+Enter build in the source's box and a library's, and Ctrl+F, F3, Shift+F3,
-# Alt+PageDown, Alt+PageUp and F8 in the editor, its buffers' boxes and its find bar; a nineteenth text refused, F8
+# Alt+PageDown, Alt+PageUp and F8 in the editor, its buffers' boxes and its find bar (Ctrl+F anywhere since the
+# slice's hand test, the same day: a press on Drawer leaves the keys on the Screen); a nineteenth text refused, F8
 # bound a second time in the find bar, a binding written for the editor read as holding in each of its six places
 # (refused 19); 42 keys held to the command each presses in its place, the editor's keys in its places and in no
 # other, the edit row and the Screen among them (places 42); and a fourth of the palette's lines, a binding in the
@@ -3093,9 +3094,10 @@ if ($Control) {
             @{ L = 'rg'; Name = 'a row''s head called on two lines marked at the second'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (at) return 0;'; With = '      // a head called on two lines marked at the second, by the control'
                Want = 'case editor.*editor: its head called on two lines is found on line 3 of the source, where 0 is due' },
             # RH and RI (IDE.1's first slice), the keys case's, needing no module: the find bar no place of the editor's,
-            # Ctrl+F pressed in it finding nothing; and Ctrl+Enter building as it did, where it applies.
+            # Shift+F3 pressed in it finding nothing (Ctrl+F finds from anywhere since the first slice's hand test, so
+            # the key that tells is the find's own of the editor); and Ctrl+Enter building as it did, where it applies.
             @{ L = 'rh'; Name = 'the find bar no place of the editor''s'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '  var EDITOR_PLACES = [''source'', ''library'', ''cartridge'', ''replay'', ''keys'', ''find''];'; With = '  var EDITOR_PLACES = [''source'', ''library'', ''cartridge'', ''replay'', ''keys''];   // the find bar no place of the editor''s, by the control'
-               Want = 'case keys.*keys: \{"ctrlKey":true,"key":"f","code":"KeyF"\} in the place find presses nothing, where find is due' },
+               Want = 'case keys.*keys: \{"shiftKey":true,"key":"F3","code":"F3"\} in the place find presses nothing, where find-previous is due' },
             @{ L = 'ri'; Name = 'Ctrl+Enter building as it did'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '(bind "Ctrl+Enter" apply source library)'; With = '(bind "Ctrl+Enter" build source library)'
                Want = 'case keys.*keys: \{"ctrlKey":true,"key":"Enter","code":"Enter"\} in the place source presses build, where apply is due' },
             # RJ to RP (IDE.1's first slice, version 13), the editor case's over the module, the beat's: an apply never
