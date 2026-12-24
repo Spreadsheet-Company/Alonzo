@@ -1012,7 +1012,13 @@ $drawerFloors = @{ contained = 1; buttons = 30; summaries = 2; boxes = 9; presse
 # applied to before its first frame, the beat a formula with no value yet and named all the same (unvalued 1), one
 # at rate 0, where an apply is an act's step (atZero 1), one whose rate a person writes to 0 while an apply waits
 # (rateFell 1), and one that names no beat (unnamed 1).
-$editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; went = 3; stood = 2; across = 1; said = 2 }
+# 2026-12-23, the owner's note after the find's colors: every other place of the words found lit too, paler, for the
+# lines in view (places 13, the places none over another, lowered as their text and at most so many, and which texts
+# are compared lowered; spans 7, the lines of a block in view; rest 9, the others held to a second reading of the lines
+# the gutter numbers, at the text's top, scrolled with the place found out of view and at the next place, let go by
+# words that stand nowhere, by an edit, by the find bar shut and by a text the page writes, each at once, lit again by a
+# find, whatever their capitals, and beside a place the count steps over).
+$editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; places = 13; spans = 7; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; rest = 9; went = 3; stood = 2; across = 1; said = 2 }
 $editorFloors = @{ built = 14; frames = 20; hand = 20; twin = 20; waited = 2; landed = 2; now = 1; letGo = 1; paused = 1; number = 1; stray = 1; unvalued = 1; atZero = 1; rateFell = 1; unnamed = 1 }
 # 2026-11-26, ENGINE.30's first slice, the owner's word at its hand test: a cell's own row, opened by Enter, F2 or a
 # double click, entered as it opened by Enter and by Tab writing nothing, the selection moved, and changed or opened as
@@ -1320,6 +1326,8 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # applicable without).
 # 2026-12-23, IDE.1's first slice, the owner's hand test: RQ to RW, the editor case's, a place found shown, each
 # needing no module, take it to three hundred and ninety-six (179 applicable without).
+# 2026-12-23, the owner's note after the find's colors: RX to SF, the editor case's, every other place of the words
+# found lit, each needing no module, take it to four hundred and five (188 applicable without).
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -3140,7 +3148,31 @@ if ($Control) {
             @{ L = 'rv'; Name = 'a place found kept with the caret on another line'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (!f || f.name !== this.at) return false;'; With = '    if (!f || f.name !== this.at || this.buffers[f.name].box.selection()[0] < f.at) return false;   // a place found kept with the caret on a line above, by the control'
                Want = 'case editor.*editor: the band at a line gone to stays after the caret leaves its line' },
             @{ L = 'rw'; Name = 'a place that shows from its line''s start left across'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    var left = x <= w - 8 * this.ch ? 0 : el.scrollLeft;   // a place that shows from its line''s start is shown from there'; With = '    var left = el.scrollLeft;   // a place that shows from its line''s start left across, by the control'
-               Want = 'case editor.*editor: a place 301 characters along its line left the box scrolled across by \d+, and one 11 along by 40 from 40' }
+               Want = 'case editor.*editor: a place 301 characters along its line left the box scrolled across by \d+, and one 11 along by 40 from 40' },
+            # RX to SF (the owner's note, 2026-12-23: every place of the words found lit, the others paler), the editor
+            # case's, each by name and needing no module: the other places not lit; the place found lit among them; the
+            # others lit past the lines in view; left lit by a draw after the find bar is shut, and until that draw; kept
+            # past a text the page writes until its draw; compared with their capitals where the place found was not; taken over
+            # one another; and more of them than the most. The two colors and the place found drawn over the others
+            # where it stands across one are a person's eyes', and the find bar's Escape the player's own wiring.
+            @{ L = 'rx'; Name = 'the other places of the words found not lit'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    this.lightRest(b, v.first, v.last);'; With = '    // the other places of the words found not lit, by the control'
+               Want = 'case editor.*editor: a find of env_3 from the text.s start lit the other places \[\], where \[\[\d+,"env_3"\]\] are due' },
+            @{ L = 'ry'; Name = 'the place found lit among the others'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '            if (start + at === f.at) continue;   // the place found, lit as itself'; With = '            // the place found lit among the others, by the control'
+               Want = 'case editor.*editor: a find of env_3 from the text.s start lit the other places \[\[\d+,"env_3"\],\[\d+,"env_3"\]\], where \[\[\d+,"env_3"\]\] are due' },
+            @{ L = 'rz'; Name = 'the other places lit past the lines in view'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '          var span = linesSpan(t, Math.max(0, first - line), Math.min(count - 1, last - line)), pieces = null;'; With = '          var span = [0, t.length], pieces = null;   // the other places lit past the lines in view, by the control'
+               Want = 'case editor.*editor: a find of env_3 from the text.s start lit the other places \[(\[\d+,"env_3"\],){4}\[\d+,"env_3"\]\], where \[\[\d+,"env_3"\]\] are due' },
+            @{ L = 'sa'; Name = 'the other places lit again by a draw after the find bar is shut'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    this.rest = false;'; With = '    // the other places lit again by a draw after the find bar is shut, by the control'
+               Want = 'case editor.*editor: the find bar shut left 0 other places lit at once and 1 once drawn, of the 1 before it' },
+            @{ L = 'sb'; Name = 'the other places left lit at the find bar shut until a draw'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (reg) reg.delete(''ed-found-rest'');'; With = '    // the other places left lit at the find bar shut until a draw, by the control'
+               Want = 'case editor.*editor: the find bar shut left 1 other places lit at once and 0 once drawn, of the 1 before it' },
+            @{ L = 'sc'; Name = 'the other places kept past a text the page writes until a draw'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (!b) { reg.delete(''ed-found''); reg.delete(''ed-found-rest''); return true; }'; With = '    if (!b) { reg.delete(''ed-found''); return true; }   // the other places kept past a text the page writes until a draw, by the control'
+               Want = 'case editor.*editor: a text written by the page left 1 other places lit of the 1 before it' },
+            @{ L = 'sd'; Name = 'the other places compared with their capitals'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '          var places = findPlaces(t.slice(span[0], span[1]), f.words, f.lowered, ED_LIT_MOST - n);'; With = '          var places = findPlaces(t.slice(span[0], span[1]), f.words, false, ED_LIT_MOST - n);   // the other places compared with their capitals, by the control'
+               Want = 'case editor.*editor: echo, typed without a capital, lit the other places \[\[5,"echo"\],\[15,"echo"\]\], where \[\[5,"echo"\],\[10,"ECHO"\],\[15,"echo"\]\] are due' },
+            @{ L = 'se'; Name = 'the places lit taken over one another'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    for (var i = hay.indexOf(words); i >= 0 && out.length < most; i = hay.indexOf(words, i + words.length)) out.push(i);'; With = '    for (var i = hay.indexOf(words); i >= 0 && out.length < most; i = hay.indexOf(words, i + 1)) out.push(i);   // the places lit taken over one another, by the control'
+               Want = 'case editor.*editor: the places of "aa" in a text of 4 characters are \[0,1,2\], where \[0,2\] are due' },
+            @{ L = 'sf'; Name = 'more places lit than the most'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    for (var i = hay.indexOf(words); i >= 0 && out.length < most; i = hay.indexOf(words, i + words.length)) out.push(i);'; With = '    for (var i = hay.indexOf(words); i >= 0; i = hay.indexOf(words, i + words.length)) out.push(i);   // more places lit than the most, by the control'
+               Want = 'case editor.*editor: the places of "x" in a text of 20002 characters are 10001 places, where \[0,2,4,6,8\] are due' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]

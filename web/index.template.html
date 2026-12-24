@@ -284,7 +284,8 @@
   .ed-count { color: #6b6b66; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .ed-said { margin: 4px 0 0; min-height: 1.4em; font-size: 12.5px; color: #4b4b47; overflow-wrap: anywhere; }
   .ed-said.refused { color: #a2262b; }
-  ::highlight(ed-found) { background-color: #6b4fc8; color: #fff; }
+  ::highlight(ed-found) { background-color: #2e2645; color: #fff; }
+  ::highlight(ed-found-rest) { background-color: #a080e0; color: #fff; }
 </style>
 </head>
 <body>
@@ -2121,9 +2122,10 @@
   // shows. Beside the text the page draws what a plain box lacks: the lines' numbers, in a gutter outside the box and for
   // the lines in view alone, a child of a box that is no block of its text being read as text; a refusal's line, a band
   // under the text and a flag in the gutter; and words found, their line a band and the words themselves lit where the
-  // browser has the CSS Custom Highlight API. A line's place is arithmetic, a box's lines all one height and never
-  // wrapped (.box): its top the box's padding and the lines before it.
-  var ED_FIND_MOST = 9999;
+  // browser has the CSS Custom Highlight API, every other place of them in view lit paler while the find bar is open.
+  // A line's place is arithmetic, a box's lines all one height and never wrapped (.box): its top the box's padding and
+  // the lines before it.
+  var ED_FIND_MOST = 9999, ED_LIT_MOST = 2000;
   // The editor's buffers in their tabs' order: the source, a library each, the cartridge, the replay and the keys. A
   // buffer's name is the name its draft is kept under (ENGINE.40); its place is the keymap's, and its command shows it.
   function bufferList(order, libraries) {
@@ -2187,6 +2189,37 @@
     while (i >= 0 && out.of < ED_FIND_MOST) { out.of++; if (i === at) out.n = out.of; i = hay.indexOf(w, i + w.length); }
     return out;
   }
+  // Whether a text is compared lowered for a query, as findPair compares it: one without case, unless lowering changes
+  // the text's length.
+  function findLowers(text, q) { return !q.exact && text.toLowerCase().length === text.length; }
+  // The places words stand at in a piece of a text, none over another, as findCount takes them, and at most `most`:
+  // words, as findPair compares them; lowered, whether the text they were found in is compared lowered, a piece whose
+  // own lowering changes its length compared as it is.
+  function findPlaces(text, words, lowered, most) {
+    var out = [], hay = text;
+    if (!words) return out;
+    if (lowered) { var low = text.toLowerCase(); if (low.length === text.length) hay = low; }
+    for (var i = hay.indexOf(words); i >= 0 && out.length < most; i = hay.indexOf(words, i + words.length)) out.push(i);
+    return out;
+  }
+  // Where the lines a to z of a text, counted from 0, begin and end: the offset of line a's first character and the one
+  // after line z's last, its line feed not among them.
+  function linesSpan(text, a, z) {
+    var s = 0, k, nl;
+    for (k = 0; k < a; k++) { nl = text.indexOf('\n', s); if (nl < 0) return [text.length, text.length]; s = nl + 1; }
+    var e = s;
+    for (k = a; k <= z; k++) { nl = text.indexOf('\n', e); if (nl < 0) return [s, text.length]; e = k < z ? nl + 1 : nl; }
+    return [s, e];
+  }
+  // A place of a block's text in its nodes as boxPieces read them: the text node holding the character at `at`, or for
+  // an end the one holding the character before it, and the offset in it; null where no text node holds it.
+  function boxSpot(pieces, at, end) {
+    for (var i = 0; i < pieces.length; i++) {
+      var q = pieces[i];
+      if (q[0].nodeType === 3 && (end ? at > q[1] && at <= q[1] + q[2] : at >= q[1] && at < q[1] + q[2])) return [q[0], at - q[1]];
+    }
+    return null;
+  }
   // What the find bar says of what a find answered: a line gone to, which place of how many, or that the words stand
   // nowhere in the buffer.
   function findWords(r) {
@@ -2228,7 +2261,7 @@
   // answer is said on.
   function Editor(els) {
     var ed = this;
-    this.els = els; this.buffers = {}; this.order = []; this.at = ''; this.marks = {}; this.lastMark = null; this.found = null; this.said = { text: '', refused: false };
+    this.els = els; this.buffers = {}; this.order = []; this.at = ''; this.marks = {}; this.lastMark = null; this.found = null; this.rest = false; this.said = { text: '', refused: false };
     this.lh = 0; this.pad = 0; this.padLeft = 0; this.ch = 0; this.digits = 0; this.due = false;
     this.c = { draws: 0 };
     if (window.ResizeObserver) new ResizeObserver(function () { ed.sized(); }).observe(els.frame);
@@ -2338,6 +2371,7 @@
     else els.numbers.textContent = text;
     els.numbers.style.top = (this.pad + (v.first - 1) * this.lh - top) + 'px';
     this.drawMarks(b, top, height);
+    this.lightRest(b, v.first, v.last);
     this.c.draws++;
     return true;
   };
@@ -2421,8 +2455,9 @@
   };
   // Words found in the buffer shown, from its selection on: dir 1 the next place and -1 the one before, round the text's
   // end; fresh, a query just typed, from the selection's start, so that a word typed further stays on the place it
-  // extends. The place is selected, brought into view, its line a band and its words lit; { at, len, line, n, of }, which
-  // place of how many, { line } for a line gone to, a place found with no words, its band and its spot the same; or
+  // extends. The place is selected, brought into view, its line a band and its words lit, and every other place of the
+  // words in view lit paler; { at, len, line, n, of }, which place of how many, { line } for a line gone to, a place
+  // found with no words, its band and its spot the same; or
   // null where the words stand nowhere, the selection as it was. The find bar has the keys while a person steps, so
   // the text draws no caret and no selection: the band, the spot and the words lit are all that shows the place.
   Editor.prototype.find = function (text, dir, fresh) {
@@ -2440,22 +2475,66 @@
     if (!m) { this.unfind(); return null; }
     b.box.select(m.at, m.at + m.len);
     this.bring(b.name, m.at);
-    this.found = { name: b.name, at: m.at, len: m.len, line: this.lineOf(b.name, m.at) };
+    var lowered = findLowers(whole, q);
+    this.found = { name: b.name, at: m.at, len: m.len, line: this.lineOf(b.name, m.at), words: lowered ? q.words.toLowerCase() : q.words, lowered: lowered };
+    this.rest = true;
     this.light(b, m.at, m.len);
     this.draw();
     var c = findCount(whole, q, m.at);
     return { at: m.at, len: m.len, line: this.found.line, n: c.n, of: c.of };
   };
   // The words found lit by the CSS Custom Highlight API where the browser has it, a range over the box's own text, which
-  // an edit of the text lets go; null, none lit. The line's band is drawn whatever the browser.
+  // an edit of the text lets go; null, none lit, the other places with it. The line's band is drawn whatever the browser.
   Editor.prototype.light = function (b, at, len) {
     var reg = window.CSS && window.CSS.highlights, H = window.Highlight;
     if (!reg || typeof H !== 'function') return false;
-    if (!b) { reg.delete('ed-found'); return true; }
-    var a = b.box.place(at), z = b.box.place(at + len), r = document.createRange();
+    if (!b) { reg.delete('ed-found'); reg.delete('ed-found-rest'); return true; }
+    var a = b.box.place(at), z = b.box.place(at + len), r = document.createRange(), h;
     r.setStart(a[0], a[1]); r.setEnd(z[0], z[1]);
-    reg.set('ed-found', new H(r));
+    h = new H(r); h.priority = 1;   // drawn over the other places, where it stands across one
+    reg.set('ed-found', h);
     return true;
+  };
+  // The other places of the words found, lit paler than the place itself (the owner's word, 2026-12-23: "multiple
+  // results will light up at once as is common in most software search tools"), for the lines in view alone, first to
+  // last from 1, so that a long text costs a scroll what its view holds: each line's places as the count takes them,
+  // none over another from the line's start, which are the count's own, the words holding no line feed; the place found
+  // not among them; none for a line gone to, none once the find bar is shut, and at most ED_LIT_MOST. The count lit.
+  Editor.prototype.lightRest = function (b, first, last) {
+    var reg = window.CSS && window.CSS.highlights, H = window.Highlight, f = this.found, lit = null, n = 0;
+    if (!reg || typeof H !== 'function') return 0;
+    if (f && this.rest && f.len && f.name === b.name) {
+      var texts = b.box.texts, line = 1, start = 0;
+      this.lines(b.name);
+      for (var i = 0; i < texts.length && line <= last && n < ED_LIT_MOST; i++) {
+        var t = texts[i], count = b.counts[i];
+        if (line + count > first) {
+          var span = linesSpan(t, Math.max(0, first - line), Math.min(count - 1, last - line)), pieces = null;
+          var places = findPlaces(t.slice(span[0], span[1]), f.words, f.lowered, ED_LIT_MOST - n);
+          for (var k = 0; k < places.length; k++) {
+            var at = span[0] + places[k];
+            if (start + at === f.at) continue;   // the place found, lit as itself
+            pieces = pieces || boxPieces(b.el.childNodes[i]).pieces;
+            var a = boxSpot(pieces, at, false), z = boxSpot(pieces, at + f.len, true);
+            if (!a || !z) continue;
+            var r = document.createRange();
+            r.setStart(a[0], a[1]); r.setEnd(z[0], z[1]);
+            lit = lit || new H();
+            lit.add(r); n++;
+          }
+        }
+        line += count; start += t.length + 1;
+      }
+    }
+    if (lit) reg.set('ed-found-rest', lit); else reg.delete('ed-found-rest');
+    return n;
+  };
+  // The other places let go, the find bar shut: the place found stands as it stood, by its band, its spot and its own
+  // light, until the caret leaves its line.
+  Editor.prototype.dim = function () {
+    var reg = window.CSS && window.CSS.highlights;
+    this.rest = false;
+    if (reg) reg.delete('ed-found-rest');
   };
   // the place found let go: its band, its spot and its light
   Editor.prototype.unfind = function () { this.found = null; this.light(null); this.draw(); };
@@ -3695,7 +3774,7 @@
       findInput.focus(); findInput.select();
       if (findInput.value) findRun(1, true);
     }
-    function closeFind() { findEl.hidden = true; var el = editor.el(editor.shown()); if (el) el.focus(); }
+    function closeFind() { findEl.hidden = true; editor.dim(); var el = editor.el(editor.shown()); if (el) el.focus(); }
     document.addEventListener('selectionchange', function () { var box = editor.box(editor.shown()); if (box && box.focused()) editor.moved(); });
     function findStep(dir) {
       if (!editor.has(editor.shown())) return;
@@ -10047,7 +10126,8 @@
   // itself lays the lines they number, at the text's top, scrolled and at its end; the gutter as wide as its digits; a
   // buffer's scroll and caret kept while the other shows; a refusal's mark, its band level with its line, its flag and its
   // tab's dot, kept by an edit inside a line and gone with a line gained; a find, selected, banded, lit and counted, round
-  // the text's end and back, let go by an edit; a line gone to; and the last answer said. Over the engine's module, the
+  // the text's end and back, let go by an edit, and every other place of its words lit for the lines in view, let go with
+  // it and at the find bar shut; a line gone to; and the last answer said. Over the engine's module, the
   // beat: the beat card run 20 frames at its rate beside a twin that writes the same rows by hand as a person's edits; an
   // apply that waits for the beat and another in its place, landed at the frame after it and said so; an apply at once,
   // and one that lets a waiting apply go; an apply pressed while the loop is paused; a beat that is a number; every frame's
@@ -10056,7 +10136,7 @@
   // yet, one at rate 0, where an apply is an act's step, one whose rate a person writes to 0 while an apply waits, and
   // one that names no beat.
   function caseEditor() {
-    var P = [], k = { buffers: 0, markup: 0, gutter: 0, queries: 0, found: 0, counted: 0, words: 0, named: 0, shown: 0, numbers: 0, widths: 0, kept: 0, marks: 0, view: 0, finds: 0, lit: 0, went: 0, stood: 0, across: 0, said: 0,
+    var P = [], k = { buffers: 0, markup: 0, gutter: 0, queries: 0, found: 0, counted: 0, places: 0, spans: 0, words: 0, named: 0, shown: 0, numbers: 0, widths: 0, kept: 0, marks: 0, view: 0, finds: 0, lit: 0, rest: 0, went: 0, stood: 0, across: 0, said: 0,
                       sourced: 0, module: 0, built: 0, frames: 0, hand: 0, twin: 0, waited: 0, landed: 0, now: 0, letGo: 0, paused: 0, number: 0, stray: 0, unvalued: 0, atZero: 0, rateFell: 0, unnamed: 0 };
     function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
     // ---- the buffers, and the page's markup held to them ----
@@ -10104,6 +10184,21 @@
     [['aaaa', 'aa', 2, { n: 2, of: 2 }], ['aaaa', 'aa', 1, { n: 0, of: 2 }], [T, 'alpha', 22, { n: 3, of: 3 }], [many, 'x', 0, { n: 1, of: ED_FIND_MOST }]].forEach(function (x) {
       var c = findCount(x[0], findQuery(x[1]), x[2]);
       if (same(c, x[3])) k.counted++; else P.push('editor: ' + JSON.stringify(x[1]) + ' in a text of ' + x[0].length + ' characters, the place at ' + x[2] + ', counts ' + JSON.stringify(c) + ', where ' + JSON.stringify(x[3]) + ' is due');
+    });
+    // the places lit beside the place found: none over another, lowered as the text they were found in, at most so many
+    var dotted = String.fromCharCode(304) + ' Echo echo';   // a capital whose lowering is two characters: its text compared as it is
+    [['aaaa', 'aa', false, 9, [0, 2]], ['aaaaa', 'aa', false, 9, [0, 2]], ['Tempo tempo TEMPO', 'tempo', true, 9, [0, 6, 12]], ['Tempo tempo TEMPO', 'tempo', false, 9, [6]], ['Tempo tempo TEMPO', 'Tempo', false, 9, [0]],
+     [many, 'x', false, 5, [0, 2, 4, 6, 8]], [dotted, 'echo', true, 9, [7]], ['abc', '', false, 9, []], ['abc', 'd', true, 9, []]].forEach(function (x) {
+      var got = findPlaces(x[0], x[1], x[2], x[3]);
+      if (same(got, x[4])) k.places++; else P.push('editor: the places of ' + JSON.stringify(x[1]) + ' in a text of ' + x[0].length + ' characters' + (x[2] ? ', compared lowered,' : '') + ' are ' + (got.length > 20 ? got.length + ' places' : JSON.stringify(got)) + ', where ' + JSON.stringify(x[4]) + ' are due, none over another and at most ' + x[3]);
+    });
+    [['Tempo', 'tempo', true], ['Tempo', 'Tempo', false], [dotted, 'echo', false], ['', 'x', true]].forEach(function (x) {
+      var low = findLowers(x[0], findQuery(x[1]));
+      if (low === x[2]) k.places++; else P.push('editor: a text of ' + x[0].length + ' characters is compared ' + (low ? 'lowered' : 'as it is') + ' for ' + JSON.stringify(x[1]) + ', where ' + (x[2] ? 'lowered' : 'as it is') + ' is due');
+    });
+    [['ab\ncd\nef', 1, 1, [3, 5]], ['ab\ncd\nef', 0, 2, [0, 8]], ['ab\ncd\nef', 0, 0, [0, 2]], ['ab\ncd\nef', 2, 9, [6, 8]], ['ab\ncd\nef', 5, 6, [8, 8]], ['ab\n\nef', 1, 1, [3, 3]], ['', 0, 0, [0, 0]]].forEach(function (x) {
+      var span = linesSpan(x[0], x[1], x[2]);
+      if (same(span, x[3])) k.spans++; else P.push('editor: the lines ' + x[1] + ' to ' + x[2] + ' of ' + JSON.stringify(x[0]) + ' span ' + JSON.stringify(span) + ', where ' + JSON.stringify(x[3]) + ' is due');
     });
     [[null, 'not found'], [{ line: 212 }, 'line 212'], [{ line: 1234 }, 'line 1,234'], [{ at: 3, len: 2, line: 1, n: 2, of: 12 }, '2 of 12'], [{ at: 1, len: 2, line: 1, n: 0, of: 2 }, '2 found'], [{ at: 0, len: 1, line: 1, n: 1, of: ED_FIND_MOST }, '1 of 9,999 or more']].forEach(function (x) {
       var w = findWords(x[0]);
@@ -10231,10 +10326,39 @@
         if (f && f.at === places[i] && f.len === len && f.line === 3 + 7 * i && f.n === i + 1 && f.of === 6 && same(ed.box('cartridge').selection(), [places[i], places[i] + len]) && foundBand() === f.line && spotLine() === f.line) { k.finds++; return; }
         P.push('editor: ' + what + ' answered ' + JSON.stringify(f) + ' with ' + JSON.stringify(ed.box('cartridge').selection()) + ' selected, the band at line ' + foundBand() + ' and the spot at line ' + spotLine() + ', where the place ' + (i + 1) + ' of 6, at ' + places[i] + ' on line ' + (3 + 7 * i) + ', is selected, banded and spotted');
       };
+      // The other places lit beside the place found (the owner's word, 2026-12-23): each range of the paler light, where
+      // it begins in the buffer's text and the words it holds; and the places due, read a second way, the lines the
+      // gutter numbers each by a pattern, the place found left out.
+      var restOf = function (name) {
+        var h = canLight ? window.CSS.highlights.get('ed-found-rest') : null, out = [];
+        if (h) h.forEach(function (r) { out.push([ed.box(name).offsetOf(r.startContainer, r.startOffset), r.toString()]); });
+        return out.sort(function (p, q) { return p[0] - q[0]; });
+      };
+      var restDue = function (name, words, at) {
+        var whole = ed.text(name), shown = (numbersEl.firstChild ? numbersEl.firstChild.data : '').split('\n'), out = [];
+        var pattern = new RegExp(words.replace(/[^A-Za-z0-9_ ]/g, '\\$&'), words === words.toLowerCase() ? 'gi' : 'g');
+        shown.forEach(function (n) {
+          var from = lineAt(whole, +n), end = whole.indexOf('\n', from), text = whole.slice(from, end < 0 ? whole.length : end), m;
+          pattern.lastIndex = 0;
+          while ((m = pattern.exec(text))) if (from + m.index !== at) out.push([from + m.index, m[0]]);
+        });
+        return out;
+      };
+      var restHeld = function (name, words, at, least, what) {
+        if (!canLight) { k.rest++; return; }
+        var got = restOf(name), due = restDue(name, words, at);
+        if (same(got, due) && got.length >= least) { k.rest++; return; }
+        P.push('editor: ' + what + ' lit the other places ' + JSON.stringify(got) + ', where ' + JSON.stringify(due) + ' are due, ' + (least === 1 ? 'one' : least) + ' or more: every place of the words on the lines in view but the place found');
+      };
       var f1 = ed.find('env_3', 1, true);
       held(f1, 0, 5, 'a find of env_3 from the text\'s start');
       if (canLight ? lit() : true) k.lit++; else P.push('editor: the words found are not lit, where the browser has the CSS Custom Highlight API');
+      restHeld('cartridge', 'env_3', places[0], 1, 'a find of env_3 from the text\'s start');
+      els[1].scrollTop = 1e9; ed.draw();
+      restHeld('cartridge', 'env_3', places[0], 2, 'the cartridge scrolled to its end, the place found out of view,');
+      els[1].scrollTop = 0; ed.draw();
       held(ed.find('env_3', 1, false), 1, 5, 'the next place');
+      restHeld('cartridge', 'env_3', places[1], 1, 'the next place');
       held(ed.find('env_3)', 1, true), 1, 6, 'a character typed further');
       ed.box('cartridge').select(places[0], places[0] + 5);
       held(ed.find('env_3', -1, false), 5, 5, 'the place before the first');
@@ -10242,10 +10366,29 @@
       var none = ed.find('ENV_3', 1, false);
       if (none === null && same(ed.box('cartridge').selection(), [places[0], places[0] + 5]) && !foundBand() && !spotLine() && (canLight ? !lit() : true)) k.finds++;
       else P.push('editor: ENV_3, typed with capitals, answered ' + JSON.stringify(none) + ', where it stands nowhere, the selection is kept and nothing is banded, spotted or lit');
+      if (!restOf('cartridge').length) k.rest++; else P.push('editor: ENV_3, which stands nowhere, left ' + restOf('cartridge').length + ' other places of the words before it lit, where none is');
       ed.find('env_3', 1, true);
+      var litBefore = restOf('cartridge').length;
       ed.box('cartridge').splice(0, 0, 'y', 'insertText');   // an edit lets the words found go
+      var litAtEdit = restOf('cartridge').length;
       ed.draw();
       if (!foundBand() && (canLight ? !lit() : true)) k.finds++; else P.push('editor: an edit of the text left the words found banded or lit, where it lets them go');
+      if (!canLight || (litBefore > 0 && !litAtEdit && !restOf('cartridge').length)) k.rest++; else P.push('editor: an edit of the text left ' + litAtEdit + ' other places lit of the ' + litBefore + ' before it, and ' + restOf('cartridge').length + ' once drawn, where it lets them go with the place found, at once');
+      // the find bar shut: the other places let go at once, the place found standing as it stood; and a find lights them again
+      var fd = ed.find('env_3', 1, true), dimBefore = restOf('cartridge').length;
+      ed.dim();
+      var dimNow = restOf('cartridge').length;
+      ed.draw();
+      var dimLeft = restOf('cartridge').length, dimStood = !!fd && foundBand() === fd.line && spotLine() === fd.line && (canLight ? lit() : true);
+      ed.find('env_3', 1, true);
+      if (!canLight ? dimStood : dimBefore > 0 && !dimNow && !dimLeft && dimStood && restOf('cartridge').length === dimBefore) k.rest++;
+      else P.push('editor: the find bar shut left ' + dimNow + ' other places lit at once and ' + dimLeft + ' once drawn, of the ' + dimBefore + ' before it, the place found ' + (dimStood ? 'standing' : 'let go') + ', and a find after it lit ' + restOf('cartridge').length + ', where the others are let go, the place found stands, and a find lights them again');
+      // a text the page writes, as an apply writes the cartridge's, draws at the next frame: the others let go before it
+      var putBefore = restOf('cartridge').length;
+      els[1].value = ed.text('cartridge');
+      var putLeft = restOf('cartridge').length;
+      if (!canLight || (putBefore > 0 && !putLeft && !lit())) k.rest++;
+      else P.push('editor: a text written by the page left ' + putLeft + ' other places lit of the ' + putBefore + ' before it, where it lets them go at once with the place found, before the draw it asks for');
       // without case in a text of capitals, brought into view from the text's start; and a line gone to by the find bar
       ed.show('source'); ed.box('source').select(0, 0); els[0].scrollTop = 0;
       var nowText = ed.text('source'), tempoAt = nowText.indexOf('Tempo'), tempoLine = nowText.slice(0, tempoAt).split('\n').length, ft = ed.find('tempo', 1, true);
@@ -10281,6 +10424,17 @@
       var stoodAcross = els[0].scrollLeft, near = ed.find('nearby', 1, true), nearLeft = els[0].scrollLeft;
       if (far && near && farLeft > 0 && farX > 0 && farX < els[0].clientWidth && stoodAcross === 40 && nearLeft === 0) k.across++;
       else P.push('editor: a place 301 characters along its line left the box scrolled across by ' + farLeft + ', and one 11 along by ' + nearLeft + ' from ' + stoodAcross + ', where the first is brought into view and the second is shown from its line\'s start');
+      // the other places without case, lit whatever their capitals; and a place the count steps over, the two it stands
+      // across lit beside it
+      ed.box('source').splice(0, 0, 'Echo echo ECHO\necho aaaa\n', 'insertText');
+      ed.draw(); ed.box('source').select(0, 0); els[0].scrollTop = 0; els[0].scrollLeft = 0;
+      var fe = ed.find('echo', 1, true);
+      if (fe && fe.at === 0 && fe.n === 1 && fe.of === 4) restHeld('source', 'echo', 0, 3, 'echo, typed without a capital,');
+      else P.push('editor: echo, typed without a capital, answered ' + JSON.stringify(fe) + ', where Echo at the text\'s start is the first of 4');
+      ed.box('source').select(21, 21);
+      var fa = ed.find('aa', 1, true);
+      if (fa && fa.at === 21 && fa.n === 0 && fa.of === 2) restHeld('source', 'aa', 21, 2, 'aa, found inside aaaa at a place the count steps over,');
+      else P.push('editor: aa found from inside aaaa answered ' + JSON.stringify(fa) + ', where the place at 21 is one the count of 2 steps over');
       wrap.removeChild(elsewhere);
       // the last answer said
       ed.say('frame 4: applied beat.vla to the running game.', false);

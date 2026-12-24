@@ -443,9 +443,11 @@ found without case unless you type a capital, Enter or F3 the
 next place and Shift+Enter or Shift+F3 the one before, round the text's
 end, or a colon and a number, `:212`, a line to go to. The place found is
 marked while you step, since the find bar has the keys and the text draws
-no caret: its line a band, a spot beside its number, and its words lit.
-Escape gives the keys back to the text there, the mark standing until the
-caret leaves the line. Every act of the drawer is a key too, its button a
+no caret: its line a band, a spot beside its number, and its words lit,
+white on the midnight plum; every other place of the words in view is lit
+too, white on the logo's lavender. Escape gives the keys back to the text there,
+the other places let go and the mark standing until the caret leaves the
+line. Every act of the drawer is a key too, its button a
 convenience (`ENGINE.22`), Cmd for Ctrl on a Mac: in the source's box and a
 library's, Ctrl+Enter applies, Ctrl+Shift+Enter applies now and
 Ctrl+Alt+Enter builds, the caret staying where it was, so a rule is tuned
