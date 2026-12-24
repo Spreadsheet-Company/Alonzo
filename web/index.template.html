@@ -9486,9 +9486,9 @@
   // each rebuilt source after it. A rule, State!B1, the last frame's count and a step, by a macro of the source's own; a
   // knob, Knob!B1, that a person's edit sets and State!B2 sums; two cells the Write sheet counts in, State!C1, whose row
   // no rebuilt source changes, and State!D1, whose opening the first changes from 0 to 100; a constant, Params!B1, that
-  // the Screen multiplies by the frame; and a formula the first rebuilt source adds, Screen!A3. The options name what a
-  // rebuilt source changes: the rule's step, D1's opening, the constant, Screen!A3, the rate, Screen!A's width, a sheet,
-  // and rows added.
+  // the Screen multiplies by the frame; and a formula the first rebuilt source adds, Screen!A3, which a later one takes
+  // away and the one after it puts back. The options name what a rebuilt source changes: the rule's step, D1's opening,
+  // the constant, Screen!A3, the rate, Screen!A's width, a sheet, and rows added.
   var CONTINUE = { path: 'continue.source.vla', file: 'continue.vla', frames: 20, sheets: ['Screen', 'State', 'Knob', 'Params', 'Write'] };
   function continueSource(o) {
     o = o || {};
@@ -9520,24 +9520,31 @@
       ['State', 'B2', f <= 2 ? f : 2 + 5 * (f - 2), 'the knob\'s sum gives ' + (f <= 2 ? f : 2 + 5 * (f - 2))],
       ['Params', 'B1', params, 'the constant, 2, then 3 from the first continue and 2 from the second, gives ' + params],
       ['Screen', 'A2', params * f, 'Params!B1 times the frame gives ' + params * f],
-      ['Screen', 'A3', f >= 11 ? b1 * 2 : null, f >= 11 ? 'the formula the first continue adds gives ' + b1 * 2 : 'nothing before the first continue gives no cell']
+      ['Screen', 'A3', f >= 11 && f !== 19 ? b1 * 2 : null, f === 19 ? 'the continue that takes the formula away gives no cell' : f >= 11 ? 'the formula the first continue adds, and the last puts back, gives ' + b1 * 2 : 'nothing before the first continue gives no cell']
     ];
   }
   // The continue card over the engine's module, 20 frames at its rate, its viewport in a box of the stage. A person's
   // edit of the knob before frame 3. Before frame 11 a rebuilt source pressed and, before it lands, another in its place,
   // which changes the rule's step to 10, D1's opening to 100 and the constant to 3, and adds Screen!A3. Before frame 16,
   // the loop paused, a second rebuilt source setting the constant back to 2, said to wait for Run, then Run. Before
-  // frame 17 a person's formula, Knob!B2, and five rebuilt sources each refused at the press: a sheet added, the rate
-  // changed, Screen!A3 dropped, a column's width, a cell written twice. Before frame 18 a sixth, a formula closing a
-  // cycle with the person's beside a changed constant, refused at the write. Held: the host's comparison of the cartridges,
+  // frame 17 a person's formula, Knob!B2, and four rebuilt sources each refused at the press: a sheet added, the rate
+  // changed, a column's width, a cell written twice. Before frame 18 a fifth, a formula closing a
+  // cycle with the person's beside a changed constant, refused at the write. Before frame 19 a source without Screen!A3,
+  // whose cell the apply empties, and before frame 20 the source with it again (IDE.1's second slice). Held: the host's comparison of the cartridges,
   // pure; the frame number after each tick; every cell at every frame against its rule; every frame's records of the five
   // sheets equal to a twin host's, which writes the rows named by hand as a person's edits in the same frames; the frame
   // after the first continue viewed whole and the one after it patched (ENGINE.19); each refusal's words, nothing written;
   // the two replays equal byte for byte, the run's played on a third host equal to the run at every frame; and a
-  // continue refused while a replay plays. Without the engine's module, nothing: the double holds no pass.
+  // continue refused while a replay plays. Then a card of lines, a line of a table its cells, their look, their row's
+  // height and a name: the line taken away, its cells emptied and its looks and its name said to stay until a Load; put
+  // back, the grid then a fresh load's at that frame; a line added, its looks said not to be drawn; a look changed over
+  // cells that hold something, a name added and a name taken from a cell still written, each refused; and a change, a
+  // line taken away and a line's looks added at one press while the loop is paused. And the run's save opened on a host
+  // of its own, over which a rebuilt source is refused as before, nothing of the save's emptied. Without the engine's
+  // module, nothing: the double holds no pass.
   function caseContinue() {
     var P = [], k = { module: 0, built: 0, compared: 0, frames: 0, hand: 0, twin: 0, applied: 0, replaced: 0, waited: 0, refused: 0, writeRefused: 0, whole: 0, patched: 0,
-                      replays: 0, played: 0, replaying: 0 };
+                      replays: 0, played: 0, replaying: 0, emptied: 0, back: 0, left: 0, lines: 0, lineTwin: 0, overSave: 0, swept: 0 };
     var wasm = builtModule();
     if (!wasm) return { counters: k, problems: P };
     var bytes = bytesOfBase64(wasm), stage = document.getElementById('stage'), box = document.createElement('div');
@@ -9595,7 +9602,6 @@
           H.edit('(formula "Knob" "B2" "=State!E1")'); M.edit('(formula "Knob" "B2" "=State!E1")');
           [['R1', 'the rebuilt source with a sheet added', 'it adds the sheet Extra, which a write cannot make'],
            ['R2', 'the rebuilt source with (rate 60)', 'its manifest says (rate 60), where the running game\'s says (rate 30)'],
-           ['R3', 'the rebuilt source without Screen!A3', 'it no longer writes Screen!A3, 1 cell no row of it writes, and no write empties a cell'],
            ['R4', 'the rebuilt source with column A 14 wide', 'it writes (column "Screen" "A" 14 shown none), a row that is no cell or formula row, which a write cannot carry'],
            ['R5', 'the rebuilt source with a cell written twice', 'a load refuses it']].forEach(function (x) {
             var q = H.apply(built[x[0]]), words = q.sentence || '';
@@ -9608,6 +9614,16 @@
           r = H.apply(built.R6);
           if (!r.ok || r.rows !== 2) P.push(at + ': the press of a rebuilt source whose write the running grid refuses answered ' + JSON.stringify(r) + ', where it waits with its 2 rows');
         }
+        if (f === 19) {   // a row taken away: its cell emptied, as a person's own row would empty it
+          r = H.apply(built.R3);
+          if (!r.ok || r.rows !== 0 || r.emptied !== 1) P.push(at + ': the press of the rebuilt source without Screen!A3 answered ' + JSON.stringify(r) + ', where it waits with no row to write and one cell to empty');
+          M.edit('(empty "Screen" "A3")');
+        }
+        if (f === 20) {   // and put back
+          r = H.apply(built.C);
+          if (!r.ok || r.rows !== 1 || r.formulas !== 1 || r.emptied !== 0) P.push(at + ': the press of the rebuilt source with Screen!A3 again answered ' + JSON.stringify(r) + ', where it waits with its 1 formula row');
+          M.edit('(formula "Screen" "A3" "=State!B1*2")');
+        }
         var cb = H.counters();
         t += 1000 / 30; H.tick(t); M.tick(t);
         var c = H.counters();
@@ -9618,6 +9634,8 @@
         if (f === 11 && built.B0 && c.applied === 1) k.replaced++;
         if (f === 12) { if (c11 && c.patches - c11.patches === 1) k.patched++; else P.push(at + ': the frame after that counted ' + (c11 ? c.patches - c11.patches : 0) + ' patch(es), where it is patched'); }
         if (f === 18) { if (c.appliedRefused === 1 && said(H, 'frame 18: continue.vla was not applied: the write of its rows was refused')) k.writeRefused++; else P.push(at + ': the rebuilt source whose write the running grid refuses counted ' + c.appliedRefused + ' refusal(s) and said ' + JSON.stringify(H.sentences().slice(-2).map(function (s) { return s.text; })) + ', where its write is refused and nothing written'); }
+        if (f === 19) { if (c.applied === 3 && said(H, 'frame 19: applied continue.vla to the running game: 1 cell emptied, the frame number and every other cell kept.')) k.emptied++; else P.push(at + ': the rebuilt source without Screen!A3 counted ' + c.applied + ' continue(s) applied and said ' + JSON.stringify(H.sentences().slice(-1).map(function (s) { return s.text; })) + ', where its one cell is emptied and said so'); }
+        if (f === 20) { if (c.applied === 4 && said(H, 'frame 20: applied continue.vla to the running game: 1 formula row, 1 cell written, the frame number and every other cell kept.')) k.back++; else P.push(at + ': the rebuilt source with Screen!A3 again counted ' + c.applied + ' continue(s) applied and said ' + JSON.stringify(H.sentences().slice(-1).map(function (s) { return s.text; })) + ', where its formula is written again'); }
         // every cell against its rule, the first that differs named
         var cells = {}, bad = '';
         CONTINUE.sheets.forEach(function (s) { cells[s] = deviceCells(H.viewRecord(s, '')); });
@@ -9633,8 +9651,8 @@
         if (now === twin) k.twin++; else P.push(at + ': the run\'s records are not the twin\'s, which wrote the same rows as a person\'s edits: ' + firstDiff(now, twin));
         if (c.frame !== cb.frame + 1) break;
       }
-      if (H.counters().applied !== 2) P.push('continue: the host counted ' + H.counters().applied + ' continue(s) applied, where the run applied 2');
-      else k.applied = 2;
+      if (H.counters().applied !== 4) P.push('continue: the host counted ' + H.counters().applied + ' continue(s) applied, where the run applied 4');
+      else k.applied = 4;
       // the replay: the run's the twin's byte for byte, and played on a third host to every frame of the run
       var rpH = H.replayText() || '', rpM = M.replayText() || '';
       if (rpH !== rpM) P.push('continue: the run\'s replay is not the twin\'s: ' + firstDiff(rpH, rpM));
@@ -9659,11 +9677,185 @@
         var qr = Q.apply(built.B);
         if (qr.ok || (qr.sentence || '').indexOf('a replay is playing') < 0) P.push('continue: a continue while a replay plays answered ' + JSON.stringify(qr) + ', where it is refused as an edit is'); else k.replaying++;
       } else P.push('continue: the fourth host did not start the replay');
+      // ---- a card of lines (IDE.1's second slice): a line of a table is its cells, their look, its row's height and a
+      // name; three hosts load it, the run, a twin that writes the run's rows as a person's edits, and one left alone ----
+      function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+      var FORMATS = '(format 1 (fill "A080E0"))\n(format 2 (fill "6B4FC8"))\n', LINE6 = '(cell "Knob" "A6" "more")\n(cell "Knob" "B6" 4)\n(style "Knob" "A6:B6" 1)\n(row "Knob" 6 30 shown)\n';
+      var line5 = function (look, named) { return '(cell "Knob" "A5" "line")\n(cell "Knob" "B5" 9)\n(style "Knob" "A5:B5" ' + look + ')\n(row "Knob" 5 30 shown)\n' + (named ? '(name "line_5" "Knob!$B$5")\n' : ''); };
+      var LINES = { D0: { extra: FORMATS + line5(1, true) }, D1: { extra: FORMATS }, D2: { extra: FORMATS + line5(1, true) + LINE6 }, D3: { extra: FORMATS + line5(2, true) },
+                    D4: { extra: FORMATS + line5(1, true) + '(name "extra" "Knob!$B$1")\n' }, D5: { extra: FORMATS + line5(1, false) }, D7: { params: 9, extra: FORMATS + LINE6 } }, lineBuilt = {};
+      for (var ln in LINES) {
+        if (!Object.prototype.hasOwnProperty.call(LINES, ln)) continue;
+        var lb = H.expand(continueSource(LINES[ln]), CONTINUE.path, []);
+        if (!lb.ok) { P.push('continue, the lines: the page\'s pass refused the source ' + ln + ': ' + lb.sentence); return { counters: k, problems: P }; }
+        lineBuilt[ln] = lb.text; k.built++;
+      }
+      var lineHosts = [0, 1, 2].map(function () { var h = new HOST({ drive: 'manual', budget: 0, now: frozen }); hosts.push(h); return h; }), LH = lineHosts[0], LT = lineHosts[1], LF = lineHosts[2];
+      var lineLoads = lineHosts.map(function (h) { return h.attach(HOST.instantiateSync(bytes)).ok ? h.load(lineBuilt.D0, CONTINUE.file) : { ok: false, sentence: 'the module refused' }; });
+      if (!lineLoads.every(function (l) { return l.ok; })) P.push('continue, the lines: the card did not load: ' + lineLoads.map(function (l) { return l.sentence || ''; }).join(' '));
+      else {
+        var saidWhole = function (h, text) { return h.sentences().some(function (x) { return x.text === text; }); }, lastOf = function (h) { var ss = h.sentences(); return ss.length ? ss[ss.length - 1].text : ''; };
+        var kept = ', the frame number and every other cell kept.', applied = function (g) { return 'frame ' + g + ': applied continue.vla to the running game: '; }, lt = 1000;
+        lineHosts.forEach(function (h) { h.start(); h.tick(lt); });
+        if (records(LH) === records(LT) && records(LH) === records(LF)) k.lineTwin++; else P.push('continue, the lines, frame 0: the three hosts\' records differ, where each loaded the same card');
+        for (var g2 = 1; g2 <= 8; g2++) {
+          var la = 'continue, the lines, frame ' + g2, q2;
+          if (g2 === 2) {   // the line taken away
+            q2 = LH.apply(lineBuilt.D1);
+            if (!(q2.ok && q2.rows === 0 && q2.emptied === 2 && same(q2.left, { looks: 2, names: 1, added: 0 }))) P.push(la + ': the press of the source without the line answered ' + JSON.stringify(q2) + ', where its 2 cells are to empty and its 2 rows of looks and its name are left');
+            LT.edit('(empty "Knob" "A5")'); LT.edit('(empty "Knob" "B5")');
+          }
+          if (g2 === 4) {   // and put back: the looks are compared with the cartridge loaded, which the grid still has
+            q2 = LH.apply(lineBuilt.D0);
+            if (!(q2.ok && q2.rows === 2 && q2.values === 2 && q2.emptied === 0 && same(q2.left, { looks: 0, names: 0, added: 0 }))) P.push(la + ': the press of the source with the line again answered ' + JSON.stringify(q2) + ', where its 2 value rows are to write and nothing is left');
+            LT.edit('(cell "Knob" "A5" "line")'); LT.edit('(cell "Knob" "B5" 9)');
+          }
+          if (g2 === 6) {   // a line added, its looks with it
+            q2 = LH.apply(lineBuilt.D2);
+            if (!(q2.ok && q2.rows === 2 && q2.emptied === 0 && same(q2.left, { looks: 0, names: 0, added: 2 }))) P.push(la + ': the press of the source with a line more answered ' + JSON.stringify(q2) + ', where its 2 value rows are to write and its 2 rows of looks are left');
+            LT.edit('(cell "Knob" "A6" "more")'); LT.edit('(cell "Knob" "B6" 4)');
+          }
+          if (g2 === 7) {   // refused at the press: what a line's own coming or going does not explain
+            [['D3', 'the rebuilt source with a look changed', 'it writes (style "Knob" "A5:B5" 2), a row that is no cell or formula row, which a write cannot carry, and 1 more. Load starts it from frame 0.'],
+             ['D4', 'the rebuilt source with a name added', 'it writes (name "extra" "Knob!$B$1"), a row that is no cell or formula row, which a write cannot carry. Load starts it from frame 0.'],
+             ['D5', 'the rebuilt source with a name taken from a cell it still writes', 'it no longer writes (name "line_5" "Knob!$B$5"), a row that is no cell or formula row, which a write cannot carry. Load starts it from frame 0.']].forEach(function (x) {
+              var q3 = LH.apply(lineBuilt[x[0]]), words = q3.sentence || '';
+              if (q3.ok) P.push('continue: ' + x[1] + ' was answered ok, where ' + x[2]);
+              else if (words !== 'frame 6: continue.vla cannot be applied to the running game: ' + x[2]) P.push('continue: ' + x[1] + ' was refused in the words ' + JSON.stringify(words) + ', where they say ' + x[2]);
+              else k.refused++;
+            });
+          }
+          if (g2 === 8) {   // a change, a line taken away and a line's looks added at one press, the loop paused
+            LH.stop();
+            q2 = LH.apply(lineBuilt.D7);
+            var pausedLine = 'frame 7: continue.vla waits for the next frame, which Run brings: 1 value row, 1 cell to write and 2 cells to empty; the loop is paused at 30 frames a second.';
+            if (q2.ok && q2.rows === 1 && q2.emptied === 2 && lastOf(LH) === pausedLine) k.waited++; else P.push(la + ': the press while paused answered ' + JSON.stringify(q2) + ' and said ' + JSON.stringify(lastOf(LH)) + ', where it says what waits for Run, the cells to empty among it');
+            LH.start(); LH.tick(lt);
+            LT.edit('(empty "Knob" "A5")'); LT.edit('(empty "Knob" "B5")'); LT.edit('(cell "Params" "B1" 9)');
+          }
+          lt += 1000 / 30; lineHosts.forEach(function (h) { h.tick(lt); });
+          if (LH.counters().frame !== g2 || LT.counters().frame !== g2 || LF.counters().frame !== g2) { P.push(la + ': after its tick the hosts are at frames ' + LH.counters().frame + ', ' + LT.counters().frame + ' and ' + LF.counters().frame + ', where a continue keeps the frame number'); break; }
+          k.lines++;
+          var lr = records(LH), kn = deviceCells(LH.viewRecord('Knob', ''));
+          if (lr === records(LT)) k.lineTwin++; else P.push(la + ': the run\'s records are not the twin\'s, which wrote the same rows as a person\'s edits: ' + firstDiff(lr, records(LT)));
+          if (g2 === 2) {
+            var gone = applied(2) + '2 cells emptied' + kept + ' 2 formats and 1 name that the new text no longer has remain until you press Load.';
+            if (saidWhole(LH, gone) && kn.A5 === undefined && kn.B5 === undefined) { k.emptied++; k.left++; } else P.push(la + ': the line taken away left Knob!A5 ' + JSON.stringify(kn.A5) + ' and B5 ' + JSON.stringify(kn.B5) + ' and was said ' + JSON.stringify(lastOf(LH)) + ', where its cells are emptied and its looks and its name said to stay until a Load');
+          }
+          if (g2 === 4) {
+            if (saidWhole(LH, applied(4) + '2 value rows, 2 cells written' + kept) && lr === records(LF)) k.back++;
+            else P.push(la + ': the line put back was said ' + JSON.stringify(lastOf(LH)) + ', and the run\'s records ' + (lr === records(LF) ? 'are' : 'are not') + ' those of a host that loaded the card and applied nothing' + (lr === records(LF) ? '' : ': ' + firstDiff(lr, records(LF))) + ', where the grid is as it was and nothing is said to be left');
+          }
+          if (g2 === 6) {
+            if (saidWhole(LH, applied(6) + '2 value rows, 2 cells written' + kept + ' 2 formats that the new text adds will show once you press Load.') && kn.B6 === 4) k.left++;
+            else P.push(la + ': the line added was said ' + JSON.stringify(lastOf(LH)) + ' with Knob!B6 ' + JSON.stringify(kn.B6) + ', where its cells are written and its looks said not to be drawn until a Load');
+          }
+          if (g2 === 8) {
+            var both = applied(8) + '1 value row, 1 cell written and 2 cells emptied' + kept + ' 2 formats and 1 name that the new text no longer has remain until you press Load, and 2 formats that it adds will show then.';
+            if (saidWhole(LH, both) && kn.A5 === undefined && kn.B6 === 4) { k.emptied++; k.left++; } else P.push(la + ': the change, the line taken away and the looks added were said ' + JSON.stringify(lastOf(LH)) + ', where each is said');
+          }
+        }
+        // looks alone added: no cell or formula row changed, so nothing is applied, and what stays and what is not drawn is said
+        var onlyLooks = H.expand(continueSource({ params: 9, extra: FORMATS + LINE6 + '(row "Knob" 9 30 shown)\n' }), CONTINUE.path, []);
+        var q4 = onlyLooks.ok ? LH.apply(onlyLooks.text) : { ok: false, sentence: onlyLooks.sentence };
+        var nothingWords = 'frame 8: continue.vla changes no cell or formula row of the cartridge the running game holds: nothing to apply. 2 formats and 1 name that the new text no longer has remain until you press Load, and 3 formats that it adds will show then.';
+        if (q4.ok && q4.rows === 0 && q4.emptied === 0 && same(q4.left, { looks: 2, names: 1, added: 3 }) && lastOf(LH) === nothingWords) k.left++;
+        else P.push('continue, the lines: a source that adds a row of looks alone answered ' + JSON.stringify(q4) + ' and said ' + JSON.stringify(lastOf(LH)) + ', where nothing is applied and what is left for a Load is said');
+        // the same again: what is left was said, and is not said twice while its counts stand
+        var q5 = LH.apply(onlyLooks.ok ? onlyLooks.text : ''), quiet = 'frame 8: continue.vla changes no cell or formula row of the cartridge the running game holds: nothing to apply.';
+        if (q5.ok && same(q5.left, { looks: 2, names: 1, added: 3 }) && lastOf(LH) === quiet) k.left++;
+        else P.push('continue, the lines: the same source applied again answered ' + JSON.stringify(q5) + ' and said ' + JSON.stringify(lastOf(LH)) + ', where what is left for a Load, said once, is not said again while it stands');
+        var lrp = LH.replayText() || '';
+        if (lrp && lrp === (LT.replayText() || '')) k.replays++; else P.push('continue, the lines: the run\'s replay is not the twin\'s: ' + firstDiff(lrp, LT.replayText() || ''));
+      }
+      // a run opened from a save: a save is no cartridge the pass wrote, since it names the engine's own sheets and a
+      // window and an extent a sheet, which no cartridge writes; so a rebuilt source over it is refused as it was before
+      // an apply emptied anything, and no cell the save holds and the source never wrote, a person's among them, is emptied
+      var sv = H.saveText(), SV = new HOST({ drive: 'manual', budget: 0, now: frozen });
+      hosts.push(SV);
+      if (!sv || !sv.ok || !SV.attach(HOST.instantiateSync(bytes)).ok || !SV.load(sv.text, CONTINUE.file).ok) P.push('continue: the run\'s save did not load on a host of its own');
+      else {
+        var os = SV.apply(built.R3), osc = HOST.compareCartridges(sv.text, built.R3, sv.text), begins = function (words) { return osc.why.some(function (w) { return w.indexOf(words) === 0; }); };
+        if (!os.ok && SV.counters().applied === 0 && osc.empties.length > 0 && begins('it no longer writes (window ') && begins('it no longer writes (extent ') && begins('it drops the sheet ')) k.overSave++;
+        else P.push('continue: a rebuilt source over a run opened from a save answered ' + JSON.stringify(os) + ' with ' + osc.empties.length + ' rows that empty and the reasons ' + JSON.stringify(osc.why.slice(0, 3)) + ', where it is refused, the save\'s window and extent rows and the engine\'s sheets among the reasons, and so nothing is emptied');
+      }
       // the host's comparison, pure, against the rows named by hand
       var ab = HOST.compareCartridges(built.A, built.B), bc = HOST.compareCartridges(built.B, built.C), cr = HOST.compareCartridges(built.C, built.R3);
+      // the looks compared with the cartridge loaded where one is handed, and with the one given where none is
+      var asLoaded = HOST.compareCartridges(lineBuilt.D1, lineBuilt.D0, lineBuilt.D0), asGiven = HOST.compareCartridges(lineBuilt.D1, lineBuilt.D0);
+      if (!asLoaded.why.length && asLoaded.rows.length === 2 && same(asLoaded.left, { looks: 0, names: 0, added: 0 }) && asGiven.why.length === 1 && asGiven.why[0].indexOf('it writes (name "line_5" "Knob!$B$5")') === 0 && same(asGiven.left, { looks: 0, names: 0, added: 2 })) k.compared++;
+      else P.push('continue: the line put back compares to ' + JSON.stringify(asLoaded) + ' against the cartridge loaded and to ' + JSON.stringify(asGiven) + ' against the one given alone, where the first finds its looks standing and the second its name added');
       if (ab.why.length || JSON.stringify(ab.rows) !== JSON.stringify(CONTINUE_ROWS_B)) P.push('continue: the host compares the first rebuilt cartridge to ' + JSON.stringify(ab) + ', where the rows named by hand are ' + JSON.stringify(CONTINUE_ROWS_B)); else k.compared++;
       if (bc.why.length || JSON.stringify(bc.rows) !== JSON.stringify(CONTINUE_ROWS_C)) P.push('continue: the host compares the second rebuilt cartridge with the first to ' + JSON.stringify(bc) + ', where the row named by hand is ' + JSON.stringify(CONTINUE_ROWS_C)); else k.compared++;
-      if (cr.why.length !== 1 || cr.why[0] !== 'it no longer writes Screen!A3, 1 cell no row of it writes, and no write empties a cell') P.push('continue: the host compares a source without Screen!A3 to ' + JSON.stringify(cr.why) + ', where the cell no row writes is named'); else k.compared++;
+      if (cr.why.length || cr.rows.length || JSON.stringify(cr.empties) !== '["(empty \\"Screen\\" \\"A3\\")"]' || cr.emptied !== 1) P.push('continue: the host compares a source without Screen!A3 to ' + JSON.stringify(cr) + ', where the one cell no row of it writes is emptied'); else k.compared++;
+      // cells a rebuilt row still writes are not emptied; runs that rows share are one range; a whole column and cells in
+      // more pieces than the most are refused
+      var top = '(cartridge "pieces"\n  (spec 3))\n(sheet "S" visible)\n', pure = function (a, b) { return HOST.compareCartridges(top + a, top + b); };
+      var part = pure('(cell "S" "A1:B4" 7)\n', '(cell "S" "A1:B2" 7)\n(cell "S" "A4" 7)\n');
+      if (!part.why.length && JSON.stringify(part.rows) === JSON.stringify(['(cell "S" "A1:B2" 7)', '(cell "S" "A4" 7)']) && JSON.stringify(part.empties) === JSON.stringify(['(empty "S" "A3:B3")', '(empty "S" "B4")']) && part.emptied === 3 && part.cells === 5) k.compared++;
+      else P.push('continue: a range written again in part compares to ' + JSON.stringify(part) + ', where A3:B3 and B4, the cells no row of it writes, are emptied and no other');
+      var tall = pure('(cell "S" "D1:E3" 1)\n(formula "S" "G2" "=1")\n', '(cell "S" "D1" 1)\n(cell "S" "D2:D3" 1)\n(formula "S" "G2" "=1")\n');   // column D written by two rows, so column E is left in two bands of rows that share it
+      if (!tall.why.length && JSON.stringify(tall.empties) === JSON.stringify(['(empty "S" "E1:E3")']) && tall.emptied === 3) k.compared++;
+      else P.push('continue: a column of a range no longer written compares to ' + JSON.stringify(tall) + ', where E1:E3 is emptied as one range');
+      var column = pure('(cell "S" "A1" 1)\n(cell "S" "G:G" 1)\n', '(cell "S" "A1" 1)\n');
+      if (column.why.length === 1 && column.why[0] === 'it no longer writes S!G:G, a whole row or column, which an apply does not empty' && !column.empties.length) k.compared++;
+      else P.push('continue: a whole column no longer written compares to ' + JSON.stringify(column) + ', where it is refused by its range');
+      // a cell under a range 64 rows high or more, which the host keeps apart from the ranges it asks row by row; and a
+      // whole column and a whole row among the rebuilt rows, each holding the cells of the removed range it crosses
+      var under = pure('(cell "S" "M70" 1)\n', '(cell "S" "M1:M100" 2)\n');
+      if (!under.why.length && !under.empties.length && under.rows.length === 1) k.compared++;
+      else P.push('continue: a cell under a tall range compares to ' + JSON.stringify(under) + ', where the range still writes the cell and nothing is emptied');
+      var crossed = pure('(cell "S" "P3:Q4" 1)\n', '(cell "S" "P:P" 2)\n'), across = pure('(cell "S" "P3:Q4" 1)\n', '(cell "S" "3:3" 2)\n');
+      if (!crossed.why.length && JSON.stringify(crossed.empties) === JSON.stringify(['(empty "S" "Q3:Q4")']) && !across.why.length && JSON.stringify(across.empties) === JSON.stringify(['(empty "S" "P4:Q4")'])) k.compared++;
+      else P.push('continue: a range crossed by a whole column compares to ' + JSON.stringify(crossed.empties) + ' and by a whole row to ' + JSON.stringify(across.empties) + ', where Q3:Q4 and P4:Q4 are emptied');
+      // the rows that empty held to a second reading, cell by cell: layouts made by rule, a removed range and up to
+      // seven rebuilt ones, a whole row, a whole column and a tall one among them; the cells emptied are the removed
+      // range's that no rebuilt range holds, each once, and counted
+      var lcg = 20261223, draw = function (n) { lcg = (Math.imul(lcg, 1103515245) + 12345) & 0x7fffffff; return (lcg >>> 8) % n; };
+      var SW_ROWS = 90, SW_COLS = 14, letter = function (n) { return String.fromCharCode(64 + n); };
+      var boxOf = function (text) {   // the case's own reader: a range's corners, a whole row's and a whole column's to the area's edges
+        var m = /^([A-Z])(\d+)(?::([A-Z])(\d+))?$/.exec(text);
+        if (m) return { top: +m[2], left: m[1].charCodeAt(0) - 64, bottom: +(m[4] || m[2]), right: (m[3] || m[1]).charCodeAt(0) - 64 };
+        m = /^(\d+):(\d+)$/.exec(text);
+        if (m) return { top: +m[1], left: 1, bottom: +m[2], right: SW_COLS };
+        m = /^([A-Z]):([A-Z])$/.exec(text);
+        return { top: 1, left: m[1].charCodeAt(0) - 64, bottom: SW_ROWS, right: m[2].charCodeAt(0) - 64 };
+      };
+      var someBox = function (high, wide) { var t = 1 + draw(SW_ROWS - 1), l = 1 + draw(SW_COLS - 1), b = Math.min(SW_ROWS, t + draw(high)), r = Math.min(SW_COLS, l + draw(wide)); return letter(l) + t + (t === b && l === r ? '' : ':' + letter(r) + b); };
+      var sweptBad = '', met = 0;
+      for (var sw = 0; sw < 300; sw++) {
+        var gone = someBox(sw % 5 === 0 ? 80 : 9, 9), written = [], howMany = draw(8);
+        for (var w2 = 0; w2 < howMany; w2++) {
+          var kind = draw(12), one;
+          if (kind === 0) { var r0 = 1 + draw(SW_ROWS - 3); one = r0 + ':' + (r0 + draw(3)); }
+          else if (kind === 1) { var c0 = 1 + draw(SW_COLS - 1); one = letter(c0) + ':' + letter(Math.min(SW_COLS, c0 + draw(2))); }
+          else one = kind === 2 ? someBox(85, 3) : someBox(6, 6);
+          if (one !== gone && written.indexOf(one) < 0) written.push(one);
+        }
+        var swc = pure('(cell "S" "' + gone + '" 1)\n', written.map(function (x) { return '(cell "S" "' + x + '" 2)\n'; }).join(''));
+        var gq = boxOf(gone), boxes = written.map(boxOf), wantCells = {}, wantCount = 0, gotCells = {}, gotCount = 0, twice = false;
+        for (var rr = gq.top; rr <= gq.bottom; rr++) for (var cc = gq.left; cc <= gq.right; cc++) {
+          var heldBy = false;
+          for (var bx = 0; bx < boxes.length && !heldBy; bx++) heldBy = rr >= boxes[bx].top && rr <= boxes[bx].bottom && cc >= boxes[bx].left && cc <= boxes[bx].right;
+          if (!heldBy) { wantCells[rr * 100 + cc] = true; wantCount++; }
+        }
+        for (var ei = 0; ei < swc.empties.length; ei++) {
+          var eb = boxOf(/^\(empty "S" "([^"]+)"\)$/.exec(swc.empties[ei])[1]);
+          for (var er = eb.top; er <= eb.bottom; er++) for (var ec = eb.left; ec <= eb.right; ec++) { if (gotCells[er * 100 + ec]) twice = true; gotCells[er * 100 + ec] = true; gotCount++; }
+        }
+        var sameCells = gotCount === wantCount;
+        for (var wk in wantCells) if (Object.prototype.hasOwnProperty.call(wantCells, wk) && !gotCells[wk]) sameCells = false;
+        if (wantCount < (gq.bottom - gq.top + 1) * (gq.right - gq.left + 1)) met++;
+        if (sameCells && !twice && swc.emptied === wantCount && !swc.why.length) k.swept++;
+        else if (!sweptBad) sweptBad = gone + ' less ' + JSON.stringify(written) + ' is emptied by ' + JSON.stringify(swc.empties) + ', ' + swc.emptied + ' cells, where a second reading counts ' + wantCount + (twice ? ', and a cell is emptied twice' : '');
+      }
+      if (sweptBad) P.push('continue: the rows that empty are not a second reading\'s: ' + sweptBad);
+      if (met < 40) P.push('continue: of the 300 layouts made by rule ' + met + ' have a cell a rebuilt range holds, where a quarter of them do');
+      var evens = [];
+      for (var e2 = 1; e2 <= 4500; e2++) evens.push('(cell "S" "J' + (2 * e2) + '" 1)');
+      var many = pure('(cell "S" "J1:J9000" 1)\n', evens.join('\n') + '\n');
+      if (many.why.length === 1 && many.why[0] === 'it no longer writes S!J1:J9000, its cells that no row of it writes in more than 4,096 pieces, which an apply does not empty' && !many.empties.length) k.compared++;
+      else P.push('continue: a range left in 4,500 pieces compares to ' + JSON.stringify(many.why) + ' with ' + many.empties.length + ' rows that empty, where it is refused');
     } finally {
       hosts.forEach(function (h) { h.destroy(); });
       stage.removeChild(box);
@@ -10132,12 +10324,12 @@
   // apply that waits for the beat and another in its place, landed at the frame after it and said so; an apply at once,
   // and one that lets a waiting apply go; an apply pressed while the loop is paused; a beat that is a number; every frame's
   // count and beat by hand and its records the twin's; a rebuilt card holding a row no write takes, refused with the row
-  // and its line; and four cards of their own, one applied to before its first frame, the beat a formula with no value
-  // yet, one at rate 0, where an apply is an act's step, one whose rate a person writes to 0 while an apply waits, and
-  // one that names no beat.
+  // and its line; and five cards of their own, one applied to before its first frame, the beat a formula with no value
+  // yet, one whose apply takes a row away, its cell emptied at the frame after the beat, one at rate 0, where an apply
+  // is an act's step, one whose rate a person writes to 0 while an apply waits, and one that names no beat.
   function caseEditor() {
     var P = [], k = { buffers: 0, markup: 0, gutter: 0, queries: 0, found: 0, counted: 0, places: 0, spans: 0, words: 0, named: 0, shown: 0, numbers: 0, widths: 0, kept: 0, marks: 0, view: 0, finds: 0, lit: 0, rest: 0, went: 0, stood: 0, across: 0, said: 0,
-                      sourced: 0, module: 0, built: 0, frames: 0, hand: 0, twin: 0, waited: 0, landed: 0, now: 0, letGo: 0, paused: 0, number: 0, stray: 0, unvalued: 0, atZero: 0, rateFell: 0, unnamed: 0 };
+                      sourced: 0, module: 0, built: 0, frames: 0, hand: 0, twin: 0, waited: 0, landed: 0, now: 0, letGo: 0, paused: 0, number: 0, stray: 0, unvalued: 0, taken: 0, atZero: 0, rateFell: 0, unnamed: 0 };
     function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
     // ---- the buffers, and the page's markup held to them ----
     var libs = { common: { path: 'cartridges/common.vla' }, modular: { path: 'cartridges\\modular.vla' } }, list = bufferList(['common', 'modular'], libs), bare = bufferList([], {});
@@ -10453,7 +10645,8 @@
       var H = made(), M = made();
       if (!H || !M) { P.push('editor: a host refused the module'); return { counters: k, problems: P }; }
       var SOURCES = { A: {}, B0: { step: 5 }, B: { step: 10 }, C: { step: 100 }, D: { step: 1000 }, E: { step: 7 }, F: { step: 3 }, G: { step: 2 }, I: { step: 4 },
-                      Z0: { rate: 0 }, Z1: { rate: 0, step: 10 }, N0: { beat: false }, N1: { beat: false, step: 10 }, S: { step: 2, extra: strayRow + '\n' } }, built = {};
+                      Z0: { rate: 0 }, Z1: { rate: 0, step: 10 }, N0: { beat: false }, N1: { beat: false, step: 10 }, S: { step: 2, extra: strayRow + '\n' },
+                      X: { extra: '(cell "State" "C1" 7)\n' } }, built = {};
       for (var name in SOURCES) {
         if (!Object.prototype.hasOwnProperty.call(SOURCES, name)) continue;
         var b = H.expand(beatSource(SOURCES[name]), BEAT.path, []);
@@ -10543,6 +10736,22 @@
         if (waits(r) && c.frame === 4 && c.applied === 1 && c.beatLands === 1 && deviceCells(U.viewRecord('State', '')).B1 === 13) k.unvalued++;
         else P.push('editor, the beat: an apply before the first frame, the beat a formula with no value yet, answered ' + JSON.stringify(r) + ', the host at frame ' + c.frame + ' with ' + c.applied + ' applied and the count ' + deviceCells(U.viewRecord('State', '')).B1 + ', where it waits for the beat at frame 3 and is written at frame 4, the count 13');
       } else P.push('editor, the beat: the card applied to before its first frame did not load');
+      // an apply that takes a row away (IDE.1's second slice) waits for the beat as any other: said with its cell to
+      // empty, and at the frame after the beat the cell is given back and said so
+      var V = made();
+      if (V && V.load(built.X, BEAT.file).ok) {
+        V.start(); V.tick(1000);
+        var hadCell = deviceCells(V.viewRecord('State', '')).C1;
+        r = V.apply(built.A);
+        var takenWaits = 'frame 0: beat.vla waits for the beat (Clock!B4): 1 cell to empty at the frame after it. Apply now writes them at the next frame.';
+        var takenLands = 'frame 4: applied beat.vla to the running game after the beat at frame 3: 1 cell emptied, the frame number and every other cell kept.';
+        for (var g3 = 1; g3 <= 3; g3++) V.tick(1000 + g3 * 1000 / 30);
+        var stillThere = deviceCells(V.viewRecord('State', '')).C1;
+        V.tick(1000 + 4 * 1000 / 30);
+        c = V.counters();
+        if (r && r.ok && r.waits === 'beat' && r.rows === 0 && r.emptied === 1 && saidTimes(V, takenWaits) === 1 && hadCell === 7 && stillThere === 7 && c.frame === 4 && c.applied === 1 && c.beatLands === 1 && saidTimes(V, takenLands) === 1 && deviceCells(V.viewRecord('State', '')).C1 === undefined) k.taken++;
+        else P.push('editor, the beat: an apply that takes a row away answered ' + JSON.stringify(r) + ', State!C1 ' + JSON.stringify(hadCell) + ' before it, ' + JSON.stringify(stillThere) + ' at the beat and ' + JSON.stringify(deviceCells(V.viewRecord('State', '')).C1) + ' after, with ' + c.applied + ' applied at frame ' + c.frame + ' and the last words ' + JSON.stringify(lastSaid(V)) + ', where it waits with 1 cell to empty and empties it at frame 4, the frame after the beat');
+      } else P.push('editor, the beat: the card with a row to take away did not load');
       // a card at rate 0: a frame is an act's, and an apply is one, stepped at once
       var Z = made();
       if (Z && Z.load(built.Z0, BEAT.file).ok) {

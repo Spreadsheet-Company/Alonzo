@@ -143,8 +143,18 @@ alone is never written, so every cell the run moved keeps what the run gave
 it, and the frame number goes on. What a write cannot carry is named in
 words, with Load offered, and nothing is written: a directive of the
 manifest; a sheet added or removed, or the tabs' order or a sheet's
-visibility; any row that is not a cell or formula row; and a cell a removed
-row wrote that no rebuilt row writes, since no write empties a cell. The
+visibility; and a row that is no cell or formula row, a format, a name
+added or a look changed over cells that hold something. A line taken away
+is applied (`IDE.1`'s second slice): the cells its rows wrote, and no
+rebuilt row writes, are emptied in the same write, as Delete empties them,
+and the sentence says so, `6 value rows, 6 cells written and 6 cells
+emptied`. A look goes or comes with its cells and waits for a Load, since
+no write carries one: the dress of a line taken away stays on its empty
+cells, a line added wears the sheet's own until then, and a name the source
+no longer writes stays, each counted in the sentence, a look a format
+there, `13 formats that the new text no longer has remain until you press
+Load.`, said once and again only when a count of it changes. A run opened from a save takes no
+apply, a save being no cartridge the pass wrote. The
 rebuilt cartridge is first loaded in a second handle and given back, so
 nothing a load would refuse is applied, and a write refused writes nothing,
 the game running on under the rules it had. At rate 0 a continue is one edit

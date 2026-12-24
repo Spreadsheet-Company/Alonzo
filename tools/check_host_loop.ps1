@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds three hundred and ninety-six mutant pages through tools/build_web.ps1 and runs
+-Control builds four hundred and twenty-one mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -921,8 +921,21 @@ $changesFloors = @{ crafted = 20; double = 32; frames = 60; decided = 60; drawn 
 # place of a press before it (replaced) and the second while paused (waited); 5 refused at the press and 1 at the
 # write; the frame after the first viewed whole and the next patched; the replays equal, the run's played to all 20
 # frames; a continue refused while a replay plays; and the host's three comparisons, pure.
-$continueFloors = @{ built = 10; compared = 3; frames = 20; hand = 20; twin = 21; applied = 2; replaced = 1; waited = 1; refused = 5; writeRefused = 1; whole = 1; patched = 1;
-                     replays = 1; played = 20; replaying = 1 }
+# 2026-12-23, IDE.1's second slice, an apply that takes a line away: the source without Screen!A3, refused at the press
+# until now, applied before frame 19, its one cell emptied, and the source with it again before frame 20 (applied 4,
+# refused 4 at frame 17, emptied and back 1 each); a card of lines on three hosts of its own, seven more sources built
+# (built 17): 8 frames, the run's records the twin's at 9 with frame 0, its replay the twin's (replays 2); a line taken
+# away, its 2 cells emptied and its looks and its name said to stay until a Load; put back, the records then a host's
+# that applied nothing; a line added, its looks said not to be drawn; three refused, a look changed over cells that hold
+# something, a name added and a name taken from a cell still written (refused 7); a change, a line taken away and looks
+# added at one press while paused (waited 2, emptied 3, back 2); looks alone added, nothing applied and what is left
+# said, and not said again at the same source applied again (left 5); the run's save opened on a host of its own, a rebuilt source over it refused as before and nothing
+# emptied (overSave 1); and the host's ten comparisons, pure: the three, a range written again in part, a column of a
+# range emptied as one range, a whole column and 4,500 pieces refused, the looks compared with the cartridge loaded, a
+# cell under a range 64 rows high, and a range crossed by a whole column and by a whole row; and the rows that empty
+# held to a second reading, cell by cell, over 300 layouts made by rule (swept 300).
+$continueFloors = @{ built = 17; compared = 10; frames = 20; hand = 20; twin = 21; applied = 4; replaced = 1; waited = 2; refused = 7; writeRefused = 1; whole = 1; patched = 1;
+                     replays = 2; played = 20; replaying = 1; emptied = 3; back = 2; left = 5; lines = 8; lineTwin = 9; overSave = 1; swept = 300 }
 # 2026-10-16, ENGINE.23: the twenty-four cases' counts unchanged, and a twenty-fifth, palette, on both pages and needing
 # no module, its counts a function of its plan: the 25 commands of the registry; 11 key events held to opening it or not;
 # 9 texts held to their first line and an empty text's list; the palette opened, a line run, the second line chosen, a
@@ -1019,7 +1032,9 @@ $drawerFloors = @{ contained = 1; buttons = 30; summaries = 2; boxes = 9; presse
 # words that stand nowhere, by an edit, by the find bar shut and by a text the page writes, each at once, lit again by a
 # find, whatever their capitals, and beside a place the count steps over).
 $editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; places = 13; spans = 7; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; rest = 9; went = 3; stood = 2; across = 1; said = 2 }
-$editorFloors = @{ built = 14; frames = 20; hand = 20; twin = 20; waited = 2; landed = 2; now = 1; letGo = 1; paused = 1; number = 1; stray = 1; unvalued = 1; atZero = 1; rateFell = 1; unnamed = 1 }
+# 2026-12-23, IDE.1's second slice: a fifth card of its own, built 15, whose apply takes a row away, said at once with
+# its cell to empty, the cell standing to the beat and given back at the frame after it (taken 1).
+$editorFloors = @{ built = 15; frames = 20; hand = 20; twin = 20; waited = 2; landed = 2; now = 1; letGo = 1; paused = 1; number = 1; stray = 1; unvalued = 1; taken = 1; atZero = 1; rateFell = 1; unnamed = 1 }
 # 2026-11-26, ENGINE.30's first slice, the owner's word at its hand test: a cell's own row, opened by Enter, F2 or a
 # double click, entered as it opened by Enter and by Tab writing nothing, the selection moved, and changed or opened as
 # no cell's own written (looked 3).
@@ -1328,6 +1343,9 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # needing no module, take it to three hundred and ninety-six (179 applicable without).
 # 2026-12-23, the owner's note after the find's colors: RX to SF, the editor case's, every other place of the words
 # found lit, each needing no module, take it to four hundred and five (188 applicable without).
+# 2026-12-23, IDE.1's second slice, an apply that takes a line away: CI and CJ written again for it, and SG to SV, the
+# continue case's but SM, the editor case's beat's, each over the module, take it to four hundred and twenty-one (188
+# applicable without).
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -3127,6 +3145,8 @@ if ($Control) {
                Want = 'case editor.*editor, the beat: a rebuilt card with the row \(no-such-module 1 2\) answered' },
             @{ L = 'rp'; Name = 'the landing told to no page'; File = 'host'; Module = $true; Case = 'editor'; Anchor = '      this._emit(''applied'', { ok: true, frame: this.frame + 1, beat: b.beat, file: b.file, text: landed });   // the apply landed, for a page''s editor to say (IDE.1)'; With = '      // the landing told to no page, by the control'
                Want = 'case editor.*editor, the beat, frame 4: the apply that waited told null' },
+            @{ L = 'sm'; Name = 'the apply held for the beat written without its rows that empty'; File = 'host'; Module = $true; Case = 'editor'; Anchor = '    var due = appliedAct(h.text, h.file, cmp);'; With = '    var due = appliedAct(h.text, h.file, cmp); due.rows = cmp.rows; due.lines = linesOf(h.text, cmp.rows);   // the apply held for the beat written without its rows that empty, by the control'
+               Want = 'case editor.*editor, the beat: an apply that takes a row away answered ' },
             # RQ to RW (IDE.1's first slice, the owner's hand test: a place found is shown), the editor case's, each by
             # name and needing no module: a box given the keys shown from its top, the view a person left lost; a line
             # gone to by the find bar left unmarked; a place found with no spot in the gutter; the spot of the place
@@ -3201,8 +3221,17 @@ if ($Control) {
         # begun again; its rows unrecorded, the replay not the twin's; the next continue compared with the cartridge
         # loaded, D1 written again at frame 16; each row its own write, the refused write's constant landing at 18; no
         # second load, a cell written twice answered ok; the rows written at the press, the frame's derived write
-        # landing after D1's at 11; and the manifest, a removed row's cells and the rows no write takes each uncompared,
-        # their rebuilt sources answered ok.
+        # landing after D1's at 11; and the manifest uncompared, its rebuilt source answered ok. Since IDE.1's second
+        # slice, an apply that takes a line away: CI, a removed row's cells left as they were, and CJ, the rows a rebuilt
+        # cartridge adds that no write takes uncompared, a name added answered ok, each written again for it; and SG to
+        # SR but SM, the editor case's: a removed row's cells emptied where a rebuilt row still writes them; a look added
+        # over cells that hold something left for a load, and a name taken from a cell still written; what is left
+        # unsaid at the landing, and where nothing is applied; the looks compared with the cartridge last given, the
+        # line put back refused; the cells emptied missing from the words; a range's runs each row its own; no most of
+        # pieces; a whole column emptied; the act written without its rows that empty; an apply that only empties
+        # taken for nothing; ST and SU, the lookup's: the ranges 64 rows high not asked, and a range that ended
+        # held below it; and SV, what is left for a load said at every apply. A range on several rows answered once
+        # is an economy, the sweep reading a range twice alike, so no mutant of it can fail.
         $continueMutants = @(
             @{ L = 'ca'; Name = 'the rebuilt cartridge loaded instead'; Anchor = '    if (!this.m) return this._answerFailed(''There is no engine module to apply a cartridge to.'');'
                With = '    if (this.m) return this.loadBytes(enc.encode(String(text || '''')), this.cartFile);'
@@ -3223,10 +3252,42 @@ if ($Control) {
                Want = 'case continue.*continue frame 11: State!D1 is 10, where ' },
             @{ L = 'ch'; Name = 'the manifest uncompared'; Anchor = '    if (m) why.push(m);'; With = '    // the manifest uncompared, by the control'
                Want = 'case continue.*continue: the rebuilt source with \(rate 60\) was answered ok' },
-            @{ L = 'ci'; Name = 'a removed row''s cells uncounted'; Anchor = '      if (left !== 0) why.push('; With = '      if (left !== left) why.push('
-               Want = 'case continue.*continue: the rebuilt source without Screen!A3 was answered ok' },
-            @{ L = 'cj'; Name = 'the rows no write takes uncompared'; Anchor = '    [[B.other, A.other, ''it writes ''], [A.other, B.other, ''it no longer writes '']].forEach('; With = '    [].forEach('
-               Want = 'case continue.*continue: the rebuilt source with column A 14 wide was answered ok' }
+            @{ L = 'ci'; Name = 'a removed row''s cells left as they were'; Anchor = '      runs.forEach(function (r) { empties.push('; With = '      [].forEach(function (r) { empties.push('
+               Want = 'case continue.*continue frame 19: the press of the rebuilt source without Screen!A3 answered ' },
+            @{ L = 'cj'; Name = 'the rows a rebuilt cartridge adds that no write takes uncompared'; Anchor = '    B.other.forEach(function (n, s) {'; With = '    [].forEach(function (n, s) {'
+               Want = 'case continue.*continue: the rebuilt source with a name added was answered ok' },
+            @{ L = 'sg'; Name = 'a removed row''s cells emptied where a rebuilt row still writes them'; Anchor = '    if (!near.length) return [{ top: q.top, left: q.left, bottom: q.bottom, right: q.right }];'
+               With = '    if (near.length >= 0) return [{ top: q.top, left: q.left, bottom: q.bottom, right: q.right }];'
+               Want = 'case continue.*continue: a range written again in part compares to ' },
+            @{ L = 'sh'; Name = 'a look added over cells that hold something left for a load'; Anchor = '      if (p && !touched(p, inL)) { left.added += more; return; }'; With = '      if (p) { left.added += more; return; }'
+               Want = 'case continue.*continue: the rebuilt source with a look changed was refused in the words ' },
+            @{ L = 'si'; Name = 'a name taken from a cell still written left for a load'; Anchor = '      if (p && !touched(p, inB)) { if (named) left.names += fewer; else left.looks += fewer; return; }'
+               With = '      if (p) { if (named) left.names += fewer; else left.looks += fewer; return; }'
+               Want = 'case continue.*continue: the rebuilt source with a name taken from a cell it still writes was answered ok' },
+            @{ L = 'sj'; Name = 'what a landing leaves for a load unsaid'; Anchor = ', the frame number and every other cell kept.'' + this._leftNow(b.left);'; With = ', the frame number and every other cell kept.'';'
+               Want = 'case continue.*continue, the lines, frame 2: the line taken away left Knob!A5 ' },
+            @{ L = 'sk'; Name = 'the looks compared with the cartridge last given'; Anchor = 'compareCartridges(this._given(), next, dec.decode(this.cartBytes))'; With = 'compareCartridges(this._given(), next)'
+               Want = 'case continue.*continue, the lines, frame 4: the press of the source with the line again answered ' },
+            @{ L = 'sl'; Name = 'the cells emptied missing from the words'; Anchor = '    if (b.emptied) out += (out ? '' and '' : '''') + thousands(b.emptied)'; With = '    if (b.emptied && !b) out += (out ? '' and '' : '''') + thousands(b.emptied)'
+               Want = 'case continue.*continue frame 19: the rebuilt source without Screen!A3 counted 3 continue\(s\) applied and said ' },
+            @{ L = 'sn'; Name = 'a range''s runs each band its own'; Anchor = '          if (run) run.bottom = bottom;'; With = '          if (run && !run) run.bottom = bottom;'
+               Want = 'case continue.*continue: a column of a range no longer written compares to ' },
+            @{ L = 'so'; Name = 'no most of pieces'; Anchor = 'out.push(run); if (out.length > most) return null; }'; With = 'out.push(run); }'
+               Want = 'case continue.*continue: a range left in 4,500 pieces compares to ' },
+            @{ L = 'sp'; Name = 'a whole column emptied'; Anchor = 'runs = q && !q.rows && !q.columns ? leftOf('; With = 'runs = q ? leftOf('
+               Want = 'case continue.*continue: a whole column no longer written compares to ' },
+            @{ L = 'sq'; Name = 'the act written without its rows that empty'; Anchor = 'rows: cmp.empties.concat(cmp.rows), lines: none.concat(linesOf(text, cmp.rows)),'; With = 'rows: cmp.rows, lines: linesOf(text, cmp.rows),'
+               Want = 'case continue.*continue frame 19: Screen!A3 is \d+, where the continue that takes the formula away gives no cell' },
+            @{ L = 'sr'; Name = 'what is left for a load unsaid where nothing is applied'; Anchor = ''', and the apply that waited for the beat is let go.'' : ''.'') + this._leftNow(cmp.left));'; With = ''', and the apply that waited for the beat is let go.'' : ''.''));'
+               Want = 'case continue.*continue, the lines: a source that adds a row of looks alone answered ' },
+            @{ L = 'ss'; Name = 'an apply that only empties taken for nothing'; Anchor = '  function nothingOf(cmp) { return !cmp.rows.length && !cmp.empties.length; }'; With = '  function nothingOf(cmp) { return !cmp.rows.length; }'
+               Want = 'case continue.*continue frame 19: the press of the rebuilt source without Screen!A3 answered ' },
+            @{ L = 'st'; Name = 'the tall ranges not asked'; Anchor = '    for (i = 0; i < at.tall.length; i++) if (meet(at.tall[i], q)) { out.push(at.tall[i]); if (one) return out; }'; With = '    // the tall ranges not asked, by the control'
+               Want = 'case continue.*continue: a cell under a tall range compares to ' },
+            @{ L = 'su'; Name = 'a range that ended still held below it'; Anchor = '      active = active.filter(function (r) { return r.bottom >= top; });'; With = '      // a range that ended still held below it, by the control'
+               Want = 'case continue.*continue: a range written again in part compares to ' },
+            @{ L = 'sv'; Name = 'what is left for a load said at every apply'; Anchor = '    if (counts === this.leftSaid) return '''';'; With = '    if (counts !== counts) return '''';'
+               Want = 'case continue.*continue, the lines: the same source applied again answered ' }
         )
         $continueNotes = New-Object System.Collections.Generic.List[string]
         $continueJudged = New-Object System.Collections.Generic.List[object]

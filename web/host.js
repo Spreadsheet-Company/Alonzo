@@ -764,21 +764,84 @@
   // ---- edit and continue (ENGINE.7; docs/SPEC.md section 7.8): a rebuilt cartridge against the grid's ----
   // A cartridge's rows after its manifest (decision 2): the rows a write carries, cell and formula rows, by their sheet
   // without case and their address or range in capitals, each spelled back as the reader reads it, so that spacing is
-  // never a change; the sheet rows in their order; every other row by its spelling, counted; and the sheets every row
-  // names. A value row is a formula's value before its first step, which a running grid is past: neither written nor
-  // compared (decision 3).
+  // never a change; the sheet rows in their order; every other row by its spelling, counted, and its form; and the
+  // sheets every row names. A value row is a formula's value before its first step, which a running grid is past:
+  // neither written nor compared (decision 3).
   var NAMES_A_SHEET = { sheet: 1, cell: 1, formula: 1, value: 1, column: 1, row: 1, look: 1, style: 1, sentence: 1, gridlines: 1 };
   function rowsOf(text) {
-    var forms = VP().readForms(text), out = { manifest: forms[0], carried: new Map(), sheetRows: [], other: new Map(), sheets: new Map() };
+    var forms = VP().readForms(text), out = { manifest: forms[0], carried: new Map(), sheetRows: [], other: new Map(), forms: new Map(), sheets: new Map() };
     for (var i = 1; i < forms.length; i++) {
       var f = forms[i], head = Array.isArray(f) ? sym(f[0]) : null, sheet = Array.isArray(f) ? str(f[1]) : null, s = spellForm(f);
       if (head && NAMES_A_SHEET[head] && sheet !== null) out.sheets.set(sheet.toLowerCase(), sheet);
       if ((head === 'cell' || head === 'formula') && sheet !== null && str(f[2]) !== null) out.carried.set(sheet.toLowerCase() + '!' + str(f[2]).toUpperCase(), { text: s, head: head, sheet: sheet, range: str(f[2]), at: i });
       else if (head === 'sheet') out.sheetRows.push(s);
-      else if (head !== 'value') out.other.set(s, (out.other.get(s) || 0) + 1);
+      else if (head !== 'value') { out.other.set(s, (out.other.get(s) || 0) + 1); out.forms.set(s, f); }
     }
     return out;
   }
+  // The cells a row of looks dresses (IDE.1's second slice): a style row's range, a row row's whole row and a column
+  // row's whole column; and the cells a name names, where its row is a name and a reference to cells of one sheet and
+  // nothing more. { sheet, q }, the sheet without case and the range as parseRange reads one; null for any other row.
+  var LOOK_ROWS = { style: 1, row: 1, column: 1 };
+  function lookCells(f) {
+    var head = Array.isArray(f) ? sym(f[0]) : null, sheet = head ? str(f[1]) : null, q = null, n;
+    if (sheet === null) return null;
+    if (head === 'style') q = VP().parseRange(str(f[2]) || '');
+    else if (head === 'row') { n = whole(f[2]); if (n !== null && n >= 1) q = { top: n, left: 1, bottom: n, right: 0, rows: true }; }
+    else if (head === 'column') { if (/^[A-Za-z]+$/.test(str(f[2]) || '')) q = VP().parseRange(str(f[2]) + ':' + str(f[2])); }
+    return q ? { sheet: sheet.toLowerCase(), q: q } : null;
+  }
+  function nameCells(f) {
+    if (!Array.isArray(f) || sym(f[0]) !== 'name' || f.length !== 3 || str(f[2]) === null) return null;
+    var m = /^(?:'((?:[^']|'')*)'|([^'!]+))!(.+)$/.exec(str(f[2])), q = m ? VP().parseRange(m[3].replace(/\$/g, '')) : null;
+    return q ? { sheet: (m[1] !== undefined ? m[1].replace(/''/g, '\'') : m[2]).toLowerCase(), q: q } : null;
+  }
+  // Whether two ranges as parseRange reads them hold a cell in common, a whole row's or a whole column's among them.
+  function meet(a, b) {
+    return (a.columns || b.columns || (a.top <= b.bottom && b.top <= a.bottom)) && (a.rows || b.rows || (a.left <= b.right && b.left <= a.right));
+  }
+  // The ranges a cartridge's cell and formula rows write, by their sheet without case, kept for the questions a
+  // comparison asks of them: every range; the ranges fewer than TALL_ROWS rows high under each row they hold; and the
+  // rest, the tall ones and the whole rows and columns, in a list read through. So a cell is asked of the ranges on its
+  // own row, and a cartridge of tens of thousands of rows is compared in a time that grows with its size and not with
+  // its square.
+  var TALL_ROWS = 64, NEAR_ROWS = 4096;
+  function writtenAt(carried) {
+    var out = {};
+    carried.forEach(function (v) {
+      var key = v.sheet.toLowerCase(), q = VP().parseRange(v.range), at = out[key] = out[key] || { all: [], rows: new Map(), tall: [] };
+      if (!q) return;
+      at.all.push(q);
+      if (q.rows || q.columns || q.bottom - q.top + 1 >= TALL_ROWS) { at.tall.push(q); return; }
+      for (var row = q.top; row <= q.bottom; row++) { var list = at.rows.get(row); if (list) list.push(q); else at.rows.set(row, [q]); }
+    });
+    return out;
+  }
+  // The ranges of a sheet's, as writtenAt keeps them, that hold a cell of a range, q; one: the first is enough.
+  function nearOf(at, q, one) {
+    var out = [], i, r;
+    if (!at) return out;
+    if (q.columns || q.bottom - q.top >= NEAR_ROWS) {   // a whole column, or a range too tall to ask row by row: every range read
+      for (i = 0; i < at.all.length; i++) if (meet(at.all[i], q)) { out.push(at.all[i]); if (one) return out; }
+      return out;
+    }
+    for (i = 0; i < at.tall.length; i++) if (meet(at.tall[i], q)) { out.push(at.tall[i]); if (one) return out; }
+    var seen = q.bottom > q.top ? new Set() : null;
+    for (var row = q.top; row <= q.bottom; row++) {
+      var list = at.rows.get(row);
+      if (!list) continue;
+      for (i = 0; i < list.length; i++) {
+        r = list[i];
+        if (!meet(r, q) || (seen && seen.has(r))) continue;
+        if (seen) seen.add(r);
+        out.push(r);
+        if (one) return out;
+      }
+    }
+    return out;
+  }
+  // Whether a cartridge writes a cell of a place, { sheet, q }.
+  function touched(place, at) { return nearOf(at[place.sheet], place.q, true).length > 0; }
   function shortly(s) { return s.length > 90 ? s.slice(0, 87) + '...' : s; }
   // The manifest's change in words, or null for the same manifest: its name, then a directive changed, added or dropped.
   function manifestChange(was, now) {
@@ -794,34 +857,67 @@
     for (var k in heads) if (Object.prototype.hasOwnProperty.call(heads, k)) return 'its manifest drops ' + shortly(heads[k]);
     return 'its manifest\'s directives stand in another order';
   }
-  // Whether a range as parseRange reads it holds a cell; and how many cells of a rectangle no range of a list holds.
+  // Whether a range as parseRange reads it holds a cell.
   function covers(r, row, col) {
     if (!r) return false;
     if (r.columns) return col >= r.left && col <= r.right;
     if (r.rows) return row >= r.top && row <= r.bottom;
     return row >= r.top && row <= r.bottom && col >= r.left && col <= r.right;
   }
-  function uncovered(q, rs) {
-    for (var k = 0; k < rs.length; k++) if (covers(rs[k], q.top, q.left) && covers(rs[k], q.bottom, q.right)) return 0;   // one range holds it whole
-    var n = 0;
-    for (var row = q.top; row <= q.bottom; row++) {
-      for (var col = q.left; col <= q.right; col++) {
-        var hit = false;
-        for (var j = 0; j < rs.length && !hit; j++) hit = covers(rs[j], row, col);
-        if (!hit) n++;
-      }
-    }
-    return n;
-  }
   function cellsOf(range) { var q = VP().parseRange(range); return q && !q.rows && !q.columns ? (q.bottom - q.top + 1) * (q.right - q.left + 1) : 0; }
+  // The cells of a rectangle that no range of a list holds, as rectangles (IDE.1's second slice): the rectangle whole
+  // where the list is empty, none where one of it holds the rectangle whole, else the runs of its rows, a run that the
+  // rows under it share one rectangle; null past `most` of them. near: the ranges that hold a cell of the rectangle,
+  // as nearOf answers them. Swept down the rectangle's rows in bands, a band the rows between two rows where a range
+  // begins or has ended, so that the work grows with the ranges and not with the rectangle's cells.
+  function leftOf(q, near, most) {
+    var out = [], k;
+    if (!near.length) return [{ top: q.top, left: q.left, bottom: q.bottom, right: q.right }];
+    for (k = 0; k < near.length; k++) if (covers(near[k], q.top, q.left) && covers(near[k], q.bottom, q.right)) return out;
+    var always = near.filter(function (r) { return !!r.columns; }), byTop = near.filter(function (r) { return !r.columns; }).sort(function (a, b) { return a.top - b.top; });
+    var cuts = [q.top];
+    for (k = 0; k < byTop.length; k++) {
+      if (byTop[k].top > q.top) cuts.push(byTop[k].top);
+      if (byTop[k].bottom < q.bottom) cuts.push(byTop[k].bottom + 1);
+    }
+    cuts.sort(function (a, b) { return a - b; });
+    cuts = cuts.filter(function (row, i) { return !i || row !== cuts[i - 1]; });
+    var active = [], next = 0, open = {};
+    for (var c = 0; c < cuts.length; c++) {
+      var top = cuts[c], bottom = c + 1 < cuts.length ? cuts[c + 1] - 1 : q.bottom, now = {}, col = q.left;
+      while (next < byTop.length && byTop[next].top <= top) active.push(byTop[next++]);
+      active = active.filter(function (r) { return r.bottom >= top; });
+      var spans = always.concat(active).map(function (r) { return r.rows ? [q.left, q.right] : [Math.max(q.left, r.left), Math.min(q.right, r.right)]; }).sort(function (a, b) { return a[0] - b[0]; });
+      for (k = 0; k <= spans.length; k++) {
+        var to = k < spans.length ? spans[k][0] - 1 : q.right;   // the columns before the next span, or to the rectangle's edge
+        if (to >= col) {
+          var key = col + ':' + to, run = open[key];
+          if (run) run.bottom = bottom;
+          else { run = { top: top, left: col, bottom: bottom, right: to }; out.push(run); if (out.length > most) return null; }
+          now[key] = run;
+        }
+        if (k < spans.length) col = Math.max(col, spans[k][1] + 1);
+      }
+      open = now;
+    }
+    return out;
+  }
   // A rebuilt cartridge against the one the grid was last given (decisions 2 to 5): why a write cannot carry the change,
-  // each difference in words, the manifest's first, then the sheets, the sheet rows, the rows no write takes, and a
-  // removed row's cells that no rebuilt row writes; and the rows to write, the rebuilt cartridge's changed and added
-  // cell and formula rows in its own order, with their count by kind and their cells. stray: the first row the rebuilt
-  // cartridge writes that no write takes, whole as the reader spells it, for a page to show its line (IDE.1): a form
-  // the pass knew no macro for is such a row.
-  function compareCartridges(baseText, nextText) {
-    var A = rowsOf(baseText), B = rowsOf(nextText), why = [], m = manifestChange(A.manifest, B.manifest), i, stray = null;
+  // each difference in words, the manifest's first, then the sheets, the sheet rows and the rows no write takes; the
+  // rows to write, the rebuilt cartridge's changed and added cell and formula rows in its own order, with their count by
+  // kind and their cells; and, since IDE.1's second slice (decisions 129 to 134), the rows that empty the cells a
+  // removed row wrote and no rebuilt row writes, in the given cartridge's order, with their cells. The rows no write
+  // takes are compared with the cartridge as it was loaded, loadedText, the given one's where none is handed: no write
+  // changes a look or a name, so the grid's are the loaded cartridge's whatever was applied since. Of them a look that
+  // goes or comes with its cells is left for a load and counted, and no reason: a style, row or column row the loaded
+  // cartridge has and the rebuilt lacks, where the rebuilt writes no cell of its place; one the rebuilt has and the
+  // loaded lacks, where the loaded wrote no cell of its place; and a name the rebuilt lacks, where it writes no cell the
+  // name names. stray: the first row the rebuilt cartridge writes that no write takes and that is not so left, whole as
+  // the reader spells it, for a page to show its line (IDE.1): a form the pass knew no macro for is such a row.
+  var EMPTY_MOST = 4096;
+  function compareCartridges(baseText, nextText, loadedText) {
+    var A = rowsOf(baseText), B = rowsOf(nextText), L = loadedText === undefined || loadedText === null || loadedText === baseText ? A : rowsOf(loadedText);
+    var why = [], m = manifestChange(A.manifest, B.manifest), i, stray = null, left = { looks: 0, names: 0, added: 0 };
     if (m) why.push(m);
     B.sheets.forEach(function (name, key) { if (!A.sheets.has(key)) why.push('it adds the sheet ' + name + ', which a write cannot make'); });
     A.sheets.forEach(function (name, key) { if (!B.sheets.has(key)) why.push('it drops the sheet ' + name + ', which a write cannot remove'); });
@@ -830,20 +926,32 @@
       why.push('its sheet rows change the tabs\' order or a sheet\'s visibility, ' + (B.sheetRows[i] || 'one row fewer') + ' where the running game has ' + (A.sheetRows[i] || 'none') + ', which a write cannot carry');
       break;
     }
-    [[B.other, A.other, 'it writes '], [A.other, B.other, 'it no longer writes ']].forEach(function (d) { d[0].forEach(function (n, s) { if ((d[1].get(s) || 0) < n) why.push(d[2] + shortly(s) + ', a row that is no cell or formula row, which a write cannot carry'); }); });
-    B.other.forEach(function (n, s) { if (stray === null && (A.other.get(s) || 0) < n) stray = s; });
-    var ranges = {};
-    B.carried.forEach(function (v) { var key = v.sheet.toLowerCase(); (ranges[key] = ranges[key] || []).push(VP().parseRange(v.range)); });
+    var inB = writtenAt(B.carried), inL = writtenAt(L.carried);
+    B.other.forEach(function (n, s) {
+      var more = n - (L.other.get(s) || 0), f = B.forms.get(s), p = more > 0 && LOOK_ROWS[sym(f[0])] ? lookCells(f) : null;
+      if (more <= 0) return;
+      if (p && !touched(p, inL)) { left.added += more; return; }   // a look that comes with its cells: left for a load
+      why.push('it writes ' + shortly(s) + ', a row that is no cell or formula row, which a write cannot carry');
+      if (stray === null) stray = s;
+    });
+    L.other.forEach(function (n, s) {
+      var fewer = n - (B.other.get(s) || 0), f = L.forms.get(s), named = fewer > 0 && sym(f[0]) === 'name', p = fewer <= 0 ? null : named ? nameCells(f) : LOOK_ROWS[sym(f[0])] ? lookCells(f) : null;
+      if (fewer <= 0) return;
+      if (p && !touched(p, inB)) { if (named) left.names += fewer; else left.looks += fewer; return; }   // a look or a name that goes with its cells: left
+      why.push('it no longer writes ' + shortly(s) + ', a row that is no cell or formula row, which a write cannot carry');
+    });
+    var empties = [], emptied = 0;
     A.carried.forEach(function (v, key) {
       if (B.carried.has(key)) return;
-      var q = VP().parseRange(v.range), left = q && !q.rows && !q.columns ? uncovered(q, ranges[v.sheet.toLowerCase()] || []) : -1;
-      if (left !== 0) why.push('it no longer writes ' + v.sheet + '!' + v.range + (left > 0 ? ', ' + thousands(left) + ' cell' + (left === 1 ? '' : 's') + ' no row of it writes,' : ',') + ' and no write empties a cell');
+      var q = VP().parseRange(v.range), runs = q && !q.rows && !q.columns ? leftOf(q, nearOf(inB[v.sheet.toLowerCase()], q, false), EMPTY_MOST) : null;
+      if (!runs) { why.push('it no longer writes ' + v.sheet + '!' + v.range + ', ' + (q && !q.rows && !q.columns ? 'its cells that no row of it writes in more than ' + thousands(EMPTY_MOST) + ' pieces' : 'a whole row or column') + ', which an apply does not empty'); return; }
+      runs.forEach(function (r) { empties.push('(empty ' + quote(v.sheet) + ' ' + quote(VP().rangeText(r)) + ')'); emptied += (r.bottom - r.top + 1) * (r.right - r.left + 1); });
     });
     var write = [], formulas = 0, values = 0, cells = 0;
     B.carried.forEach(function (v, key) { var o = A.carried.get(key); if (!o || o.text !== v.text) write.push(v); });
     write.sort(function (p, q) { return p.at - q.at; });
     for (i = 0; i < write.length; i++) { if (write[i].head === 'formula') formulas++; else values++; cells += cellsOf(write[i].range); }
-    return { why: why, rows: write.map(function (v) { return v.text; }), formulas: formulas, values: values, cells: cells, stray: stray };
+    return { why: why, rows: write.map(function (v) { return v.text; }), formulas: formulas, values: values, cells: cells, empties: empties, emptied: emptied, left: left, stray: stray };
   }
   // A command's name in a sentence, in single quotes (the owner's word at CART.9's fourth slice's hand test).
   function commandWords(name) { return 'command \'' + name + '\''; }
@@ -881,12 +989,29 @@
     parts.push('and a last frame proved nothing moved');
     return countWords(steps + 1) + ' frames: ' + parts.join(', ');
   }
-  // What a continue writes, in words: its rows by kind, and their cells.
-  function appliedWords(b) {
-    var parts = [];
+  // What a continue writes, in words: its rows by kind and their cells, then the cells it empties (IDE.1's second
+  // slice); done, whether it has landed.
+  function appliedWords(b, done) {
+    var parts = [], out = '';
     if (b.formulas) parts.push(b.formulas + ' formula row' + (b.formulas === 1 ? '' : 's'));
     if (b.values) parts.push(b.values + ' value row' + (b.values === 1 ? '' : 's'));
-    return parts.join(' and ') + ', ' + thousands(b.cells) + ' cell' + (b.cells === 1 ? '' : 's');
+    if (parts.length) out = parts.join(' and ') + ', ' + thousands(b.cells) + ' cell' + (b.cells === 1 ? '' : 's') + (done ? ' written' : ' to write');
+    if (b.emptied) out += (out ? ' and ' : '') + thousands(b.emptied) + ' cell' + (b.emptied === 1 ? '' : 's') + (done ? ' emptied' : ' to empty');
+    return out;
+  }
+  // What a continue leaves for a load, in words (IDE.1's second slice), or the empty text: the looks, a style's, a
+  // row's or a column's row each one, and the names the rebuilt cartridge no longer writes, which stay as the grid has
+  // them, and the looks it adds, which no write makes and so are not drawn. left: { looks, names, added }, as the
+  // comparison counts them. A look is a format in the sentence, a spreadsheet's word for it, and the sentence is a
+  // person's (the owner's word at the slice's hand test, of its first writing: "reads like nonsense to me").
+  function leftWords(left) {
+    var gone = [], stays = left.looks + left.names, out = '';
+    var added = left.added ? thousands(left.added) + ' format' + (left.added === 1 ? '' : 's') : '';
+    if (left.looks) gone.push(thousands(left.looks) + ' format' + (left.looks === 1 ? '' : 's'));
+    if (left.names) gone.push(thousands(left.names) + ' name' + (left.names === 1 ? '' : 's'));
+    if (stays) out = gone.join(' and ') + ' that the new text no longer has ' + (stays === 1 ? 'remains' : 'remain') + ' until you press Load';
+    if (added) out += stays ? ', and ' + added + ' that it adds will show then' : added + ' that the new text adds will show once you press Load';
+    return out ? ' ' + out + '.' : '';
   }
   // Each row's line in a cartridge's text, where a line holds it as the reader spells it back, a row a line as the
   // pass writes them; 0 where none does.
@@ -894,6 +1019,15 @@
     var at = new Map(), lines = String(text).split('\n');
     for (var i = 0; i < lines.length; i++) { var t = lines[i].trim(); if (!at.has(t)) at.set(t, i + 1); }
     return rows.map(function (r) { return at.get(r) || 0; });
+  }
+  // Whether a comparison found nothing to write and nothing to empty.
+  function nothingOf(cmp) { return !cmp.rows.length && !cmp.empties.length; }
+  // The act a rebuilt cartridge's change is (IDE.1's second slice): the rows that empty a removed row's cells, then the
+  // rows it changed or added, one write; each row's line of the rebuilt cartridge, none for a row that empties, which
+  // stands in neither text; and what the comparison counted.
+  function appliedAct(text, file, cmp) {
+    var none = cmp.empties.map(function () { return 0; });
+    return { text: text, file: file, rows: cmp.empties.concat(cmp.rows), lines: none.concat(linesOf(text, cmp.rows)), formulas: cmp.formulas, values: cmp.values, cells: cmp.cells, emptied: cmp.emptied, left: cmp.left };
   }
 
   // ---- SHA-256 (FIPS 180-4), synchronous: a replay names its cartridge by the digest of its text
@@ -1070,6 +1204,7 @@
     // past frame from; and the look back showing, null at the present, its second grid's host and the run's state set aside
     this.past = null; this.look = null;
     this.given = null;   // the text of the cartridge the grid was last given by a continue, null for the bytes loaded (ENGINE.7)
+    this.leftSaid = '';   // what a continue last said it leaves for a load, its three counts, said again only once they change
     // Version 5's commands (ENGINE.25): the Commands sheet as last read, each { name, words, holds, code, row }, and the
     // codes of the commands that hold now; the commands waiting for their frames, one a frame; the one that runs at the
     // step in progress; the twentieth row as the host last wrote it at rate 0, null where it does not know; and the
@@ -1279,33 +1414,42 @@
     var file = name || this.cartFile || 'the cartridge', next = String(text || '');
     if (this.look) { this.c.lookRefused++; return this._answerFailed('The rebuilt ' + file + ' was not applied: ' + this._lookingWhy()); }   // a look back (ENGINE.30)
     if (this.player) return this._answerFailed('The rebuilt ' + file + ' was not applied: a replay is playing, frame ' + this.frame + ' of ' + this.player.last + ', and a person\'s edits wait until it ends, so that what plays is the replay alone.');
-    var cmp = compareCartridges(this._given(), next), at = 'frame ' + this.frame + ': ';
+    var cmp = compareCartridges(this._given(), next, dec.decode(this.cartBytes)), at = 'frame ' + this.frame + ': ';
     if (cmp.why.length) {
       var cannot = this._answerFailed(at + file + ' cannot be applied to the running game: ' + cmp.why[0] + (cmp.why.length > 1 ? ', and ' + (cmp.why.length - 1) + ' more' : '') + '. Load starts it from frame 0.');
       if (cmp.stray !== null) { cannot.row = cmp.stray; cannot.line = linesOf(next, [cmp.stray])[0] || 0; }   // the row no write takes and its line of the rebuilt cartridge (IDE.1)
       return cannot;
     }
-    if (!cmp.rows.length) {
+    if (nothingOf(cmp)) {
       var letGo = this._letBeatGo();   // an apply that waited for the beat is the older text's: let go, the grid as it stands the one asked for
-      this._answer(at + file + ' changes no cell or formula row of the cartridge the running game holds: nothing to apply' + (letGo ? ', and the apply that waited for the beat is let go.' : '.'));
-      return { ok: true, rows: 0, cells: 0, formulas: 0, values: 0 };
+      this._answer(at + file + ' changes no cell or formula row of the cartridge the running game holds: nothing to apply' + (letGo ? ', and the apply that waited for the beat is let go.' : '.') + this._leftNow(cmp.left));
+      return { ok: true, rows: 0, cells: 0, formulas: 0, values: 0, emptied: 0, left: cmp.left };
     }
     var r = this._checkLoad(next, file);
     if (r) { var refused = this._answerFailed(at + file + ' cannot be applied to the running game, since a load refuses it: ' + words(r) + '; nothing was written.'); refused.line = r.line || 0; refused.id = r.id || ''; return refused; }
     for (var i = this.edits.length - 1; i >= 0; i--) if (typeof this.edits[i] !== 'string') this.edits.splice(i, 1);   // a press waiting, replaced
-    var b = { text: next, file: file, rows: cmp.rows, lines: linesOf(next, cmp.rows), formulas: cmp.formulas, values: cmp.values, cells: cmp.cells };
+    var b = appliedAct(next, file, cmp);
     if (how !== 'now' && this._waitsForBeat()) {
       var again = !!this.atBeat;
       this.atBeat = { text: next, file: file };
       this.c.beatWaits++;
-      this._answer(at + file + ' waits for the beat (Clock!B4)' + (again ? ', in the place of the one that waited' : '') + ': ' + appliedWords(b) + ' to write at the frame after it' + (this.running ? '' : ', which Run brings') + '. Apply now writes them at the next frame.');
-      return { ok: true, waits: 'beat', rows: cmp.rows.length, cells: cmp.cells, formulas: cmp.formulas, values: cmp.values };
+      this._answer(at + file + ' waits for the beat (Clock!B4)' + (again ? ', in the place of the one that waited' : '') + ': ' + appliedWords(b, false) + ' at the frame after it' + (this.running ? '' : ', which Run brings') + '. Apply now writes them at the next frame.');
+      return { ok: true, waits: 'beat', rows: cmp.rows.length, cells: cmp.cells, formulas: cmp.formulas, values: cmp.values, emptied: cmp.emptied, left: cmp.left };
     }
     this._letBeatGo();   // an apply at once takes the place of one that waited for the beat
     this.edits.push(b);
     if (!this.inFrame && this.cart.rate === 0) this._editFrames(this._window());
-    else if (!this.running && this.cart.rate > 0) this._answer(at + file + ' waits for the next frame, which Run brings: ' + appliedWords(b) + ' to write; the loop is paused at ' + this.cart.rate + ' frame' + (this.cart.rate === 1 ? '' : 's') + ' a second.');
-    return { ok: true, rows: cmp.rows.length, cells: cmp.cells, formulas: cmp.formulas, values: cmp.values };
+    else if (!this.running && this.cart.rate > 0) this._answer(at + file + ' waits for the next frame, which Run brings: ' + appliedWords(b, false) + '; the loop is paused at ' + this.cart.rate + ' frame' + (this.cart.rate === 1 ? '' : 's') + ' a second.');
+    return { ok: true, rows: cmp.rows.length, cells: cmp.cells, formulas: cmp.formulas, values: cmp.values, emptied: cmp.emptied, left: cmp.left };
+  };
+  // What a continue leaves for a load, said (IDE.1's second slice): its words where its three counts are not the ones
+  // last said, and nothing where they are, so that a person who took a line away is told once that its looks stay and
+  // not again at every apply after it.
+  Host.prototype._leftNow = function (left) {
+    var counts = left.looks + ',' + left.names + ',' + left.added;
+    if (counts === this.leftSaid) return '';
+    this.leftSaid = counts;
+    return leftWords(left);
   };
   // Whether an apply waits for a beat (IDE.1): the cartridge written to version 13, its Clock's fourth row holding
   // anything, and the loop's rate above 0, where frames come of themselves; at rate 0 a frame is an act's, and the
@@ -1332,7 +1476,7 @@
     var h = this.atBeat;
     if (!h || !this.cart || !(this.beatNow || !this.beatNamed || this.cart.rate === 0)) return;
     this.atBeat = null;
-    var cmp = compareCartridges(this._given(), h.text), at = 'frame ' + this.frame + ': ';
+    var cmp = compareCartridges(this._given(), h.text, dec.decode(this.cartBytes)), at = 'frame ' + this.frame + ': ';
     var said;
     if (cmp.why.length) {
       this.c.beatLetGo++;
@@ -1341,15 +1485,17 @@
       this._emit('applied', { ok: false, frame: this.frame, beat: this.frame, file: h.file, line: 0, text: said });
       return;
     }
-    if (!cmp.rows.length) {
+    if (nothingOf(cmp)) {
       this.c.beatLetGo++;
-      said = at + h.file + ', which waited for the beat, changes no cell or formula row of the cartridge the running game holds now: nothing to apply.';
+      said = at + h.file + ', which waited for the beat, changes no cell or formula row of the cartridge the running game holds now: nothing to apply.' + this._leftNow(cmp.left);
       this._answer(said);
       this._emit('applied', { ok: true, frame: this.frame, beat: this.frame, file: h.file, rows: 0, text: said });
       return;
     }
     this.c.beatLands++;
-    this.edits.push({ text: h.text, file: h.file, rows: cmp.rows, lines: linesOf(h.text, cmp.rows), formulas: cmp.formulas, values: cmp.values, cells: cmp.cells, beat: this.frame });
+    var due = appliedAct(h.text, h.file, cmp);
+    due.beat = this.frame;
+    this.edits.push(due);
   };
   // The rebuilt cartridge loaded in a second handle of the same module and given back at once (decision 6): false when
   // it loads, else the load's refusal, its line the rebuilt cartridge's. The grid that runs is the first handle's alone.
@@ -1636,7 +1782,7 @@
       }
       this.given = b.text; this.actRead = null;   // the rebuilt rows read again for an act's place and press
       this._emit('wrote', { rows: b.rows, move: false });   // the rows that landed, which a page's cut is let go by (ENGINE.39)
-      var landed = 'frame ' + (this.frame + 1) + ': applied ' + b.file + ' to the running game' + (b.beat !== undefined ? ' after the beat at frame ' + b.beat : '') + ': ' + appliedWords(b) + ' written, the frame number and every other cell kept.';
+      var landed = 'frame ' + (this.frame + 1) + ': applied ' + b.file + ' to the running game' + (b.beat !== undefined ? ' after the beat at frame ' + b.beat : '') + ': ' + appliedWords(b, true) + ', the frame number and every other cell kept.' + this._leftNow(b.left);
       this._answer(landed);
       this._emit('applied', { ok: true, frame: this.frame + 1, beat: b.beat, file: b.file, text: landed });   // the apply landed, for a page's editor to say (IDE.1)
       return true;
@@ -4455,11 +4601,14 @@
     var rec = byCell(String(record)), ch = readChanges(String(changes));
     return rec && ch && !ch.whole ? patchRecord(rec, ch.rows) : null;
   };
-  // The host's comparison of a rebuilt cartridge with the one a grid was given (ENGINE.7, decisions 2 to 5), pure: why a
-  // write cannot carry the change, each difference in words, and the rows a continue writes. An oracle holds it.
-  Host.compareCartridges = function (base, rebuilt) {
-    var c = compareCartridges(String(base), String(rebuilt));
-    return { why: c.why.slice(), rows: c.rows.slice(), formulas: c.formulas, values: c.values, cells: c.cells };
+  // The host's comparison of a rebuilt cartridge with the one a grid was given (ENGINE.7, decisions 2 to 5), pure: why
+  // a write cannot carry the change, each difference in words, the rows a continue writes, and since IDE.1's second
+  // slice the rows that empty a removed row's cells and the looks and names left for a load, counted; loaded, the
+  // cartridge as it was loaded where a continue has been applied since, whose looks the grid still has. An oracle
+  // holds it.
+  Host.compareCartridges = function (base, rebuilt, loaded) {
+    var c = compareCartridges(String(base), String(rebuilt), loaded === undefined || loaded === null ? undefined : String(loaded));
+    return { why: c.why.slice(), rows: c.rows.slice(), formulas: c.formulas, values: c.values, cells: c.cells, empties: c.empties.slice(), emptied: c.emptied, left: { looks: c.left.looks, names: c.left.names, added: c.left.added } };
   };
   Host.version = 1;
 
