@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds four hundred and forty-two mutant pages through tools/build_web.ps1 and runs
+-Control builds four hundred and fifty-eight mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -959,7 +959,13 @@ $continueFloors = @{ built = 17; compared = 10; frames = 20; hand = 20; twin = 2
 # (refused 19); 42 keys held to the command each presses in its place, the editor's keys in its places and in no
 # other, the edit row and the Screen among them (places 42); and a fourth of the palette's lines, a binding in the
 # editor said as the editor, a place beside it said beside it (lines 4).
-$keysFloors = @{ defaults = 1; refused = 19; places = 42; steps = 3; lines = 4; kept = 5; spelled = 6; said = 21; sheets = 14; last = 9; game = 5; offered = 7 }
+# 2026-12-25, IDE.1's third slice, the pane: the page's own keymap thirty-one bindings, Alt+F11 the editor's among
+# them, a function key and so held in every place, a box among them, with exactly Alt; a command that takes a name
+# after its own, a sheet's or a buffer's, bound with it and a step with it, two more texts refused, a buffer bound
+# and a step written with no name (refused 21); fifteen more keys held to the command each presses in its place
+# (places 57); a person's command running a buffer by its name and saying so (steps 4); a buffer's keys said with its
+# name (lines 5); and a keymap kept before the editor's key gaining Alt+F11, once (offered 8).
+$keysFloors = @{ defaults = 1; refused = 21; places = 57; steps = 4; lines = 5; kept = 5; spelled = 6; said = 21; sheets = 14; last = 9; game = 5; offered = 8 }
 # 2026-10-20, CART.9's second slice: the palette case's cell edits, needing no module: 12 rows a cell opens, typed or
 # opened, each with its caret; 6 of where the palette opens, fixed or floating; 7 of a cell's edit in the palette, its
 # prompt and caret, Enter, Tab, Shift+Enter and Shift+Tab each moving the selection once, a refused row, Escape and a
@@ -1033,14 +1039,29 @@ $drawerFloors = @{ contained = 1; buttons = 31; summaries = 2; boxes = 9; presse
 # the gutter numbers, at the text's top, scrolled with the place found out of view and at the next place, let go by
 # words that stand nowhere, by an edit, by the find bar shut and by a text the page writes, each at once, lit again by a
 # find, whatever their capitals, and beside a place the count steps over).
-$editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; places = 13; spans = 7; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; rest = 9; went = 3; stood = 2; across = 1; said = 2 }
+$editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; places = 13; spans = 7; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; rest = 9; went = 3; stood = 2; across = 1; said = 2; caret = 3 }
+# 2026-12-26, the owner's word at IDE.1's third slice's hand test: a text the page writes into a buffer leaves its
+# caret at its start, the line its view shows, and the keys' at its end (caret 3: the list's carets, the source's
+# and the cartridge's at 0 with the caret drawn there and the view at the top once the source has the keys, and of
+# two buffers added the one that keeps its end at its end).
 # 2026-12-23, IDE.1's second slice: a fifth card of its own, built 15, whose apply takes a row away, said at once with
 # its cell to empty, the cell standing to the beat and given back at the frame after it (taken 1).
 $editorFloors = @{ built = 15; frames = 20; hand = 20; twin = 20; waited = 2; landed = 2; now = 1; letGo = 1; paused = 1; number = 1; stray = 1; unvalued = 1; taken = 1; atZero = 1; rateFell = 1; unnamed = 1 }
 # 2026-11-26, ENGINE.30's first slice, the owner's word at its hand test: a cell's own row, opened by Enter, F2 or a
 # double click, entered as it opened by Enter and by Tab writing nothing, the selection moved, and changed or opened as
 # no cell's own written (looked 3).
-$paletteFloors = @{ commands = 33; keyed = 11; lines = 10; opened = 1; ran = 1; chosen = 1; rows = 1; recalled = 1; closed = 3; restored = 1; held = 1; passed = 1; clicked = 1; escapes = 5; edits = 12; sides = 8; boxes = 3; cellEdits = 7; placed = 5; clears = 6; kept = 2; looked = 3 }
+# 2026-12-25, IDE.1's third slice, the pane, needing no module: the editor's libraries as lines of the palette, each
+# by its file's name, after the sheets, the other buffers no lines and no library's where a page hands none
+# (buffers 7); a buffer by what a person calls it, its name, its tab's words or a library's own name, without case
+# (named 15); where the line docks, the pane's foot while the drawer is open and the keymap's palette floats, in
+# whole pixels inside the window, and nowhere beside a shut drawer, a fixed palette or a pane narrower than the
+# least (docks 8); and the palette itself docked over the stage, its box and its prompt measured, placed again,
+# never for a cell's edit, the box let go where the page answers none, and a library's line brought back by its
+# file's name (docked 7).
+$paletteFloors = @{ commands = 33; keyed = 11; lines = 10; opened = 1; ran = 1; chosen = 1; rows = 1; recalled = 1; closed = 3; restored = 1; held = 1; passed = 1; clicked = 1; escapes = 5; edits = 12; sides = 8; boxes = 3; cellEdits = 7; placed = 5; clears = 6; kept = 2; looked = 3; buffers = 7; named = 15; docks = 8; docked = 7; names = 4 }
+# 2026-12-26, the third slice's Found 22: the palette's two sentences and its prompt's label name a library where
+# its lines hold one (names 4: the words by rule with no library and with two, a text that names nothing on a page
+# with none, and beside the editor's libraries, each said at the text typed and again at Enter, nothing run).
 # 2026-10-20, SPEC.5: the twenty-nine cases' counts unchanged but the palette's commands, and a thirtieth, modes, on both
 # pages, its counts a function of its plan. Its page half, pure: 34 keys of SPEC.5's table, each mode's sheet given a
 # game's key, a character, Delete, Backspace and an arrow, and since the hand test Enter and Tab, each moving the
@@ -1379,6 +1400,11 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # 2026-12-25, CART.5's fifth slice, the MIDI port: SW to TO, the midi case's, each over the module but TL, the page's
 # button's, and TP and TQ, Fragments' hand's two modules of the port, held by the midi case over the module, take it
 # to four hundred and forty-two (189 applicable without).
+# 2026-12-25, IDE.1's third slice, the pane: TR to UC, the palette case's but TY, TZ and UC, the keys case's, each
+# needing no module, take it to four hundred and fifty-four (201 applicable without).
+# 2026-12-26, the third slice's three Found items: UD to UF, the editor case's, the caret's first place, and UG, the
+# palette case's, its sentences, each needing no module, take it to four hundred and fifty-eight (205 applicable
+# without).
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -3280,7 +3306,47 @@ if ($Control) {
             @{ L = 'tn'; Name = 'every channel as one not heard'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    hearInto(m.heard[0], kind, a, b);'; With = '    // every channel as one not heard, by the control'
                Want = 'case midi.*midi, the card, frame 5: MidiIn!D2 holds 60, where the port leaves 64' },
             @{ L = 'to'; Name = 'every key left held at all notes off'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '      if (a === 120 || a >= 123) allOff(h);'; With = '      // every key left held at all notes off, by the control'
-               Want = 'case midi.*midi, the card, frame 38: MidiIn!D3 holds 60, where the port leaves 0' }
+               Want = 'case midi.*midi, the card, frame 38: MidiIn!D3 holds 60, where the port leaves 0' },
+            # TR to UC (IDE.1's third slice, the pane), each needing no module. The palette case's: the line docked
+            # while the keymap fixes the palette; a cell's edit docked; the pane's box kept where the line docks no
+            # more; a cell's edit docked where it is placed again; every buffer a line; a library's line remembered
+            # as its command; a tab's words matched in their own case alone; a pane narrower than the least taking
+            # the line; and a library not found by the word buffer before its name. The keys case's: a sheet's name
+            # alone taken after a command's; Alt+F11 bound to nothing; and a buffer bound with no name.
+            @{ L = 'tr'; Name = 'the line docked while the keymap fixes the palette'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    if (place !== ''floating'' || !pane) return null;'; With = '    if (!pane) return null;   // the line docked while the keymap fixes the palette, by the control'
+               Want = 'case palette.*palette: beside a palette fixed at the top the line docks at \{"left":880,"width":720,"bottom":0\}, where null is due' },
+            @{ L = 'ts'; Name = 'a cell''s edit docked'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    var dock = !cell && this.opts.dock ? this.opts.dock() : null, side = dock ? ''bottom'' : this.opts.side ? this.opts.side() : ''top'', s = this.root.style;'; With = '    var dock = this.opts.dock ? this.opts.dock() : null, side = dock ? ''bottom'' : this.opts.side ? this.opts.side() : ''top'', s = this.root.style;   // a cell''s edit docked, by the control'
+               Want = 'case palette.*palette: a cell.s edit opened beside a pane stands \{"docked":true' },
+            @{ L = 'tt'; Name = 'the pane''s box kept where the line docks no more'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    s.left = dock ? dock.left + ''px'' : ''''; s.width = dock ? dock.width + ''px'' : ''''; s.bottom = dock ? dock.bottom + ''px'' : '''';'; With = '    if (dock) { s.left = dock.left + ''px''; s.width = dock.width + ''px''; s.bottom = dock.bottom + ''px''; }   // the pane''s box kept where the line docks no more, by the control'
+               Want = 'case palette.*palette: a cell.s edit opened beside a pane stands \{"docked":false,"side":"top",[^}]*"own":false\}' },
+            @{ L = 'tu'; Name = 'a cell''s edit docked where it is placed again'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '  Palette.prototype.placeAgain = function () { if (this.isOpen()) this._place(this.cell); };'; With = '  Palette.prototype.placeAgain = function () { if (this.isOpen()) this._place(false); };   // a cell''s edit docked where it is placed again, by the control'
+               Want = 'case palette.*palette: a cell.s edit placed again was docked, where it stays by its cell' },
+            @{ L = 'tv'; Name = 'every buffer a line'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '      if (!b.library) return;   // the source, the cartridge, the replay and the keys are commands of the page''s'; With = '      // every buffer a line, by the control'
+               Want = 'case palette.*palette: beside the editor.s libraries an empty text lists \d+ line\(s\), 6 of them libraries' },
+            @{ L = 'tw'; Name = 'a library''s line remembered as its command'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    var said = line.kind === ''row'' ? text.trim() : (line.kind === ''sheet'' ? line.arg : line.kind === ''buffer'' ? line.label : line.name);'; With = '    var said = line.kind === ''row'' ? text.trim() : (line.kind === ''sheet'' ? line.arg : line.name);   // a library''s line remembered as its command, by the control'
+               Want = 'case palette.*palette: a library.s line run ran \["buffer library:modular"\] and was brought back as "buffer"' },
+            @{ L = 'tx'; Name = 'a tab''s words matched in their own case alone'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '      if (q === b.name.toLowerCase() || q === b.label.toLowerCase() || (b.library && q === String(b.library).toLowerCase())) return b;'; With = '      if (q === b.name.toLowerCase() || q === b.label || (b.library && q === String(b.library).toLowerCase())) return b;   // a tab''s words matched in their own case alone, by the control'
+               Want = 'case palette.*palette: the buffer called "rack\.vla" is null, where "library:Rack" is due' },
+            @{ L = 'ty'; Name = 'a sheet''s name alone taken after a command''s'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '        if (typeof d[i] === ''string'') { if (!takes(cmd)) { problems.push(at + cmd + '' takes nothing after its name''); return; } b.arg = d[i]; continue; }'; With = '        if (typeof d[i] === ''string'') { if (cmd !== ''sheet'') { problems.push(at + cmd + '' takes nothing after its name''); return; } b.arg = d[i]; continue; }   // a sheet''s name alone taken after a command''s, by the control'
+               Want = 'case keys.*keys: a keymap binding a buffer by its name was refused: line \d+: buffer takes nothing after its name' },
+            @{ L = 'tz'; Name = 'Alt+F11 bound to nothing'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    ''(bind "Alt+F11" editor)'','; With = '    ''; Alt+F11 bound to nothing, by the control'','
+               Want = 'case keys.*keys: the page.s own keymap reads 30 binding\(s\), where 31 bindings' },
+            @{ L = 'ua'; Name = 'a pane narrower than the least taking the line'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    if (!(right - left >= PANE_LINE_LEAST)) return null;'; With = '    // a pane narrower than the least takes the line, by the control'
+               Want = 'case palette.*palette: beside a pane a pixel narrower than the least the line docks at \{"left":400,"width":319,"bottom":0\}, where null is due' },
+            @{ L = 'ub'; Name = 'a library not found by the word buffer before its name'; Module = $false; File = 'template'; Case = 'palette'; Anchor = 'l.kind === ''sheet'' || l.kind === ''buffer'' ? matchScore(q, (l.kind + '' '' + l.label).toLowerCase()) : 0);'; With = 'l.kind === ''sheet'' ? matchScore(q, (l.kind + '' '' + l.label).toLowerCase()) : 0);   // a library not found by the word buffer before its name, by the control'
+               Want = 'case palette.*palette: beside the editor.s libraries the text "buffer mod" gives nothing first, where buffer:library:modular is due' },
+            @{ L = 'uc'; Name = 'a buffer bound with no name'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '      if (takes(cmd) && b.arg === null) {'; With = '      if (cmd === ''sheet'' && b.arg === null) {'
+               Want = 'case keys.*keys: the text ending .* was applied, where it is refused whole, saying "line \d+: buffer needs a buffer.s name' },
+            # 2026-12-26, the three Found items of IDE.1's third slice, each needing no module: the caret's first place
+            # (UD to UF) and the palette's sentences (UG).
+            @{ L = 'ud'; Name = 'a text written leaving its caret at its end in every box'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    var at = this.atStart ? 0 : text.length;'; With = '    var at = text.length;   // a text written leaving its caret at its end in every box, by the control'
+               Want = 'case editor.*editor: a text written into the source leaves its caret at \[\d+,\d+\] and the cartridge.s at \[\d+,\d+\], drawn at \d+ once the source has the keys' },
+            @{ L = 'ue'; Name = 'the keys'' caret at its text''s start'; Module = $false; File = 'template'; Case = 'editor'; Anchor = 'command: ''keys'', caret: ''end'' }]);'; With = 'command: ''keys'', caret: ''start'' }]);   // the keys'' caret at its text''s start, by the control'
+               Want = 'case editor.*editor: the buffers. carets stand at \["start","start","start","start","start","start"\] of a text the page writes' },
+            @{ L = 'uf'; Name = 'a buffer added to keep its end opening at its start'; Module = $false; File = 'template'; Case = 'editor'; Anchor = 'box: new TextBox(el, caret !== ''end''),'; With = 'box: new TextBox(el, true),'
+               Want = 'case editor.*editor: a buffer added to keep its end leaves its caret at \[0,0\] of a text of 7 characters' },
+            @{ L = 'ug'; Name = 'a palette that names no library beside an editor''s'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    var library = (lines || []).some(function (l) { return l.kind === ''buffer''; });'; With = '    var library = false;   // a palette that names no library beside an editor''s, by the control'
+               Want = 'case palette.*palette: beside the editor.s libraries a text that names nothing says "No command or sheet is named' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]
@@ -4211,7 +4277,7 @@ if ($Control) {
         Write-Output ("control: the ladder's mutants in Seiyaku's hand: " + $ladderNote)
         Write-Output ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'four hundred and forty-two' } else { 'one hundred and eighty-nine applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'four hundred and fifty-eight' } else { 'two hundred and five applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'

@@ -457,7 +457,14 @@ call; a tab for each library the sources include, `common.vla` and
 `modular.vla` here; Cartridge, what the pass writes from the source and a
 load takes; Replay; and Keys. Each keeps its caret, its scroll and its
 history while another shows, the lines are numbered beside the text, and
-Alt+PageDown and Alt+PageUp walk the tabs. Press Build to run the pass in
+Alt+PageDown and Alt+PageUp walk the tabs. A text the page writes into a
+buffer, a cartridge's at a load, leaves the buffer's caret at the start of
+its first line, and the Keys buffer's at its end, where a line of a
+person's own goes; a caret a person placed stays where it was (`IDE.1`'s
+third slice's hand test). Alt+F11, from anywhere on the
+page, gives the editor the keys, the drawer opened where it was shut, and
+from the editor gives them back to the game (`IDE.1`'s third slice). Press
+Build to run the pass in
 the page, the function `cargo run --release --example expand` runs, to the
 same bytes: it puts the cartridge it built in the Cartridge buffer and loads
 nothing, so the cartridge running goes on running until Load loads what was
@@ -537,7 +544,15 @@ below them (`CART.9`'s short slice); a keymap's line, `(palette "top")` or
 `(palette "bottom")`, fixes it there, and the commands `palette-top`,
 `palette-bottom` and `palette-floating` write that line into the keymap
 applied and apply it, kept in this browser, while the keys' box holds no
-keymap left unapplied. The window's own loss of the focus, to another application or a
+keymap left unapplied. While the drawer is open, a floating palette opens
+as a line at the drawer's foot instead, across its width and under the
+editor, its prompt at the window's foot and its lines above it (`IDE.1`'s
+third slice); a cell's edit still opens by its cell, a keymap that fixes
+the palette keeps it where it says, and beside a drawer narrower than 320
+pixels the palette opens where it does with the drawer shut. The line
+lists each library of the editor after the sheets, by its file's name:
+Ctrl+K, a few letters of `modular.vla` and Enter show it and give it the
+keys. The window's own loss of the focus, to another application or a
 screenshot, leaves the palette open with what was typed in it, and the browser
 gives the prompt its focus back when the window has it again; a click elsewhere
 on the page shuts it. A cartridge picked from the list
@@ -556,7 +571,10 @@ palette (`ENGINE.23`'s second slice): the page's keymap is a text, a
 binding a line, `(bind "Ctrl+K" palette)`, and yours to change. Bind a key,
 `(bind "Ctrl+J" pause)`, or a key in one place alone, `(bind "Ctrl+Shift+Enter"
 run screen)`, or in the editor's six places, its buffers and its find bar,
-by one word, `(bind "Ctrl+J" find editor)`, and press Apply the keys, or
+by one word, `(bind "Ctrl+J" find editor)`, or a buffer of the editor by
+its name, as a sheet by its own, `(bind "Alt+2" buffer "modular.vla" screen
+editor)`, the name its tab's words, the buffer's own or a library's; and
+press Apply the keys, or
 Ctrl+Enter in the box. A keymap
 is read whole and refused whole, every problem said by its line and nothing
 changed, the first one's line marked: a line that names no command, a key Windows keeps (Alt+Tab, Alt+F4,
@@ -1317,10 +1335,12 @@ viewport, not an Excel clone.
   rebuilt and applied as it runs (`ENGINE.7`); `palette`, the palette's
   keys, lines and second Escape over the page's own registry (`ENGINE.23`),
   a cell's edit, Delete's and Backspace's rows and the window's own blur
-  (`CART.9`);
+  (`CART.9`), and the line docked at a pane's foot, the editor's libraries
+  as lines and a buffer by its name (`IDE.1`'s third slice);
   and `keys`, the page's own keymap read, crafted ones refused by line, a
-  key's command in each place, a person's own command's steps and the
-  keymap kept through a double of the browser's storage (its second slice);
+  key's command in each place, a person's own command's steps, a command
+  bound with a name after its own and the keymap kept through a double of
+  the browser's storage (its second slice);
   and `commands`, the page's own command card, a game's commands named,
   listed and bound, and run by name and by key into the Input sheet's
   twentieth row (`ENGINE.25`); and `settle`, an act settled at rate 0 over the
