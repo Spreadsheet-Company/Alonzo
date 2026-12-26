@@ -40,11 +40,26 @@ are what they were, its output its standard output and then its standard
 error, and its line prints in the list's order once it and every check before
 it have ended.
 
+THE LIMIT AND THE BEAT (2026-12-26). A line prints in the list's order, so one
+check that never ended held back every line after it: on two nights of
+twenty-four a control that takes three minutes on GitHub's Windows runner had
+not ended in eighty-seven, the step was ended by its limit, and the log named
+nothing. So a check run side by side is ended after -Limit minutes, thirty by
+default, some six times the longest of them on the slowest runner: it fails,
+its output so far is its output, and after it stand the limit's own lines, the
+memory free and the processes that have used the most processor time and hold
+the most memory, since what starved it is as likely another's as its own. The
+loop check, alone, is under no limit of the runner's: it ends its own runs.
+And when nothing has been printed for -Beat minutes, five by default, a line
+that begins with four dots says what still runs and for how long. The beat is
+the runner's own line and no check's.
+
 Usage:
   powershell -File tools\run_checks.ps1
   powershell -File tools\run_checks.ps1 -Filter spdx         # only matching names
   powershell -File tools\run_checks.ps1 -ShowAll             # print passing output too
   powershell -File tools\run_checks.ps1 -WithExtras          # also the controls
+  powershell -File tools\run_checks.ps1 -Limit 0 -Beat 0     # no limit and no beat
 
 Exit code: 0 if every check passed AND at least the floor were found;
 1 otherwise.
@@ -59,7 +74,13 @@ param(
     # make THIS script testable: a runner that cannot be pointed at a broken
     # tree cannot be shown to go red, and an unverified runner reporting
     # "ALL GREEN" is worse than no runner.
-    [string]$ToolsDir = ''
+    [string]$ToolsDir = '',
+    # The minutes a check run side by side is let run (THE LIMIT AND THE BEAT,
+    # above); 0 is no limit.
+    [double]$Limit = 30,
+    # The minutes of silence after which the runner says what still runs; 0 is
+    # never.
+    [double]$Beat = 5
 )
 
 $ErrorActionPreference = 'Stop'
@@ -375,24 +396,80 @@ function Start-OneScript([string]$Path, [string[]]$Arguments) {
     return @{ Proc = $proc; Base = $base; Watch = $watch }
 }
 # A started check's answer: its exit code, its output's lines read as the
-# console would have decoded them, and its seconds.
-function Complete-OneScript($run) {
-    $run.Proc.WaitForExit()
+# console would have decoded them, and its seconds. $Over, the lines of a
+# check ended by the limit, stand after its output, and it fails.
+function Complete-OneScript($run, [string[]]$Over = @()) {
+    if ($Over.Count -gt 0) { $null = $run.Proc.WaitForExit(30000) } else { $run.Proc.WaitForExit() }
     $seconds = $run.Watch.Elapsed.TotalSeconds
     $lines = New-Object System.Collections.Generic.List[string]
     foreach ($f in @(($run.Base + '.out'), ($run.Base + '.err'))) {
         if (-not (Test-Path -LiteralPath $f)) { continue }
-        $text = ([System.IO.File]::ReadAllText($f, [Console]::OutputEncoding) -replace "`r`n", "`n").TrimEnd("`n")
+        $text = ''
+        $fs = $null
+        try {
+            # read beside whoever still holds the file: a check ended by the limit may leave a child that does
+            $fs = New-Object System.IO.FileStream($f, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+            $text = ((New-Object System.IO.StreamReader($fs, [Console]::OutputEncoding)).ReadToEnd() -replace "`r`n", "`n").TrimEnd("`n")
+        } finally { if ($fs) { $fs.Dispose() } }
         if ($text -ne '') { foreach ($l in ($text -split "`n")) { $lines.Add($l) } }
     }
-    return [pscustomobject]@{ Code = $run.Proc.ExitCode; Output = $lines.ToArray(); Seconds = $seconds; Missing = $false }
+    foreach ($l in $Over) { $lines.Add($l) }
+    $code = $(if ($Over.Count -gt 0) { 1 } else { $run.Proc.ExitCode })
+    return [pscustomobject]@{ Code = $code; Output = $lines.ToArray(); Seconds = $seconds; Missing = $false }
+}
+# The memory free, in words, for the beat and the limit's lines.
+function Get-FreeMemoryNote {
+    try {
+        if ($onWindows) {
+            $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+            return ('{0:N1} of {1:N1} GB of memory free' -f ($os.FreePhysicalMemory / 1MB), ($os.TotalVisibleMemorySize / 1MB))
+        }
+        $info = [System.IO.File]::ReadAllText('/proc/meminfo')
+        $free = [regex]::Match($info, 'MemAvailable:\s+(\d+) kB')
+        $all = [regex]::Match($info, 'MemTotal:\s+(\d+) kB')
+        if ($free.Success -and $all.Success) { return ('{0:N1} of {1:N1} GB of memory free' -f ([double]$free.Groups[1].Value / 1MB), ([double]$all.Groups[1].Value / 1MB)) }
+    } catch { }
+    return 'the memory free unread'
+}
+# The machine as it stands, for the lines of a check ended by the limit: the
+# memory free, and the processes that have used the most processor time and
+# that hold the most memory, each by its name, its id and its figure.
+function Get-MachineNote {
+    $out = New-Object System.Collections.Generic.List[string]
+    $out.Add('the machine then: ' + (Get-FreeMemoryNote) + '; its processes by the processor time each has used, then by the memory each holds:')
+    try {
+        $all = @(Get-Process -ErrorAction SilentlyContinue)
+        $timed = New-Object System.Collections.Generic.List[object]
+        foreach ($p in $all) {
+            $cpu = $null
+            try { $cpu = $p.TotalProcessorTime.TotalSeconds } catch { }
+            if ($null -ne $cpu) { $timed.Add([pscustomobject]@{ Name = $p.ProcessName; Id = $p.Id; Cpu = [double]$cpu }) }
+        }
+        $byTime = @($timed | Sort-Object -Property Cpu -Descending | Select-Object -First 6 | ForEach-Object { '{0} {1} {2:N0} s' -f $_.Name, $_.Id, $_.Cpu })
+        $byMemory = @($all | Sort-Object -Property WorkingSet64 -Descending | Select-Object -First 6 | ForEach-Object { '{0} {1} {2:N0} MB' -f $_.ProcessName, $_.Id, ($_.WorkingSet64 / 1MB) })
+        $out.Add('  ' + ($byTime -join ', '))
+        $out.Add('  ' + ($byMemory -join ', '))
+    } catch { $out.Add('  its processes unread: ' + $_.Exception.Message) }
+    return $out.ToArray()
+}
+# A check ended with every process it started: taskkill's /T on Windows, where
+# Windows PowerShell's Kill ends one process alone, and .NET's own elsewhere.
+function Stop-OneScript($run) {
+    try {
+        if ($onWindows) {
+            $null = Start-Process -FilePath 'taskkill.exe' -ArgumentList @('/PID', [string]$run.Proc.Id, '/T', '/F') -NoNewWindow -Wait -PassThru -RedirectStandardOutput ($run.Base + '.kill') -RedirectStandardError ($run.Base + '.kill2')
+        } else { $run.Proc.Kill($true) }
+    } catch { }
+    try { if (-not $run.Proc.HasExited) { $run.Proc.Kill() } } catch { }
 }
 # A list's checks, each @{ Name; Path; Args; Alone; Missing }: side by side,
 # at most one a logical processor, but those alone, which run after the rest,
 # one at a time; each answered into $script:ListResults by its place and
 # printed by $Print in the list's order once it and every one before it have
-# ended.
+# ended. One run side by side past the limit is ended and fails, and a silence
+# of a beat is broken by what still runs (THE LIMIT AND THE BEAT, above).
 $sideBySide = [Math]::Max(1, [Environment]::ProcessorCount)
+$script:Quiet = [System.Diagnostics.Stopwatch]::StartNew()
 function Invoke-List($items, [scriptblock]$Print) {
     $script:ListResults = New-Object 'object[]' $items.Count
     $running = New-Object System.Collections.Generic.List[object]
@@ -407,18 +484,33 @@ function Invoke-List($items, [scriptblock]$Print) {
     while ($true) {
         while ($waiting.Count -gt 0 -and $running.Count -lt $sideBySide) {
             $i = $waiting.Dequeue()
-            $running.Add(@{ Index = $i; Run = (Start-OneScript $items[$i].Path $items[$i].Args) })
+            $running.Add(@{ Index = $i; Alone = $false; Run = (Start-OneScript $items[$i].Path $items[$i].Args) })
         }
         for ($k = $running.Count - 1; $k -ge 0; $k--) {
-            if (-not $running[$k].Run.Proc.HasExited) { continue }
-            $script:ListResults[$running[$k].Index] = Complete-OneScript $running[$k].Run
+            $e = $running[$k]
+            if ($e.Run.Proc.HasExited) { $script:ListResults[$e.Index] = Complete-OneScript $e.Run }
+            elseif (-not $e.Alone -and $Limit -gt 0 -and $e.Run.Watch.Elapsed.TotalMinutes -ge $Limit) {
+                $over = @(("ended by the runner's limit, {0:N1} minutes for a check run side by side; the lines above are what it had written" -f $Limit)) + @(Get-MachineNote)
+                Stop-OneScript $e.Run
+                $script:ListResults[$e.Index] = Complete-OneScript $e.Run $over
+            }
+            else { continue }
             $running.RemoveAt($k)
         }
-        while ($next -lt $items.Count -and $null -ne $script:ListResults[$next]) { & $Print $items[$next] $script:ListResults[$next]; $next++ }
-        if ($running.Count -gt 0 -or $waiting.Count -gt 0) { Start-Sleep -Milliseconds 50; continue }
+        while ($next -lt $items.Count -and $null -ne $script:ListResults[$next]) { & $Print $items[$next] $script:ListResults[$next]; $next++; $script:Quiet.Restart() }
+        if ($running.Count -gt 0) {
+            if ($Beat -gt 0 -and $script:Quiet.Elapsed.TotalMinutes -ge $Beat) {
+                $still = @($running | Sort-Object -Property @{ Expression = { $_.Index } } | ForEach-Object { '{0} for {1:N1} min' -f $items[$_.Index].Name, $_.Run.Watch.Elapsed.TotalMinutes })
+                '  ....  still running: {0}; {1}' -f ($still -join ', '), (Get-FreeMemoryNote) | Write-Output
+                $script:Quiet.Restart()
+            }
+            Start-Sleep -Milliseconds 50
+            continue
+        }
+        if ($waiting.Count -gt 0) { continue }
         if ($last.Count -eq 0) { break }
         $i = $last.Dequeue()
-        $script:ListResults[$i] = Complete-OneScript (Start-OneScript $items[$i].Path $items[$i].Args)
+        $running.Add(@{ Index = $i; Alone = $true; Run = (Start-OneScript $items[$i].Path $items[$i].Args) })
     }
 }
 

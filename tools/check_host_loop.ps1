@@ -653,7 +653,20 @@ R and Y none, Q and BK the input card's, each hand's mutant its own game's;
 and a hand's mutant whose verdict names its frame plays it to that frame
 and no further (&upto=<frame>, replay:<names>:<frame>): EL at 33, ET at 15,
 EZ at 743 and Naught's FX to GZ each at its own, where the whole replay ran
-on past a hand gone wrong, GX alone four minutes beside the pool.
+on past a hand gone wrong, GX alone four minutes beside the pool. Since
+2026-12-26 the keep case's mutants play as little (keep:<names> in a
+mutant's cases, the same &replays=<names>): the case's first part has the
+tab die over every committed replay, a minute of a run alone and a quarter
+of the control's whole time, and eleven of its twelve mutants are judged by
+the parts after it, which need no game, so they play none (keep:), and ME,
+which a settling cartridge's restore past a keyframe fails, plays Naught's.
+
+A control that fails says every mutant's first problems, those that failed
+as they must too, and then, last, WHAT DID NOT BEHAVE: the notes that hold
+a mutant unapplied or failing for no reason of its own, the runs ended by
+the run's limit and the runs the plan missed, since tools/run_checks.ps1
+keeps a failed check's last twenty lines. A page that does not build is
+said with its builder's last lines.
 
 House style (tools/check_*.ps1): PowerShell 5.1, host-free, no network;
 exit 0 clean, exit 1 with every problem named. A headless run's clock is
@@ -1739,11 +1752,17 @@ function Find-Browser([string]$named) {
 function Get-PageUrl([string]$path, [string]$cases = '') {
     $slashed = [System.IO.Path]::GetFullPath($path) -replace '\\', '/'
     # a replay case's filter (REPO.8): replay:sand plays sand's committed replay alone, replay: none of them, and
-    # replay:naught:34 naught's to its frame 34 and no further
+    # replay:naught:34 naught's to its frame 34 and no further; and the keep case's (2026-12-26): keep:seiyaku has the
+    # tab die over Seiyaku's committed replay alone and keep: over none. A run's address holds one list of games, so a
+    # run names one filter.
     $names = New-Object System.Collections.Generic.List[string]
     $replays = $null
     $upto = $null
     foreach ($c in @($cases -split ',' | Where-Object { $_ -ne '' })) {
+        if ($c -like 'keep:*' -or $c -like 'replay:*') {
+            if ($null -ne $replays) { throw "the cases '$cases' name two filters of the committed replays, where a run's address holds one list of games" }
+        }
+        if ($c -like 'keep:*') { $names.Add('keep'); $replays = $c.Substring(5); continue }
         if ($c -notlike 'replay:*') { $names.Add($c); continue }
         $names.Add('replay')
         $parts = $c.Substring(7) -split ':'
@@ -1914,15 +1933,30 @@ function Invoke-PageBuild([string]$name, [string[]]$builderArgs, [string]$out, [
     if ($code -ne 0 -or -not (Test-Path -LiteralPath $out)) { throw $failure }
     $script:BuiltPages[$out] = $true
 }
-# Every build the plan started, ended with its page written, or the first that failed named as it would have been.
+# Every build the plan started, ended with its page written, or the first that failed named as it would have been, what
+# its builder said printed first (2026-12-26: on two nights of twenty-four a build failed on GitHub's Linux runner, the
+# pages i and bd, and the log held the page's name and nothing of why). The lines are written to the console, since a
+# caller may be reading this function's output.
 function Wait-PageBuilds {
     foreach ($b in $script:Builds) {
         $b.Proc.WaitForExit()
-        if ($b.Proc.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $b.Out)) { throw $b.Failure }
+        if ($b.Proc.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $b.Out)) {
+            [Console]::Out.WriteLine(("{0}: its builder ended with the exit code {1} and wrote {2} page; its last lines:" -f $b.Failure, $b.Proc.ExitCode, $(if (Test-Path -LiteralPath $b.Out) { 'a' } else { 'no' })))
+            $any = $false
+            foreach ($f in @(($b.Out + '.out.txt'), ($b.Out + '.err.txt'))) {
+                $said = @()
+                try { $said = @(Get-Content -LiteralPath $f -Tail 12 -ErrorAction Stop) } catch { }
+                foreach ($l in $said) { [Console]::Out.WriteLine('  | ' + $l); $any = $true }
+            }
+            if (-not $any) { [Console]::Out.WriteLine('  | nothing') }
+            throw $b.Failure
+        }
     }
 }
-# A run's place in the pool: the replay case's longest games first, Naught's or every game's, then its others, then the
-# grid's, then by the number of cases it runs, so that the pool's last runs are its shortest.
+# A run's place in the pool: the replay case's longest games first, Naught's or every game's, and the keep case over
+# every game (2026-12-26: it stood among the lightest and ran last, the longest run of the control but one), then the
+# replay case's others and the save case, then the grid's and the keep case over a game or none, then by the number of
+# cases it runs, so that the pool's last runs are its shortest.
 function Get-RunWeight([string]$cases) {
     $names = @(Get-CaseNames $cases)
     $filter = @($cases -split ',' | Where-Object { $_ -like 'replay:*' })
@@ -1933,6 +1967,8 @@ function Get-RunWeight([string]$cases) {
         $long = $filter.Count -eq 0 -or ($filter[0] -like '*naught*' -and -not ($cut.Success -and [int]$cut.Groups[1].Value -lt 200))
         $base = $(if ($long) { 100 } else { 10 })
     }
+    elseif ($names -contains 'keep') { $base = $(if (@($cases -split ',' | Where-Object { $_ -like 'keep:*' }).Count) { 4 } else { 100 }) }
+    elseif ($names -contains 'save') { $base = 10 }
     elseif ($names -contains 'grid') { $base = 4 }
     return $base + $names.Count
 }
@@ -2840,33 +2876,36 @@ if ($Control) {
             # MD (ENGINE.5's hand test), the keys case's, the page's: a kept keymap offered nothing of the commands new since
             @{ L = 'md'; Name = 'a kept keymap offered nothing'; File = 'template'; Case = 'keys'; Anchor = '      if (known && known.indexOf(b.command) >= 0) return;'; With = '      return;'
                Want = 'case keys.*a keymap kept before Save and Open is offered \[\]' },
+            # 2026-12-26: the keep case's twelve mutants, ME to MT here and PH and PI below, each run it over the game it
+            # is judged by and no other (keep:<names>): ME Naught's, the settling cartridge's, and the rest none, each
+            # judged by a part of the case that plays no game. Whole, each took a minute alone and near two in the pool.
             # ME to MI (ENGINE.38), the keep case's over the module, each by name: the frames kept numbered by the host's
             # frame and not from the keyframe's, which a settling cartridge's restore past a keyframe fails; a run's first
             # frame, its Input logged whole, taken for a person's act; a restore over a run another tab holds; a keyframe
             # not held to its frames; and a save written that leaves the run's record standing
-            @{ L = 'me'; Name = 'frames kept by the host''s number'; Module = $true; Case = 'keep'; Anchor = '    var k = this.keep, f = n - k.off;'; With = '    var k = this.keep, f = n;'
+            @{ L = 'me'; Name = 'frames kept by the host''s number'; Module = $true; Case = 'keep:naught'; Anchor = '    var k = this.keep, f = n - k.off;'; With = '    var k = this.keep, f = n;'
                Want = 'case keep.*: frame \d+: (the work restored is not the run there|the offer was not restored)' },
-            @{ L = 'mf'; Name = 'a run''s first frame an act'; Module = $true; Case = 'keep'; Anchor = '        if (was && !KEPT_NOT_ACTS[m[1]]) this._acted();   // a key, a press, the wheel or a command: a person''s act'; With = '        if (!KEPT_NOT_ACTS[m[1]]) this._acted();'
+            @{ L = 'mf'; Name = 'a run''s first frame an act'; Module = $true; Case = 'keep:'; Anchor = '        if (was && !KEPT_NOT_ACTS[m[1]]) this._acted();   // a key, a press, the wheel or a command: a person''s act'; With = '        if (!KEPT_NOT_ACTS[m[1]]) this._acted();'
                Want = 'case keep.*watched: a run no person acted in kept 1 record' },
-            @{ L = 'mg'; Name = 'a restore over another tab''s run'; File = 'template'; Module = $true; Case = 'keep'; Anchor = '      if (!release) { self._say(''The unsaved work on '' + workOn(w) + '' is open in another tab of this page'; With = '      if (false) { self._say(''The unsaved work on '' + workOn(w) + '' is open in another tab of this page'
+            @{ L = 'mg'; Name = 'a restore over another tab''s run'; File = 'template'; Module = $true; Case = 'keep:'; Anchor = '      if (!release) { self._say(''The unsaved work on '' + workOn(w) + '' is open in another tab of this page'; With = '      if (false) { self._say(''The unsaved work on '' + workOn(w) + '' is open in another tab of this page'
                Want = 'case keep.*tabs: a run another tab holds was restored' },
-            @{ L = 'mh'; Name = 'a keyframe not held to its frames'; File = 'template'; Module = $true; Case = 'keep'; Anchor = "        var torn = !k ? 'its keyframe is missing from this browser\'s store' : (k.kf !== w.kf ?"; With = "        var torn = !k ? 'its keyframe is missing from this browser\'s store' : (false ?"
+            @{ L = 'mh'; Name = 'a keyframe not held to its frames'; File = 'template'; Module = $true; Case = 'keep:'; Anchor = "        var torn = !k ? 'its keyframe is missing from this browser\'s store' : (k.kf !== w.kf ?"; With = "        var torn = !k ? 'its keyframe is missing from this browser\'s store' : (false ?"
                Want = 'case keep.*torn: restored, dropped, or refused otherwise' },
-            @{ L = 'mi'; Name = 'a save written leaving the record'; Module = $true; Case = 'keep'; Anchor = '    if (k.acts === s.acts) k.acted = false;'; With = '    // the act kept, by the control'
+            @{ L = 'mi'; Name = 'a save written leaving the record'; Module = $true; Case = 'keep:'; Anchor = '    if (k.acts === s.acts) k.acted = false;'; With = '    // the act kept, by the control'
                Want = 'case keep.*saved: kept true, dropped at the save false' },
             # MJ to ML (ENGINE.40's first slice), the drawer's typing: a restore that puts no box back, a cartridge picked
             # that leaves the boxes it replaced typed, and typing that keeps no run with no act
-            @{ L = 'mj'; Name = 'a restore putting no box back'; File = 'template'; Module = $true; Case = 'keep'; Anchor = '          if (self.o.restored) self.o.restored(now ? now.keyframe : k.text, w, texts);'; With = '          if (self.o.restored) self.o.restored(now ? now.keyframe : k.text, w, {});'
+            @{ L = 'mj'; Name = 'a restore putting no box back'; File = 'template'; Module = $true; Case = 'keep:'; Anchor = '          if (self.o.restored) self.o.restored(now ? now.keyframe : k.text, w, texts);'; With = '          if (self.o.restored) self.o.restored(now ? now.keyframe : k.text, w, {});'
                Want = 'case keep.*typed: a source typed in a run with no act was not kept, offered and put back as typed' },
-            @{ L = 'mk'; Name = 'boxes replaced left typed'; File = 'template'; Module = $true; Case = 'keep'; Anchor = '    for (var i = 0; i < names.length; i++) delete this.typed[names[i]];'; With = '    // the boxes kept typed, by the control'
+            @{ L = 'mk'; Name = 'boxes replaced left typed'; File = 'template'; Module = $true; Case = 'keep:'; Anchor = '    for (var i = 0; i < names.length; i++) delete this.typed[names[i]];'; With = '    // the boxes kept typed, by the control'
                Want = 'case keep.*switched: the run.s typing was not its own across a cartridge picked' },
-            @{ L = 'ml'; Name = 'typing keeping no run'; File = 'template'; Module = $true; Case = 'keep'; Anchor = '    if (!w.acted && !names.length) {'; With = '    if (!w.acted) {'
+            @{ L = 'ml'; Name = 'typing keeping no run'; File = 'template'; Module = $true; Case = 'keep:'; Anchor = '    if (!w.acted && !names.length) {'; With = '    if (!w.acted) {'
                Want = 'case keep.*typed: a source typed in a run with no act was not kept' },
             # MS and MT (ENGINE.40's second slice), a file's drafts: a raw string of one # whatever its text holds, and a
             # draft read and dropped
-            @{ L = 'ms'; Name = 'a raw string of one #'; File = 'template'; Module = $true; Case = 'keep'; Anchor = "    while (text.indexOf('`"' + new Array(n + 1).join('#')) >= 0) n++;"; With = '    // one #, by the control'
+            @{ L = 'ms'; Name = 'a raw string of one #'; File = 'template'; Module = $true; Case = 'keep:'; Anchor = "    while (text.indexOf('`"' + new Array(n + 1).join('#')) >= 0) n++;"; With = '    // one #, by the control'
                Want = 'case keep.*drafts: a file.s boxes were not taken back as typed' },
-            @{ L = 'mt'; Name = 'a draft read and dropped'; File = 'template'; Module = $true; Case = 'keep'; Anchor = '        drafts[d.key] = d.path === undefined ? { text: d.text } : { text: d.text, path: d.path };'; With = '        // the draft read and dropped, by the control'
+            @{ L = 'mt'; Name = 'a draft read and dropped'; File = 'template'; Module = $true; Case = 'keep:'; Anchor = '        drafts[d.key] = d.path === undefined ? { text: d.text } : { text: d.text, path: d.path };'; With = '        // the draft read and dropped, by the control'
                Want = 'case keep.*drafts: a file.s boxes were not taken back as typed' },
             # LX (ENGINE.37's second slice): a repaint that lays a cell's texts again in the draw list and drops its lines,
             # which the changes card's frames fail by name over the module, a strand of K2, L6 or M1 not drawn
@@ -3055,13 +3094,13 @@ if ($Control) {
             # views case's, that sheet unwritten.
             @{ L = 'pg'; Name = 'an older save opened on its first visible sheet'; File = 'host'; Module = $true; Case = 'views'; Anchor = '    if (name === null && this.frame > 0) name = this._savedSheet();'; With = '    // an older save opened on its first visible sheet, by the control'
                Want = 'case views.*views, an older save at frame 25: it opened on Desk, where the Ledger' },
-            @{ L = 'pi'; Name = 'a run''s first act at rate 0 no act'; File = 'host'; Module = $true; Case = 'keep'; Anchor = '    if (!act.load) this._acted();'; With = '    // a run''s first act at rate 0 no act, by the control'
+            @{ L = 'pi'; Name = 'a run''s first act at rate 0 no act'; File = 'host'; Module = $true; Case = 'keep:'; Anchor = '    if (!act.load) this._acted();'; With = '    // a run''s first act at rate 0 no act, by the control'
                Want = 'case keep.*first act: the save opened and its first act, the command spill, ran, not acted' },
             @{ L = 'pj'; Name = 'the sheet a save names as shown unread'; File = 'host'; Module = $true; Case = 'views'; Anchor = '    var name = this._shownAtSave(), list = this._sheets();'; With = '    var name = null, list = this._sheets();   // the sheet a save names as shown unread, by the control'
                Want = 'case views.*views, a save at frame 25 after a tab clicked: it opened on Ledger' },
             @{ L = 'pk'; Name = 'the sheet shown at a save unwritten'; File = 'host'; Module = $true; Case = 'views'; Anchor = '    if (this.cart.mode === ''grid'' && this._four()) out.push(SHOWN_AT_SAVE + quote(this._shown()) + ''\n'');'; With = '    // the sheet shown at a save unwritten, by the control'
                Want = 'case views.*views, a save at frame 25: the save holds no line' },
-            @{ L = 'ph'; Name = 'a frame watched no work'; File = 'host'; Module = $true; Case = 'keep'; Anchor = '    if (this.cart.autosave === ''watched'') k.acted = true;   // a frame watched is work (ENGINE.53)'; With = '    // a frame watched no work, by the control'
+            @{ L = 'ph'; Name = 'a frame watched no work'; File = 'host'; Module = $true; Case = 'keep:'; Anchor = '    if (this.cart.autosave === ''watched'') k.acted = true;   // a frame watched is work (ENGINE.53)'; With = '    // a frame watched no work, by the control'
                Want = 'case keep.*watched, version 10: a run watched of a cartridge saying .autosave watched. kept 0 record' },
             # PL (ENGINE.30's first slice, the owner's word at its hand test), the palette's, needing no module: a cell's own
             # row, opened by Enter, F2 or a double click and entered as it opened, written as any row, an undo then taking back
@@ -4275,7 +4314,8 @@ if ($Control) {
         if ($script:LoopMode -eq 'plan') { return }   # the plan pass judges nothing (REPO.8)
         if ($script:LoopMode -eq 'run') { Write-Output (Get-PoolNote) }
         Write-Output ("control: the ladder's mutants in Seiyaku's hand: " + $ladderNote)
-        Write-Output ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
+        $saidOfAll = ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
+        Write-Output $saidOfAll
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
             Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'four hundred and fifty-eight' } else { 'two hundred and five applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
@@ -4328,6 +4368,21 @@ if ($Control) {
         foreach ($fj in $fragmentsJudged) { foreach ($p in @($fj.Problems) | Select-Object -First 3) { Write-Output ('  ' + $fj.Name + ': ' + $p) } }
         foreach ($p in @($jG0.Problems) | Select-Object -First 3) { Write-Output ('  the game''s page: ' + $p) }
         foreach ($gj in $gameJudged) { foreach ($p in @($gj.Problems) | Select-Object -First 3) { Write-Output ('  ' + $gj.Name + ': ' + $p) } }
+        # What did not behave, said last (2026-12-26): the lines above say the first problems of every mutant, of those
+        # that failed as they must too, and the runner keeps a failed check's last twenty lines, so that a night's log
+        # (2026-12-19) held nothing of the one that was wrong. A note holds (False) where a mutant did not apply and (0)
+        # where nothing failed for its reason, and the two pages' notes their problems' count.
+        $wrong = New-Object System.Collections.Generic.List[string]
+        $noted = @(($ladderNote + '; ' + $saidOfAll) -split '; ')
+        foreach ($item in $noted) {
+            $pageProblems = [regex]::Match($item, 'page has (\d+) problem')
+            if ($item -cmatch '\((False|0)\)' -or ($pageProblems.Success -and $pageProblems.Groups[1].Value -ne '0')) { $wrong.Add($item) }
+        }
+        Write-Output ("WHAT DID NOT BEHAVE, of the {0} notes above, {1}:" -f $noted.Count, $wrong.Count)
+        foreach ($w in $wrong) { Write-Output ('  ' + $(if ($w.Length -gt 400) { $w.Substring(0, 400) + ' ...' } else { $w })) }
+        if ($wrong.Count -eq 0) { Write-Output '  nothing a note says: a part of the verdict that no note holds fell, so read the lines above' }
+        foreach ($o in $script:LoopRunsOver) { Write-Output ('  a run ended by its limit: ' + $o) }
+        if ($script:Misses -gt 0) { Write-Output ("  {0} run(s) the plan missed were made in the run pass" -f $script:Misses) }
         exit 1
         }
         # REPO.8: -Jobs 1 runs the control's code once, each page built and run in its turn. Otherwise the plan pass

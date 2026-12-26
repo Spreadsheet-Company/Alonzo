@@ -7,8 +7,9 @@
 # the check fails it by name. So they matter when a check, or a line a
 # mutant anchors on, changes, and they cost far more than the checks they
 # prove. The host loop's control alone runs the page's whole loop oracle
-# once for the real page and once for each of its forty mutants, over the
-# engine's own module. From REPO.2 they ran on every push in both of
+# once for the real page and the cases of each of its mutants, forty then
+# and four hundred and fifty-eight on 2026-12-26, over the engine's own
+# module. From REPO.2 they ran on every push in both of
 # checks.yml's jobs, until on 2026-10-14 they had grown to eighteen and a
 # half minutes of a push's 22m44s, the host loop's control 16m47s of it and
 # growing with every case and every mutant; they moved here that day, and
@@ -21,6 +22,15 @@
 # names its mutant and what the check said of it; the fix is to the check or
 # to the anchor, never to the control's want. A scheduled run that fails is
 # mailed to whoever last changed the schedule.
+#
+# What a night takes (2026-12-26, twenty-four nights read): GitHub's runners
+# differ twofold, the same commit taking the Linux job 38 to 74 minutes over
+# fifteen nights and the Windows job 23 to 48; and the loop control is most
+# of either, an hour of the Linux job's 71 minutes at 421 mutants and half
+# an hour of the Windows job's 38. A step's limit is therefore set at twice
+# an ordinary night and not at a slow one. tools/run_checks.ps1 ends a check
+# run side by side that has taken thirty minutes and says what still runs
+# every five, so that a night stopped by a limit names what stopped it.
 name: controls
 on:
   workflow_dispatch:
@@ -63,8 +73,9 @@ jobs:
           pwsh -NoProfile -File tools/build_web.ps1
           exit $LASTEXITCODE
       - name: every check and every control under pwsh, over the engine's own module
-        # a step's limit: a job ended by GitHub's own six hours leaves no log of the step it was in
-        timeout-minutes: 90
+        # a step's limit: a job ended by GitHub's own six hours leaves no log of the step it was in. 120 since
+        # 2026-12-26: at 421 mutants a slow runner's night took 88 minutes of the 90 this step then had
+        timeout-minutes: 120
         shell: pwsh
         run: |
           pwsh -NoProfile -File tools/run_checks.ps1 -WithExtras

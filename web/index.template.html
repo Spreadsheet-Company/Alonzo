@@ -14882,8 +14882,15 @@
     // at rest and the last. And where its Write sheet asks a derived write at a frame at rest, a keyframe at the first such
     // frame a person's act has come before, the tab dying there and at the next frame at rest, where the restore makes the
     // writes the run made (owed).
+    // ?loop=1&replays=a,b, the replay case's filter (REPO.8), this case's too since 2026-12-26: the tab dies over the
+    // committed replays of the cartridges named alone, over none for an empty list, so that a control's mutant page judged
+    // by a later part of the case plays no game first, which was a quarter of the control's time; the real page plays
+    // every one, and a run that played fewer says so
+    var lawText = /[?&]replays=([^&]*)/.exec(QS), lawGames = lawText ? decodeURIComponent(lawText[1]).split(',').filter(function (n) { return n !== ''; }) : null;
+    if (lawGames) notes.push('the tab died over ' + (lawGames.length ? 'the committed replay(s) of ' + lawGames.join(', ') : 'no committed replay') + ' alone (replays): the other games\' are not held');
     for (var cn in CARTRIDGES) {
       if (!Object.prototype.hasOwnProperty.call(CARTRIDGES, cn) || !CARTRIDGES[cn].replayPath) continue;
+      if (lawGames && lawGames.indexOf(cn) < 0) continue;
       var cart = CARTRIDGES[cn], world = workWorld(), DA = new WorkDouble(world, 'a'), A = host(37), KA = A && keeper(A, DA);
       if (!A || !A.load(cart.text, cart.file).ok) { P.push(cn + ': a fresh host did not load ' + cart.file); continue; }
       if (!A.play(cart.replay).ok) { P.push(cn + ': its committed replay did not play'); continue; }

@@ -986,7 +986,12 @@ page shows opened plainly and what Pages deploys.
   replays in the `replay` case, and `&replays=` none of them, the double's
   run, the live run's recording and the digest's vectors kept whole; the
   header names them (`REPO.8`), and a control's mutant judged by one game's
-  replay plays that game's alone. `&upto=34` plays each committed replay to
+  replay plays that game's alone. The same word filters the `keep` case's
+  closure law (2026-12-26): the tab dies over the named games' committed
+  replays alone, none of them for `&replays=`, and a note says so; the
+  check writes it for a run named `keep:sand` or `keep:`, and a control's
+  keep mutant judged by a sub-case that plays no replay runs so. `&upto=34`
+  plays each committed replay to
   its frame 34 and no further, held to its hand to there, its end, its
   golden and its recording not held and a note saying so; a hand's mutant
   whose verdict names its frame plays to that frame.
