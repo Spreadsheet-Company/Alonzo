@@ -767,7 +767,7 @@ impl Rack {
                         '+' => Some(x + y),
                         '-' => Some(x - y),
                         '*' => Some(x * y),
-                        _ => (y != 0.0).then(|| x / y),
+                        _ => (y != 0.0).then_some(x / y),
                     },
                     _ => None,
                 }
