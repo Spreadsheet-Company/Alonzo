@@ -4,7 +4,11 @@
 //! it: every row of the Patch sheet, the four voices of the Audio sheet, and
 //! the Roll. Since the third slice the Patch sheet's blocks of the modules of
 //! sound too, the filters, the mixer, the echo and the space, whose rows the
-//! Nodes and Cables sheets read (version 12, the patch as a sheet).
+//! Nodes and Cables sheets read (version 12, the patch as a sheet). Since the
+//! fifth the MIDI port's two modules: the keyboard, whose rows read what the
+//! port wrote in the MidiIn sheet's lanes, a knob's cell as any other, and
+//! the four instruments, whose rows the MidiOut sheet's lanes read (version
+//! 14).
 //!
 //! The hand keeps the Patch sheet's column B as the cartridge does, a value a
 //! row, and computes each row from this frame's rows and the frame before's.
@@ -49,8 +53,13 @@ pub const MIXER: usize = 193;
 pub const ECHO: usize = 211;
 pub const SPACE: usize = 219;
 pub const SCENES: usize = 233;
+pub const KEYBOARD: usize = 251;
+pub const INSTRUMENTS: usize = 270;
 /// One past the Patch sheet's last row.
-pub const PATCH_ROWS: usize = 250;
+pub const PATCH_ROWS: usize = 315;
+/// The keyboard's four controllers where a knob's cell holds no number: the
+/// wheel, and by custom the brightness, the resonance and the volume.
+pub const CONTROLLERS: [f64; 4] = [1.0, 74.0, 71.0, 7.0];
 /// The space's six delays' times at a size of 1, seconds: Schroeder's four and two more.
 pub const SPACE_TIMES: [f64; 6] = [0.0297, 0.0371, 0.0411, 0.0437, 0.0473, 0.0531];
 
@@ -275,7 +284,7 @@ const PATCH: &[(&str, &str, &str)] = &[
     ("LFOs", "E8", "1"),
     ("Harmony", "B4", "4"),
     ("Harmony", "B5", "4"),
-    ("Harmony", "B6", "0"),
+    ("Harmony", "B6", "=key_offset"),
     ("Harmony", "B7", "=downbeat"),
     ("Harmony", "B16", "=loop"),
     ("Harmony", "C16", "=held_2"),
@@ -310,16 +319,28 @@ const PATCH: &[(&str, &str, &str)] = &[
     ("Voices", "E8", "0"),
     ("Voices", "B10", "1"),
     ("Filters", "B5", "'lowpass"),
-    ("Filters", "B6", "=pitch_1+6+24*scene_bright+26*lfo_1"),
+    (
+        "Filters",
+        "B6",
+        "=pitch_1+6+24*scene_bright+26*lfo_1+24*knob_1",
+    ),
     ("Filters", "B7", "3"),
     ("Filters", "C5", "'lowpass"),
-    ("Filters", "C6", "=pitch_2+24*scene_bright+30*env_2"),
+    (
+        "Filters",
+        "C6",
+        "=pitch_2+24*scene_bright+30*env_2+24*knob_1",
+    ),
     ("Filters", "C7", "6"),
     ("Filters", "D5", "'lowpass"),
     ("Filters", "D6", "135"),
     ("Filters", "D7", "0"),
     ("Filters", "E5", "'lowpass"),
-    ("Filters", "E6", "=pitch_4+24*scene_bright+44*env_4-8"),
+    (
+        "Filters",
+        "E6",
+        "=pitch_4+24*scene_bright+44*env_4-8+24*knob_1",
+    ),
     ("Filters", "E7", "8"),
     ("Mixer", "B5", "0"),
     ("Mixer", "B6", "1"),
@@ -350,6 +371,41 @@ const PATCH: &[(&str, &str, &str)] = &[
     ("Scenes", "B4", "=downbeat"),
     ("Scenes", "B5", "6"),
     ("Scenes", "B6", "20"),
+    ("Keyboard", "B4", "0"),
+    ("Keyboard", "B5", "60"),
+    ("Keyboard", "B6", "2"),
+    ("Keyboard", "B7", "1"),
+    ("Keyboard", "B8", "74"),
+    ("Keyboard", "B9", "71"),
+    ("Keyboard", "B10", "7"),
+    ("Instruments", "B5", "1"),
+    ("Instruments", "B6", "=tone_1-12"),
+    ("Instruments", "B7", "1"),
+    ("Instruments", "B8", "0.5"),
+    ("Instruments", "B9", "0.6"),
+    ("Instruments", "B10", "1"),
+    ("Instruments", "B11", "=0.3+0.35*lfo_1+0.35*env_1"),
+    ("Instruments", "C5", "2"),
+    ("Instruments", "C6", "=note_b"),
+    ("Instruments", "C7", "=gate_2"),
+    ("Instruments", "C8", "6"),
+    ("Instruments", "C9", "=0.5+0.3*chaos_y"),
+    ("Instruments", "C10", "1"),
+    ("Instruments", "C11", "=env_2"),
+    ("Instruments", "D5", "3"),
+    ("Instruments", "D6", "=note_a+12"),
+    ("Instruments", "D7", "=gate_3"),
+    ("Instruments", "D8", "0.4"),
+    ("Instruments", "D9", "=0.55+0.4*noise"),
+    ("Instruments", "D10", "1"),
+    ("Instruments", "D11", "'"),
+    ("Instruments", "E5", "4"),
+    ("Instruments", "E6", "=note_c"),
+    ("Instruments", "E7", "=gate_4"),
+    ("Instruments", "E8", "0.25"),
+    ("Instruments", "E9", "=0.4+0.5*lfo_2"),
+    ("Instruments", "E10", "1"),
+    ("Instruments", "E11", "'"),
 ];
 
 /// The form's sections, Scenes!A9:F14, a section a line: its name, its bars, and its
@@ -457,7 +513,9 @@ const MIXER_UNIT: usize = 26; // four, 26 to 29
 const ECHO_UNIT: usize = 30;
 const SPACE_UNIT: usize = 31;
 const SCENES_UNIT: usize = 32;
-const UNITS: usize = SCENES_UNIT + 1;
+const KEYBOARD_UNIT: usize = 33;
+const INSTRUMENT_UNIT: usize = 34; // four, 34 to 37
+const UNITS: usize = INSTRUMENT_UNIT + 4;
 
 /// The filters' modes, the graph's words a filter's knob takes, its fallback first.
 const MODES: [&str; 4] = ["lowpass", "highpass", "bandpass", "notch"];
@@ -480,7 +538,9 @@ fn unit_name(u: usize) -> String {
         26..=29 => format!("the mixer's channel {}", u - MIXER_UNIT + 1),
         ECHO_UNIT => "the echo".into(),
         SPACE_UNIT => "the space".into(),
-        _ => "the form".into(),
+        SCENES_UNIT => "the form".into(),
+        KEYBOARD_UNIT => "the keyboard".into(),
+        _ => format!("instrument {}", u - INSTRUMENT_UNIT + 1),
     }
 }
 
@@ -514,8 +574,16 @@ fn jack_place(name: &str) -> Option<(usize, usize)> {
         "scene_bright" => (SCENES_UNIT, SCENES + 14),
         "scene_echo" => (SCENES_UNIT, SCENES + 15),
         "scene_space" => (SCENES_UNIT, SCENES + 16),
+        "key_note" => (KEYBOARD_UNIT, KEYBOARD + 4),
+        "key_offset" => (KEYBOARD_UNIT, KEYBOARD + 5),
+        "key_velocity" => (KEYBOARD_UNIT, KEYBOARD + 6),
+        "key_gate" => (KEYBOARD_UNIT, KEYBOARD + 7),
+        "key_trigger" => (KEYBOARD_UNIT, KEYBOARD + 8),
+        "key_bend" => (KEYBOARD_UNIT, KEYBOARD + 9),
         _ => {
-            if let Some(c) = channel("lfo_", 4) {
+            if let Some(n) = channel("knob_", 4) {
+                (KEYBOARD_UNIT, KEYBOARD + 14 + n)
+            } else if let Some(c) = channel("lfo_", 4) {
                 (LFO_UNIT + c, LFOS + 1 + 7 * c + 6)
             } else if let Some(g) = channel("gate_", 4) {
                 (STEPS_UNIT, STEPS + 8 + g)
@@ -833,7 +901,9 @@ impl Rack {
             26..=29 => self.channel(u - MIXER_UNIT)?,
             ECHO_UNIT => self.echo()?,
             SPACE_UNIT => self.space()?,
-            _ => self.scenes()?,
+            SCENES_UNIT => self.scenes()?,
+            KEYBOARD_UNIT => self.keyboard()?,
+            _ => self.instrument(u - INSTRUMENT_UNIT)?,
         }
         self.status[u] = Status::Done;
         Ok(())
@@ -1303,6 +1373,117 @@ impl Rack {
             self.now[b + 12 + k] = from + (mark - from) * self.v(b + 8);
         }
         Ok(())
+    }
+
+    /// The keyboard: its channel, its middle key and its bend's range; the key
+    /// last pressed, the MidiIn sheet's second row as the port wrote it, or
+    /// the middle key until it has; how far that stands from the middle key;
+    /// how hard it is held, a gate while it is and a trigger at the frame a key
+    /// is struck, the gate's rise or the key's change while it is held; the
+    /// bend in semitones; and four knobs, each its controller's number and its
+    /// value from 0 to 1.
+    fn keyboard(&mut self) -> Result<(), String> {
+        let b = KEYBOARD;
+        self.now[b + 1] = self.whole("Keyboard", "B4", 0.0, 16.0, 0.0)?;
+        self.now[b + 2] = self.whole("Keyboard", "B5", 0.0, 127.0, 60.0)?;
+        self.now[b + 3] = self.knob("Keyboard", "B6", 0.0, 24.0, 2.0)?;
+        let middle = self.v(b + 2);
+        self.now[b + 4] = self.whole("MidiIn", "D2", 0.0, 127.0, middle)?;
+        self.now[b + 5] = self.v(b + 4) - self.v(b + 2);
+        self.now[b + 6] = self.knob("MidiIn", "D3", 0.0, 127.0, 0.0)? / 127.0;
+        self.now[b + 7] = bit(self.v(b + 6) > 0.0);
+        self.now[b + 8] = if self.start() {
+            0.0
+        } else {
+            bit(self.v(b + 7) == 1.0
+                && (self.last(b + 7) == 0.0 || self.v(b + 4) != self.last(b + 4)))
+        };
+        self.now[b + 9] = self.knob("MidiIn", "D4", -8192.0, 8191.0, 0.0)? / 8192.0 * self.v(b + 3);
+        for (n, usual) in CONTROLLERS.iter().enumerate() {
+            self.now[b + 10 + n] =
+                self.whole("Keyboard", &address(7 + n, 2), 0.0, 127.0, *usual)?;
+            self.now[b + 14 + n] =
+                self.knob("MidiIn", &address(5 + n, 4), 0.0, 127.0, 0.0)? / 127.0;
+        }
+        Ok(())
+    }
+
+    /// An instrument of the MIDI port: its channel, its pitch, its gate, its
+    /// hold in frames, its velocity and its controller; whether its gate opens
+    /// at this frame, the frames left to hold, its key, the pitch while the
+    /// gate is open and kept after, and its note, how hard, 0 for none, a note
+    /// that still sounds when the gate opens let go for the frame; and its
+    /// controller's value, -1 where its level holds no number.
+    fn instrument(&mut self, c: usize) -> Result<(), String> {
+        let col = address(1, c + 2).trim_end_matches('1').to_string();
+        let at = |r: u32| format!("{col}{r}");
+        let k = INSTRUMENTS + 1 + 11 * c;
+        self.now[k] = self.whole("Instruments", &at(5), 1.0, 16.0, (c + 1) as f64)?;
+        self.now[k + 1] = self.knob("Instruments", &at(6), 0.0, 127.0, 60.0)?;
+        self.now[k + 2] = self.trigger("Instruments", &at(7))?;
+        self.now[k + 3] = self.number("Instruments", &at(8))?.map_or(30.0, |n| {
+            2.0_f64.max((held(0.0, 60.0, n) * RATE + 0.5).floor())
+        });
+        self.now[k + 4] = self.knob("Instruments", &at(9), 0.0, 1.0, 0.8)?;
+        self.now[k + 5] = self.whole("Instruments", &at(10), 0.0, 127.0, 1.0)?;
+        let open = self.v(k + 2) >= 0.5;
+        self.now[k + 6] = bit(open && (self.start() || self.last(k + 2) < 0.5));
+        self.now[k + 7] = if self.v(k + 6) == 1.0 {
+            self.v(k + 3)
+        } else if self.start() {
+            0.0
+        } else {
+            0.0_f64.max(self.last(k + 7) - 1.0)
+        };
+        self.now[k + 8] = if self.start() || open {
+            (self.v(k + 1) + 0.5).floor()
+        } else {
+            self.last(k + 8)
+        };
+        self.now[k + 9] = if self.v(k + 6) == 1.0 && !self.start() && self.last(k + 9) > 0.0 {
+            0.0
+        } else if open || self.v(k + 7) > 0.0 {
+            1.0_f64.max((self.v(k + 4) * 127.0 + 0.5).floor())
+        } else {
+            0.0
+        };
+        self.now[k + 10] = self
+            .number("Instruments", &at(11))?
+            .map_or(-1.0, |n| (held(0.0, 1.0, n) * 127.0 + 0.5).floor());
+        Ok(())
+    }
+
+    /// The MidiIn sheet's seven lanes as the keyboard writes them, rows 2 to
+    /// 8: each its kind, its channel, none for every channel, and its number,
+    /// none where its kind has none.
+    pub fn midi_in_rows(&self) -> [(&'static str, Option<f64>, Option<f64>); 7] {
+        let channel = Some(self.now[KEYBOARD + 1]).filter(|&c| c != 0.0);
+        std::array::from_fn(|r| match r {
+            0 => ("key", channel, None),
+            1 => ("note", channel, None),
+            2 => ("bend", channel, None),
+            _ => ("control", channel, Some(self.now[KEYBOARD + 10 + r - 3])),
+        })
+    }
+
+    /// The MidiOut sheet's eight lanes as the instruments write them, rows 2
+    /// to 9, an instrument's note and then its controller: each its kind, its
+    /// channel, its number and its value, none where nothing is sent.
+    pub fn midi_out_rows(&self) -> [(&'static str, f64, f64, Option<f64>); 8] {
+        std::array::from_fn(|r| {
+            let k = INSTRUMENTS + 1 + 11 * (r / 2);
+            if r % 2 == 0 {
+                ("note", self.now[k], self.now[k + 8], Some(self.now[k + 9]))
+            } else {
+                let level = self.now[k + 10];
+                (
+                    "control",
+                    self.now[k],
+                    self.now[k + 5],
+                    (level >= 0.0).then_some(level),
+                )
+            }
+        })
     }
 
     /// The Audio sheet's four rows: each voice's wave, its note and its level.

@@ -99,9 +99,11 @@ card written to (spec 6), its Screen the game's and read and its Camera read,
 Life written to (spec 6), its Screen read, Life written to (spec 8) with
 its Commands sheet's fifth column, Life written to (spec 11) with its
 Camera's fourth and fifth rows, Life written to (spec 12) with a graph of its
-own, Life written to (spec 11) with a sheet named Nodes of its own, and Life
-written to (spec 13) with a beat of its own;
-sixty-six mutants must each fail for its own reason, each
+own, Life written to (spec 11) with a sheet named Nodes of its own, Life
+written to (spec 13) with a beat of its own, Life written to (spec 14) with
+a MIDI port of its own, and Life written to (spec 13) with a sheet named
+MidiIn of its own;
+sixty-nine mutants must each fail for its own reason, each
 asserting its anchor once and proving it applied before the check is asked.
 Fifteen are of life.vla: a directive dropped, a rate of 121, a screen 321
 wide, a cell written twice, a cell outside the Screen, a Palette index out
@@ -109,7 +111,7 @@ of order, a color that is not #RRGGBB, NOW() in the rule, a sheet named
 Board.last, the header dropped, an unknown row kind, since ENGINE.37 a
 format saying nothing and a rule of no test, a formula into
 Input!B1, and the file renamed out of its folder's name, which the count
-must catch. Seven are SPEC.3's: a (spec 14) since IDE.1's first slice made 13
+must catch. Seven are SPEC.3's: a (spec 15) since CART.5's fifth slice made 14
 a page this version reads, a macro left in a cartridge,
 an include before a cartridge's manifest, a source whose cartridge is gone,
 a banner naming a source that is not there, a stray .vla in a cartridge's
@@ -145,7 +147,9 @@ layout. Two are CART.5's third slice's, version 12's sheets held to their
 layouts: a ninth column of the Nodes sheet and a fourth of the Cables sheet.
 Two are IDE.1's first slice's, version 13's row held to a (spec 13) cartridge:
 Life given a Clock's fourth row at (spec 12), and a fifth at (spec 13), each
-outside its layout.
+outside its layout. Three are CART.5's fifth slice's, version 14's sheets held
+to their layouts: a fifth column of the MidiIn sheet, a 258th row of the
+MidiOut sheet, and a formula in MidiIn!D2, a cell the host writes.
 
 SINCE ENGINE.18 (2026-10-15; docs/REARVIEW.md, decision 1): (spec 4) is read,
 for a cartridge and for a replay's header, and version 4's two rows, the
@@ -214,6 +218,15 @@ a cartridge and for a replay's header, and version 13's row, the Clock's fourth
 runs waits for, is inside the Clock's layout for a (spec 13) cartridge alone,
 its B4 the cartridge's own cell, a formula or a value, where B1 to B3 stay the
 host's; a cartridge written to 1 to 12 keeps the Clock at A1:B3.
+
+SINCE CART.5'S FIFTH SLICE (2026-12-25; docs/REARVIEW.md): (spec 14) is read, for
+a cartridge and for a replay's header, and version 14's two sheets, the MidiIn
+sheet and the MidiOut sheet (each A1:D257), a lane of the MIDI port a row, its
+kind, its channel, its number and its value, are a (spec 14) cartridge's alone,
+sheets of the cartridge's own before it. The MidiIn sheet's values, D2:D257,
+are the host's cells, what the port heard, and hold no formula; every other
+cell of the two is the cartridge's, a value or a formula. What the cells say
+the host reads and the loop oracle's midi case holds.
 
 SINCE REPO.8 (2026-10-24): within one run a cartridge's verdict is kept by
 its path and its bytes, a replay's by its path, its bytes and its
@@ -419,6 +432,8 @@ if ($Root -eq '') { $Root = $repoRoot }
 # 2026-12-23, IDE.1's first slice: Fragments 2725 -> 2726, written to (spec 13), the Clock's fourth row its beat, the
 # last frame of a bar of its master clock, by the rack's bar-ends handed to the kit's beat; and 2726 -> 2739, a rule a
 # panel, thirteen, the look of a knob that holds a cable, where a format of the cell said it (the rack's cabled-knobs).
+# 2026-12-25, CART.5's fifth slice: Fragments 2739 -> 3299, written to (spec 14), the MIDI port: a Keyboard tab and an
+# Instruments tab, their blocks on the Patch sheet, and the port's two sheets, MidiIn of seven lanes and MidiOut of eight.
 $expectedCartridges = 15
 $expectedSources = 15
 $expectedLibraries = 2
@@ -475,7 +490,7 @@ $expectedGoldens = 9
 # heights on the Arena and on the Layout.
 # 2026-11-27, ENGINE.55: Cycles 531 -> 535, written to (spec 11), its Camera's fourth and fifth rows, the cell the page
 # keeps in view, your cursor's row and column: two labels and two formulas; the other thirteen's rows unchanged.
-$rowFloors = @{ 'cartridges/life/life.vla' = 51; 'cartridges/gun/gun.vla' = 88; 'cartridges/testcard/testcard.vla' = 112; 'cartridges/inputcard/inputcard.vla' = 136; 'cartridges/soundcard/soundcard.vla' = 117; 'cartridges/sand/sand.vla' = 87; 'cartridges/gridcard/gridcard.vla' = 318; 'cartridges/kairos/kairos.vla' = 378; 'cartridges/brickwork/brickwork.vla' = 820; 'cartridges/superposition/superposition.vla' = 636; 'cartridges/seiyaku/seiyaku.vla' = 4111; 'cartridges/naught/naught.vla' = 1379; 'cartridges/afterlife/afterlife.vla' = 1593; 'cartridges/cycles/cycles.vla' = 535; 'cartridges/fragments/fragments.vla' = 2739 }
+$rowFloors = @{ 'cartridges/life/life.vla' = 51; 'cartridges/gun/gun.vla' = 88; 'cartridges/testcard/testcard.vla' = 112; 'cartridges/inputcard/inputcard.vla' = 136; 'cartridges/soundcard/soundcard.vla' = 117; 'cartridges/sand/sand.vla' = 87; 'cartridges/gridcard/gridcard.vla' = 318; 'cartridges/kairos/kairos.vla' = 378; 'cartridges/brickwork/brickwork.vla' = 820; 'cartridges/superposition/superposition.vla' = 636; 'cartridges/seiyaku/seiyaku.vla' = 4111; 'cartridges/naught/naught.vla' = 1379; 'cartridges/afterlife/afterlife.vla' = 1593; 'cartridges/cycles/cycles.vla' = 535; 'cartridges/fragments/fragments.vla' = 3299 }
 $waves = @('square', 'triangle', 'sawtooth', 'sine')   # the OscillatorNode's own words, a voice's wave (docs/SPEC.md section 3.6)
 
 # --- section 7 and section 3, as data ---
@@ -534,6 +549,12 @@ $layouts12 = $layouts11.Clone(); $layouts12['nodes'] = @((New-Rect 1 1 129 8)); 
 # Version 13's (IDE.1's first slice), a (spec 13) cartridge's alone: the Clock's fourth row, the beat, the frame a change
 # of the program waits for. Its B4 is the cartridge's own cell, a formula or a value, so the host's cells stay B1:B3.
 $layouts13 = $layouts12.Clone(); $layouts13['clock'] = @((New-Rect 1 1 4 2))
+# Version 14's (CART.5's fifth slice), a (spec 14) cartridge's alone: the MidiIn sheet and the MidiOut sheet, each its
+# headers' row and 256 lanes of the MIDI port in four columns, a lane's kind, channel, number and value; sheets of the
+# cartridge's own before it. The MidiIn sheet's values, column D under its header, are the host's cells and hold no
+# formula. What the cells say is the host's to read (web/host.js, _laneIn and _laneOut).
+$layouts14 = $layouts13.Clone(); $layouts14['midiin'] = @((New-Rect 1 1 257 4)); $layouts14['midiout'] = @((New-Rect 1 1 257 4))
+$hostCells14 = $hostCells5.Clone(); $hostCells14['midiin'] = @((New-Rect 2 4 257 4))
 $header = '; SPDX-License-Identifier: 0BSD'
 
 # ---- the reader: forms with their lines ----
@@ -661,7 +682,7 @@ function Test-Cartridge([string]$path) {
             switch -CaseSensitive ($dn) {
                 'spec' {
                     if ($args1 -ne 1 -or -not (Test-Whole $d.Items[1])) { $problems.Add("line $($d.Line): cart-manifest-invalid: (spec ...) holds one whole number") }
-                    elseif ([int]$d.Items[1].Text -gt 13 -or [int]$d.Items[1].Text -lt 1) { $problems.Add("line $($d.Line): cart-spec-unsupported: (spec $($d.Items[1].Text)); this version reads 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 and 13") }
+                    elseif ([int]$d.Items[1].Text -gt 14 -or [int]$d.Items[1].Text -lt 1) { $problems.Add("line $($d.Line): cart-spec-unsupported: (spec $($d.Items[1].Text)); this version reads 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 and 14") }
                     else { $specN = [int]$d.Items[1].Text }
                 }
                 'title' { if ($args1 -ne 1 -or -not (Test-Kind $d.Items[1] 'string')) { $problems.Add("line $($d.Line): cart-manifest-invalid: (title `"...`") holds one text") } }
@@ -809,7 +830,7 @@ function Test-Cartridge([string]$path) {
             $vm = [regex]::Match($bare, '(?i)(?<![A-Za-z0-9_.!$])(NOW|TODAY|RANDBETWEEN|RAND)\s*\(')
             if ($vm.Success) { $problems.Add("line $($f.Line): cart-formula-volatile: the formula of $sheet!$($it[2].Value) calls $($vm.Groups[1].Value.ToUpperInvariant()), which reads the wall clock or the dice; the Clock sheet's frame and seed are the only clock and dice (docs/SPEC.md section 3.5)") }
         }
-        $lay = if ($specN -ge 13) { $layouts13 } elseif ($specN -ge 12) { $layouts12 } elseif ($specN -ge 11) { $layouts11 } elseif ($specN -ge 9) { $layouts9 } elseif ($specN -ge 8) { $layouts8 } elseif ($specN -ge 5) { $layouts5 } elseif ($specN -ge 4) { $layouts4 } else { $layouts }; $hosted = if ($specN -ge 5) { $hostCells5 } elseif ($specN -ge 4) { $hostCells4 } else { $hostCells }
+        $lay = if ($specN -ge 14) { $layouts14 } elseif ($specN -ge 13) { $layouts13 } elseif ($specN -ge 12) { $layouts12 } elseif ($specN -ge 11) { $layouts11 } elseif ($specN -ge 9) { $layouts9 } elseif ($specN -ge 8) { $layouts8 } elseif ($specN -ge 5) { $layouts5 } elseif ($specN -ge 4) { $layouts4 } else { $layouts }; $hosted = if ($specN -ge 14) { $hostCells14 } elseif ($specN -ge 5) { $hostCells5 } elseif ($specN -ge 4) { $hostCells4 } else { $hostCells }
         if ($lay.ContainsKey($key) -and -not (Test-AllInside $lay[$key] $rect)) { $problems.Add("line $($f.Line): cart-device-cell-outside: $sheet!$($it[2].Value) is outside the layout of the $sheet sheet (docs/SPEC.md section 3)") }
         if ($kind -ceq 'formula' -and $hosted.ContainsKey($key) -and (Test-AnyInside $hosted[$key] $rect)) { $problems.Add("line $($f.Line): cart-device-cell-formula: $sheet!$($it[2].Value) holds a formula where the host writes values") }
         $writes.Add(@{ Key = $key; Sheet = $sheet; Rect = $rect; Line = $f.Line; Text = $it[2].Value; Kind = $kind; Value = $it[3] })
@@ -963,7 +984,7 @@ function Test-Replay([string]$path, [string]$name, [string]$cartridgePath) {
     foreach ($k in @('spec', 'cartridge', 'seed')) { if (-not $given.ContainsKey($k)) { $problems.Add("line $($h.Line): the header has no ($k ...), and a replay's header is $shape") } }
     if ($given.ContainsKey('spec')) {
         $s = $given['spec']
-        if (-not (Test-Whole $s) -or $s.Value -lt 1 -or $s.Value -gt 13) { $problems.Add("line $($h.Line): (spec $(Show-Datum $s)): a replay is written to the page's version 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 or 13") }
+        if (-not (Test-Whole $s) -or $s.Value -lt 1 -or $s.Value -gt 14) { $problems.Add("line $($h.Line): (spec $(Show-Datum $s)): a replay is written to the page's version 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 or 14") }
     }
     if ($given.ContainsKey('cartridge')) {
         $c = $given['cartridge']
@@ -1170,7 +1191,13 @@ if ($Control) {
             @{ Name = 'a formula into Input!B1'; Append = '(formula "Input" "B1" "=1")'; Want = 'cart-device-cell-formula: Input!B1' },
             @{ Name = 'the file renamed out of its folder''s name'; Rename = 'life.txt'; Want = ("found {0} cartridge(s)" -f ($expectedCartridges - 1)) },
             @{ Name = 'Life written to (spec 3)'; Anchor = '(spec 2)'; With = '(spec 3)'; Want = '' },
-            @{ Name = 'a (spec 14)'; Anchor = '(spec 2)'; With = '(spec 14)'; Want = 'cart-spec-unsupported: (spec 14)' },
+            @{ Name = 'a (spec 15)'; Anchor = '(spec 2)'; With = '(spec 15)'; Want = 'cart-spec-unsupported: (spec 15)' },
+            # CART.5's fifth slice: version 14's sheets, the MidiIn and MidiOut sheets, a (spec 14) cartridge's alone
+            @{ Name = 'Life written to (spec 14), a MIDI port of its own'; Anchor = '(spec 2)'; With = '(spec 14)'; Append = "(cell `"MidiIn`" `"A2`" `"key`")`n(cell `"MidiIn`" `"D2`" 60)`n(cell `"MidiIn`" `"A3`" `"control`")`n(cell `"MidiIn`" `"B3`" 1)`n(formula `"MidiIn`" `"C3`" `"=70+4`")`n(cell `"MidiIn`" `"A257`" `"bend`")`n(cell `"MidiOut`" `"A2`" `"note`")`n(cell `"MidiOut`" `"B2`" 1)`n(formula `"MidiOut`" `"C2`" `"=60+MOD(Clock!`$B`$1,12)`")`n(formula `"MidiOut`" `"D257`" `"=100`")"; Want = '' },
+            @{ Name = 'a fifth column of MidiIn at (spec 14)'; Anchor = '(spec 2)'; With = '(spec 14)'; Append = '(cell "MidiIn" "E2" 1)'; Want = 'cart-device-cell-outside: MidiIn!E2' },
+            @{ Name = 'a 258th row of MidiOut at (spec 14)'; Anchor = '(spec 2)'; With = '(spec 14)'; Append = '(cell "MidiOut" "A258" "note")'; Want = 'cart-device-cell-outside: MidiOut!A258' },
+            @{ Name = 'a formula into MidiIn!D2 at (spec 14)'; Anchor = '(spec 2)'; With = '(spec 14)'; Append = '(formula "MidiIn" "D2" "=1")'; Want = 'cart-device-cell-formula: MidiIn!D2' },
+            @{ Name = 'a sheet named MidiIn of its own at (spec 13)'; Anchor = '(spec 2)'; With = '(spec 13)'; Append = "(formula `"MidiIn`" `"D2`" `"=1`")`n(cell `"MidiIn`" `"Z900`" 1)"; Want = '' },
             # IDE.1's first slice: version 13's row, the Clock's fourth, the beat, a (spec 13) cartridge's alone
             @{ Name = 'Life written to (spec 13), a beat of its own'; Anchor = '(spec 2)'; With = '(spec 13)'; Append = "(formula `"Clock`" `"B4`" `"=MOD(Clock!`$B`$1,16)=15`")"; Want = '' },
             @{ Name = 'a Clock''s fourth row at (spec 12)'; Anchor = '(spec 2)'; With = '(spec 12)'; Append = '(cell "Clock" "B4" 1)'; Want = 'cart-device-cell-outside: Clock!B4' },
@@ -1238,7 +1265,7 @@ if ($Control) {
             # ENGINE.3's second slice: the input card's replay and its golden
             @{ Name = 'a replay naming another digest'; File = 'inputcard/inputcard.replay.vla'; Pattern = '\(cartridge "[0-9A-F]{64}"\)'; With = ('(cartridge "' + ('0' * 64) + '")'); Want = 'a replay plays only on the file it was recorded from' },
             @{ Name = 'a replay named for another folder'; File = 'inputcard/inputcard.replay.vla'; Anchor = '(replay "inputcard"'; With = '(replay "life"'; Want = 'the header names life, and the replay stands in the folder of inputcard' },
-            @{ Name = 'a replay of a (spec 14)'; File = 'inputcard/inputcard.replay.vla'; Anchor = '(spec 3)'; With = '(spec 14)'; Want = '(spec 14): a replay is written to the page''s version 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 or 13' },
+            @{ Name = 'a replay of a (spec 15)'; File = 'inputcard/inputcard.replay.vla'; Anchor = '(spec 3)'; With = '(spec 15)'; Want = '(spec 15): a replay is written to the page''s version 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 or 14' },
             @{ Name = 'a replay''s seed of 0'; File = 'inputcard/inputcard.replay.vla'; Pattern = '\(seed \d+\)\)'; With = '(seed 0))'; Want = '(seed 0): a seed is a whole number from 1 to 2147483646' },
             @{ Name = 'a replay''s frames out of order'; File = 'inputcard/inputcard.replay.vla'; Anchor = "(frame 3`n"; With = "(frame 30`n"; Want = 'follows (frame 30 ...), and a replay''s frames ascend from 1' },
             @{ Name = 'a derived row in a replay'; File = 'inputcard/inputcard.replay.vla'; Anchor = "(frame 1`n"; With = "(frame 1`n  (derived `"Tally`" `"B20`" 1)`n"; Want = 'a (derived ...) row: the host''s derived writes are re-derived' },
@@ -1298,7 +1325,7 @@ if ($Control) {
             else { $ok = $false; $verdicts.Add("$($mu.Name): PASSED but should fail") }
         }
         foreach ($v in $verdicts) { Write-Output ('control: ' + $v) }
-        if ($ok) { Write-Output 'OK: the check passes the clean copy, Life written to (spec 3), Life written to (spec 4) with its Camera''s third row, Life written to (spec 5) with its Commands sheet, Life written to (spec 4) with a sheet named Commands of its own, Life written to (spec 6) at rate 0, settling, Life written to (spec 6), its Screen bound, the grid card written to (spec 6), its sheets by mode, and Life written to (spec 6), its Screen read, and Life written to (spec 8) with its Commands sheet''s fifth column, Life written to (spec 9) with a file''s lines on its Format sheet, and Life written to (spec 8) with a sheet named Format of its own, and Life written to (spec 10), saying (autosave watched), and Life written to (spec 11) with its Camera of five rows, and Life written to (spec 12) with a graph of its own, and Life written to (spec 11) with a sheet named Nodes of its own, and Life written to (spec 13) with a beat of its own, and fails each of the sixty-six mutants for its own reason, each proving it applied'; exit 0 }
+        if ($ok) { Write-Output 'OK: the check passes the clean copy, Life written to (spec 3), Life written to (spec 4) with its Camera''s third row, Life written to (spec 5) with its Commands sheet, Life written to (spec 4) with a sheet named Commands of its own, Life written to (spec 6) at rate 0, settling, Life written to (spec 6), its Screen bound, the grid card written to (spec 6), its sheets by mode, and Life written to (spec 6), its Screen read, and Life written to (spec 8) with its Commands sheet''s fifth column, Life written to (spec 9) with a file''s lines on its Format sheet, and Life written to (spec 8) with a sheet named Format of its own, and Life written to (spec 10), saying (autosave watched), and Life written to (spec 11) with its Camera of five rows, and Life written to (spec 12) with a graph of its own, and Life written to (spec 11) with a sheet named Nodes of its own, and Life written to (spec 13) with a beat of its own, and Life written to (spec 14) with a MIDI port of its own, and Life written to (spec 13) with a sheet named MidiIn of its own, and fails each of the sixty-nine mutants for its own reason, each proving it applied'; exit 0 }
         Write-Output 'FAIL: the control did not behave as the header says'
         exit 1
     } finally {

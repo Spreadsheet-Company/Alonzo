@@ -120,8 +120,13 @@ fn refused(line: u32, id: &str, slots: &[(&str, &str)]) -> LineRefusal {
 /// cartridge writes and the host reads: the frame a change of the program waits for,
 /// a rebuilt source applied to a running game landing at the frame after it (`IDE.1`'s
 /// first slice), which a cartridge written to it alone has, so that a cartridge
-/// written to 1 to 12 loads and describes as it did.
-pub const SPECS: [u32; 13] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+/// written to 1 to 12 loads and describes as it did. Version 14 adds two devices, the
+/// MidiIn and MidiOut sheets, a MIDI port's lanes as rows: what a keyboard and its
+/// controllers say, the host's to write before a step, and what the cartridge plays
+/// out, the host's to send after it (`CART.5`'s fifth slice, the MIDI port), a
+/// cartridge's written to it alone, so that a cartridge written to 1 to 13 loads and
+/// describes as it did, a sheet it names MidiIn or MidiOut its own.
+pub const SPECS: [u32; 14] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 /// The most settle steps an act takes, version 6's `(settle K)` (`CART.12`, decision
 /// 57): fifty times the deepest cascade the scoping measured, 1,315 frames.
 pub const MAX_SETTLE: u32 = 65_536;
@@ -586,10 +591,12 @@ pub enum Device {
     Format,
     Nodes,
     Cables,
+    MidiIn,
+    MidiOut,
 }
 
 /// The devices, in the order describe lists them.
-pub const DEVICES: [Device; 13] = [
+pub const DEVICES: [Device; 15] = [
     Device::Screen,
     Device::Palette,
     Device::Input,
@@ -603,6 +610,8 @@ pub const DEVICES: [Device; 13] = [
     Device::Format,
     Device::Nodes,
     Device::Cables,
+    Device::MidiIn,
+    Device::MidiOut,
 ];
 
 /// The most nodes a Nodes sheet holds, its rows 2 to 129, and the most cables a
@@ -610,6 +619,15 @@ pub const DEVICES: [Device; 13] = [
 /// section 3.13).
 pub const MAX_NODES: u32 = 128;
 pub const MAX_CABLES: u32 = 256;
+/// The most lanes a MidiIn or a MidiOut sheet holds, its rows 2 to 257 (`CART.5`'s
+/// fifth slice; `docs/SPEC.md` section 3.14).
+pub const MAX_LANES: u32 = 256;
+/// The MidiIn and MidiOut sheets, version 14's: their headers, then a lane a row,
+/// its `kind`, its `channel`, its `number` and its `value`.
+const LANES_LAYOUT: [Rect; 1] = [(1, 1, MAX_LANES + 1, 4)];
+/// The MidiIn sheet's column D below its header, each lane's value, the host's to
+/// write: what the port last said of the lane.
+const LANES_HEARD: [Rect; 1] = [(2, 4, MAX_LANES + 1, 4)];
 /// The Nodes sheet, version 12's: its headers, then a node a row, its name, its
 /// kind and six parameters, `frequency`, `q`, `boost`, `time`, `level` and `pan`.
 const NODES_LAYOUT: [Rect; 1] = [(1, 1, MAX_NODES + 1, 8)];
@@ -644,17 +662,21 @@ impl Device {
             Device::Format => "Format",
             Device::Nodes => "Nodes",
             Device::Cables => "Cables",
+            Device::MidiIn => "MidiIn",
+            Device::MidiOut => "MidiOut",
         }
     }
 
     /// The version of the page that made it a device: the Commands sheet version
     /// 5's (`ENGINE.25`), the Format sheet version 9's (`CART.16`), the Nodes and
-    /// Cables sheets version 12's (`CART.5`), every other the first's.
+    /// Cables sheets version 12's and the MidiIn and MidiOut sheets version 14's
+    /// (`CART.5`), every other the first's.
     pub fn since(self) -> u32 {
         match self {
             Device::Commands => 5,
             Device::Format => 9,
             Device::Nodes | Device::Cables => 12,
+            Device::MidiIn | Device::MidiOut => 14,
             _ => 1,
         }
     }
@@ -662,7 +684,7 @@ impl Device {
     /// An input the host writes before a step, or an effect it reads after.
     pub fn direction(self) -> &'static str {
         match self {
-            Device::Input | Device::Clock => "input",
+            Device::Input | Device::Clock | Device::MidiIn => "input",
             _ => "effect",
         }
     }
@@ -691,8 +713,8 @@ impl Device {
     /// version 8 the Commands sheet's fifth column, `repeats` (`ENGINE.39`); from
     /// version 11 the Camera's fourth and fifth rows, the cell kept in view
     /// (`ENGINE.55`); from version 12 the Nodes and Cables sheets (`CART.5`); from
-    /// version 13 the Clock's fourth row, the beat (`IDE.1`); the Screen's window
-    /// is the manifest's.
+    /// version 13 the Clock's fourth row, the beat (`IDE.1`); from version 14 the
+    /// MidiIn and MidiOut sheets (`CART.5`); the Screen's window is the manifest's.
     fn layout(self, spec: u32) -> &'static [Rect] {
         match self {
             Device::Screen => &[],
@@ -714,10 +736,13 @@ impl Device {
             Device::Format => &FORMAT_LAYOUT,
             Device::Nodes => &NODES_LAYOUT,
             Device::Cables => &CABLES_LAYOUT,
+            Device::MidiIn | Device::MidiOut => &LANES_LAYOUT,
         }
     }
 
-    /// The cells the host writes, which hold values and never formulas.
+    /// The cells the host writes, which hold values and never formulas: the
+    /// MidiIn sheet's are its lanes' values, column D, where its three columns
+    /// before, a lane's kind, channel and number, are the cartridge's own.
     fn host_cells(self, spec: u32) -> &'static [Rect] {
         match self {
             Device::Input if spec >= 5 => &[(1, 2, 10, 5), (11, 2, 20, 2)],
@@ -725,13 +750,15 @@ impl Device {
             Device::Input => &[(1, 2, 10, 5), (11, 2, 18, 2)],
             Device::Clock => &[(1, 2, 3, 2)],
             Device::File => &[(1, 2, 2, 2)],
+            Device::MidiIn => &LANES_HEARD,
             _ => &[],
         }
     }
 
     /// The cells no derived write lands in: the Input sheet, the Clock's first
-    /// three rows and the File's first two (section 3.9). Version 13's fourth
-    /// row of the Clock, the beat, is the cartridge's own, and takes one.
+    /// three rows, the File's first two and the MidiIn sheet's values (section
+    /// 3.9). Version 13's fourth row of the Clock, the beat, is the cartridge's
+    /// own, and takes one.
     fn derived_blocked(self, spec: u32) -> &'static [Rect] {
         match self {
             Device::Input if spec >= 5 => &[(1, 1, 20, 5)],
@@ -739,6 +766,7 @@ impl Device {
             Device::Input => &[(1, 1, 18, 5)],
             Device::Clock => &[(1, 1, 3, 2)],
             Device::File => &[(1, 1, 2, 2)],
+            Device::MidiIn => &LANES_HEARD,
             _ => &[],
         }
     }
@@ -2320,18 +2348,18 @@ mod tests {
 
     #[test]
     fn a_later_spec_is_refused_before_its_directives() {
-        let text = small(30).replacen("(spec 2)", "(spec 14)\n  (layers 2)", 1);
+        let text = small(30).replacen("(spec 2)", "(spec 15)\n  (layers 2)", 1);
         let r = load(&text).expect_err("a later page is refused");
         assert_eq!(r.refusal.id, "cart-spec-unsupported");
         assert_eq!(r.line, 2, "the spec's own line");
+        assert!(r.refusal.text.contains("(spec 15)"), "{}", r.refusal.text);
         assert!(r.refusal.text.contains("(spec 14)"), "{}", r.refusal.text);
-        assert!(r.refusal.text.contains("(spec 13)"), "{}", r.refusal.text);
         // Version 3 adds no row and no directive, version 4's rows and version 5's
         // sheet and row are their cartridges' alone, version 6's directive is its
         // own cartridges', version 7 adds nothing the engine reads, version 8's
         // column is its own cartridges', and so are version 9's sheet, version
-        // 10's directive, version 11's rows, version 12's sheets and version
-        // 13's row: every page's loads alike.
+        // 10's directive, version 11's rows, version 12's sheets, version 13's
+        // row and version 14's sheets: every page's loads alike.
         for spec in [
             "(spec 1)",
             "(spec 3)",
@@ -2345,12 +2373,144 @@ mod tests {
             "(spec 11)",
             "(spec 12)",
             "(spec 13)",
+            "(spec 14)",
         ] {
             assert_eq!(
                 id_of(load(&small(30).replacen("(spec 2)", spec, 1))),
                 "loaded",
                 "{spec}"
             );
+        }
+    }
+
+    /// Version 14's two sheets (`CART.5`'s fifth slice, the MIDI port): the MidiIn
+    /// sheet, an input, and the MidiOut sheet, an effect, each held to `A1:D257`,
+    /// devices of a (spec 14) cartridge alone, described after the others. A lane
+    /// is a row, its kind, its channel, its number and its value: the MidiIn
+    /// sheet's values are the host's to write, so a formula there is refused and
+    /// no derived write lands there, where a lane's first three cells are the
+    /// cartridge's, a value or a formula; every cell of the MidiOut sheet is the
+    /// cartridge's. A cartridge written to 1 to 13 may hold sheets of those names
+    /// of its own, any cell of them, never described as devices.
+    #[test]
+    fn version_fourteen_s_sheets_are_a_version_fourteen_cartridge_s_alone() {
+        let thirteen = small(30).replacen("(spec 2)", "(spec 13)", 1);
+        let fourteen = small(30).replacen("(spec 2)", "(spec 14)", 1);
+        let port = "(cell \"MidiIn\" \"A1\" \"kind\")\n(cell \"MidiIn\" \"B1\" \"channel\")\n\
+                    (cell \"MidiIn\" \"C1\" \"number\")\n(cell \"MidiIn\" \"D1\" \"value\")\n\
+                    (cell \"MidiIn\" \"A2\" \"key\")\n(cell \"MidiIn\" \"D2\" 60)\n\
+                    (cell \"MidiIn\" \"A3\" \"control\")\n(formula \"MidiIn\" \"C3\" \"=70+Seed!$B$2\")\n\
+                    (cell \"MidiIn\" \"D3\" 0)\n(cell \"MidiIn\" \"A257\" \"bend\")\n\
+                    (cell \"MidiOut\" \"A1\" \"kind\")\n(cell \"MidiOut\" \"D1\" \"value\")\n\
+                    (cell \"MidiOut\" \"A2\" \"note\")\n(cell \"MidiOut\" \"B2\" 1)\n\
+                    (formula \"MidiOut\" \"C2\" \"=MidiIn!$D$2+12\")\n\
+                    (formula \"MidiOut\" \"D2\" \"=IF(MidiIn!$D$3>0,100,0)\")\n\
+                    (cell \"MidiOut\" \"D257\" 0)\n";
+        // At 13 the two sheets are the cartridge's own: a cell anywhere, a formula
+        // where version 14's host would write, no device.
+        let own = load(&format!(
+            "{thirteen}{port}(cell \"MidiIn\" \"Z500\" 1)\n(formula \"MidiIn\" \"D4\" \"=1+1\")\n\
+             (cell \"MidiOut\" \"E1\" 1)\n"
+        ))
+        .expect("at version 13 the sheets are the cartridge's own");
+        let d = own.describe();
+        assert!(
+            !d.contains("(device \"MidiIn\"") && !d.contains("(device \"MidiOut\""),
+            "{d}"
+        );
+        let mut c = load(&format!("{fourteen}{port}")).expect("a (spec 14) port loads");
+        let d = c.describe();
+        assert!(d.contains("(device \"MidiIn\" \"A1:D257\" input)\n"), "{d}");
+        assert!(
+            d.contains("(device \"MidiOut\" \"A1:D257\" effect)\n"),
+            "{d}"
+        );
+        assert!(
+            d.find("(device \"MidiIn\"") < d.find("(device \"MidiOut\"")
+                && d.find("(device \"Audio\"")
+                    .map_or(true, |a| a < d.find("(device \"MidiIn\"").unwrap()),
+            "{d}"
+        );
+        // What the port says is a value the host writes, and what the cartridge
+        // plays out a formula's value after the step: the key moved, the note
+        // follows it, and the controller above 0 opens the note.
+        assert_eq!(
+            c.write("(cell \"MidiIn\" \"D2\" 64) (cell \"MidiIn\" \"D3\" 127)"),
+            Ok(2)
+        );
+        assert!(c.step(0).done, "the step");
+        let Ok(Viewed::Text(values)) = c.view("values", "MidiOut", Some("A2:D2")) else {
+            panic!("the MidiOut sheet's record");
+        };
+        assert!(
+            values.contains("(value \"MidiOut\" \"C2\" 76)")
+                && values.contains("(value \"MidiOut\" \"D2\" 100)"),
+            "{values}"
+        );
+        // A lane's kind, channel and number take a person's edit, a value or a
+        // formula; its value takes a value alone, and no derived write.
+        assert_eq!(c.write("(cell \"MidiIn\" \"C3\" 74)"), Ok(1));
+        assert_eq!(c.write("(formula \"MidiIn\" \"B3\" \"=1+1\")"), Ok(1));
+        let r = c
+            .write("(formula \"MidiIn\" \"D3\" \"=1+1\")")
+            .expect_err("a lane's value is the host's");
+        assert_eq!(r.refusal.id, "cart-device-cell-formula");
+        assert!(
+            r.refusal.text.contains("MidiIn!D2:D257"),
+            "{}",
+            r.refusal.text
+        );
+        let r = c
+            .write("(derived \"MidiIn\" \"D3\" 7)")
+            .expect_err("a lane's value takes no derived write");
+        assert_eq!(r.refusal.id, "cart-write-derived");
+        assert!(
+            r.refusal.text.contains("MidiIn!D2:D257"),
+            "{}",
+            r.refusal.text
+        );
+        assert_eq!(c.write("(derived \"MidiIn\" \"C3\" 71)"), Ok(1));
+        let formula = text_of(load(&format!(
+            "{fourteen}{port}(formula \"MidiIn\" \"D4\" \"=1+1\")\n"
+        )));
+        assert!(
+            formula.starts_with("cart-device-cell-formula") && formula.contains("MidiIn!D4"),
+            "{formula}"
+        );
+        // A cell past either layout is refused at the load and at a write, the
+        // layout named.
+        for (row, cell, layout) in [
+            (
+                "(cell \"MidiIn\" \"E2\" 1)\n",
+                "MidiIn!E2",
+                "MidiIn!A1:D257",
+            ),
+            (
+                "(cell \"MidiIn\" \"A258\" \"note\")\n",
+                "MidiIn!A258",
+                "MidiIn!A1:D257",
+            ),
+            (
+                "(cell \"MidiOut\" \"E2\" 1)\n",
+                "MidiOut!E2",
+                "MidiOut!A1:D257",
+            ),
+            (
+                "(cell \"MidiOut\" \"A258\" \"note\")\n",
+                "MidiOut!A258",
+                "MidiOut!A1:D257",
+            ),
+        ] {
+            let past = text_of(load(&format!("{fourteen}{port}{row}")));
+            assert!(
+                past.starts_with("cart-device-cell-outside")
+                    && past.contains(cell)
+                    && past.contains(layout),
+                "{past}"
+            );
+            let r = c.write(row.trim_end()).expect_err("outside the layout");
+            assert_eq!(r.refusal.id, "cart-device-cell-outside");
+            assert!(r.refusal.text.contains(layout), "{}", r.refusal.text);
         }
     }
 
@@ -11572,10 +11732,27 @@ mod tests {
         v.and_then(|t| t.parse::<f64>().ok()).unwrap_or(f64::NAN)
     }
 
+    /// A lane's cell of the MIDI port's two sheets held to the hand: a number
+    /// to the bit, or nothing, an empty cell or the empty text a formula gives.
+    fn lane_holds(frame: u32, cell: &str, got: Option<&String>, want: Option<f64>) {
+        match want {
+            Some(n) => {
+                let g = spelled_number(got);
+                assert!(g == n, "frame {frame}: {cell} is {g}, and the rack's {n}");
+            }
+            None => assert!(
+                got.is_none_or(String::is_empty),
+                "frame {frame}: {cell} is {got:?}, and the rack's is empty"
+            ),
+        }
+    }
+
     /// One frame of Fragments held to the rack by hand: every row of the
     /// Patch sheet the rack computes, a value to the bit, the voices' waves and
-    /// the filters' modes; the Audio sheet's four voices; and, when asked, every
-    /// cell of the Roll.
+    /// the filters' modes; the Audio sheet's four voices; the MIDI port's
+    /// lanes, the keyboard's seven of the MidiIn sheet, each its kind, its
+    /// channel and its number, and the instruments' eight of the MidiOut
+    /// sheet, each with its value; and, when asked, every cell of the Roll.
     fn fragments_holds(c: &Cartridge, rack: &fr::Rack, roll: bool) {
         let frame = rack.frame;
         let patch = record_cells(c, "values", "Patch", &format!("B1:B{}", fr::PATCH_ROWS - 1));
@@ -11617,6 +11794,54 @@ mod tests {
             assert!(
                 n == *note && l == *level,
                 "frame {frame}: Audio!C{row}:D{row} is {n} and {l}, and the rack's {note} and {level}"
+            );
+        }
+        let heard = record_cells(c, "values", "MidiIn", "A2:C8");
+        for (r, (kind, channel, number)) in rack.midi_in_rows().iter().enumerate() {
+            let row = r + 2;
+            assert_eq!(
+                heard.get(&format!("A{row}")).map(String::as_str),
+                Some(*kind),
+                "frame {frame}: MidiIn!A{row}"
+            );
+            lane_holds(
+                frame,
+                &format!("MidiIn!B{row}"),
+                heard.get(&format!("B{row}")),
+                *channel,
+            );
+            lane_holds(
+                frame,
+                &format!("MidiIn!C{row}"),
+                heard.get(&format!("C{row}")),
+                *number,
+            );
+        }
+        let sent = record_cells(c, "values", "MidiOut", "A2:D9");
+        for (r, (kind, channel, number, value)) in rack.midi_out_rows().iter().enumerate() {
+            let row = r + 2;
+            assert_eq!(
+                sent.get(&format!("A{row}")).map(String::as_str),
+                Some(*kind),
+                "frame {frame}: MidiOut!A{row}"
+            );
+            lane_holds(
+                frame,
+                &format!("MidiOut!B{row}"),
+                sent.get(&format!("B{row}")),
+                Some(*channel),
+            );
+            lane_holds(
+                frame,
+                &format!("MidiOut!C{row}"),
+                sent.get(&format!("C{row}")),
+                Some(*number),
+            );
+            lane_holds(
+                frame,
+                &format!("MidiOut!D{row}"),
+                sent.get(&format!("D{row}")),
+                *value,
             );
         }
         if roll {
@@ -11827,6 +12052,205 @@ mod tests {
             drawn.iter().all(|&n| n > 0),
             "the Roll draws every voice: {drawn:?}"
         );
+    }
+
+    /// The MIDI port's two modules (`CART.5`'s fifth slice, version 14): what a
+    /// keyboard says, written into the MidiIn sheet's lanes as the host writes
+    /// it, moves the piece, and the four voices go out as the MidiOut sheet's
+    /// lanes, every frame held to the rack by hand. A key struck transposes
+    /// the chords by its distance from the middle key, is a gate while it is
+    /// held and a trigger at its frame, and stays the key once let go; a key
+    /// changed while another is held is struck too; the wheel opens the
+    /// filters; the bend is semitones by its range. Out, the drone's gate is
+    /// held, so its note is on from the first frame and its key moves with the
+    /// root and the transposition with never a frame off, a tie; the bells are
+    /// struck at their gate for their hold, a gate that opens while a note
+    /// sounds letting it go for one frame, which a thick tracker and a hold of
+    /// two seconds bring about; and a controller is sent only where
+    /// its level holds a number. A channel typed past its bound is held there,
+    /// a word in a hold is the module's half second, and the key's cell emptied
+    /// is the middle key again, a key struck where one is held.
+    #[test]
+    fn a_keyboard_moves_the_piece_and_the_instruments_play_it() {
+        let Some(text) = fragments() else {
+            return;
+        };
+        let typed = [
+            (
+                200,
+                "(cell \"MidiIn\" \"D2\" 67)\n(cell \"MidiIn\" \"D3\" 100)",
+            ),
+            (230, "(cell \"MidiIn\" \"D3\" 0)"),
+            (400, "(cell \"MidiIn\" \"D5\" 127)"),
+            (500, "(cell \"MidiIn\" \"D4\" -8192)"),
+            (
+                600,
+                "(cell \"MidiIn\" \"D2\" 48)\n(cell \"MidiIn\" \"D3\" 64)",
+            ),
+            (601, "(cell \"MidiIn\" \"D2\" 50)"),
+            (700, "(cell \"Keyboard\" \"B5\" 48)"),
+            (800, "(cell \"Keyboard\" \"B4\" 3)"),
+            (900, "(cell \"Instruments\" \"D7\" 1)"),
+            (1000, "(formula \"Instruments\" \"D7\" \"=gate_3\")"),
+            (1100, "(cell \"Instruments\" \"E11\" 0.5)"),
+            (1200, "(cell \"Instruments\" \"B5\" 20)"),
+            (1300, "(cell \"Instruments\" \"C8\" \"long\")"),
+            (1400, "(empty \"MidiIn\" \"D2\")"),
+            (
+                1500,
+                "(cell \"Steps\" \"B4\" 4)\n(cell \"Instruments\" \"D8\" 2)",
+            ),
+        ];
+        let mut c = Cartridge::load(&text, "fragments.vla", text.len()).expect("Fragments loads");
+        assert_eq!(
+            c.write("(cell \"Clock\" \"B3\" 12345)"),
+            Ok(1),
+            "the host's seed"
+        );
+        let mut rack = fr::Rack::load(12345);
+        // What each frame leaves: the keyboard's jacks, and each instrument's note.
+        let (mut struck, mut held, mut offsets) = (Vec::new(), 0u32, Vec::new());
+        let mut notes: Vec<[(f64, f64); 4]> = Vec::new();
+        let mut cutoff = 0.0;
+        for frame in 1..=2100_u32 {
+            for (_, row) in typed.iter().filter(|(f, _)| *f == frame) {
+                assert!(c.write(row).is_ok(), "frame {frame}: {row}");
+                rack.write(&read_forms(row).expect("a row reads"));
+            }
+            assert!(c.step(0).done, "frame {frame} completes");
+            rack.step();
+            fragments_holds(&c, &rack, false);
+            if rack.get("key_trigger") == 1.0 {
+                struck.push(frame);
+            }
+            held += u32::from(rack.get("key_gate") == 1.0);
+            offsets.push(rack.get("key_offset"));
+            let out = rack.midi_out_rows();
+            notes.push(std::array::from_fn(|i| {
+                (out[2 * i].2, out[2 * i].3.expect("a note's value"))
+            }));
+            match frame {
+                199 => assert_eq!(
+                    (
+                        rack.get("key_note"),
+                        rack.get("key_offset"),
+                        rack.get("tone_1")
+                    ),
+                    (60.0, 0.0, 57.0),
+                    "no key yet: the middle key, and the piece as written"
+                ),
+                200 => assert_eq!(
+                    (
+                        rack.get("key_note"),
+                        rack.get("key_offset"),
+                        rack.get("tone_1")
+                    ),
+                    (67.0, 7.0, 64.0),
+                    "G4 struck: the chords a fifth up at its frame"
+                ),
+                210 => assert_eq!(rack.get("key_velocity"), 100.0 / 127.0),
+                231 => assert_eq!(
+                    (rack.get("key_gate"), rack.get("key_note")),
+                    (0.0, 67.0),
+                    "let go: the key stays"
+                ),
+                399 => cutoff = rack.now[fr::FILTERS + 2],
+                400 => {
+                    let opened = rack.now[fr::FILTERS + 2] - cutoff;
+                    assert_eq!(rack.get("knob_1"), 1.0, "the wheel up");
+                    assert!(
+                        (23.0..25.0).contains(&opened),
+                        "the wheel opens the drone's filter two octaves: {opened}"
+                    );
+                }
+                500 => assert_eq!(rack.get("key_bend"), -2.0, "the bend down, its range"),
+                700 => assert_eq!(
+                    (rack.get("key_note"), rack.get("key_offset")),
+                    (50.0, 2.0),
+                    "the middle key moved to 48"
+                ),
+                800 => assert_eq!(
+                    rack.midi_in_rows()[0].1,
+                    Some(3.0),
+                    "the lanes hear channel 3"
+                ),
+                1100 => assert_eq!(
+                    out[7],
+                    ("control", 4.0, 1.0, Some(64.0)),
+                    "a level typed: the controller's value"
+                ),
+                1200 => assert_eq!(out[0].1, 16.0, "a channel past its bound"),
+                1300 => assert_eq!(
+                    rack.now[fr::INSTRUMENTS + 1 + 11 + 3],
+                    30.0,
+                    "a word in a hold"
+                ),
+                1400 => assert_eq!(
+                    (rack.get("key_note"), rack.get("key_offset")),
+                    (48.0, 0.0),
+                    "the key's cell emptied: the middle key"
+                ),
+                _ => {}
+            }
+        }
+        assert_eq!(
+            struck,
+            [200, 600, 601, 1400],
+            "a key struck, a key changed while one is held, and the key's cell emptied under a held key"
+        );
+        assert_eq!(
+            held,
+            30 + 1501,
+            "a gate while a key is held: frames 200 to 229, and from 600"
+        );
+        // The drone: on at every frame, its key the root an octave down and the
+        // transposition, moved with never a frame off.
+        assert!(
+            notes.iter().all(|n| n[0].1 == 76.0),
+            "the drone's note never lets go"
+        );
+        assert_eq!(
+            (notes[0][0].0, notes[198][0].0, notes[199][0].0),
+            (45.0, 45.0, 52.0)
+        );
+        let keys: std::collections::BTreeSet<u64> = notes.iter().map(|n| n[0].0 as u64).collect();
+        assert!(
+            keys.len() >= 4,
+            "the drone's key moves with the chords and the keys: {keys:?}"
+        );
+        // The bells: a note at each gate; one that opens while a note sounds lets
+        // it go for one frame; and while the gate was held, 900 to 999, one note.
+        let bells: Vec<f64> = notes.iter().map(|n| n[2].1).collect();
+        let (mut begun, mut let_go) = (0, 0);
+        for f in 1..bells.len() {
+            begun += u32::from(bells[f] > 0.0 && bells[f - 1] == 0.0);
+            let_go += u32::from(
+                f + 1 < bells.len() && bells[f] == 0.0 && bells[f - 1] > 0.0 && bells[f + 1] > 0.0,
+            );
+        }
+        assert!(
+            begun >= 10 && let_go >= 3,
+            "the bells: {begun} notes, {let_go} struck while sounding"
+        );
+        assert!(
+            bells[899..999].iter().all(|&v| v > 0.0),
+            "a held gate holds its note"
+        );
+        // The pad and the plucks sound too, and a pluck is a quarter of a second.
+        assert!(notes.iter().any(|n| n[1].1 > 0.0) && notes.iter().any(|n| n[3].1 > 0.0));
+        let plucks: Vec<f64> = notes.iter().map(|n| n[3].1).collect();
+        let longest = plucks
+            .split(|&v| v == 0.0)
+            .map(<[f64]>::len)
+            .max()
+            .unwrap_or(0);
+        assert!(
+            (1..=15).contains(&longest),
+            "a pluck's fifteen frames at the most: {longest}"
+        );
+        // No offset but the keys': 0, a fifth, and what the second sitting played.
+        offsets.dedup();
+        assert_eq!(offsets, [0.0, 7.0, -12.0, -10.0, 2.0, 0.0]);
     }
 
     /// Another seed, another performance, no hand at the knobs: a minute held

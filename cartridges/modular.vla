@@ -2,7 +2,9 @@
 ; modular.vla - a rack of modules for the Audio device, as template macros a patch's source
 ; includes after common.vla (docs/SPEC.md section 7.8 and Appendix C; CART.5), and since its third
 ; slice modules of sound, a filter, a mixer, an echo and a space, patched into the Web Audio
-; graph's own nodes on version 12's Nodes and Cables sheets (section 3.13). 0BSD with the
+; graph's own nodes on version 12's Nodes and Cables sheets (section 3.13); and since its fifth
+; two modules of the MIDI port, a keyboard in and four instruments out, on version 14's MidiIn
+; and MidiOut sheets (section 3.14). 0BSD with the
 ; cartridges, so it is copied freely: a module here is an example to read, copy and outgrow.
 ;
 ; The shape. A module is a tab and a block. Its tab is the module's panel, a work sheet a
@@ -1027,3 +1029,191 @@
   (graph-cable (+expand cable-row 4) (&expand name " smeared " side) (&expand name " out " side))
   (graph-node (+expand node-row 3) (&expand name " out " side) "pan")
   (graph-setting (+expand node-row 3) "pan" (block-value at pan-row)))
+
+; ---- the MIDI port: a keyboard in, and instruments out --------------------------------------
+; Version 14's two sheets (docs/SPEC.md section 3.14): the MidiIn sheet, a lane a row, what the
+; MIDI port hears, and the MidiOut sheet, what it sends. The numbers are the wire's own, a key,
+; a controller and a value from 0 to 127. The writers are the kit's, midi-in and midi-out
+; (common.vla); the rack keeps the headers' look. A module of the port writes its lanes from the
+; row its caller names, and a lane's channel and its number read the module's block, so that
+; they are turned on its panel as any knob is. Nothing is heard and nothing is sent until a
+; person presses MIDI on, and the browser asks them first.
+
+(defmacro (midi-heads)
+  "the two sheets' headers, the kit's, each in the rack's look of a section's name"
+  (midi-in-heads)
+  (midi-out-heads)
+  (style "MidiIn" "A1:D1" 9)
+  (style "MidiOut" "A1:D1" 9))
+
+(defmacro (heard-at line)
+  "what the port wrote in a lane of the MidiIn sheet, its value's cell, anchored: MidiIn!$D$2 for the lane in row 2"
+  (ref "MidiIn" (&expand "$D$" line)))
+
+; ---- the keyboard: keys and knobs in --------------------------------------------------------
+; A MIDI keyboard as a module of jacks. The key last pressed, and how far it stands from the
+; middle key, the key that plays a patch as written, so that a cable from that distance into a
+; transposition moves a piece with the keys; how hard the key is held, from 0 to 1; a gate while
+; any key is held, and a trigger at the frame one is struck; the bend wheel in semitones; and
+; four knobs, each a controller of the keyboard by its number, from 0 to 1. Until a key is
+; pressed the key is the middle key, and a knob never turned is 0, so a patch with no keyboard
+; plays as written. Seven lanes of the MidiIn sheet from the row its caller names: the key, the
+; note, the bend and the four controllers. Its block is eighteen rows.
+
+(defmacro (keyboard (tab) (block) (lanes-from) (key-jack) (offset-jack) (velocity-jack) (gate-jack) (trigger-jack) (bend-jack) (knob-1-jack) (knob-2-jack) (knob-3-jack) (knob-4-jack) (channel 0) (middle-key 60) (bend-range 2) (controller-1 1) (controller-2 74) (controller-3 71) (controller-4 7))
+  "the keyboard, its pieces by name: its tab; its block; the first of its seven rows of the MidiIn sheet; its ten jacks, the key's, its distance's, how hard, the gate's, the trigger's, the bend's and the four knobs'; and its seven knobs, the channel, the middle key, the bend's range and the four controllers"
+  (panel tab "Keyboard" "A MIDI keyboard, heard once MIDI is on: the key last pressed, how hard, its wheel, and four of its knobs.")
+  (knob-line tab 4 "channel" channel "0 for every channel, or 1 to 16")
+  (knob-line tab 5 "middle key" middle-key "a MIDI note, 0 to 127: the key that plays the patch as written")
+  (knob-line tab 6 "bend range" bend-range "0 to 24 semitones at the wheel's end")
+  (knob-line tab 7 "controller 1" controller-1 "a controller's number, 0 to 127: 1 is the wheel")
+  (knob-line tab 8 "controller 2" controller-2 "0 to 127")
+  (knob-line tab 9 "controller 3" controller-3 "0 to 127")
+  (knob-line tab 10 "controller 4" controller-4 "0 to 127")
+  (cell tab "A12" "jacks") (style tab "A12" 9) (row tab 12 (*expand rack-zoom 20) shown)
+  (labels tab "B13"
+    (&expand key-jack) (&expand offset-jack) (&expand velocity-jack) (&expand gate-jack) (&expand trigger-jack) (&expand bend-jack)
+    (&expand knob-1-jack) (&expand knob-2-jack) (&expand knob-3-jack) (&expand knob-4-jack))
+  (style tab "B13:B22" 12)
+  (labels tab "C13"
+    "the key last pressed, a MIDI note: the middle key until one is"
+    "how far that key stands from the middle key, in semitones"
+    "how hard the key is held, 0 to 1, and 0 once it is let go"
+    "1 while a key is held, else 0"
+    "1 at the frame a key is struck, else 0"
+    "the bend wheel, in semitones"
+    "controller 1, 0 to 1"
+    "controller 2, 0 to 1"
+    "controller 3, 0 to 1"
+    "controller 4, 0 to 1")
+  (style tab "C13:C22" 5)
+  (panel-columns tab 22 14 3 58)
+  (block-title block 0 "Keyboard")
+  (block-whole block 1 "channel, 0 for every one" (ref tab "B4") 0 16 0)
+  (block-whole block 2 "middle key" (ref tab "B5") 0 127 60)
+  (block-knob block 3 "bend range" (ref tab "B6") 0 24 2)
+  (block-jack block 4 "the key last pressed" key-jack
+    (whole-typed (heard-at lanes-from) 0 127 (block-value block 2)))
+  (block-jack block 5 "its distance from the middle key" offset-jack
+    (- (block-value block 4) (block-value block 2)))
+  (fraction-jack block 6 "how hard it is held" velocity-jack
+    (/ (number-typed (heard-at (+expand lanes-from 1)) 0 127 0) 127))
+  (block-jack block 7 "a key held" gate-jack
+    (if (> (block-value block 6) 0) 1 0))
+  (block-jack block 8 "a key struck" trigger-jack
+    (if (the-start)
+        0
+        (if (and (= (block-value block 7) 1)
+                 (or (= (block-last block 7) 0)
+                     (<> (block-value block 4) (block-last block 4))))
+            1
+            0)))
+  (fraction-jack block 9 "the bend, semitones" bend-jack
+    (* (/ (number-typed (heard-at (+expand lanes-from 2)) -8192 8191 0) 8192) (block-value block 3)))
+  (keyboard-knob tab block lanes-from 1 knob-1-jack 1)
+  (keyboard-knob tab block lanes-from 2 knob-2-jack 74)
+  (keyboard-knob tab block lanes-from 3 knob-3-jack 71)
+  (keyboard-knob tab block lanes-from 4 knob-4-jack 7)
+  (midi-in lanes-from "key" (keyboard-channel block) "")
+  (midi-in (+expand lanes-from 1) "note" (keyboard-channel block) "")
+  (midi-in (+expand lanes-from 2) "bend" (keyboard-channel block) ""))
+
+(defmacro (keyboard-channel at)
+  "the channel a keyboard's lanes hear: its block's, or the empty text, which is every channel, where that is 0"
+  (if (= (block-value at 1) 0) "" (block-value at 1)))
+
+(defmacro (keyboard-knob tab at lanes-from n jack usual)
+  "the keyboard's knob n: its controller's number as the block reads it, the usual one where its cell holds no number; its jack, the controller's value from 0 to 1; and its lane of the MidiIn sheet"
+  (block-whole at (+expand 9 n) (&expand "controller " n) (ref tab (&expand "B" (+expand 6 n))) 0 127 usual)
+  (fraction-jack at (+expand 13 n) (&expand "knob " n) jack
+    (/ (number-typed (heard-at (+expand lanes-from (+expand 2 n))) 0 127 0) 127))
+  (midi-in (+expand lanes-from (+expand 2 n)) "control" (keyboard-channel at) (block-value at (+expand 9 n))))
+
+; ---- the instruments: notes and a controller out -------------------------------------------
+; Four instruments played out of the MIDI port, a channel of the wire each: a synthesizer, or a
+; rack of real modules behind a converter from MIDI to voltages. Each has a pitch, a gate, a
+; hold, a velocity, and a controller at a level. A note sounds while its gate is a half or more,
+; and for its hold from the frame the gate opens, whichever lasts longer: a trigger of one frame
+; strikes a note as long as the hold, and a gate held at 1 holds one note. Its key is the pitch
+; while the gate is open, kept after; so a held gate's note follows the pitch, the port tying
+; the old key to the new, and an instrument that glides between tied notes glides. A gate that
+; opens while its note still sounds lets the note go for one frame and strikes it again. The
+; controller is sent whenever its level's value changes, and never where the level holds no
+; number. Each instrument is two lanes of the MidiOut sheet from the row its caller names, its
+; note's and its controller's. Its block is forty-five rows, eleven a channel after its title.
+
+(defmacro (instruments (tab) (block) (lanes-from) (channels))
+  "four instruments out of the MIDI port, their pieces by name: their tab; their block; the first of their eight rows of the MidiOut sheet; and four channels, each its MIDI channel, its pitch, its gate, its hold in seconds, its velocity, its controller's number and that controller's level"
+  (panel tab "Instruments" "Four instruments played out of the MIDI port once MIDI is on: a note at each gate, and a controller.")
+  (channel-heads tab 4 2 "instrument" 4)
+  (channel-label tab 5 "channel" "1 to 16: the MIDI channel it plays on" 5)
+  (channel-label tab 6 "pitch" "a MIDI note, 0 to 127: 60 is middle C" 5)
+  (channel-label tab 7 "gate" "a note while it is 1, and at each trigger" 5)
+  (channel-label tab 8 "hold, seconds" "0 to 60: the least a note lasts" 5)
+  (channel-label tab 9 "velocity" "0 to 1: how hard a note is struck" 5)
+  (channel-label tab 10 "controller" "its number, 0 to 127: 1 is the wheel" 5)
+  (channel-label tab 11 "level" "0 to 1, sent as that controller; empty sends none" 5)
+  (column tab "A" (*expand rack-zoom 22) shown 8)
+  (widths tab 2 5 (*expand rack-zoom 11) 8)
+  (column tab "F" (*expand rack-zoom 44) shown 8)
+  (block-title block 0 "Instruments")
+  (each-index (c (its-channel pitch gate hold velocity controller level) channels 2)
+    (instrument-channel tab block lanes-from c its-channel pitch gate hold velocity controller level)))
+
+(defmacro (instrument-channel tab at lane-row c its-channel pitch gate hold velocity controller level)
+  "one instrument in its tab's column c, from B: its seven knobs, its block's rows and its two lanes"
+  (knob tab (address-expand 5 c) its-channel)
+  (knob tab (address-expand 6 c) pitch)
+  (knob tab (address-expand 7 c) gate)
+  (knob tab (address-expand 8 c) hold)
+  (knob tab (address-expand 9 c) velocity)
+  (knob tab (address-expand 10 c) controller)
+  (knob tab (address-expand 11 c) level)
+  (instrument-rows tab at (+expand 1 (*expand 11 (-expand c 2))) (column-letters-expand c) (-expand c 1)
+    (+expand lane-row (*expand 2 (-expand c 2)))))
+
+(defmacro (instrument-rows tab at k letter v lane)
+  "one instrument's eleven rows of a block from its row k, its knobs in its tab's column; and its two lanes of the MidiOut sheet, its note's and then its controller's"
+  (block-whole at k (&expand "instrument " v ", its channel") (ref tab (&expand letter "5")) 1 16 v)
+  (block-knob at (+expand k 1) (&expand "instrument " v ", its pitch") (ref tab (&expand letter "6")) 0 127 60)
+  (block-trigger at (+expand k 2) (&expand "instrument " v ", its gate") (ref tab (&expand letter "7")))
+  (block-row at (+expand k 3) (&expand "instrument " v ", its hold in frames")
+    (if (isnumber (ref tab (&expand letter "8")))
+        (max 2 (int (+ (* (held-within (ref tab (&expand letter "8")) 0 60) 60) 0.5)))
+        30))
+  (block-knob at (+expand k 4) (&expand "instrument " v ", its velocity") (ref tab (&expand letter "9")) 0 1 0.8)
+  (block-whole at (+expand k 5) (&expand "instrument " v ", its controller") (ref tab (&expand letter "10")) 0 127 1)
+  (block-row at (+expand k 6) (&expand "instrument " v ", its gate opens")
+    (if (and (>= (block-value at (+expand k 2)) 0.5)
+             (or (the-start) (< (block-last at (+expand k 2)) 0.5)))
+        1
+        0))
+  (block-row at (+expand k 7) (&expand "instrument " v ", frames left to hold")
+    (if (= (block-value at (+expand k 6)) 1)
+        (block-value at (+expand k 3))
+        (if (the-start) 0 (max 0 (- (block-last at (+expand k 7)) 1)))))
+  (block-row at (+expand k 8) (&expand "instrument " v ", its key")
+    (if (or (the-start) (>= (block-value at (+expand k 2)) 0.5))
+        (int (+ (block-value at (+expand k 1)) 0.5))
+        (block-last at (+expand k 8))))
+  (block-row at (+expand k 9) (&expand "instrument " v ", its note, how hard, 0 for none")
+    (if (and (= (block-value at (+expand k 6)) 1)
+             (not (the-start))
+             (> (block-last at (+expand k 9)) 0))
+        0
+        (if (or (>= (block-value at (+expand k 2)) 0.5)
+                (> (block-value at (+expand k 7)) 0))
+            (max 1 (int (+ (* (block-value at (+expand k 4)) 127) 0.5)))
+            0)))
+  (block-row at (+expand k 10) (&expand "instrument " v ", its controller's value, -1 for none")
+    (if (isnumber (ref tab (&expand letter "11")))
+        (int (+ (* (held-within (ref tab (&expand letter "11")) 0 1) 127) 0.5))
+        -1))
+  (midi-out lane "note"
+    (block-value at k)
+    (block-value at (+expand k 8))
+    (block-value at (+expand k 9)))
+  (midi-out (+expand lane 1) "control"
+    (block-value at k)
+    (block-value at (+expand k 5))
+    (if (< (block-value at (+expand k 10)) 0) "" (block-value at (+expand k 10)))))

@@ -9,6 +9,9 @@
 // of the Patch sheet it computes, the voices' waves, the Audio sheet's four voices, and the Roll whole at every 64th
 // frame. Since the third slice the Patch sheet's blocks of the modules of sound too, the filters, the mixer, the echo and
 // the space, whose rows the Nodes and Cables sheets read (version 12, the patch as a sheet), and the filters' modes.
+// Since the fifth the MIDI port's two modules (version 14): the keyboard, whose rows read what the port wrote in the
+// MidiIn sheet's lanes, a knob's cell as any other, and the four instruments, whose rows the MidiOut sheet's lanes
+// read; and the lanes themselves, the keyboard's seven and the instruments' eight, at every frame.
 //
 // A knob is the cell a person types into, kept as the replay's rows leave it: a number, a word, or a cable, a formula
 // the hand reads itself, sums, differences, products and quotients of numbers and jacks, a sign, MIN, MAX and ABS; a
@@ -20,7 +23,8 @@
   var MODULUS = 2147483647, MULTIPLIER = 16807, RATE = 60;
   var TEMPO = 3, STEPS = 14, RANDOM = 27, CHAOS = 63, LFOS = 75, HARMONY = 105, ENVELOPES = 127, VOICES = 153, ROLL = 176;
   var FILTERS = 179, MIXER = 193, ECHO = 211, SPACE = 219, SCENES = 233, SPACE_TIMES = [0.0297, 0.0371, 0.0411, 0.0437, 0.0473, 0.0531];
-  var PATCH_ROWS = 250, ROLL_TOP = 3, ROLL_ROWS = 60, ROLL_STEPS = 64, STEPS_DICE = 2017, RANDOM_DICE = 7001;
+  var KEYBOARD = 251, INSTRUMENTS = 270, CONTROLLERS = [1, 74, 71, 7];
+  var PATCH_ROWS = 315, ROLL_TOP = 3, ROLL_ROWS = 60, ROLL_STEPS = 64, STEPS_DICE = 2017, RANDOM_DICE = 7001;
   var WAVES = ['sine', 'triangle', 'sawtooth', 'square'], MODES = ['lowpass', 'highpass', 'bandpass', 'notch'];
   // The knobs' cells as the patch writes them: a number, a word ('...) or a formula (=...).
   var PATCH = [
@@ -33,7 +37,7 @@
     ['LFOs', 'C5', '13'], ['LFOs', 'C6', "'triangle"], ['LFOs', 'C7', '0.3'], ['LFOs', 'C8', '1'],
     ['LFOs', 'D5', '61'], ['LFOs', 'D6', "'sine"], ['LFOs', 'D7', '0'], ['LFOs', 'D8', '1'],
     ['LFOs', 'E5', '7'], ['LFOs', 'E6', "'ramp"], ['LFOs', 'E7', '0'], ['LFOs', 'E8', '1'],
-    ['Harmony', 'B4', '4'], ['Harmony', 'B5', '4'], ['Harmony', 'B6', '0'], ['Harmony', 'B7', '=downbeat'],
+    ['Harmony', 'B4', '4'], ['Harmony', 'B5', '4'], ['Harmony', 'B6', '=key_offset'], ['Harmony', 'B7', '=downbeat'],
     ['Harmony', 'B16', '=loop'], ['Harmony', 'C16', '=held_2'], ['Harmony', 'D16', '=held_1'],
     ['Envelopes', 'B5', '=gate_1'], ['Envelopes', 'C5', '=gate_2'], ['Envelopes', 'D5', '=gate_3'], ['Envelopes', 'E5', '=gate_4'],
     ['Envelopes', 'B6', '3'], ['Envelopes', 'B7', '9'], ['Envelopes', 'C6', '2.5'], ['Envelopes', 'C7', '7'],
@@ -43,17 +47,27 @@
     ['Voices', 'D5', "'sine"], ['Voices', 'D6', '=note_a+12'], ['Voices', 'D7', '=0.42*env_3'], ['Voices', 'D8', '0'],
     ['Voices', 'E5', "'square"], ['Voices', 'E6', '=note_c'], ['Voices', 'E7', '=0.16*env_4*lfo_2'], ['Voices', 'E8', '0'],
     ['Voices', 'B10', '1'],
-    ['Filters', 'B5', "'lowpass"], ['Filters', 'B6', '=pitch_1+6+24*scene_bright+26*lfo_1'], ['Filters', 'B7', '3'],
-    ['Filters', 'C5', "'lowpass"], ['Filters', 'C6', '=pitch_2+24*scene_bright+30*env_2'], ['Filters', 'C7', '6'],
+    ['Filters', 'B5', "'lowpass"], ['Filters', 'B6', '=pitch_1+6+24*scene_bright+26*lfo_1+24*knob_1'], ['Filters', 'B7', '3'],
+    ['Filters', 'C5', "'lowpass"], ['Filters', 'C6', '=pitch_2+24*scene_bright+30*env_2+24*knob_1'], ['Filters', 'C7', '6'],
     ['Filters', 'D5', "'lowpass"], ['Filters', 'D6', '135'], ['Filters', 'D7', '0'],
-    ['Filters', 'E5', "'lowpass"], ['Filters', 'E6', '=pitch_4+24*scene_bright+44*env_4-8'], ['Filters', 'E7', '8'],
+    ['Filters', 'E5', "'lowpass"], ['Filters', 'E6', '=pitch_4+24*scene_bright+44*env_4-8+24*knob_1'], ['Filters', 'E7', '8'],
     ['Mixer', 'B5', '0'], ['Mixer', 'B6', '1'], ['Mixer', 'B7', '0'], ['Mixer', 'B8', '0.45'],
     ['Mixer', 'C5', '-0.35'], ['Mixer', 'C6', '0.8'], ['Mixer', 'C7', '0.2'], ['Mixer', 'C8', '0.7'],
     ['Mixer', 'D5', '0.4'], ['Mixer', 'D6', '0.6'], ['Mixer', 'D7', '0.55'], ['Mixer', 'D8', '0.8'],
     ['Mixer', 'E5', '=1.4*(lfo_2-0.65)'], ['Mixer', 'E6', '0.75'], ['Mixer', 'E7', '0.35'], ['Mixer', 'E8', '0.5'],
     ['Echo', 'B4', '0.45'], ['Echo', 'B5', '=0.25+0.4*scene_echo'], ['Echo', 'B6', '88'], ['Echo', 'B7', '=1.2*scene_echo'], ['Echo', 'B8', '0.7'],
     ['Space', 'B4', '1.5'], ['Space', 'B5', '=0.84+0.12*scene_space'], ['Space', 'B6', '100'], ['Space', 'B7', '=1.4*scene_space'], ['Space', 'B8', '0.8'],
-    ['Scenes', 'B4', '=downbeat'], ['Scenes', 'B5', '6'], ['Scenes', 'B6', '20']
+    ['Scenes', 'B4', '=downbeat'], ['Scenes', 'B5', '6'], ['Scenes', 'B6', '20'],
+    ['Keyboard', 'B4', '0'], ['Keyboard', 'B5', '60'], ['Keyboard', 'B6', '2'],
+    ['Keyboard', 'B7', '1'], ['Keyboard', 'B8', '74'], ['Keyboard', 'B9', '71'], ['Keyboard', 'B10', '7'],
+    ['Instruments', 'B5', '1'], ['Instruments', 'B6', '=tone_1-12'], ['Instruments', 'B7', '1'], ['Instruments', 'B8', '0.5'],
+    ['Instruments', 'B9', '0.6'], ['Instruments', 'B10', '1'], ['Instruments', 'B11', '=0.3+0.35*lfo_1+0.35*env_1'],
+    ['Instruments', 'C5', '2'], ['Instruments', 'C6', '=note_b'], ['Instruments', 'C7', '=gate_2'], ['Instruments', 'C8', '6'],
+    ['Instruments', 'C9', '=0.5+0.3*chaos_y'], ['Instruments', 'C10', '1'], ['Instruments', 'C11', '=env_2'],
+    ['Instruments', 'D5', '3'], ['Instruments', 'D6', '=note_a+12'], ['Instruments', 'D7', '=gate_3'], ['Instruments', 'D8', '0.4'],
+    ['Instruments', 'D9', '=0.55+0.4*noise'], ['Instruments', 'D10', '1'], ['Instruments', 'D11', "'"],
+    ['Instruments', 'E5', '4'], ['Instruments', 'E6', '=note_c'], ['Instruments', 'E7', '=gate_4'], ['Instruments', 'E8', '0.25'],
+    ['Instruments', 'E9', '=0.4+0.5*lfo_2'], ['Instruments', 'E10', '1'], ['Instruments', 'E11', "'"]
   ];
   // The form's sections, Scenes!A9:F14, a section a line: its name, its bars, and its marks for the four macros.
   var SECTIONS = [
@@ -168,7 +182,8 @@
 
   // ---- the units a frame is computed in, each when its first jack is asked for ----
   var TEMPO_UNIT = 0, CHAOS_UNIT = 1, LFO_UNIT = 2, STEPS_UNIT = 6, RANDOM_UNIT = 7, HARMONY_UNIT = 8, QUANTIZER_UNIT = 9;
-  var ENVELOPE_UNIT = 12, MASTER_UNIT = 16, VOICE_UNIT = 17, ROLL_UNIT = 21, FILTER_UNIT = 22, MIXER_UNIT = 26, ECHO_UNIT = 30, SPACE_UNIT = 31, SCENES_UNIT = 32, UNITS = SCENES_UNIT + 1;
+  var ENVELOPE_UNIT = 12, MASTER_UNIT = 16, VOICE_UNIT = 17, ROLL_UNIT = 21, FILTER_UNIT = 22, MIXER_UNIT = 26, ECHO_UNIT = 30, SPACE_UNIT = 31, SCENES_UNIT = 32;
+  var KEYBOARD_UNIT = 33, INSTRUMENT_UNIT = 34, UNITS = INSTRUMENT_UNIT + 4;
   function unitName(u) {
     if (u === TEMPO_UNIT) return 'the clock';
     if (u === CHAOS_UNIT) return 'the weather';
@@ -184,7 +199,9 @@
     if (u >= 22 && u <= 25) return 'filter ' + (u - FILTER_UNIT + 1);
     if (u >= 26 && u <= 29) return 'the mixer\'s channel ' + (u - MIXER_UNIT + 1);
     if (u === ECHO_UNIT) return 'the echo';
-    return u === SPACE_UNIT ? 'the space' : 'the form';
+    if (u === SPACE_UNIT) return 'the space';
+    if (u === SCENES_UNIT) return 'the form';
+    return u === KEYBOARD_UNIT ? 'the keyboard' : 'instrument ' + (u - INSTRUMENT_UNIT + 1);
   }
   var JACKS = {
     pulse: [TEMPO_UNIT, TEMPO + 4], step: [TEMPO_UNIT, TEMPO + 5], steps: [TEMPO_UNIT, TEMPO + 6], downbeat: [TEMPO_UNIT, TEMPO + 7], bars: [TEMPO_UNIT, TEMPO + 8],
@@ -192,9 +209,12 @@
     loop: [RANDOM_UNIT, RANDOM + 31], loop_moved: [RANDOM_UNIT, RANDOM + 13], held_1: [RANDOM_UNIT, RANDOM + 32], held_2: [RANDOM_UNIT, RANDOM + 33], noise: [RANDOM_UNIT, RANDOM + 34],
     chord: [HARMONY_UNIT, HARMONY + 6], note_a: [QUANTIZER_UNIT, HARMONY + 18], note_b: [QUANTIZER_UNIT + 1, HARMONY + 19], note_c: [QUANTIZER_UNIT + 2, HARMONY + 20],
     playhead: [ROLL_UNIT, ROLL + 1], scene: [SCENES_UNIT, SCENES + 6],
-    scene_density: [SCENES_UNIT, SCENES + 13], scene_bright: [SCENES_UNIT, SCENES + 14], scene_echo: [SCENES_UNIT, SCENES + 15], scene_space: [SCENES_UNIT, SCENES + 16]
+    scene_density: [SCENES_UNIT, SCENES + 13], scene_bright: [SCENES_UNIT, SCENES + 14], scene_echo: [SCENES_UNIT, SCENES + 15], scene_space: [SCENES_UNIT, SCENES + 16],
+    key_note: [KEYBOARD_UNIT, KEYBOARD + 4], key_offset: [KEYBOARD_UNIT, KEYBOARD + 5], key_velocity: [KEYBOARD_UNIT, KEYBOARD + 6],
+    key_gate: [KEYBOARD_UNIT, KEYBOARD + 7], key_trigger: [KEYBOARD_UNIT, KEYBOARD + 8], key_bend: [KEYBOARD_UNIT, KEYBOARD + 9]
   };
   for (var c4 = 0; c4 < 4; c4++) {
+    JACKS['knob_' + (c4 + 1)] = [KEYBOARD_UNIT, KEYBOARD + 14 + c4];
     JACKS['lfo_' + (c4 + 1)] = [LFO_UNIT + c4, LFOS + 1 + 7 * c4 + 6];
     JACKS['gate_' + (c4 + 1)] = [STEPS_UNIT, STEPS + 8 + c4];
     JACKS['env_' + (c4 + 1)] = [ENVELOPE_UNIT + c4, ENVELOPES + 1 + 6 * c4 + 5];
@@ -320,7 +340,9 @@
     else if (u >= 26 && u <= 29) this.channel(u - MIXER_UNIT);
     else if (u === ECHO_UNIT) this.echo();
     else if (u === SPACE_UNIT) this.space();
-    else this.scenes();
+    else if (u === SCENES_UNIT) this.scenes();
+    else if (u === KEYBOARD_UNIT) this.keyboard();
+    else this.instrument(u - INSTRUMENT_UNIT);
     this.status[u] = 2;
   };
   FragmentsHand.prototype.step = function () {
@@ -549,6 +571,68 @@
       this.now[b + 12 + k] = from + (mark - from) * this.v(b + 8);
     }
   };
+  // The keyboard: its channel, its middle key and its bend's range; the key last pressed, the MidiIn sheet's second row as
+  // the port wrote it, or the middle key until it has; how far that stands from the middle key; how hard it is held, a
+  // gate while it is and a trigger at the frame a key is struck, the gate's rise or the key's change while it is held; the
+  // bend in semitones; and four knobs, each its controller's number and its value from 0 to 1.
+  FragmentsHand.prototype.keyboard = function () {
+    var b = KEYBOARD;
+    this.now[b + 1] = this.whole('Keyboard', 'B4', 0, 16, 0);
+    this.now[b + 2] = this.whole('Keyboard', 'B5', 0, 127, 60);
+    this.now[b + 3] = this.knob('Keyboard', 'B6', 0, 24, 2);
+    var middle = this.v(b + 2);
+    this.now[b + 4] = this.whole('MidiIn', 'D2', 0, 127, middle);
+    this.now[b + 5] = this.v(b + 4) - this.v(b + 2);
+    this.now[b + 6] = this.knob('MidiIn', 'D3', 0, 127, 0) / 127;
+    this.now[b + 7] = bit(this.v(b + 6) > 0);
+    this.now[b + 8] = this.start() ? 0 : bit(this.v(b + 7) === 1 && (this.last(b + 7) === 0 || this.v(b + 4) !== this.last(b + 4)));
+    this.now[b + 9] = this.knob('MidiIn', 'D4', -8192, 8191, 0) / 8192 * this.v(b + 3);
+    for (var n = 0; n < CONTROLLERS.length; n++) {
+      this.now[b + 10 + n] = this.whole('Keyboard', address(7 + n, 2), 0, 127, CONTROLLERS[n]);
+      this.now[b + 14 + n] = this.knob('MidiIn', address(5 + n, 4), 0, 127, 0) / 127;
+    }
+  };
+  // An instrument of the MIDI port: its channel, its pitch, its gate, its hold in frames, its velocity and its controller;
+  // whether its gate opens at this frame, the frames left to hold, its key, the pitch while the gate is open and kept
+  // after, and its note, how hard, 0 for none, a note that still sounds when the gate opens let go for the frame; and its
+  // controller's value, -1 where its level holds no number.
+  FragmentsHand.prototype.instrument = function (c) {
+    var col = colName(c + 2), k = INSTRUMENTS + 1 + 11 * c, n;
+    this.now[k] = this.whole('Instruments', col + 5, 1, 16, c + 1);
+    this.now[k + 1] = this.knob('Instruments', col + 6, 0, 127, 60);
+    this.now[k + 2] = this.trigger('Instruments', col + 7);
+    n = this.number('Instruments', col + 8);
+    this.now[k + 3] = n === null ? 30 : Math.max(2, Math.floor(held(0, 60, n) * RATE + 0.5));
+    this.now[k + 4] = this.knob('Instruments', col + 9, 0, 1, 0.8);
+    this.now[k + 5] = this.whole('Instruments', col + 10, 0, 127, 1);
+    var open = this.v(k + 2) >= 0.5;
+    this.now[k + 6] = bit(open && (this.start() || this.last(k + 2) < 0.5));
+    this.now[k + 7] = this.v(k + 6) === 1 ? this.v(k + 3) : (this.start() ? 0 : Math.max(0, this.last(k + 7) - 1));
+    this.now[k + 8] = this.start() || open ? Math.floor(this.v(k + 1) + 0.5) : this.last(k + 8);
+    if (this.v(k + 6) === 1 && !this.start() && this.last(k + 9) > 0) this.now[k + 9] = 0;
+    else if (open || this.v(k + 7) > 0) this.now[k + 9] = Math.max(1, Math.floor(this.v(k + 4) * 127 + 0.5));
+    else this.now[k + 9] = 0;
+    n = this.number('Instruments', col + 11);
+    this.now[k + 10] = n === null ? -1 : Math.floor(held(0, 1, n) * 127 + 0.5);
+  };
+  // The MIDI port's lanes as the two modules write them: the keyboard's seven of the MidiIn sheet, rows 2 to 8, each its
+  // kind, its channel, the empty text for every channel, and its controller's number; and the instruments' eight of the
+  // MidiOut sheet, rows 2 to 9, an instrument's note and then its controller, each its kind, its channel, its number and
+  // its value, the empty text where nothing is sent.
+  FragmentsHand.prototype.lanes = function (out) {
+    var channel = this.now[KEYBOARD + 1] === 0 ? '' : this.now[KEYBOARD + 1], kinds = ['key', 'note', 'bend', 'control', 'control', 'control', 'control'];
+    for (var r = 0; r < kinds.length; r++) {
+      out['MidiIn!A' + (r + 2)] = kinds[r];
+      out['MidiIn!B' + (r + 2)] = channel;
+      if (r >= 3) out['MidiIn!C' + (r + 2)] = this.now[KEYBOARD + 10 + r - 3];
+    }
+    for (var i = 0; i < 4; i++) {
+      var k = INSTRUMENTS + 1 + 11 * i, note = 2 + 2 * i, level = this.now[k + 10];
+      out['MidiOut!A' + note] = 'note'; out['MidiOut!B' + note] = this.now[k]; out['MidiOut!C' + note] = this.now[k + 8]; out['MidiOut!D' + note] = this.now[k + 9];
+      out['MidiOut!A' + (note + 1)] = 'control'; out['MidiOut!B' + (note + 1)] = this.now[k]; out['MidiOut!C' + (note + 1)] = this.now[k + 5];
+      out['MidiOut!D' + (note + 1)] = level < 0 ? '' : level;
+    }
+  };
   // One frame of the replay: its rows written into the knobs, the frame computed, and the cells the hand holds it to.
   FragmentsHand.prototype.frame = function (n, rows) {
     this.write(rows);
@@ -564,6 +648,7 @@
       out['Audio!D' + (v + 2)] = this.now[vr + 4];
       out['Patch!B' + (FILTERS + 1 + 3 * v)] = this.modes[v];
     }
+    this.lanes(out);
     if (n % 64 === 0) for (r = 0; r < ROLL_ROWS; r++) for (var s = 0; s < ROLL_STEPS; s++) out['Roll!' + address(r + ROLL_TOP, s + 2)] = this.roll[r][s];
     return { cells: out };
   };

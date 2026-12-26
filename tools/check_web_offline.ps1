@@ -81,7 +81,10 @@ sessionStorage, one naming localStorage a second time, a host source naming
 localStorage, and a hand whose source names indexedDB: twenty-eight mutants;
 since ENGINE.5 a template naming showSaveFilePicker a second time and a host
 source naming it: thirty; since ENGINE.38 a template naming indexedDB a second
-time and a host source naming navigator.locks: thirty-two.
+time and a host source naming navigator.locks: thirty-two; since CART.5's
+fifth slice a template naming requestMIDIAccess a second time, one naming
+sysex, a host source naming requestMIDIAccess and a hand whose source names
+it: thirty-six.
 
 SINCE ENGINE.5 (docs/REARVIEW.md, ENGINE.5): the page writes one thing more,
 a file the person saves, through the browser's save picker where it has one
@@ -110,6 +113,17 @@ names each once, in workStore(), and nothing else names either; every other
 store stays named here and banned. The promise the page states: "Nothing you
 type leaves this machine. Unsaved work stays in this browser until you save or
 discard it."
+
+SINCE CART.5's fifth slice (2026-12-25; docs/REARVIEW.md, CART.5, the MIDI
+port; docs/SPEC.md section 3.14): the page reaches one device more, the MIDI
+ports the browser lets it use, a local device and not the network (SD-13),
+and only after a person's press of MIDI on. The browser's call for them,
+requestMIDIAccess, is named once, in the template's midiPort(), and nothing
+else names it: the host is handed the call and never names it, so a script
+or a hand that reaches for a port fails here by the name. And nothing names
+sysex, the option that asks the browser for the system's exclusive messages,
+by which a device's settings are read and written: the page asks for notes
+and controllers alone.
 
 House style (tools/check_*.ps1): PowerShell 5.1, host-free, no network;
 exit 0 clean, exit 1 with every problem named.
@@ -159,6 +173,10 @@ $keptFile = @('showSaveFilePicker', 'showOpenFilePicker', 'createObjectURL', 're
 # A person's unsaved work (ENGINE.38): the browser's database for pages and its Web Locks, each named once, in the
 # template's workStore(), and nowhere else.
 $keptWork = @('indexedDB', 'navigator.locks')
+# The MIDI port (CART.5's fifth slice): the browser's call for its MIDI ports, named once, in the template's midiPort(),
+# and nowhere else; and the option that asks for the system's exclusive messages, named nowhere. Compared without case.
+$keptMidi = @('requestMIDIAccess')
+$midiTokens = @('sysex')
 
 function Get-FixtureNames([string]$dir) {
     $names = @()
@@ -224,6 +242,15 @@ function Test-Template([string]$path, [string]$script, [string]$fake = $fakePath
         $nk = ([regex]::Matches($lower, [regex]::Escape($k.ToLowerInvariant()))).Count
         if ($nk -ne 1) { $problems += ("the template names {0} {1} time(s), where the page keeps a person's unsaved work through it in one place, workStore() (ENGINE.38)" -f $k, $nk) }
     }
+    # The MIDI ports, asked for through the browser's one call once, in midiPort() (CART.5's fifth slice), and never
+    # the system's exclusive messages.
+    foreach ($k in $keptMidi) {
+        $nk = ([regex]::Matches($lower, [regex]::Escape($k.ToLowerInvariant()))).Count
+        if ($nk -ne 1) { $problems += ("the template names {0} {1} time(s), where the page asks the browser for its MIDI ports in one place, midiPort(), at a person's press (CART.5's fifth slice)" -f $k, $nk) }
+    }
+    foreach ($t in $midiTokens) {
+        if ($lower.Contains($t.ToLowerInvariant())) { $problems += ("the template names '{0}', the system's exclusive messages, which the page never asks the browser to read or send (CART.5's fifth slice)" -f $t) }
+    }
     if (-not $lower.Contains('<meta charset="utf-8">')) { $problems += 'no <meta charset="utf-8">' }
     # The one store, the keymap's, named once (ENGINE.23); no other named.
     foreach ($t in $storageTokens) {
@@ -247,6 +274,9 @@ function Test-Template([string]$path, [string]$script, [string]$fake = $fakePath
         foreach ($t in ($storageTokens + @($keptStore) + $keptFile + $keptWork)) {
             if ($js.Contains($t.ToLowerInvariant())) { $problems += ("{0} names '{1}', and the page writes nothing but a person's keymap, through the template's one {2} (ENGINE.23), a person's file, through its one personFile() (ENGINE.5), and a person's unsaved work, through its one workStore() (ENGINE.38)" -f $pair[0], $t, $keptStore) }
         }
+        foreach ($t in ($keptMidi + $midiTokens)) {
+            if ($js.Contains($t.ToLowerInvariant())) { $problems += ("{0} names '{1}', and the page asks the browser for its MIDI ports in one place, the template's midiPort(), and never for the system's exclusive messages (CART.5's fifth slice)" -f $pair[0], $t) }
+        }
         if ($pair[1] -ne $hostjs) { continue }
         foreach ($t in $shimAudioTokens) {
             if ($js.Contains($t.ToLowerInvariant())) { $problems += ("{0} names '{1}', a sound of the host's own or a reach past the Web Audio graph's own nodes, its oscillators, gains, filters, delays and panners, which docs/CHARTER.md section 8 builds no part of (ENGINE.4; CART.5's third slice)" -f $pair[0], $t) }
@@ -266,6 +296,7 @@ function Test-Hands([string]$cartridges = $cartridgesDir) {
         foreach ($t in $codeTokens) { if ($lower.Contains($t.ToLowerInvariant())) { $problems += ("the hand of {0} reaches out: '{1}'" -f $n, $t) } }
         if ([regex]::IsMatch($js, $handEval)) { $problems += ("the hand of {0} makes code of a text: '{1}'" -f $n, [regex]::Match($js, $handEval).Value) }
         foreach ($t in ($storageTokens + @($keptStore) + $keptFile + $keptWork)) { if ($lower.Contains($t.ToLowerInvariant())) { $problems += ("the hand of {0} names '{1}', and the page writes nothing but a person's keymap, through the template's one {2} (ENGINE.23)" -f $n, $t, $keptStore) } }
+        foreach ($t in ($keptMidi + $midiTokens)) { if ($lower.Contains($t.ToLowerInvariant())) { $problems += ("the hand of {0} names '{1}', and the page asks the browser for its MIDI ports in one place, the template's midiPort() (CART.5's fifth slice)" -f $n, $t) } }
     }
     return $problems
 }
@@ -338,6 +369,14 @@ if ($Control) {
         $wsjs = Join-Path $tmp 'ws.js'; [System.IO.File]::WriteAllText($wsjs, ([System.IO.File]::ReadAllText($hostPath) + "`nnavigator.locks.request('x', function () {});`n"), $utf8)
         $wrHit = @(@(Test-Template $wr $scriptPath) | Where-Object { $_ -like 'the template names indexedDB 2 time(s)*' }).Count
         $wsHit = @(@(Test-Template $templatePath $scriptPath $fakePath $wsjs) | Where-Object { $_ -like "the host's source names 'navigator.locks'*" }).Count
+        # CART.5's fifth slice: a template naming the browser's call for its MIDI ports a second time, one naming the
+        # option for the system's exclusive messages, and a host source naming the call, each failing by its words
+        $mp = Join-Path $tmp 'mp.html'; [System.IO.File]::WriteAllText($mp, ($text + "`n<script>navigator.requestMIDIAccess();</script>`n"), $utf8)
+        $mq = Join-Path $tmp 'mq.html'; [System.IO.File]::WriteAllText($mq, ($text + "`n<script>var asked = { sysex: true };</script>`n"), $utf8)
+        $mrjs = Join-Path $tmp 'mr.js'; [System.IO.File]::WriteAllText($mrjs, ([System.IO.File]::ReadAllText($hostPath) + "`nnavigator.requestMIDIAccess();`n"), $utf8)
+        $mpHit = @(@(Test-Template $mp $scriptPath) | Where-Object { $_ -like 'the template names requestMIDIAccess 2 time(s)*' }).Count
+        $mqHit = @(@(Test-Template $mq $scriptPath) | Where-Object { $_ -like "the template names 'sysex'*" }).Count
+        $mrHit = @(@(Test-Template $templatePath $scriptPath $fakePath $mrjs) | Where-Object { $_ -like "the host's source names 'requestMIDIAccess'*" }).Count
         # ENGINE.15: a page built in the scratch folder, which passes, and four built pages that must not.
         $shell = if (Get-Command powershell.exe -ErrorAction SilentlyContinue) { 'powershell.exe' } else { 'pwsh' }
         $page = Join-Path $tmp 'page.html'
@@ -369,7 +408,7 @@ if ($Control) {
         $handText = [System.IO.File]::ReadAllText($handPath)
         $handHits = New-Object System.Collections.Generic.List[string]
         $handsOk = $true
-        foreach ($pl in @(@('fetch', "`n  fetch('x');", "the hand of kairos reaches out: 'fetch('"), @('eval', "`n  eval('1');", "the hand of kairos makes code of a text: 'eval('"), @('indexedDB', "`n  indexedDB.open('x');", "the hand of kairos names 'indexedDB'"))) {
+        foreach ($pl in @(@('fetch', "`n  fetch('x');", "the hand of kairos reaches out: 'fetch('"), @('eval', "`n  eval('1');", "the hand of kairos makes code of a text: 'eval('"), @('indexedDB', "`n  indexedDB.open('x');", "the hand of kairos names 'indexedDB'"), @('requestMIDIAccess', "`n  navigator.requestMIDIAccess();", "the hand of kairos names 'requestMIDIAccess'"))) {
             $copy = Join-Path $tmp ('cartridges_' + $pl[0])
             Copy-Item -Recurse -LiteralPath $cartridgesDir -Destination $copy
             [System.IO.File]::WriteAllText((Join-Path $copy 'kairos/kairos.hand.js'), ($handText + $pl[1] + "`n"), $utf8)
@@ -392,9 +431,9 @@ if ($Control) {
             $audioHits.Add(("{0} {1}" -f $tok, $(if ($applied -and $hit -ge 1) { 'failed' } else { 'NOT failed' })))
             if (-not ($applied -and $hit -ge 1)) { $audioOk = $false }
         }
-        Write-Output ("control: the real set has {0} problem(s), its hands {18} and the page built from it {1}; the script src {2}, the fetch {3}, the missing placeholder {4}, the anchor {5}, the image {6}, the place naming a file {7}, the fetch in the viewport {8}, the blocks' place removed {9}, the fetch in the host {10}; built, Life's block cut ({11}) {12}, the stray library block {13}, the template as a page {14}, the golden's block cut ({15}) {16}, Kairos's hand's block cut ({19}) {20}; the stores: sessionStorage in the template {22}, localStorage there a second time {23}, localStorage in the host {24}, the save picker there a second time {25} and in the host {26}, the work's store there a second time {27} and its locks in the host {28}; the Web Audio names planted in the host: {17}; planted in Kairos's hand: {21}" -f $real.Count, $realBuilt.Count, $ra.Count, $rb.Count, $rc.Count, $rd.Count, $re.Count, $fHit, $rg.Count, $hHit, $iHit, $jApplied, $jHit, $kHit, $lHit, $mApplied, $mHit, ($audioHits -join ', '), $realHands.Count, $nApplied, $nHit, ($handHits -join ', '), $soHit, $spHit, $sqHit, $fpHit, $fqHit, $wrHit, $wsHit)
-        if ($real.Count -eq 0 -and $realBuilt.Count -eq 0 -and $realHands.Count -eq 0 -and $ra.Count -ge 1 -and $rb.Count -ge 1 -and $rc.Count -ge 1 -and $rd.Count -ge 1 -and $re.Count -ge 1 -and $fHit -ge 1 -and $rg.Count -ge 1 -and $hHit -ge 1 -and $iHit -ge 1 -and $jApplied -and $jHit -ge 1 -and $kHit -ge 1 -and $lHit -ge 1 -and $mApplied -and $mHit -ge 1 -and $audioOk -and $nApplied -and $nHit -ge 1 -and $handsOk -and $soHit -ge 1 -and $spHit -ge 1 -and $sqHit -ge 1 -and $fpHit -ge 1 -and $fqHit -ge 1 -and $wrHit -ge 1 -and $wsHit -ge 1) {
-            Write-Output 'OK: the check passes the template, the three scripts, the hands and a page built from them, and fails each of the thirty-two mutants'
+        Write-Output ("control: the real set has {0} problem(s), its hands {18} and the page built from it {1}; the script src {2}, the fetch {3}, the missing placeholder {4}, the anchor {5}, the image {6}, the place naming a file {7}, the fetch in the viewport {8}, the blocks' place removed {9}, the fetch in the host {10}; built, Life's block cut ({11}) {12}, the stray library block {13}, the template as a page {14}, the golden's block cut ({15}) {16}, Kairos's hand's block cut ({19}) {20}; the stores: sessionStorage in the template {22}, localStorage there a second time {23}, localStorage in the host {24}, the save picker there a second time {25} and in the host {26}, the work's store there a second time {27} and its locks in the host {28}; the MIDI ports' call there a second time {29}, the exclusive messages' option there {30} and the call in the host {31}; the Web Audio names planted in the host: {17}; planted in Kairos's hand: {21}" -f $real.Count, $realBuilt.Count, $ra.Count, $rb.Count, $rc.Count, $rd.Count, $re.Count, $fHit, $rg.Count, $hHit, $iHit, $jApplied, $jHit, $kHit, $lHit, $mApplied, $mHit, ($audioHits -join ', '), $realHands.Count, $nApplied, $nHit, ($handHits -join ', '), $soHit, $spHit, $sqHit, $fpHit, $fqHit, $wrHit, $wsHit, $mpHit, $mqHit, $mrHit)
+        if ($real.Count -eq 0 -and $realBuilt.Count -eq 0 -and $realHands.Count -eq 0 -and $ra.Count -ge 1 -and $rb.Count -ge 1 -and $rc.Count -ge 1 -and $rd.Count -ge 1 -and $re.Count -ge 1 -and $fHit -ge 1 -and $rg.Count -ge 1 -and $hHit -ge 1 -and $iHit -ge 1 -and $jApplied -and $jHit -ge 1 -and $kHit -ge 1 -and $lHit -ge 1 -and $mApplied -and $mHit -ge 1 -and $audioOk -and $nApplied -and $nHit -ge 1 -and $handsOk -and $soHit -ge 1 -and $spHit -ge 1 -and $sqHit -ge 1 -and $fpHit -ge 1 -and $fqHit -ge 1 -and $wrHit -ge 1 -and $wsHit -ge 1 -and $mpHit -ge 1 -and $mqHit -ge 1 -and $mrHit -ge 1) {
+            Write-Output 'OK: the check passes the template, the three scripts, the hands and a page built from them, and fails each of the thirty-six mutants'
             exit 0
         }
         Write-Output 'FAIL: the control did not behave'
@@ -417,7 +456,7 @@ if (Test-Path -LiteralPath $builtPath) {
     $builtNote = ("the built page ({0:N0} characters) holds too, its {1} blocks the folders' files both ways" -f (Get-Item -LiteralPath $builtPath).Length, $owedCount)
 }
 if ($problems.Count -eq 0) {
-    Write-Output ("OK: web/index.template.html, web/viewport.js, web/fake.js, web/host.js and the {0} hand(s) load nothing and link nowhere, no hand makes code of a text, nothing names a store but the template's one localStorage, a person's keymap's, and its one workStore(), a person's unsaved work's, the host names no Web Audio call past the graph's own nodes, the scripts', the module's and the blocks' placeholders each in its one place, and no place naming a file; {1}" -f $handCount, $builtNote)
+    Write-Output ("OK: web/index.template.html, web/viewport.js, web/fake.js, web/host.js and the {0} hand(s) load nothing and link nowhere, no hand makes code of a text, nothing names a store but the template's one localStorage, a person's keymap's, and its one workStore(), a person's unsaved work's, nothing names the browser's call for its MIDI ports but the template's one midiPort(), and nothing its exclusive messages, the host names no Web Audio call past the graph's own nodes, the scripts', the module's and the blocks' placeholders each in its one place, and no place naming a file; {1}" -f $handCount, $builtNote)
     exit 0
 }
 Write-Output ("FAIL: the web page has {0} problem(s):" -f $problems.Count)

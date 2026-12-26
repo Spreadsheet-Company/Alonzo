@@ -106,6 +106,28 @@ at frame 0. `counters()` tells `nodes`, `cables`, `retired`, `nodesMade`,
 `cablesMade` and `graphLetGo`; a cartridge written to 1 to 11 makes the calls
 on the graph it made before, line for line.
 
+A cartridge written to version 14 may hear a keyboard and play a rack through
+the browser's MIDI ports, a lane a row of its MidiIn sheet and of its MidiOut
+sheet (`docs/SPEC.md` section 3.14, `CART.5`'s fifth slice). The host hears
+every input the browser lists (`_hear`), keeping what each channel last said,
+and at a frame's start at a rate writes the MidiIn lanes whose value changed,
+after the Input rows, as rows of the frame, which the replay holds
+(`_issueHeard`). After the step it reads the MidiOut sheet and sends what the
+port was not yet sent, in the rows' order, to every output (`_sendFrame`),
+each message for the frame's own time of the sound, or on a timeline of the
+port's own by the same rule where nothing sounds (`_sendTime`). The notes on
+are let go when the loop stops, the page hides, the ports change or MIDI goes
+off (`_hush`). A row that is no lane is said once for its cell and value, and
+nothing at frame 0. Nothing is heard or sent until a person presses MIDI on.
+The host names no call of the browser's for the port: a page hands it the one
+that asks, `options.midiAsk`, a function answering a promise of the ports,
+and an oracle hands it the ports themselves, `options.midi`, with the clock
+they are timed on, `options.midiNow`. `counters()` tells `midiHeard`,
+`midiRows`, `midiFrames`, `midiSent`, `midiRestarts`, `midiSkipped`,
+`midiHushes` and `notesOn`; a cartridge written to 1 to 13 is written and sent
+nothing. No port was tried: the machine the slice was built on gives a page
+none, so the loop oracle's `midi` case holds the host over a double of them.
+
 The host keeps the replay of every load's run (`docs/SPEC.md` section 7.6,
 `ENGINE.3`'s second slice). Its header names the cartridge by the SHA-256 of
 its text with LF line ends, a digest the host computes itself, at once, and
@@ -228,13 +250,14 @@ sound the frame the grid holds again when it starts.
 
 | Method | What it does |
 |---|---|
-| `new AlonzoHost(options)` | `canvas` the plane's canvas (it takes the keys while focused); `box` the element the blit fits, the canvas's parent by default; `scale` a fixed number of device pixels a cell; `budget` a fixed budget in cells a step call, 0 for none; `callsPerTick` a fixed count of step calls a tick in place of the time slice; `now` the clock the budget is measured by; `drive: 'manual'` when the caller calls `tick` itself (the oracles); `seed` the number a `(seed host)` cartridge gets in place of the browser's random one, a whole number from 1 to 2147483646 (the oracle); `audio` an audio context the host sounds through from the start, in place of the one `soundOn` makes, and `audioNow` its clock in place of the context's `currentTime` (the oracle's double of the graph); `grid` the element a grid cartridge's viewport fills (`ENGINE.8`), without which a grid cartridge runs and nothing draws it; `viewport` the options that viewport is made with (`ENGINE.20`), the loop oracle's `{ willReadFrequently: true }` |
+| `new AlonzoHost(options)` | `canvas` the plane's canvas (it takes the keys while focused); `box` the element the blit fits, the canvas's parent by default; `scale` a fixed number of device pixels a cell; `budget` a fixed budget in cells a step call, 0 for none; `callsPerTick` a fixed count of step calls a tick in place of the time slice; `now` the clock the budget is measured by; `drive: 'manual'` when the caller calls `tick` itself (the oracles); `seed` the number a `(seed host)` cartridge gets in place of the browser's random one, a whole number from 1 to 2147483646 (the oracle); `audio` an audio context the host sounds through from the start, in place of the one `soundOn` makes, and `audioNow` its clock in place of the context's `currentTime` (the oracle's double of the graph); `grid` the element a grid cartridge's viewport fills (`ENGINE.8`), without which a grid cartridge runs and nothing draws it; `viewport` the options that viewport is made with (`ENGINE.20`), the loop oracle's `{ willReadFrequently: true }`; `midiAsk` the browser's call for its MIDI ports, a function answering a promise of them, which the host makes at MIDI on and never names itself, and `midi` the ports themselves in its place with `midiNow` the clock they are timed on, an oracle's double (`CART.5`'s fifth slice) |
 | `attach(exports)` | asks `alonzo_abi_version` and refuses another number, then every export the loop calls: `{ ok, abi, version }` or `{ ok: false, sentence }` |
 | `load(text, name)` / `loadBytes(bytes, name)` | unloads the grid it held, loads a cartridge, then `describe`, reads the Camera, the Palette and the Keys, and draws the new grid's frame 0 at once, nothing computed, on the plane's canvas or, for a grid cartridge, through the viewport, so that neither shows a grid the module no longer holds: `{ ok, handle, title, mode, w, h, rate }` or the refusal's sentence |
 | `expand(source, path, files)` | the pass (`docs/SPEC.md` section 7.8): a cartridge's source, the path its includes resolve against (`cartridges/<name>/<name>.source.vla`, the command line's), and the texts it may include as `[path, text]` pairs, handed to the module's `alonzo_expand`, an act of its own that takes no handle, touches no grid and stops nothing: `{ ok, text, rows, ms }`, the cartridge's text CRLF as the command line writes it and its rows after the manifest, or the refusal's sentence with the source line it stands on; the export is asked for here and not at `attach`, so over a module without it, the double, the build is declined in words |
 | `apply(text, name)` | a rebuilt cartridge applied to the running game, its state kept (`ENGINE.7`): compared with the cartridge the grid was last given, then loaded in a second handle and given back, then its changed and added cell and formula rows queued as one person's edit for the next frame's start, a press waiting replaced: `{ ok, rows, cells, formulas, values }`, `rows` 0 when it changes none, or the refusal's sentence, which names what a write cannot carry and offers Load. `name` is the file's name in the sentences, the loaded one's by default |
 | `start()` / `stop()` | the animation-frame loop; the voices sound the frame the grid holds when it starts, and stop with it |
 | `soundOn()` / `soundOff()` / `soundIs()` | the sound, on only after a person's act: `soundOn` makes the audio context at its first call, which a page makes in a press's handler, and sounds the frame the grid holds; `soundOff` silences the voices, stops the oscillators and suspends the context; `soundIs` whether it is on |
+| `midiOn()` / `midiOff()` / `midiIs()` / `midiState()` | the MIDI port (`CART.5`'s fifth slice), on only after a person's act: `midiOn` asks the browser for its ports by the call the page handed it, which a page makes in a press's handler, answering `{ ok, asking }` while the browser asks the person, and says the ports by name when it answers, or why it stays off; the ports once given are kept, so MIDI on again asks nothing; `midiOff` lets the notes on go and hears and sends nothing; `midiIs` whether it is on; `midiState` what a page shows of it, `{ on, asking, sheets, inputs, outputs }`, `sheets` whether the cartridge loaded has a MidiIn or a MidiOut sheet, which the `midi` event carries at every change |
 | `tick(ts)` | one animation frame's work at its timestamp, what the loop calls |
 | `edit(row)` | a person's edit, one `cell` or `formula` row, issued after the next frame's inputs; at rate 0 it steps once, and for a version 6 cartridge stands on the cell the selection stands on when it is made, and waits for a settle going on, then settles (`CART.12`); while the loop is paused at a rate above 0 it waits for the frame Run brings, and the host says so |
 | `keyDown(code, key, ev)` / `keyUp(code)` / `releaseKeys()` | the keys held, by `KeyboardEvent.code`; since `ENGINE.25` a command's key runs its command and holds nothing, `ev` the key's event when a listener has one, its Ctrl, Cmd, Alt and repeat |
@@ -381,7 +404,7 @@ The page, `index.template.html` built into `index.html`, is the engine's
 panel, a cartridge running on the host's loop, Life, the glider gun, the
 test card, the input card, the sound card, Sand, the grid card, the first grid cartridge, drawn by the viewport in the plane's place (`ENGINE.8`), Kairos, the stacking game (`CART.4`), Superposition, the large board (`CART.12`), Seiyaku, the number-placement puzzle (`CART.14`), Naught: *Vel et Aut*, the bench of logic gates (`CART.9`), Brickwork, the falling-block game (`CART.3`), Afterlife, a reel's facts in eight tabs, a tool and no game (`CART.16`), Cycles, one person against the house, whose mind is a sheet (`CART.17`), or Fragments, a generative piece patched from a rack of modules, a tab each (`CART.5`), each with its source, which the drawer's Build expands into the
 cartridge in the page, the input card, the sound card, Sand and Kairos each with its replay, which Play the replay plays, the
-Audio sheet heard after Sound on, and
+Audio sheet heard after Sound on, a cartridge's MIDI port heard and sent to after MIDI on, and
 below it the viewport over nine
 records the door printed: the six view goldens of Frazaro's `scripts/view/`,
 the record of the 10,000-line program the renderer benchmark measured, and
@@ -1276,7 +1299,7 @@ viewport, not an Excel clone.
   The page opens on the empty sheet whatever it holds and offers its
   cartridges in the picker, each by its manifest's title, its notes in the
   drawer. A page that does not hold Alonzo's own cartridges and records is
-  a game's (`ENGINE.16`). Its `?loop=1` runs the twenty-five cases that need
+  a game's (`ENGINE.16`). Its `?loop=1` runs the twenty-seven cases that need
   nothing of Alonzo's own files, over its own blocks: `abi`; `pass`, every
   source to its cartridge; `replay`, every replay to its golden and its
   recording, every frame to its hand; `grid`, every grid cartridge's drawn
@@ -1355,9 +1378,15 @@ viewport, not an Excel clone.
   and a card whose game is its Screen; and `graph` (`CART.5`'s third slice),
   the page's own graph card, written to version 12, its nodes and cables
   moved by the Clock and a person, every call on the graph held to the page's
-  own arithmetic of version 12 and its notices each said once. Each of the fifteen
+  own arithmetic of version 12 and its notices each said once; and `editor`
+  (`IDE.1`), the editor's rules and the editor itself, with its beat card over
+  the module; and `midi` (`CART.5`'s fifth slice), the page's own MIDI card,
+  written to version 14 and played by a keyboard of the case's own over a
+  double of the browser's ports, every row the host writes and every message
+  it sends held to the page's own arithmetic of version 14, and its replay
+  played with no port to the same cells. Each of the fifteen
   others prints `case <name>: not on this page`, being proven in Alonzo's CI,
-  and the last line reads `loop ok cases=25 dpr=1; 15 of Alonzo's own not on
+  and the last line reads `loop ok cases=27 dpr=1; 15 of Alonzo's own not on
   this page` at a ratio of 1. A replay with no hand is held to its golden alone, counted `alone`
   and said in a note under the case. Every other mode of the bench is
   Alonzo's own and says so on a game's page; `?frames=1` and `?blit=1` over

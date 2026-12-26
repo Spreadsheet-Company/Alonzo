@@ -215,7 +215,17 @@ the filters, the mixer, the echo and the space, the filters' modes held as
 the voices' waves are. Since its fourth slice the hand computes the form too,
 the Scenes tab's sections turning at the downbeat after their bars and four
 macros gliding to their marks; its own test holds a turn, the glide, a glide
-retyped while it runs, and a word for a section's bars.
+retyped while it runs, and a word for a section's bars. Since its fifth slice
+the cartridge is written to version 14, whose two devices, the MidiIn and
+MidiOut sheets (`Device::MidiIn`, an input, and `Device::MidiOut`, an effect,
+each held to `A1:D257`, the MidiIn sheet's `D2:D257` the host's cells), are a
+MIDI port's lanes; the hand computes the Keyboard's and the Instruments'
+blocks too and the lanes they write, and its own test,
+`a_keyboard_moves_the_piece_and_the_instruments_play_it`, types a keyboard's
+keys, wheel and bend into the MidiIn sheet's values, as the host writes them,
+and holds every frame: the transposition, the gate and the trigger, a note
+tied where a gate is held and struck again where one opens, and a controller
+sent only where its level holds a number.
 
 Afterlife, `cartridges/afterlife/`, is a tool and no game (`CART.16`): a
 reel's Prolog facts in eight tabs, a tab a relation, a column an argument and

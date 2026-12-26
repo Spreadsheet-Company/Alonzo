@@ -1241,6 +1241,45 @@ mod tests {
                     r#"(cell "Cables" "C4" 0.25)"#,
                 ],
             ),
+            // Version 14's two sheets: their headers; a lane the port hears,
+            // a piece left empty writing no cell, a number a cell and a list
+            // a formula; and a lane it sends, its value a formula.
+            (
+                r#"(midi-in-heads) (midi-out-heads)"#,
+                &[
+                    r#"(cell "MidiIn" "A1" "kind")"#,
+                    r#"(cell "MidiIn" "B1" "channel")"#,
+                    r#"(cell "MidiIn" "C1" "number")"#,
+                    r#"(cell "MidiIn" "D1" "value")"#,
+                    r#"(cell "MidiOut" "A1" "kind")"#,
+                    r#"(cell "MidiOut" "B1" "channel")"#,
+                    r#"(cell "MidiOut" "C1" "number")"#,
+                    r#"(cell "MidiOut" "D1" "value")"#,
+                ],
+            ),
+            (
+                r#"(midi-in 2 "key" "" "") (midi-in 3 "control" 1 74) (midi-in 4 "note" (if (= Patch!$B$4 0) "" Patch!$B$4) (+ Patch!$B$5 12))"#,
+                &[
+                    r#"(cell "MidiIn" "A2" "key")"#,
+                    r#"(cell "MidiIn" "A3" "control")"#,
+                    r#"(cell "MidiIn" "B3" 1)"#,
+                    r#"(cell "MidiIn" "C3" 74)"#,
+                    r#"(cell "MidiIn" "A4" "note")"#,
+                    r#"(formula "MidiIn" "B4" "=IF(Patch!$B$4=0,\"\",Patch!$B$4)")"#,
+                    r#"(formula "MidiIn" "C4" "=Patch!$B$5+12")"#,
+                ],
+            ),
+            (
+                r#"(midi-out 2 "note" 1 60 100) (midi-out 3 "bend" "" "" (* 8191 Patch!$B$6))"#,
+                &[
+                    r#"(cell "MidiOut" "A2" "note")"#,
+                    r#"(cell "MidiOut" "B2" 1)"#,
+                    r#"(cell "MidiOut" "C2" 60)"#,
+                    r#"(cell "MidiOut" "D2" 100)"#,
+                    r#"(cell "MidiOut" "A3" "bend")"#,
+                    r#"(formula "MidiOut" "D3" "=8191*Patch!$B$6")"#,
+                ],
+            ),
             // Verbs inside on, the sheet named once.
             (
                 r#"(on "Score" (pressed "C11" Input!B13) (count "D1:D2" 1))"#,
@@ -1516,6 +1555,11 @@ mod tests {
                 "the space",
                 r#"(space (tab "T") (block 3) (nodes-from 2) (cables-from 2) (node "space")"#,
                 r#" (size 1.5) (decay 0.9) (damping 100) (level 0.5) (width 0.8)"#,
+            ),
+            (
+                "the keyboard",
+                r#"(keyboard (tab "T") (block 3) (lanes-from 2) (key-jack k_n) (offset-jack k_o) (velocity-jack k_v) (gate-jack k_g) (trigger-jack k_t) (bend-jack k_b) (knob-1-jack kn_1) (knob-2-jack kn_2) (knob-3-jack kn_3) (knob-4-jack kn_4)"#,
+                r#" (channel 0) (middle-key 60) (bend-range 2) (controller-1 1) (controller-2 74) (controller-3 71) (controller-4 7)"#,
             ),
         ];
         for (what, places, knobs) in cases {

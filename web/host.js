@@ -100,6 +100,20 @@
   once. The sound is on only after a person's act, the panel's Sound on, as
   Chrome's autoplay policy asks, and it stops with the loop.
 
+  And it keeps a MIDI port (docs/SPEC.md section 3.14; CART.5's fifth slice),
+  for a cartridge written to version 14: two sheets, a lane a row. Before a
+  step at a rate it writes the MidiIn sheet's values, what a keyboard and its
+  controllers have said, each lane by its change, recorded as the rows they
+  are so that a replay plays what was played with no port; after a step it
+  sends what the MidiOut sheet's lanes hold that the port was not sent yet,
+  a note on and off, a controller, a program, a pressure and the bend, each
+  at the frame's own time of the sound, or on a timeline of the port's own by
+  the same rule where nothing sounds. The notes on are let go when the loop
+  stops. The port is on only after a person's act, the page's MIDI on, and
+  the host never names the browser's call for it: a page hands it the call
+  (midiAsk), or an oracle the ports (midi). No message of the system's is
+  read or sent, no clock and no exclusive message, and none is asked for.
+
   Beside the loop it runs the pass (docs/SPEC.md section 7.8, SPEC.3's second
   slice): a cartridge's source, its path and the texts it includes handed to
   the module's twelfth export, alonzo_expand, an act of its own that takes no
@@ -191,7 +205,9 @@
   person's acts at rate 0, each with the cells it replaced, the watches
   with each one's last value, and the run's past, its keyframes and every
   frame's rows, with the look back showing one, its second grid and the run's
-  state set aside. Every value is the module's.
+  state set aside, and since CART.5's fifth slice the MIDI port: the
+  browser's ports, what each channel has said, the notes on and the values
+  last sent, and the port's timeline. Every value is the module's.
   Every refusal and every event is a sentence, the latest new one in the
   status and the last twenty events in a log, a repeat of an event counted in
   the line it first made rather than pushing the others out (SD-30), and a
@@ -234,7 +250,7 @@
   var HISTORY_LINES = 2000;
   var MAX_SEED = 2147483646;         // the highest seed, so a Park and Miller cell never sticks at 0 (section 3.5)
   var MAX_RATE = 120;                // the highest rate, in frames a second (section 10)
-  var SPEC = 13;                     // the page's version this host implements; a replay's header names its
+  var SPEC = 14;                     // the page's version this host implements; a replay's header names its
                                      // cartridge's, 3 for a cartridge written to 1 to 3 (ENGINE.18, decision 7)
   // A cell kept in view (version 11, ENGINE.55; docs/SPEC.md section 3.8). The margin kept about the cell is the page's
   // own rule and no row of the device, as its keymap is, so that it is tuned with no version: a quarter of the cells in
@@ -292,13 +308,19 @@
     gain: [{ col: 'G', name: 'level', param: 'gain', lo: -1, hi: 1, want: 'a number from -1 to 1', own: 1, ownWords: '1' }],
     pan: [{ col: 'H', name: 'pan', param: 'pan', lo: -1, hi: 1, want: 'a number from -1 to 1', own: 0, ownWords: '0' }]
   };
+  // ---- the MIDI port (version 14, CART.5's fifth slice; docs/SPEC.md section 3.14) ----
+  var MAX_LANES = 256;               // the MidiIn and MidiOut sheets' rows 2 to 257, a lane a row
+  var HEARD_KINDS = ['note', 'key', 'control', 'program', 'pressure', 'bend'];   // what a lane of the MidiIn sheet hears
+  var SENT_KINDS = ['note', 'control', 'program', 'pressure', 'bend'];           // what a lane of the MidiOut sheet sends
+  var BEND_LOW = -8192, BEND_HIGH = 8191;   // the bend's fourteen bits about its middle, 0
   var ABI = 1;
   var RULES = {
     abi: ABI, capMs: ACCUMULATOR_CAP_MS, firstBudget: FIRST_BUDGET, minBudget: MIN_BUDGET,
     sliceFraction: SLICE_FRACTION, snapMs: SNAP_MS, intervalSamples: INTERVAL_SAMPLES, logLines: LOG_LINES,
     lookahead: LOOKAHEAD, gainTau: GAIN_TAU, voiceShare: VOICE_SHARE,
     bringShare: BRING.share, bringMost: BRING.most, bringViews: BRING_VIEWS,
-    nodes: MAX_NODES, cables: MAX_CABLES, delayMax: DELAY_MAX, maxCutoff: MAX_CUTOFF, kinds: KINDS.join(' ')
+    nodes: MAX_NODES, cables: MAX_CABLES, delayMax: DELAY_MAX, maxCutoff: MAX_CUTOFF, kinds: KINDS.join(' '),
+    lanes: MAX_LANES, heard: HEARD_KINDS.join(' '), sent: SENT_KINDS.join(' '), bendLow: BEND_LOW, bendHigh: BEND_HIGH
   };
   var EXPORTS = ['alonzo_abi_version', 'alonzo_version_text', 'alonzo_alloc', 'alonzo_free', 'alonzo_load',
                  'alonzo_describe', 'alonzo_write', 'alonzo_step', 'alonzo_view', 'alonzo_unload'];
@@ -1111,8 +1133,12 @@
   // 2147483646), audio (an audio context the host sounds through from the start, in place of the
   // one Sound on makes: an oracle's double of the graph, or an offline context to render),
   // audioNow (the audio clock, in place of that context's currentTime), grid (the element a grid
-  // cartridge's viewport fills, ENGINE.8; without one a grid cartridge runs and nothing draws it), and
-  // viewport (the options that viewport is made with, ENGINE.20: an oracle's willReadFrequently).
+  // cartridge's viewport fills, ENGINE.8; without one a grid cartridge runs and nothing draws it),
+  // viewport (the options that viewport is made with, ENGINE.20: an oracle's willReadFrequently),
+  // midiAsk (the browser's call for its MIDI ports, which a page hands the host and MIDI on makes,
+  // its answer a promise of the ports), midi (the ports themselves, heard and sent to from the start,
+  // in place of that call: an oracle's double), and midiNow (the clock a message is timed on, in
+  // milliseconds, in place of the page's).
   function Host(options) {
     options = options || {};
     VP();
@@ -1141,12 +1167,24 @@
     // across loads; made at Sound on, or handed in (options.audio) with its clock (options.audioNow). A
     // version 12 load's graph is its own, patch (CART.5's third slice), and what the graph let go waits in
     // retired until its fade is over, kept across loads.
-    this.snd = { ctx: null, injected: false, on: false, now: null, master: null, voices: null, patch: null, retired: [], end: null, silent: true, bad: {}, wanted: false };
+    this.snd = { ctx: null, injected: false, on: false, now: null, master: null, voices: null, patch: null, retired: [], end: null, at: null, silent: true, bad: {}, wanted: false };
     if (options.audio) {
       var actx = options.audio;
       this.snd.ctx = actx; this.snd.injected = true; this.snd.on = true;
       this.snd.now = options.audioNow || function () { return actx.currentTime; };
     }
+    // The MIDI port (version 14, CART.5's fifth slice), the host's own state as the sound is (SD-23), kept across loads:
+    // the browser's ports once MIDI on was answered them, or handed in (options.midi) with their clock (options.midiNow);
+    // the inputs heard and the outputs sent to; heard, what each channel has said, the first every channel as one; and of
+    // what was sent, the notes on by the row that holds each, their count by channel and key, the last value of each
+    // controller, program, pressure and bend, the timeline's end and the last time a message was sent at. A load forgets
+    // what it wrote into the MidiIn sheet, wrote, the values sent and its notices.
+    this.midi = { ask: options.midiAsk || null, access: null, injected: false, on: false, asking: false,
+                  now: options.midiNow || function () { return global.performance.now(); },
+                  ins: [], outs: [], listed: '', heard: [], messages: 0, owed: false,
+                  rows: {}, count: {}, values: {}, wrote: {}, end: null, last: 0, bad: {}, deaf: {} };
+    for (var hc = 0; hc <= 16; hc++) this.midi.heard.push(heardNothing());
+    if (options.midi) { this.midi.access = options.midi; this.midi.injected = true; this.midi.on = true; this._portsTake(this._portsListed()); }
     this.watched = [];   // the watches (ENGINE.30's second slice), the keymap's standing and the command's once, kept across loads
     this._reset();
     if (this.canvas) this._listenCanvas();
@@ -1221,6 +1259,11 @@
     // null until asked, after a load or a continue (CART.9's hand test)
     this.actRead = null;
     this.snd.end = null; this.snd.bad = {}; this.snd.wanted = false;   // the sound's timeline and its notices, a load's own
+    this.snd.at = null;   // the time the frame at hand sounded at, false where the timeline skipped it, null where nothing sounded
+    // the MIDI port across a load: what the host wrote into the last cartridge's MidiIn sheet, the values it sent for its
+    // lanes, its timeline and its notices forgotten, so that a load's first frame writes and sends its lanes whole
+    this.midi.wrote = {}; this.midi.values = {}; this.midi.end = null; this.midi.bad = {}; this.midi.deaf = {};
+    if (!this.midi.on) this._heardForgotten();
     this.c = { frames: 0, calls: 0, yields: 0, inputs: 0, inputsKept: 0, derivedApplied: 0, derivedRefused: 0, edits: 0, editsRefused: 0, windows: 0, draws: 0, stills: 0, patches: 0, shows: 0, saves: 0, saved: 0,
                sounded: 0, restarts: 0, skipped: 0, silences: 0, applied: 0, appliedRefused: 0, commands: 0, commandsRefused: 0,
                settles: 0, settleSteps: 0, unsettled: 0, presses: 0, playedShown: 0, editsRead: 0, keysRead: 0, keysStray: 0,
@@ -1228,7 +1271,10 @@
                watchesHeld: 0, watchPauses: 0, pastKeys: 0, looks: 0, lookStops: 0, lookLoads: 0, lookSteps: 0, lookEnds: 0, lookRefused: 0,
                brought: 0,   // the frames a cell the Camera names was brought into view by a scroll (ENGINE.55)
                beatWaits: 0, beatLands: 0, beatLetGo: 0,   // version 13's beat: applies held for it, landed at it, and let go unwritten (IDE.1)
-               nodesMade: 0, cablesMade: 0, graphLetGo: 0 };   // version 12's graph: nodes and cables made, and nodes let go (CART.5)
+               nodesMade: 0, cablesMade: 0, graphLetGo: 0,   // version 12's graph: nodes and cables made, and nodes let go (CART.5)
+               // version 14's port: messages heard, MidiIn rows written, frames sent, messages sent, the port's own timeline
+               // started again and frames it skipped, and the times the notes on were let go (CART.5's fifth slice)
+               midiHeard: 0, midiRows: 0, midiFrames: 0, midiSent: 0, midiRestarts: 0, midiSkipped: 0, midiHushes: 0 };
   };
 
   // The module: its ABI number asked first, then every export the loop calls.
@@ -1513,6 +1559,7 @@
     if (this.running || !this.handle) return;
     this.running = true; this.lastTs = null; this.watchStop = null;   // Run goes on past a watch that paused it (ENGINE.30)
     this._resound();   // the frame the grid holds sounds again with the loop (ENGINE.4, decision 6)
+    this._resend();    // and its MidiOut lanes are sent again (CART.5's fifth slice)
     if (this.options.drive === 'manual' || !global.requestAnimationFrame) return;
     var self = this;
     var loop = function (ts) {
@@ -1528,6 +1575,7 @@
     if (this.raf && global.cancelAnimationFrame) global.cancelAnimationFrame(this.raf);
     this.raf = 0;
     this._silence();   // the voices stop with the loop (ENGINE.4, decision 6)
+    this._hush();      // and the notes the port was sent are let go (CART.5's fifth slice)
     // A running loop that stops says so, with the frame it stopped at (Pause, a replay's end, a refused
     // step, a load or an unload), so that a page draws what it shows of the grid at that frame: the
     // panel's live sheet, drawn about five times a second while the loop runs, was left a few frames
@@ -1689,7 +1737,7 @@
   // written, as the recorder forgets its record of the sheet at the same acts. The recorder is given the frame's rows
   // whenever they differ from the last written and logs the cells that changed against its own record, as before.
   Host.prototype._issueInputs = function () {
-    if (this.player) { this._issuePlayed(); return; }   // a replay's rows in place of the live inputs and edits (section 7.6)
+    if (this.player) { this._issuePlayed(); this._struckRead(); return; }   // a replay's rows in place of the live inputs and edits (section 7.6)
     if (this.cart.rate > 0) {
       this.commandNow = this._five() && this.waiting.length ? this.waiting.shift() : '';   // the command that runs at this step, one a frame (ENGINE.25)
       var rows = this._inputRows(), lines = rows.split('\n'), last = this.inputsLast, changed = [];
@@ -1704,6 +1752,7 @@
       }
       this.notches = 0; this.lastKey = null;
       if (this._five()) { this.commandRow = this.inputsLast ? this.commandNow : null; if (this.commandNow && this.inputsLast) this.c.commands++; }
+      if (this.cart.devices.midiin) this._issueHeard();   // version 14's MidiIn rows, what the port has said (CART.5's fifth slice)
     }
     while (this.edits.length) this._issueAct(this.edits.shift(), false);
   };
@@ -1882,7 +1931,9 @@
     if (d.write) this._readWrite();
     if (d.clock) this._readClock();
     if (this.atBeat) this._beatDue();   // an apply held for the beat joins the edits at the frame that is one (IDE.1)
+    this.snd.at = null;
     if (d.audio && !this._restoring()) this._sound();   // step 6, the sound, after the Clock's rate that times it (ENGINE.4)
+    if (d.midiout && !this._restoring()) this._sendFrame();   // and version 14's MidiOut lanes, at the sound's time (CART.5's fifth slice)
     // an act's sentence: stepped once for it; for a cartridge that settles (CART.12), said when its settle ends, with its
     // frames and what each was for, or that K stopped it with the grid still moving (SD-30)
     if (this.stepEdit) {
@@ -2254,6 +2305,7 @@
   Host.prototype._eleven = function () { return !!this.cart && this.cart.spec >= 11; };
   Host.prototype._twelve = function () { return !!this.cart && this.cart.spec >= 12; };   // the patch as a sheet (CART.5)
   Host.prototype._thirteen = function () { return !!this.cart && this.cart.spec >= 13; };   // the Clock's beat (IDE.1)
+  Host.prototype._fourteen = function () { return !!this.cart && this.cart.spec >= 14; };   // the MIDI port's two sheets (CART.5)
   // Whether the cartridge is written to version 6 and stands at rate 0, where an act has a place and a press over a cell
   // is an act (CART.12); and whether it settles, (settle K), each act then stepped again while the grid moves.
   Host.prototype._sixAtZero = function () { return !!this.cart && this.cart.spec >= 6 && this.cart.rate === 0; };
@@ -2658,12 +2710,13 @@
     if (c.rate > 0 && s.end !== null) {
       at = s.end;   // the end of the last frame's sound (decision 1)
       if (at < now) { at = now + LOOKAHEAD; this.c.restarts++; }
-      else if (at > now + 2 * LOOKAHEAD) { this.c.skipped++; return; }
+      else if (at > now + 2 * LOOKAHEAD) { this.c.skipped++; s.at = false; return; }
     } else {
       at = now + LOOKAHEAD;
       if (c.rate > 0) this.c.restarts++;
     }
     s.end = c.rate > 0 ? at + 1 / c.rate : null;
+    s.at = at;   // the frame's time, which the MIDI port sends its lanes at (CART.5's fifth slice)
     s.silent = false;
     this._graph();
     this._sweep(now);   // what the graph let go, once its fade is over (CART.5's third slice)
@@ -2976,6 +3029,7 @@
   // lookahead ahead, its Audio sheet read as it stands.
   Host.prototype._resound = function () {
     var c = this.cart;
+    this.snd.at = null;
     if (!this.handle || !c || !c.devices.audio || !this.running || this.hidden || this.inFrame || !this._soundOn()) return;
     this._readAudio();
     if (this._twelve() && (c.devices.nodes || c.devices.cables)) this._readGraph();
@@ -3025,6 +3079,385 @@
     return { ok: true };
   };
   Host.prototype.soundIs = function () { return this.snd.on; };
+
+  // ---- the MIDI port (version 14, CART.5's fifth slice; docs/SPEC.md section 3.14) ----
+  // Two sheets, a lane a row: its kind, its channel, its number and its value. The MidiIn sheet's values are the host's
+  // to write, what the port has said, before a step at a rate; the MidiOut sheet's are the cartridge's, sent after it.
+  // The sheets hold the wire's own numbers, a key and a value from 0 to 127 and a bend from -8192 to 8191, and no time.
+  //
+  // What a channel has said, nothing yet: its keys' velocities, 0 once let go; the keys held, in the order they were
+  // pressed; the key last pressed; what was struck since the last frame read it, the last key and each key; its
+  // controllers; and its program, pressure and bend.
+  function heardNothing() { return { notes: {}, held: [], key: null, struck: null, fresh: {}, control: {}, program: undefined, pressure: undefined, bend: undefined }; }
+  function unheld(h, key) { var i = h.held.indexOf(key); if (i >= 0) h.held.splice(i, 1); }
+  function allOff(h) { for (var i = 0; i < h.held.length; i++) h.notes[h.held[i]] = 0; h.held = []; }
+  // One channel voice message into a channel's memory. A note on at velocity 0 is a note off, as the wire has it; a key
+  // let go gives the key back to the last key still held; and controllers 120 and 123 to 127, all sound off and all notes
+  // off with the four modes, let every key go.
+  function hearInto(h, kind, a, b) {
+    if (kind === 0x90 && b > 0) { unheld(h, a); h.held.push(a); h.notes[a] = b; h.key = a; h.struck = { key: a, velocity: b }; h.fresh[a] = b; }
+    else if (kind === 0x80 || kind === 0x90) { unheld(h, a); h.notes[a] = 0; if (h.held.length) h.key = h.held[h.held.length - 1]; }
+    else if (kind === 0xB0) {
+      h.control[a] = b;
+      if (a === 120 || a >= 123) allOff(h);
+    }
+    else if (kind === 0xC0) h.program = a;
+    else if (kind === 0xD0) h.pressure = a;
+    else if (kind === 0xE0) h.bend = ((b << 7) | a) - 8192;
+  }
+  // What a lane hears of a channel's memory, undefined where the port has said nothing of it. A note's lane with a key
+  // is that key's velocity while it is held and 0 after, a key struck and let go between two frames held for one frame.
+  // With no key it reads the keyboard as one voice: the velocity of the key struck since the last frame, else of the last
+  // key pressed that is still held, else 0; and a key's lane is that key, which stays once it is let go.
+  function laneHeard(h, kind, number) {
+    if (kind === 'note' && number !== null) { var f = h.fresh[number]; return f !== undefined && !(h.notes[number] > 0) ? f : h.notes[number]; }
+    if (kind === 'note' || kind === 'key') {
+      if (h.key === null) return undefined;
+      if (kind === 'key') return h.struck ? h.struck.key : h.key;
+      return h.struck ? h.struck.velocity : (h.held.length ? h.notes[h.held[h.held.length - 1]] : 0);
+    }
+    if (kind === 'control') return h.control[number];
+    return h[kind];   // program, pressure or bend
+  }
+  // A number's nearest whole number where that lies from lo to hi, else null; and words joined by commas and a last word.
+  function nearIn(v, lo, hi) { if (typeof v !== 'number') return null; var n = Math.round(v) + 0; return n >= lo && n <= hi ? n : null; }
+  function wordsJoined(list, last) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' ' + last + ' ' + list[list.length - 1]; }
+  function portName(p) { return '"' + (p && p.name ? p.name : 'a port with no name') + '"'; }
+  // A message heard: a channel voice message into its channel's memory and into the first, every channel as one. The
+  // system's messages, the clock among them, and a key's own pressure are not read in this version.
+  Host.prototype._hear = function (data) {
+    var m = this.midi;
+    if (!m.on || !data || data.length < 2) return;
+    var status = data[0], kind = status & 0xF0, a = data[1] & 0x7F, b = data.length > 2 ? data[2] & 0x7F : 0;
+    if (status < 0x80 || status >= 0xF0 || kind === 0xA0) return;
+    hearInto(m.heard[0], kind, a, b);
+    hearInto(m.heard[(status & 0x0F) + 1], kind, a, b);
+    m.messages++; this.c.midiHeard++;
+  };
+  // A row of the MidiIn sheet judged: { ch, kind, number }, ch 0 for every channel as one and number null where the lane
+  // reads the keyboard as one voice; null where the row is no lane, which is said once.
+  Host.prototype._laneIn = function (cells, r) {
+    var kind = cells['A' + r], ch = cells['B' + r], num = cells['C' + r];
+    if (isBlank(kind)) { this._laneGood('MidiIn!A' + r); return null; }
+    var k = typeof kind === 'string' ? kind.toLowerCase() : '';
+    if (HEARD_KINDS.indexOf(k) < 0) { this._laneBad('MidiIn!A' + r, kind, ', not ' + wordsJoined(HEARD_KINDS, 'or') + '; the row is no lane'); return null; }
+    this._laneGood('MidiIn!A' + r);
+    if (!isBlank(ch) && !(typeof ch === 'number' && Math.floor(ch) === ch && ch >= 1 && ch <= 16)) { this._laneBad('MidiIn!B' + r, ch, ', the lane\'s channel, not a whole number from 1 to 16, or empty for every channel; the row is no lane'); return null; }
+    this._laneGood('MidiIn!B' + r);
+    var n = null;
+    if (k === 'control' || (k === 'note' && !isBlank(num))) {
+      n = nearIn(num, 0, 127);
+      if (n === null) { this._laneBad('MidiIn!C' + r, num, k === 'control' ? ', the lane\'s controller, not a number from 0 to 127; the row is no lane' : ', the lane\'s key, not a number from 0 to 127, or empty for the key last pressed; the row is no lane'); return null; }
+    }
+    this._laneGood('MidiIn!C' + r);
+    return { ch: isBlank(ch) ? 0 : ch, kind: k, number: n };
+  };
+  // A row of the MidiOut sheet judged: { row, kind, ch, number, id, value }, the channel 1 where its cell is empty, a key
+  // and a value their nearest whole numbers; value null where a lane's value is empty or out of its range, which sends
+  // nothing, a note's then 0, the note off; null where the row is no lane. Each said once.
+  Host.prototype._laneOut = function (cells, r) {
+    var kind = cells['A' + r], ch = cells['B' + r], num = cells['C' + r], val = cells['D' + r];
+    if (isBlank(kind)) { this._laneGood('MidiOut!A' + r); return null; }
+    var k = typeof kind === 'string' ? kind.toLowerCase() : '';
+    if (SENT_KINDS.indexOf(k) < 0) { this._laneBad('MidiOut!A' + r, kind, ', not ' + wordsJoined(SENT_KINDS, 'or') + '; the row is no lane'); return null; }
+    this._laneGood('MidiOut!A' + r);
+    if (!isBlank(ch) && !(typeof ch === 'number' && Math.floor(ch) === ch && ch >= 1 && ch <= 16)) { this._laneBad('MidiOut!B' + r, ch, ', the lane\'s channel, not a whole number from 1 to 16, or empty for channel 1; the row is no lane'); return null; }
+    this._laneGood('MidiOut!B' + r);
+    var n = null;
+    if (k === 'note' || k === 'control') {
+      n = nearIn(num, 0, 127);
+      if (n === null) { this._laneBad('MidiOut!C' + r, num, ', the lane\'s ' + (k === 'note' ? 'key' : 'controller') + ', not a number from 0 to 127; the row is no lane'); return null; }
+    }
+    this._laneGood('MidiOut!C' + r);
+    var lo = k === 'bend' ? BEND_LOW : 0, hi = k === 'bend' ? BEND_HIGH : 127, v = isBlank(val) ? null : nearIn(val, lo, hi);
+    if (v === null && !isBlank(val)) this._laneBad('MidiOut!D' + r, val, ', the lane\'s value, not a number from ' + lo + ' to ' + hi + (k === 'note' ? '; the note is off' : '; nothing is sent'));
+    else this._laneGood('MidiOut!D' + r);
+    if (k === 'note' && v === null) v = 0;
+    var c = isBlank(ch) ? 1 : ch;
+    return { row: r, kind: k, ch: c, number: n, id: k + ' ' + c + (n === null ? '' : ' ' + n), value: v };
+  };
+  // A cell of the two sheets that is no lane's: said once for each cell and each value shown, as a voice's cell is
+  // (section 3.6), a notice and never a refusal. Nothing is said at frame 0, the cartridge as loaded, whose formulas no
+  // step has computed yet.
+  Host.prototype._laneBad = function (cell, v, why) {
+    var shown = isBlank(v) ? 'empty' : shownValue(v), bad = this.midi.bad;
+    if (this.frame === 0 || bad[cell] === shown) return;
+    bad[cell] = shown;
+    this._say('frame ' + this.frame + ': ' + cell + ' is ' + shown + why + '.');
+  };
+  Host.prototype._laneGood = function (cell) { this.midi.bad[cell] = undefined; };
+  // The MidiIn rows (step 3, after the Input rows, at a rate and while the port is on): each lane's value as the port's
+  // memory has it, the lanes whose value differs from the one the host last wrote there as one write, and none where
+  // none does. A lane the port has said nothing of is not written, its cell keeping what the cartridge loaded or a
+  // person typed; and until the port says anything the sheet is not read. Recorded as the rows they are, a person's act,
+  // so that a replay plays what was played with no port. After MIDI off they are written once more, the keys that were
+  // held let go, and the port's memory is forgotten with what the host wrote: MIDI off writes nothing after that.
+  Host.prototype._issueHeard = function () {
+    var m = this.midi;
+    if (!(m.on || m.owed) || !m.messages) return;
+    var cells = this._cells('MidiIn');
+    if (!cells) return;
+    var list = graphRowsOf(cells, 2, MAX_LANES + 1), rows = [], next = [];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i], lane = this._laneIn(cells, r);
+      if (!lane) continue;
+      var v = laneHeard(m.heard[lane.ch], lane.kind, lane.number);
+      if (v === undefined) continue;
+      var key = lane.kind + ' ' + lane.ch + ' ' + lane.number, was = m.wrote[r];
+      if (was && was.key === key && was.v === v) continue;
+      rows.push('(cell "MidiIn" "D' + r + '" ' + v + ')'); next.push({ r: r, key: key, v: v });
+    }
+    this._struckRead();
+    if (rows.length) {
+      var w = this._write(rows.join('\n'));
+      if (w.status !== 0) { m.wrote = {}; this._refuse('frame ' + (this.frame + 1) + ': the MidiIn rows were refused: ' + words(w) + '.'); }
+      else {
+        for (var n = 0; n < next.length; n++) m.wrote[next[n].r] = { key: next[n].key, v: next[n].v };
+        this.c.midiRows += rows.length;
+        this._recordHeard(rows);
+      }
+    }
+    if (!m.on) this._heardForgotten();
+  };
+  // A frame has read what was struck since the last one: a live frame at a rate, which wrote it, and a replay's frame,
+  // which writes nothing of the port's, so that a key struck and let go while a replay plays is no key at the Run after.
+  Host.prototype._struckRead = function () {
+    var heard = this.midi.heard;
+    for (var i = 0; i < heard.length; i++) { heard[i].struck = null; heard[i].fresh = {}; }
+  };
+  // Every key the port's memory holds let go, with what was struck since the last frame: MIDI off, and an input plugged
+  // in or pulled out, after either of which a key's release may never be heard, so that no key stays down in a cell.
+  Host.prototype._keysLetGo = function () {
+    var heard = this.midi.heard;
+    for (var i = 0; i < heard.length; i++) allOff(heard[i]);
+    this._struckRead();
+  };
+  // The port's memory forgotten, and what the host wrote of it: MIDI off once its last rows are written, and a load
+  // while MIDI is off, so that a cartridge loaded then is written nothing of an earlier sitting.
+  Host.prototype._heardForgotten = function () {
+    var m = this.midi;
+    m.heard = [];
+    for (var i = 0; i <= 16; i++) m.heard.push(heardNothing());
+    m.messages = 0; m.owed = false; m.wrote = {};
+  };
+  // The time a frame's messages are sent at, on the page's clock in milliseconds, or null for a frame not sent. Where
+  // the frame sounded it is the sound's own time for the frame, so that a rack and the page's voices keep one time; else
+  // the port keeps a timeline of its own by the sound's rule (section 3.6): frames end to end, started again a lookahead
+  // ahead of the clock where a frame's time has passed, and a frame further ahead than twice the lookahead not sent. And
+  // never before a time a message was already sent at, since a message handed to the browser cannot be taken back and
+  // none may overtake an earlier one.
+  Host.prototype._sendTime = function () {
+    var m = this.midi, s = this.snd, c = this.cart, now = m.now(), ahead = LOOKAHEAD * 1000, at;
+    if (s.at === false) { this.c.midiSkipped++; return null; }   // the sound skipped this frame, and so does the port
+    if (typeof s.at === 'number') { m.end = null; at = this._soundMs(s.at); }
+    else {
+      if (c.rate > 0 && m.end !== null) {
+        at = m.end;
+        if (at < now) { at = now + ahead; this.c.midiRestarts++; }
+        else if (at > now + 2 * ahead) { this.c.midiSkipped++; return null; }
+      } else {
+        at = now + ahead;
+        if (c.rate > 0) this.c.midiRestarts++;
+      }
+      m.end = c.rate > 0 ? at + 1000 / c.rate : null;
+    }
+    return at < m.last ? m.last : at;
+  };
+  // A time on the audio clock as the page's clock has it: by the context's own pair of the two, which is the moment a
+  // sample is heard, and for a context the host was handed by the two clocks' readings now.
+  Host.prototype._soundMs = function (at) {
+    var s = this.snd;
+    if (!s.injected && s.ctx.getOutputTimestamp) {
+      var pair = s.ctx.getOutputTimestamp();
+      if (pair && pair.performanceTime > 0) return pair.performanceTime + (at - pair.contextTime) * 1000;
+    }
+    return this.midi.now() + (at - s.now()) * 1000;
+  };
+  // A frame's MidiOut lanes sent (step 6, with the sound): the sheet is what the port should hold, and the host sends
+  // what differs from what it last sent, in the rows' order, at the frame's time. A note's lane above 0 is its key on at
+  // that velocity, sent once; its key moved while it is on is the new key on and then the old one off, so that a voice
+  // that takes a tied note glides; at 0 its key off. A key two lanes hold on is on until both let go. A controller, a
+  // program, a pressure or a bend is sent when its value is not the one last sent, the last of the rows that name it
+  // speaking for it. A row that is a note's lane no longer lets its key go.
+  Host.prototype._sendFrame = function () {
+    var m = this.midi, c = this.cart;
+    if (!c || !c.devices.midiout || !m.on || !m.outs.length || !this.running || this.hidden) return;
+    var at = this._sendTime();
+    if (at === null) return;
+    var cells = this._cells('MidiOut');
+    if (!cells) return;
+    var list = graphRowsOf(cells, 2, MAX_LANES + 1), lanes = [], speaks = {}, noted = {}, i, L;
+    for (i = 0; i < list.length; i++) {
+      L = this._laneOut(cells, list[i]);
+      if (!L) continue;
+      lanes.push(L);
+      if (L.kind !== 'note' && L.value !== null) speaks[L.id] = L.row;
+    }
+    for (i = 0; i < lanes.length; i++) {
+      L = lanes[i];
+      if (L.kind !== 'note') {
+        if (L.value !== null && speaks[L.id] === L.row && m.values[L.id] !== L.value) { this._send(valueBytes(L), at); m.values[L.id] = L.value; }
+        continue;
+      }
+      noted[L.row] = true;
+      var was = m.rows[L.row], now = L.value > 0 ? L.ch + ' ' + L.number : undefined;
+      if (now === was) continue;
+      if (now !== undefined) {
+        if (!(m.count[now] > 0)) this._send([0x90 | (L.ch - 1), L.number, L.value], at);
+        m.count[now] = (m.count[now] || 0) + 1; m.rows[L.row] = now;
+      } else delete m.rows[L.row];
+      if (was !== undefined) this._noteOff(was, at);
+    }
+    for (var row in m.rows) if (!noted[row]) { var gone = m.rows[row]; delete m.rows[row]; this._noteOff(gone, at); }
+    this.c.midiFrames++;
+  };
+  // A lane's value as the wire's bytes: a controller, a program, a channel's pressure, and the bend's fourteen bits, the
+  // low seven first.
+  function valueBytes(L) {
+    var c = L.ch - 1;
+    if (L.kind === 'control') return [0xB0 | c, L.number, L.value];
+    if (L.kind === 'program') return [0xC0 | c, L.value];
+    if (L.kind === 'pressure') return [0xD0 | c, L.value];
+    var u = L.value - BEND_LOW;
+    return [0xE0 | c, u & 0x7F, u >> 7];
+  }
+  // A key let go by one of the lanes that held it on: its note off sent when the last lets go.
+  Host.prototype._noteOff = function (id, at) {
+    var m = this.midi, n = (m.count[id] || 0) - 1;
+    if (n > 0) { m.count[id] = n; return; }
+    delete m.count[id];
+    var p = id.split(' ');
+    this._send([0x80 | (p[0] - 1), +p[1], 0], at);
+  };
+  // One message to every output, at its time. An output that takes none is said once, until the ports change or a
+  // cartridge is loaded.
+  Host.prototype._send = function (bytes, at) {
+    var m = this.midi;
+    for (var i = 0; i < m.outs.length; i++) {
+      if (m.outs[i].state === 'disconnected') continue;   // pulled out: its notes are gone with it
+      try { m.outs[i].send(bytes, at); }
+      catch (e) {
+        if (m.deaf[m.outs[i].id]) continue;
+        m.deaf[m.outs[i].id] = true;
+        this._say('frame ' + this.frame + ': the MIDI output ' + portName(m.outs[i]) + ' took no message: ' + String(e && e.message ? e.message : e).replace(/[.\s]+$/, '') + '.', 'event', true);
+      }
+    }
+    if (at > m.last) m.last = at;
+    this.c.midiSent++;
+  };
+  // The notes on let go, with the loop's stop, a hidden page, an unload, a change of ports and MIDI off: a note off for
+  // each, in the order they came on, no sooner than the last time a message was sent at; and the port's timeline
+  // forgotten. What the controllers, the programs, the pressures and the bends were last sent stays, a rack keeping them
+  // as a knob keeps its place.
+  Host.prototype._hush = function () {
+    var m = this.midi, ids = Object.keys(m.count);
+    m.end = null;
+    if (!ids.length) return;
+    var at = Math.max(m.now(), m.last);
+    m.rows = {};
+    for (var i = 0; i < ids.length; i++) { m.count[ids[i]] = 1; this._noteOff(ids[i], at); }
+    this.c.midiHushes++;
+  };
+  // The loop started, the page shown again, MIDI on or a port plugged in: the frame the grid holds is sent at once, a
+  // lookahead ahead, its MidiOut sheet read as it stands, as the frame sounds again (section 3.6).
+  Host.prototype._resend = function () {
+    var c = this.cart, m = this.midi;
+    if (!this.handle || !c || !c.devices.midiout || !this.running || this.hidden || this.inFrame || !m.on) return;
+    m.end = null;
+    this._sendFrame();
+  };
+  // The ports the browser lists now, those plugged in, and a text that tells one listing from another.
+  Host.prototype._portsListed = function () {
+    var a = this.midi.access, ins = [], outs = [];
+    if (a && a.inputs) a.inputs.forEach(function (p) { if (p.state !== 'disconnected') ins.push(p); });
+    if (a && a.outputs) a.outputs.forEach(function (p) { if (p.state !== 'disconnected') outs.push(p); });
+    var key = function (p) { return p.id + ' ' + p.name; };
+    return { ins: ins, outs: outs, key: ins.map(key).join('|') + ' > ' + outs.map(key).join('|') };
+  };
+  // A listing taken: every input heard, an input listed no longer heard no more, and every output sent to.
+  Host.prototype._portsTake = function (listed) {
+    var m = this.midi, self = this, i;
+    for (i = 0; i < m.ins.length; i++) if (listed.ins.indexOf(m.ins[i]) < 0) m.ins[i].onmidimessage = null;
+    for (i = 0; i < listed.ins.length; i++) listed.ins[i].onmidimessage = function (ev) { self._hear(ev && ev.data); };
+    m.ins = listed.ins; m.outs = listed.outs; m.listed = listed.key; m.deaf = {};
+    if (m.access) m.access.onstatechange = function () { self._portsChanged(); };
+  };
+  // A port plugged in or pulled out while MIDI is on: the notes on let go at the ports as they were, the new listing
+  // taken and said, every value forgotten so that the next frame sends its lanes whole. A port that only opened or
+  // closed, which the browser tells the same way, changes nothing.
+  Host.prototype._portsChanged = function () {
+    var m = this.midi;
+    if (!m.on) return;
+    var listed = this._portsListed();
+    if (listed.key === m.listed) return;
+    this._hush();
+    if (listed.key.split(' > ')[0] !== m.listed.split(' > ')[0]) this._keysLetGo();   // an input came or went: no key stays down
+    this._portsTake(listed);
+    m.values = {};
+    this._say('The MIDI ports changed: ' + this._portWords() + '.');
+    this._emit('midi', this.midiState());
+    this._resend();
+  };
+  // The inputs heard no more and the browser's word of its ports unasked: MIDI off, and a host that is gone.
+  Host.prototype._portLetGo = function () {
+    var m = this.midi;
+    for (var i = 0; i < m.ins.length; i++) m.ins[i].onmidimessage = null;
+    if (m.access) m.access.onstatechange = null;
+    m.ins = []; m.outs = []; m.listed = '';
+  };
+  Host.prototype._portWords = function () {
+    var m = this.midi, ins = wordsJoined(m.ins.map(portName), 'and'), outs = wordsJoined(m.outs.map(portName), 'and');
+    if (!ins && !outs) return 'the browser lists no MIDI port, so nothing is heard and nothing is sent; a port plugged in later is found';
+    if (!outs) return 'the page hears ' + ins + ', and the browser lists no MIDI output to send to';
+    if (!ins) return 'the page sends to ' + outs + ', and the browser lists no MIDI input to hear';
+    return 'the page hears ' + ins + ' and sends to ' + outs;
+  };
+  // The port opened: every input heard and every output sent to, said, and the frame the grid holds sent.
+  Host.prototype._portOpen = function () {
+    var m = this.midi, c = this.cart;
+    m.on = true; m.owed = false; m.values = {};
+    this._portsTake(this._portsListed());
+    this._answer('MIDI on: ' + this._portWords() + '.' + (c && !c.devices.midiin && !c.devices.midiout ? ' This cartridge has no MidiIn or MidiOut sheet, so it uses neither.' : ''));
+    this._emit('midi', this.midiState());
+    this._resend();
+  };
+  // MIDI on: the browser asked for its MIDI ports at a person's act, the press of the page's button, by the call the page
+  // hands the host (options.midiAsk), the browser asking the person in turn; its answer comes later, and is said then.
+  // The ports once given are kept, and MIDI on again asks nothing. MIDI off: the notes on let go, nothing heard and
+  // nothing sent. No message of the system's is asked for, the exclusive ones least of all.
+  Host.prototype.midiOn = function () {
+    var m = this.midi, self = this;
+    if (m.on) return { ok: true };
+    if (m.access) { this._portOpen(); return { ok: true }; }
+    if (m.asking) return { ok: true, asking: true };
+    if (!m.ask) return this._answerFailed('MIDI stays off: this browser has no Web MIDI, so the page reaches no MIDI port.');
+    // the browser's own words of why, which end in a period of their own
+    var asked, why = function (e) { return 'MIDI stays off: the browser did not let the page use its MIDI ports (' + String(e && e.message ? e.message : e).replace(/[.\s]+$/, '') + ').'; };
+    try { asked = m.ask(); } catch (e) { return this._answerFailed(why(e)); }
+    m.asking = true;
+    this._emit('midi', this.midiState());
+    asked.then(function (access) { m.asking = false; m.access = access; self._portOpen(); },
+               function (e) { m.asking = false; self._answerRefused(why(e)); self._emit('midi', self.midiState()); });
+    return { ok: true, asking: true };
+  };
+  Host.prototype.midiOff = function () {
+    var m = this.midi;
+    if (!m.on) return { ok: true };
+    this._hush();
+    this._portLetGo();
+    this._keysLetGo();
+    m.on = false; m.owed = m.messages > 0; m.values = {};   // the keys let go are owed one last write, at the next frame at a rate
+    this._answer('MIDI off.');
+    this._emit('midi', this.midiState());
+    return { ok: true };
+  };
+  Host.prototype.midiIs = function () { return this.midi.on; };
+  // What a page shows of the port: whether it is on, whether the browser is still being asked, whether the cartridge
+  // loaded has either sheet, and the ports' names.
+  Host.prototype.midiState = function () {
+    var m = this.midi, c = this.cart, name = function (p) { return p && p.name ? p.name : ''; };
+    return { on: m.on, asking: m.asking, sheets: !!(c && (c.devices.midiin || c.devices.midiout)), inputs: m.ins.map(name), outputs: m.outs.map(name) };
+  };
 
   // ---- a person's acts: edits, keys, the pointer ----
   // An edit is one cell or formula row, issued as its own write after the frame's inputs; at
@@ -3724,9 +4157,10 @@
     this._on(d, 'visibilitychange', function () { self._visibility(d.hidden); });
   };
   Host.prototype._visibility = function (hidden) {
-    if (hidden) { this.hidden = true; this._silence(); return; }
+    if (hidden) { this.hidden = true; this._silence(); this._hush(); return; }
     this.hidden = false; this.lastTs = null; this.acc = 0;
     this._resound();
+    this._resend();
   };
 
   // ---- the replay (docs/SPEC.md section 7.6; ENGINE.3's second slice, decisions 8 to 10) ----
@@ -3755,6 +4189,14 @@
       }
     }
     rec.input = now;
+  };
+  // Version 14's MidiIn rows (CART.5's fifth slice), which the host writes by their changes: logged as written, a key
+  // played or a controller moved being a person's act.
+  Host.prototype._recordHeard = function (rows) {
+    var rec = this.rec;
+    if (!rec || (rec.full && !this.keep)) return;
+    for (var i = 0; i < rows.length; i++) rec.rows.push(rows[i]);
+    this._acted();
   };
   Host.prototype._recordEdit = function (row) {
     var rec = this.rec;
@@ -4505,6 +4947,7 @@
     o.present = this.look ? this.look.present : this.frame;
     var g = this.snd.patch;   // version 12's graph as built, its nodes and its cables (CART.5's third slice)
     o.nodes = g ? g.nodes.length : 0; o.cables = g ? g.cables.length : 0; o.retired = this.snd.retired.length;
+    o.notesOn = Object.keys(this.midi.count).length;   // the notes the port was sent and not yet let go (CART.5's fifth slice)
     return o;
   };
   Host.prototype.sentences = function () { return this.history.slice(); };
@@ -4518,6 +4961,7 @@
     if (this.look) this._lookEnd(true);   // the second grid let go with the host (ENGINE.30's third slice)
     this.stop();
     if (this.handle) this.unload();
+    this._portLetGo();   // the MIDI port's inputs heard no more by a host that is gone (CART.5's fifth slice)
     for (var i = 0; i < this.handlers.length; i++) { var h = this.handlers[i]; h[0].removeEventListener(h[1], h[2], h[3]); }
     this.handlers = []; this.listeners = {};
     if (this.vp) { this.vp.destroy(); this.vp = null; }   // its element left as the page gave it

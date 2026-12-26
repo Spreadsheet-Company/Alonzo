@@ -22,7 +22,8 @@
 ; keeps in view; and since CART.5's lifts the expressions four cartridges wrote alike by
 ; hand, the start, a value held within two bounds, a number typed and the next die, and
 ; the writers of version 12's Nodes and Cables sheets, the rack's until then; and since
-; IDE.1 beat, the frame a change of the program waits for.
+; IDE.1 beat, the frame a change of the program waits for; and since CART.5's fifth slice
+; the writers of version 14's MidiIn and MidiOut sheets, a lane of the MIDI port a row.
 ;
 ; The rules each macro here keeps, which are the language's:
 ;   - Template macros only. A parameter is replaced by the form the caller passes; no
@@ -361,6 +362,51 @@
   "a cable at a level, a number or a formula"
   (graph-cable line from to)
   (graph-cell "Cables" (&expand "C" line) level))
+
+; ---- the MidiIn and MidiOut sheets (docs/SPEC.md section 3.14) ----------------------------
+; The MIDI port, for a cartridge written to (spec 14): two sheets, a lane a row from row 2,
+; its kind in column A, its channel in B, its number in C and its value in D. A lane of the
+; MidiIn sheet is what the port hears, a keyboard's keys and knobs: a note, how hard a key
+; is held; a key, the key last pressed; a control, a knob or a wheel by its controller's
+; number; a program, a pressure or a bend. Its value is the host's to write, before each
+; step, and never a formula's. A lane of the MidiOut sheet is what the port sends to an
+; instrument: a note, on at its key while its value, how hard it is struck, is above 0,
+; and off at 0; or a control, a program, a pressure or a bend, each sent when its value
+; changes. The numbers are the wire's own: a key, a controller and a value from 0 to 127,
+; and a bend from -8192 to 8191. A piece of a lane is a number or a word as written, or a
+; list, which is a formula, as a rule's expression is; or the empty text, "", which writes
+; no cell: a channel left empty is every channel heard and channel 1 sent, and a number is
+; left empty where its kind has none. Nothing is heard or sent until a person presses the
+; page's MIDI on, and the browser asks them first.
+
+(defmacro (midi-in-heads)
+  "the MidiIn sheet's header row: kind, channel, number and value"
+  (headers "MidiIn" "A1" "kind" "channel" "number" "value"))
+
+(defmacro (midi-out-heads)
+  "the MidiOut sheet's header row: kind, channel, number and value"
+  (headers "MidiOut" "A1" "kind" "channel" "number" "value"))
+
+(defmacro (midi-in line kind channel number)
+  "A lane of the MidiIn sheet in its row, what the port hears there. Its kind is note, key, control, program, pressure or bend. Its channel is 1 to 16, or \"\" for every channel. Its number is a key's or a controller's, or \"\" where its kind has none. The lane's value, in column D, is the host's to write."
+  (lane-piece "MidiIn" (&expand "A" line) kind)
+  (lane-piece "MidiIn" (&expand "B" line) channel)
+  (lane-piece "MidiIn" (&expand "C" line) number))
+
+(defmacro (midi-out line kind channel number value)
+  "A lane of the MidiOut sheet in its row, what the port sends from it. Its kind is note, control, program, pressure or bend. Its channel is 1 to 16, or \"\" for channel 1. Its number is a key's or a controller's, or \"\" where its kind has none. Its value is how hard a note is struck, 0 for the note off, or what a controller, a program, a pressure or a bend is sent."
+  (lane-piece "MidiOut" (&expand "A" line) kind)
+  (lane-piece "MidiOut" (&expand "B" line) channel)
+  (lane-piece "MidiOut" (&expand "C" line) number)
+  (lane-piece "MidiOut" (&expand "D" line) value))
+
+(defmacro (lane-piece sheet address written)
+  "a lane's piece in its cell: a list a formula, the empty text no cell, and any other number or word as written"
+  (quote-if (list? written)
+    (rule sheet address written)
+    (quote-if (equal? written "")
+      (begin)
+      (cell sheet address written))))
 
 ; ---- the Camera (docs/SPEC.md section 3.8) -----------------------------------------------
 ; Two cells the host places the Screen's window by, each beside its label. A still

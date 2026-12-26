@@ -36,37 +36,48 @@
 ; minutes, each moving four macros, the gates' density, the filters' brightness, the echo and the
 ; space, over twenty seconds as it begins.
 ;
+; The MIDI port, where a keyboard or an instrument is plugged into this machine. Press MIDI on,
+; and the browser asks first. A keyboard then moves the piece: the key last pressed transposes
+; it, middle C the piece as written, and the keyboard's wheel opens the filters. And the four
+; voices go out as notes, a MIDI channel each, 1 to 4, to a synthesizer or to a rack of real
+; modules behind a converter: the drone a held note tied from root to root, its swell a
+; controller; the pad, the bells and the plucks a note at each gate. With no keyboard and no
+; instrument the piece plays as it always did.
+;
 ; The sheets: the Roll, the piano roll the four voices draw, a playhead sweeping it; the
-; modules, Tempo, Scenes, Steps, Random, Chaos, LFOs, Harmony, Envelopes and Voices, and the
-; modules of sound, Filters, Mixer, Echo and Space, each a person's to type into, the form's
-; sections Scenes' table; the Patch, read-only,
-; every knob as the circuits read it, their state and every jack; and the graph the speakers
-; play, read-only: Nodes, a node of the Web Audio graph a row, and Cables, the cables between
-; them. Hidden: the Scope, the Roll's column of now; the Audio sheet; the Screen and the Camera.
+; modules, Tempo, Scenes, Steps, Random, Chaos, LFOs, Harmony, Envelopes and Voices, the
+; modules of sound, Filters, Mixer, Echo and Space, and the MIDI port's, Keyboard and
+; Instruments, each a person's to type into, the form's sections Scenes' table; the Patch,
+; read-only, every knob as the circuits read it, their state and every jack; the graph the
+; speakers play, read-only: Nodes, a node of the Web Audio graph a row, and Cables, the cables
+; between them; and the MIDI port's two sheets, a lane a row: MidiIn, what a keyboard said, the
+; page's to write and a person's to type into, and MidiOut, read-only, what the instruments are
+; sent. Hidden: the Scope, the Roll's column of now; the Audio sheet; the Screen and the Camera.
 
 (cartridge "fragments"
-  (spec 13)                         ; the version of docs/SPEC.md this cartridge is written to: (bound ...), the keyboard's sheets, the graph's two sheets and the Clock's beat
+  (spec 14)                         ; the version of docs/SPEC.md this cartridge is written to: (bound ...), the keyboard's sheets, the graph's two sheets, the Clock's beat and the MIDI port's two sheets
   (title "Fragments")               ; what the host shows
   (rate 60)                         ; frames a second: a step is nine of them
   (screen grid 64 48)               ; the Screen, hidden: the Camera shows the Roll in its place
   (seed host)                       ; the host's seed, a new performance each load; a seed typed into Clock!B3 plays one again from a load
-  (bound "Roll" "Tempo" "Scenes" "Steps" "Random" "Chaos" "LFOs" "Harmony" "Envelopes" "Voices" "Filters" "Mixer" "Echo" "Space" "Patch" "Nodes" "Cables")
-  (read "Roll" "Patch" "Nodes" "Cables")   ; read-only: the roll, the patch bay and the graph, which no key or row of a person's writes
-  (work "Tempo" "Scenes" "Steps" "Random" "Chaos" "LFOs" "Harmony" "Envelopes" "Voices" "Filters" "Mixer" "Echo" "Space")   ; the modules, a person's to type into
+  (bound "Roll" "Tempo" "Scenes" "Steps" "Random" "Chaos" "LFOs" "Harmony" "Envelopes" "Voices" "Filters" "Mixer" "Echo" "Space" "Keyboard" "Instruments" "Patch" "Nodes" "Cables" "MidiIn" "MidiOut")
+  (read "Roll" "Patch" "Nodes" "Cables" "MidiOut")   ; read-only: the roll, the patch bay, the graph and what the MIDI port sends, which no key or row of a person's writes
+  (work "Tempo" "Scenes" "Steps" "Random" "Chaos" "LFOs" "Harmony" "Envelopes" "Voices" "Filters" "Mixer" "Echo" "Space" "Keyboard" "Instruments" "MidiIn")   ; the modules, a person's to type into, and what the MIDI port hears
   (author "Spreadsheet Company")    ; who wrote it
   (license "0BSD")                  ; the header's twin: copy this file to patch a piece of your own
-  (notes "Fragments: a generative ambient piece that plays itself. Press Sound on. Each tab after the Roll is a module of a rack: type into its knobs, a number, or a formula naming a jack, which is a cable, =0.45*env_3. The Patch tab shows every jack's value as it moves."))
+  (notes "Fragments: a generative ambient piece that plays itself. Press Sound on. Each tab after the Roll is a module of a rack: type into its knobs, a number, or a formula naming a jack, which is a cable, =0.45*env_3. The Patch tab shows every jack's value as it moves. Press MIDI on where a keyboard or an instrument is plugged in: the keys transpose the piece, and its four voices go out as notes on channels 1 to 4."))
 
 ; The libraries whose macros this source calls: common.vla's sheets, cells, rules, labels,
-; widths, heights, camera and audio, and under the rack its expressions and the graph's
-; writers; and modular.vla's modules, each called by its pieces' names, rack-looks, the
-; block's rows and the graph's headers.
+; widths, heights, camera and audio, and under the rack its expressions, the graph's writers
+; and the MIDI port's; and modular.vla's modules, each called by its pieces' names, rack-looks,
+; the block's rows, the graph's headers and the MIDI port's.
 (include "../common.vla")
 (include "../modular.vla")
 
 ; ---- the sheets, in tab order ---------------------------------------------------------------
-; The Roll first, the modules in the order a signal runs through them, the Patch, and the graph.
-(sheets "Roll" "Tempo" "Scenes" "Steps" "Random" "Chaos" "LFOs" "Harmony" "Envelopes" "Voices" "Filters" "Mixer" "Echo" "Space" "Patch" "Nodes" "Cables")
+; The Roll first, the modules in the order a signal runs through them, the MIDI port's two
+; after them, the Patch, the graph, and the MIDI port's two sheets.
+(sheets "Roll" "Tempo" "Scenes" "Steps" "Random" "Chaos" "LFOs" "Harmony" "Envelopes" "Voices" "Filters" "Mixer" "Echo" "Space" "Keyboard" "Instruments" "Patch" "Nodes" "Cables" "MidiIn" "MidiOut")
 (sheet "Scope" hidden)
 (sheet "Audio" hidden)
 (sheet "Screen" hidden)
@@ -210,6 +221,30 @@
   (hold-1-on (cable gate_4))        ;   a new note at each pluck
   (hold-2-on (cable gate_2)))       ;   a new note at each swell of the pad
 
+; The keyboard is called here, before the chords, which read its distance from the middle
+; key; its tab stands after the modules of sound, with the instruments'.
+(keyboard                           ; a MIDI keyboard: its keys and four of its knobs (version 14)
+  (tab "Keyboard")                  ;   its tab
+  (block 251)                       ;   its block: rows 251 to 268
+  (lanes-from 2)                    ;   its lanes: the MidiIn sheet's rows 2 to 8
+  (key-jack key_note)               ;   a jack: the key last pressed, a MIDI note
+  (offset-jack key_offset)          ;   a jack: how far that key stands from the middle key, in semitones
+  (velocity-jack key_velocity)      ;   a jack: how hard the key is held, 0 to 1
+  (gate-jack key_gate)              ;   a jack: 1 while a key is held
+  (trigger-jack key_trigger)        ;   a jack: 1 at the frame a key is struck
+  (bend-jack key_bend)              ;   a jack: the bend wheel, in semitones
+  (knob-1-jack knob_1)              ;   a jack: the first controller, 0 to 1
+  (knob-2-jack knob_2)              ;   a jack: the second
+  (knob-3-jack knob_3)              ;   a jack: the third
+  (knob-4-jack knob_4)              ;   a jack: the fourth
+  (channel 0)                       ;   every channel
+  (middle-key 60)                   ;   middle C plays the piece as written
+  (bend-range 2)                    ;   two semitones at the wheel's end
+  (controller-1 1)                  ;   the wheel beside the keys
+  (controller-2 74)                 ;   a keyboard's brightness knob, by custom
+  (controller-3 71)                 ;   its resonance knob
+  (controller-4 7))                 ;   its volume
+
 (harmony                            ; the chords and the quantizers
   (tab "Harmony")                   ;   its tab
   (block 105)                       ;   its block: rows 105 to 125
@@ -218,7 +253,7 @@
   (note-jacks (note_a note_b note_c))   ; jacks: each quantizer's note
   (bars-a-chord 4)                  ;   four bars each
   (chords-in-use 4)                 ;   all four of the table
-  (transpose 0)                     ;   semitones
+  (transpose (cable key_offset))    ;   semitones: the keyboard's key, the piece as written until one is pressed
   (bar-in (cable downbeat))         ;   the master clock's downbeat
   (voltages-in                      ;   what each quantizer puts onto the chord in play:
     ((cable loop)                   ;     the loop, for the bells
@@ -275,11 +310,11 @@
   (channels                         ;   a filter a row: its node's name, its mode, its cutoff as a note, its resonance in decibels
     (("filter 1"                    ;   the drone's:
       lowpass                       ;     its mode,
-      (+ pitch_1 6 (* 24 scene_bright) (* 26 lfo_1))   ; its cutoff, tracking the drone's note, opening as it swells and with the form's brightness,
+      (+ pitch_1 6 (* 24 scene_bright) (* 26 lfo_1) (* 24 knob_1))   ; its cutoff, tracking the drone's note, opening as it swells, with the form's brightness and with the keyboard's wheel,
       3)                            ;     its resonance
-     ("filter 2" lowpass (+ pitch_2 (* 24 scene_bright) (* 30 env_2)) 6)   ; the pad's, opening with its swell
+     ("filter 2" lowpass (+ pitch_2 (* 24 scene_bright) (* 30 env_2) (* 24 knob_1)) 6)   ; the pad's, opening with its swell and the wheel
      ("filter 3" lowpass 135 0)                           ; the bells', open
-     ("filter 4" lowpass (- (+ pitch_4 (* 24 scene_bright) (* 44 env_4)) 8) 8))))   ; the plucks', snapping open at each pluck
+     ("filter 4" lowpass (+ (- (+ pitch_4 (* 24 scene_bright) (* 44 env_4)) 8) (* 24 knob_1)) 8))))   ; the plucks', snapping open at each pluck, and with the wheel
 
 (mixer                              ; where each voice goes
   (tab "Mixer")                     ;   its tab
@@ -317,6 +352,45 @@
   (damping 100)                     ;   E7, the ringing darker above it
   (level (* 1.4 scene_space))       ;   the form's space
   (width 0.8))                      ;   how far apart its two sides sit
+
+; ---- the MIDI port: the four voices out as notes (version 14) --------------------------------
+; Each voice again as an instrument of the MIDI port, on a channel of its own, 1 to 4, its
+; pitch and its gate the cables its voice reads. The drone's gate is held, so its note is tied
+; from each root to the next, and its swell goes out as the wheel; the pad, the bells and the
+; plucks are struck at their gates and held for about as long as their envelopes sound.
+(instruments                        ; four instruments out of the MIDI port
+  (tab "Instruments")               ;   their tab
+  (block 270)                       ;   their block: rows 270 to 314
+  (lanes-from 2)                    ;   their lanes: the MidiOut sheet's rows 2 to 9, a note and a controller each
+  (channels                         ;   an instrument a row: its MIDI channel, its pitch, its gate, its hold in seconds, its velocity, its controller and that controller's level
+    ((1                             ;   the drone, on channel 1:
+      (- tone_1 12)                 ;     its pitch, the chord's root an octave down,
+      1                             ;     its gate, held: one note, tied to the next root,
+      0.5                           ;     its hold, which a held gate outlasts,
+      0.6                           ;     its velocity,
+      1                             ;     its controller, the wheel,
+      (+ 0.3 (* 0.35 lfo_1) (* 0.35 env_1)))   ; the wheel's level, the drone's swell and its breath
+     (2 (cable note_b) (cable gate_2) 6 (+ 0.5 (* 0.3 chaos_y)) 1 (cable env_2))   ; the pad, on channel 2: a note of six seconds at its gate, the weather in its velocity, its swell the wheel
+     (3 (+ note_a 12) (cable gate_3) 0.4 (+ 0.55 (* 0.4 noise)) 1 "")              ; the bells, on channel 3: struck, each a little harder or softer, and no controller
+     (4 (cable note_c) (cable gate_4) 0.25 (+ 0.4 (* 0.5 lfo_2)) 1 ""))))          ; the plucks, on channel 4: short, drifting with the second oscillator
+
+; The MIDI port's two sheets, the rack's card as the graph's are, a lane a row: its kind as a
+; label and its numbers as the Patch sheet draws a value. A lane's value on the MidiIn sheet is
+; a knob, the keyboard's to turn and a person's to type into.
+(midi-heads)
+(style "MidiIn" "A2:A8" 1)
+(style "MidiIn" "B2:C8" 10)
+(style "MidiIn" "D2:D8" 4)
+(style "MidiOut" "A2:A9" 1)
+(style "MidiOut" "B2:D9" 10)
+(on "MidiIn"
+  (column "A" (*expand rack-zoom 14) shown 8)
+  (gridlines off))
+(widths "MidiIn" 2 4 (*expand rack-zoom 11) 8)
+(on "MidiOut"
+  (column "A" (*expand rack-zoom 14) shown 8)
+  (gridlines off))
+(widths "MidiOut" 2 4 (*expand rack-zoom 11) 8)
 
 ; The graph's two sheets, read-only, the rack's card: a node a row and a cable a row, a node's name and a
 ; cable's ends as the Patch sheet draws a jack, a kind as a label, and a number to four places.

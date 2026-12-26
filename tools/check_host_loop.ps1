@@ -278,9 +278,9 @@ cartridge, source, replay, golden and hand and the library its source
 includes, and runs its loop at a ratio of 1: abi, pass, replay with the
 hand, grid over an empty set, empty and, since ENGINE.17, ENGINE.18,
 ENGINE.19, ENGINE.7, ENGINE.23, ENGINE.25, CART.12, ENGINE.26, SPEC.5, ENGINE.5, ENGINE.39, CART.16, ENGINE.30, ENGINE.55, CART.5's
-third slice and IDE.1's first, still, views, changes, continue, palette, drawer, editor, keys, commands, settle, widths, modes, save, keep,
-clipboard, file, undo, watch, look, follow and graph must be OK at their own floors, each of Alonzo's fifteen other cases must say it
-is not on this page, and the last line must count twenty-six cases.
+third slice, IDE.1's first and CART.5's fifth, still, views, changes, continue, palette, drawer, editor, keys, commands, settle, widths, modes, save, keep,
+clipboard, file, undo, watch, look, follow, graph and midi must be OK at their own floors, each of Alonzo's fifteen other cases must say it
+is not on this page, and the last line must count twenty-seven cases.
 
 THE BROWSER, as tools/check_render_oracle.ps1 finds and launches it:
 -Browser, else $env:ALONZO_BROWSER, else Google Chrome, Microsoft Edge or
@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds four hundred and twenty-one mutant pages through tools/build_web.ps1 and runs
+-Control builds four hundred and forty-two mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -988,7 +988,9 @@ $keysFloors = @{ defaults = 1; refused = 19; places = 42; steps = 3; lines = 4; 
 # section of the drawer (summaries 2); nine boxes and lists still, the find bar's among them where a fifth box was
 # (boxes 9); and four boxes of the markup the page's own, a library's made by the player for each the page holds
 # (regions 4).
-$drawerFloors = @{ contained = 1; buttons = 30; summaries = 2; boxes = 9; pressed = 6; regions = 4; blocks = 1; read = 11; caret = 4; breaks = 3; merged = 2; pasted = 1; copied = 2; undone = 8; told = 1 }
+# 2026-12-25, CART.5's fifth slice: a thirty-first button of the player, MIDI on, beside Sound on, a command's as
+# every other is (buttons 31).
+$drawerFloors = @{ contained = 1; buttons = 31; summaries = 2; boxes = 9; pressed = 6; regions = 4; blocks = 1; read = 11; caret = 4; breaks = 3; merged = 2; pasted = 1; copied = 2; undone = 8; told = 1 }
 # 2026-12-23, IDE.1's first slice: the forty-first case, editor, on both pages (docs/SPEC.md sections 3.5 and 7.8).
 # Its page half, needing no module. Pure: the buffers' names, their tabs' words, their places and commands, and a
 # library's box and tab as the page makes them (buffers 4); the page's own markup held to them, the frame's four
@@ -1192,6 +1194,34 @@ $followFloors = @{ frames = 162; opened = 1; held = 162; cells = 162; brought = 
 $graphFloors = @{ frames = 130; held = 137; nodes = 6; cables = 12; made = 8; cablesMade = 19; letGo = 10; said = 8; reloaded = 1; calls = 697;
                   fragmentsFrames = 300; fragmentsNodes = 35; fragmentsCables = 64; fragmentsCalls = 1795 }
 $graphGameFloors = @{ frames = 130; held = 137; nodes = 6; cables = 12; made = 8; cablesMade = 19; letGo = 10; said = 8; reloaded = 1; calls = 697 }
+# 2026-12-25, CART.5's fifth slice, the MIDI port, version 14: a forty-second case, midi, on both pages, its counts a
+# function of the card, of what it is played and of a person's acts. Needing no module: the rule's numbers and words
+# the host's (rule 1), the button's five states (shown 5), and a person's ask for the port answered seven ways, a
+# browser with no Web MIDI and one that refuses among them, the five that turn the port on turned off and on again
+# with nothing asked a second time, the browser's call the page's own and never the host's (asked 12). Over the
+# module, the MIDI card written in the page, its 130 frames (frames 130) over a double of the browser's ports, every
+# frame's MidiIn cells and every message to the outputs the page's arithmetic's, byte for byte and time for time
+# (held 141, a person's acts among them): thirty messages heard (heard 30), 45 rows written into MidiIn, each a lane
+# whose value moved (rows 45), 435 messages sent (sent 435), the timeline started again nine times and five frames
+# skipped (restarts 9, skipped 5), the notes on let go at six of a person's acts and the ports' changes (hushes 6),
+# and thirteen sentences, the two sheets' ten notices each said once and the three of the ports' changes (said 13);
+# the run's replay, the 28 frames the port wrote into holding its rows as the arithmetic says them (recorded 28),
+# played with no port to the same two sheets (replayed 1) and played to the port, which sends what the sheets say and
+# writes nothing of its own until the replay is done (playedBack 412); the card loaded again, its lanes written and
+# sent whole (reloaded 1); 558 lines of the double's log in all (calls 558); the card
+# timed by a sound, sixty frames each sent at its frame's own time on the sound's clock and five skipped where the
+# sound skipped them (soundFrames 60, soundHeld 60, soundSkipped 5); a card at rate 0, which hears nothing and sends
+# at each act (rest 1, restSent 6); and a cartridge with neither sheet, which the port leaves alone (neither 1). On
+# Alonzo's own page also Fragments' first 600 frames under the owner's seed with a keyboard played into it and its
+# sound the clock (fragmentsFrames 600): eleven messages heard, seventeen rows written, 201 messages sent, nineteen
+# of them notes on (fragmentsHeard 11, fragmentsRows 17, fragmentsSent 201, fragmentsNotes 19), and the run's replay
+# held to the rack by hand at every frame, the keyboard's block, the instruments' and the lanes of both sheets among
+# its cells (fragmentsHand 600, fragmentsCells 240360); a game's page holds no Fragments.
+$midiFloors = @{ frames = 130; held = 141; heard = 30; rows = 45; sent = 435; restarts = 9; skipped = 5; hushes = 6; said = 13; recorded = 28; replayed = 1; reloaded = 1; playedBack = 412; calls = 558;
+                 soundFrames = 60; soundHeld = 60; soundSkipped = 5; rest = 1; restSent = 6; neither = 1;
+                 fragmentsFrames = 600; fragmentsHeard = 11; fragmentsRows = 17; fragmentsSent = 201; fragmentsNotes = 19; fragmentsHand = 600; fragmentsCells = 240360 }
+$midiGameFloors = @{ frames = 130; held = 141; heard = 30; rows = 45; sent = 435; restarts = 9; skipped = 5; hushes = 6; said = 13; recorded = 28; replayed = 1; reloaded = 1; playedBack = 412; calls = 558;
+                     soundFrames = 60; soundHeld = 60; soundSkipped = 5; rest = 1; restSent = 6; neither = 1 }
 # 2026-10-18, CART.12's viewport slice, a code's text drawn: the twenty-seven cases' counts unchanged but for grid over
 # the module, the grid card's row 16 of codes added, its counts a function of the card: codes 3, the row pinned by name
 # at frames 1, 4 and 5; coded 213, the texts drawn from text rows over the 25 frames, the row's eight constants at the
@@ -1346,6 +1376,9 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # 2026-12-23, IDE.1's second slice, an apply that takes a line away: CI and CJ written again for it, and SG to SV, the
 # continue case's but SM, the editor case's beat's, each over the module, take it to four hundred and twenty-one (188
 # applicable without).
+# 2026-12-25, CART.5's fifth slice, the MIDI port: SW to TO, the midi case's, each over the module but TL, the page's
+# button's, and TP and TQ, Fragments' hand's two modules of the port, held by the midi case over the module, take it
+# to four hundred and forty-two (189 applicable without).
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -1426,6 +1459,9 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # modes beside the voices' waves (fragmentsCells 4,534,728); the replay carried, its header restamped, its rows as played.
 # CART.5's fourth slice, 2026-12-22: the form's block held too, the section, its glide and its four macros at every frame
 # (fragmentsCells 4,797,816); the replay carried again, none of the owner's twenty knobs a cell the form made a cable.
+# CART.5's fifth slice, 2026-12-25: Fragments written to version 14, the keyboard's block and the instruments' held
+# too, and the lanes of the MidiIn and MidiOut sheets, 111 cells a frame more (fragmentsCells 6,622,989); the replay
+# carried a third time, no port in it, so that the keyboard rests and the piece is the fourth slice's.
 # REPO.11, 2026-10-30: HA, the palette case's, needing no module, a blur never shutting the palette, to one hundred and
 # ninety-four, and ninety-four without the module.
 # ENGINE.14's addendum, 2026-10-30: the empty case's opening 3, a body with no mode hidden, the plane's box opening hidden and
@@ -1544,7 +1580,7 @@ $floors = @(
     @{ Case = 'plane';    Min = @{ fakeFrames = 12; fakeEqual = 13; fakeWindows = 2; fakeProbes = 40 }; WithModule = @{ frames = 24; equal = 25; windows = 21; probes = 96; kinds = 31 } },
     @{ Case = 'pass';     Min = @{ declined = 1 }; WithModule = @{ sources = 12; same = 12; refused = 1; handle = 1; ranOn = 1 } },
     @{ Case = 'input';    Min = @{}; WithModule = @{ frames = 26; equal = 26; seed = 1; presses = 5; players = 2; clicks = 2; wheel = 3; typed = 4; code = 1; dice = 1; clicked = 11; pointer = 8; cursor = 16; held = 7; rate = 5; refused = 1 } },
-    @{ Case = 'replay';   Min = @{ vectors = 5; liveFrames = 24; doubleSame = 1; doubleRound = 1; paced = 1; stopped = 1; waited = 1; refused = 6; hands = 7 }; WithModule = @{ digest = 1; seed = 1; recorded = 1; edits = 3; whole = 2; replays = 9; frames = 26; same = 26; golden = 9; round = 9; cardSame = 240; sandFrames = 2085; sandPainted = 453; kairosFrames = 3469; kairosCells = 156105; kairosStops = 30; superpositionFrames = 118; superpositionCells = 60416; superpositionActs = 18; superpositionWorlds = 1; superpositionSettles = 99; superpositionOpened = 637; seiyakuFrames = 158; seiyakuCells = 12956; seiyakuActs = 26; seiyakuInstances = 3; seiyakuSettles = 132; seiyakuLit = 3442; seiyakuSatisfied = 1; naughtFrames = 4807; naughtCells = 1615368; naughtEdits = 38; naughtLit = 208; naughtWritten = 151; naughtPassed = 14; naughtShown = 18; brickworkFrames = 41129; brickworkCells = 4146108; brickworkLit = 120412; brickworkWholes = 1085; brickworkLevel = 81; brickworkLaid = 376; brickworkGames = 1; brickworkTopouts = 1; fragmentsFrames = 16443; fragmentsCells = 4797816; fragmentsRows = 456; fragmentsShown = 26 } },
+    @{ Case = 'replay';   Min = @{ vectors = 5; liveFrames = 24; doubleSame = 1; doubleRound = 1; paced = 1; stopped = 1; waited = 1; refused = 6; hands = 7 }; WithModule = @{ digest = 1; seed = 1; recorded = 1; edits = 3; whole = 2; replays = 9; frames = 26; same = 26; golden = 9; round = 9; cardSame = 240; sandFrames = 2085; sandPainted = 453; kairosFrames = 3469; kairosCells = 156105; kairosStops = 30; superpositionFrames = 118; superpositionCells = 60416; superpositionActs = 18; superpositionWorlds = 1; superpositionSettles = 99; superpositionOpened = 637; seiyakuFrames = 158; seiyakuCells = 12956; seiyakuActs = 26; seiyakuInstances = 3; seiyakuSettles = 132; seiyakuLit = 3442; seiyakuSatisfied = 1; naughtFrames = 4807; naughtCells = 1615368; naughtEdits = 38; naughtLit = 208; naughtWritten = 151; naughtPassed = 14; naughtShown = 18; brickworkFrames = 41129; brickworkCells = 4146108; brickworkLit = 120412; brickworkWholes = 1085; brickworkLevel = 81; brickworkLaid = 376; brickworkGames = 1; brickworkTopouts = 1; fragmentsFrames = 16443; fragmentsCells = 6622989; fragmentsRows = 456; fragmentsShown = 26 } },
     @{ Case = 'audio';    Min = @{ frames = 43; sounded = 41; calls = 80; oscillators = 3; restarts = 5; skipped = 5; silences = 3; notices = 2; rate0 = 3; wanted = 1 }; WithModule = @{ cardFrames = 240; cardEqual = 240; cardSounded = 241; cardCalls = 248; ticks = 5; silenced = 1; cardNotices = 1; slow = 10; waterfall = 240; recorded = 1 } },
     @{ Case = 'sound';    Min = @{ frames = 49; settled = 19; rests = 17; steps = 8; dips = 2; releases = 5; waves = 4; notes = 6; span = 60 } },
     # 2026-10-24, ENGINE.28's first slice: the grid card's rows 17 and 18 are a format's appearance and its stripe starts
@@ -1604,20 +1640,21 @@ $floors = @(
     @{ Case = 'watch';    Min = @{}; WithModule = $watchFloors },
     @{ Case = 'look';     Min = @{ scrubKeys = 11 }; WithModule = $lookFloors },
     @{ Case = 'follow';   Min = @{ rule = 1 }; WithModule = $followFloors },
-    @{ Case = 'graph';    Min = @{ rule = 1 }; WithModule = $graphFloors }
+    @{ Case = 'graph';    Min = @{ rule = 1 }; WithModule = $graphFloors },
+    @{ Case = 'midi';     Min = @{ rule = 1; shown = 5; asked = 12 }; WithModule = $midiFloors }
 )
 $zero = @('live', 'misfrees', 'filled', 'alone')
-$expectedCases = 41
+$expectedCases = 42
 # ENGINE.16: a game's page, built on every run from a scratch folder holding Kairos alone, its cartridge, source,
-# replay, golden and hand and the library its source includes. Its loop runs the twenty-six cases that need nothing
+# replay, golden and hand and the library its source includes. Its loop runs the twenty-seven cases that need nothing
 # of Alonzo's own files, over its own blocks, still since ENGINE.17, views since ENGINE.18, changes since
 # ENGINE.19, continue since ENGINE.7, palette and keys since ENGINE.23, commands since ENGINE.25, settle since CART.12,
 # widths since ENGINE.26, modes since SPEC.5, save since ENGINE.5, keep since ENGINE.38, drawer since CART.3's
 # third slice, clipboard since ENGINE.39's second, Brickwork's Ctrl+X its one part left to Alonzo's own page, and file
 # since CART.16's second, Afterlife's reel its one part left to Alonzo's own page, undo since ENGINE.30's first
 # slice, watch since its second and look since its third, follow since ENGINE.55, graph since CART.5's third
-# slice, and editor since IDE.1's first, among them, and each of the
-# fifteen others says it is not on the page.
+# slice, editor since IDE.1's first, and midi since CART.5's fifth, Fragments' half of it left to Alonzo's own page,
+# among them, and each of the fifteen others says it is not on the page.
 $gameFloors = @(
     @{ Case = 'abi';    Min = @{ refused = 3 }; WithModule = @{ attached = 1 } },
     @{ Case = 'pass';   Min = @{}; WithModule = @{ sources = 1; same = 1 } },
@@ -1644,10 +1681,11 @@ $gameFloors = @(
     @{ Case = 'watch'; Min = @{}; WithModule = $watchFloors },
     @{ Case = 'look'; Min = @{ scrubKeys = 11 }; WithModule = $lookGameFloors },
     @{ Case = 'follow'; Min = @{ rule = 1 }; WithModule = $followFloors },
-    @{ Case = 'graph'; Min = @{ rule = 1 }; WithModule = $graphGameFloors }
+    @{ Case = 'graph'; Min = @{ rule = 1 }; WithModule = $graphGameFloors },
+    @{ Case = 'midi'; Min = @{ rule = 1; shown = 5; asked = 12 }; WithModule = $midiGameFloors }
 )
 $gameAbsent = @('rate30', 'rate0', 'yield', 'slice', 'pace', 'memory', 'refusals', 'scale', 'engine', 'parity', 'plane', 'input', 'audio', 'sound', 'tabs')
-$gameCases = 26
+$gameCases = 27
 $gameFiles = @('kairos/kairos.vla', 'kairos/kairos.source.vla', 'kairos/kairos.replay.vla', 'kairos/kairos.golden.vla', 'kairos/kairos.hand.js', 'common.vla')
 # The engine's artifact: a page built beside it must hold it.
 $artifact = Join-Path $repoRoot 'target/wasm32-unknown-unknown/release/alonzo.wasm'
@@ -3192,7 +3230,57 @@ if ($Control) {
             @{ L = 'se'; Name = 'the places lit taken over one another'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    for (var i = hay.indexOf(words); i >= 0 && out.length < most; i = hay.indexOf(words, i + words.length)) out.push(i);'; With = '    for (var i = hay.indexOf(words); i >= 0 && out.length < most; i = hay.indexOf(words, i + 1)) out.push(i);   // the places lit taken over one another, by the control'
                Want = 'case editor.*editor: the places of "aa" in a text of 4 characters are \[0,1,2\], where \[0,2\] are due' },
             @{ L = 'sf'; Name = 'more places lit than the most'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    for (var i = hay.indexOf(words); i >= 0 && out.length < most; i = hay.indexOf(words, i + words.length)) out.push(i);'; With = '    for (var i = hay.indexOf(words); i >= 0; i = hay.indexOf(words, i + words.length)) out.push(i);   // more places lit than the most, by the control'
-               Want = 'case editor.*editor: the places of "x" in a text of 20002 characters are 10001 places, where \[0,2,4,6,8\] are due' }
+               Want = 'case editor.*editor: the places of "x" in a text of 20002 characters are 10001 places, where \[0,2,4,6,8\] are due' },
+            # SW to TO (CART.5's fifth slice, version 14, the MIDI port), the midi case's, each over the module but TL, the
+            # page's button's: the notes on let go at the port's clock, before the last time sent; a key moved while its
+            # note is on let go before the new one is on, no legato; a key two lanes hold let go by the first; the first
+            # of the rows that name a controller speaking for it; the keys held left down at MIDI off; nothing owed
+            # there, the keys let go in the port's memory and never in their cells; a frame the sound skipped sent by the
+            # port's own timeline; what was struck kept past a replay's frame; a message sent to an output pulled out; a
+            # lane's notice said at every frame; a lane written at every frame; a controller sent at every frame; the
+            # bend's bytes the high seven first; a note on at velocity 0 heard as a key struck; the keys held left down
+            # where an input came or went; the MIDI button shown where no sheet is the port's, TL; the MidiIn rows
+            # written at rate 0; every channel as one not heard; and every key left held at all notes off. A message
+            # heard while MIDI is off is none the host can hear, its handlers taken off there, and what the port
+            # forgets at the owed write no frame after it reads, so no mutant of either can fail.
+            @{ L = 'sw'; Name = 'the notes on let go before the last time sent'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    var at = Math.max(m.now(), m.last);'; With = '    var at = m.now();   // the notes on let go before the last time sent, by the control'
+               Want = 'case midi.*midi, the card, the pause: the host.s message \d+ to the outputs is "Rack 84 48 00 @ [0-9.]+", and the page.s arithmetic says "Rack 84 48 00 @ ' },
+            @{ L = 'sx'; Name = 'a key moved while its note is on let go before the new one is on'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '        if (!(m.count[now] > 0)) this._send([0x90 | (L.ch - 1), L.number, L.value], at);'; With = '        if (was !== undefined) { this._noteOff(was, at); was = undefined; }   if (!(m.count[now] > 0)) this._send([0x90 | (L.ch - 1), L.number, L.value], at);   // a key moved while its note is on let go before the new one is on, by the control'
+               Want = 'case midi.*midi, the card, frame 11: the host.s message \d+ to the outputs is "Rack 81 3d 00 @ [0-9.]+", and the page.s arithmetic says "Rack 91 3e 50 @ ' },
+            @{ L = 'sy'; Name = 'a key two lanes hold let go by the first'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    if (n > 0) { m.count[id] = n; return; }'; With = '    if (n > 0) m.count[id] = n;   // a key two lanes hold let go by the first, by the control'
+               Want = 'case midi.*midi, the card, frame 5: the host.s message \d+ to the outputs is "Rack 82 30 00 @ [0-9.]+", and the page.s arithmetic says "Rack b0 4a 0f @ ' },
+            @{ L = 'sz'; Name = 'the first of the rows that name a controller speaking for it'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '      if (L.kind !== ''note'' && L.value !== null) speaks[L.id] = L.row;'; With = '      if (L.kind !== ''note'' && L.value !== null && speaks[L.id] === undefined) speaks[L.id] = L.row;   // the first of the rows that name a controller speaking for it, by the control'
+               Want = 'case midi.*midi, the card, frame 40: the host.s message \d+ to the outputs is "Rack b0 4a 78 @ [0-9.]+", and the page.s arithmetic says "Rack b0 4a 05 @ ' },
+            @{ L = 'ta'; Name = 'the keys held left down at MIDI off'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    this._keysLetGo();'; With = '    // the keys held left down at MIDI off, by the control'
+               Want = 'case midi.*midi, the card, frame 84: MidiIn!D3 holds 30, where the port leaves 0; midi, the card: the host counts 44 midiRows, and the page.s arithmetic 45;.*midi, Fragments, frame 400: MidiIn!D3 holds 90, where the port leaves 0' },
+            @{ L = 'tb'; Name = 'nothing owed at MIDI off'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    m.on = false; m.owed = m.messages > 0; m.values = {};   // the keys let go are owed one last write, at the next frame at a rate'; With = '    m.on = false; m.owed = false; m.values = {};   // nothing owed at MIDI off, by the control'
+               Want = 'case midi.*midi, the card, frame 84: MidiIn!D3 holds 30, where the port leaves 0;.*midi, the card loaded again, frame 1: MidiIn!D6 holds 100, where the port leaves 64' },
+            @{ L = 'tc'; Name = 'a frame the sound skipped sent by the port''s own timeline'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    if (s.at === false) { this.c.midiSkipped++; return null; }   // the sound skipped this frame, and so does the port'; With = '    if (s.at === false) s.at = null;   // a frame the sound skipped sent by the port''s own timeline, by the control'
+               Want = 'case midi.*midi, the card timed by a sound, frame 49: the host.s message \d+ to the outputs is "Rack d0 7f @ [0-9.]+", and the page.s arithmetic says none' },
+            @{ L = 'td'; Name = 'what was struck kept past a replay''s frame'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    if (this.player) { this._issuePlayed(); this._struckRead(); return; }   // a replay''s rows in place of the live inputs and edits (section 7.6)'; With = '    if (this.player) { this._issuePlayed(); return; }   // what was struck kept past a replay''s frame, by the control'
+               Want = 'case midi.*midi, the replay played to the port, frame 131: MidiIn!D3 holds 100, where the port leaves 0' },
+            @{ L = 'te'; Name = 'a message sent to an output pulled out'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '      if (m.outs[i].state === ''disconnected'') continue;   // pulled out: its notes are gone with it'; With = '      // a message sent to an output pulled out, by the control'
+               Want = 'case midi.*midi, the card, an output pulled out: the host.s message \d+ to the outputs is "Second 85 4e 00 @ ' },
+            @{ L = 'tf'; Name = 'a lane''s notice said at every frame'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    if (this.frame === 0 || bad[cell] === shown) return;'; With = '    if (this.frame === 0) return;   // a lane''s notice said at every frame, by the control'
+               Want = 'case midi.*midi, the card: the host said 100 notice\(s\) of the two sheets, where the card is due 10' },
+            @{ L = 'tg'; Name = 'a lane written at every frame'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '      if (was && was.key === key && was.v === v) continue;'; With = '      // a lane written at every frame, by the control'
+               Want = 'case midi.*midi, the card: the host counts 680 midiRows, and the page.s arithmetic 45' },
+            @{ L = 'th'; Name = 'a controller sent at every frame'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '        if (L.value !== null && speaks[L.id] === L.row && m.values[L.id] !== L.value) { this._send(valueBytes(L), at); m.values[L.id] = L.value; }'; With = '        if (L.value !== null && speaks[L.id] === L.row) { this._send(valueBytes(L), at); m.values[L.id] = L.value; }   // a controller sent at every frame, by the control'
+               Want = 'case midi.*midi, the card, frame 2: the host.s message \d+ to the outputs is "Rack b7 14 01 @ [0-9.]+", and the page.s arithmetic says none' },
+            @{ L = 'ti'; Name = 'the bend''s bytes the high seven first'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    return [0xE0 | c, u & 0x7F, u >> 7];'; With = '    return [0xE0 | c, u >> 7, u & 0x7F];   // the bend''s bytes the high seven first, by the control'
+               Want = 'case midi.*midi, the card, frame 1: the host.s message \d+ to the outputs is "Rack e0 28 48 @ [0-9.]+", and the page.s arithmetic says "Rack e0 48 28 @ ' },
+            @{ L = 'tj'; Name = 'a note on at velocity 0 heard as a key struck'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    if (kind === 0x90 && b > 0) { unheld(h, a); h.held.push(a); h.notes[a] = b; h.key = a; h.struck = { key: a, velocity: b }; h.fresh[a] = b; }'; With = '    if (kind === 0x90) { unheld(h, a); h.held.push(a); h.notes[a] = b; h.key = a; h.struck = { key: a, velocity: b }; h.fresh[a] = b; }   // a note on at velocity 0 heard as a key struck, by the control'
+               Want = 'case midi.*midi, the card, frame 35: MidiIn!D2 holds 65, where the port leaves 63' },
+            @{ L = 'tk'; Name = 'the keys held left down where an input came or went'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    if (listed.key.split('' > '')[0] !== m.listed.split('' > '')[0]) this._keysLetGo();   // an input came or went: no key stays down'; With = '    // the keys held left down where an input came or went, by the control'
+               Want = 'case midi.*midi, the card, frame 98: MidiIn!D3 holds 20, where the port leaves 0' },
+            @{ L = 'tl'; Name = 'the MIDI button shown where no sheet is the port''s'; Module = $false; File = 'template'; Case = 'midi'; Anchor = '  function midiShown(s) { return { text: s.on ? ''MIDI off'' : ''MIDI on'', pressed: s.on ? ''true'' : ''false'', hidden: !(s.on || s.asking || s.sheets) }; }'; With = '  function midiShown(s) { return { text: s.on ? ''MIDI off'' : ''MIDI on'', pressed: s.on ? ''true'' : ''false'', hidden: false }; }   // the MIDI button shown where no sheet is the port''s, by the control'
+               Want = 'case midi.*midi: the button of \{"on":false,"asking":false,"sheets":false\} shows "MIDI on false false", where "MIDI on false true" is due' },
+            @{ L = 'tm'; Name = 'the MidiIn rows written at rate 0'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    if (atRateZero && this._sixAtZero()) { if (!this._writeActRows(act)) return false; }'; With = '    if (atRateZero && this.cart.devices.midiin) this._issueHeard();   if (atRateZero && this._sixAtZero()) { if (!this._writeActRows(act)) return false; }   // the MidiIn rows written at rate 0, by the control'
+               Want = 'case midi.*midi, a card at rate 0: after 4 frame\(s\) the port wrote 1 row\(s\) of 1 message\(s\) heard, MidiIn!D2 holds 62' },
+            @{ L = 'tn'; Name = 'every channel as one not heard'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '    hearInto(m.heard[0], kind, a, b);'; With = '    // every channel as one not heard, by the control'
+               Want = 'case midi.*midi, the card, frame 5: MidiIn!D2 holds 60, where the port leaves 64' },
+            @{ L = 'to'; Name = 'every key left held at all notes off'; File = 'host'; Module = $true; Case = 'midi'; Anchor = '      if (a === 120 || a >= 123) allOff(h);'; With = '      // every key left held at all notes off, by the control'
+               Want = 'case midi.*midi, the card, frame 38: MidiIn!D3 holds 60, where the port leaves 0' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]
@@ -4027,13 +4115,24 @@ if ($Control) {
         # frame late, at the owner's first knob turned, the weather's sigma, which the tracker's density reads, frame
         # 1936; and QP, a glide's step unbounded, a voice jumping to its pitch, at the pad's first glide, frame 433 (289 until
         # CART.5's fourth slice opened the piece sparser).
+        # mutants TP and TQ (CART.5's fifth slice): the hand's two modules of the MIDI port, which the committed replay
+        # never moves, no port in it, so each fails the midi case by name, whose Fragments is played a keyboard, at the
+        # frame of that run's replay where it first leaves the engine: TP, the keyboard's trigger silent where a key
+        # changes under a held gate, at the second of two keys played legato, frame 241; and TQ, a note left on where
+        # its gate opens again, no frame let go between two strikes, at the first note struck while it sounds, frame 181.
         $fragmentsMutants = @(
             @{ L = 'qo'; Name = 'a person''s row a frame late'; Frame = 1936
                Anchor = "    this.write(rows);`n    this.step();"
                With = "    this.step();`n    this.write(rows);" },
             @{ L = 'qp'; Name = 'a glide''s step unbounded'; Frame = 433
                Anchor = 'this.now[r + 3] = last + Math.max(0 - glide, Math.min(glide, pitch - last));'
-               With = 'this.now[r + 3] = last + (pitch - last);' }
+               With = 'this.now[r + 3] = last + (pitch - last);' },
+            @{ L = 'tp'; Name = 'the keyboard''s trigger silent where a key changes under a held gate'; Frame = 241; Case = 'midi'
+               Anchor = '    this.now[b + 8] = this.start() ? 0 : bit(this.v(b + 7) === 1 && (this.last(b + 7) === 0 || this.v(b + 4) !== this.last(b + 4)));'
+               With = '    this.now[b + 8] = this.start() ? 0 : bit(this.v(b + 7) === 1 && this.last(b + 7) === 0);' },
+            @{ L = 'tq'; Name = 'a note left on where its gate opens again'; Frame = 181; Case = 'midi'
+               Anchor = "    if (this.v(k + 6) === 1 && !this.start() && this.last(k + 9) > 0) this.now[k + 9] = 0;`n    else if"
+               With = '    if' }
         )
         $fragmentsNotes = New-Object System.Collections.Generic.List[string]
         $fragmentsJudged = New-Object System.Collections.Generic.List[object]
@@ -4045,12 +4144,15 @@ if ($Control) {
                 if (([regex]::Matches($fragmentsHandNow, [regex]::Escape($mu.Anchor))).Count -ne 1) { Write-Output "FAIL: the anchor '$($mu.Anchor)' is not in cartridges/fragments/fragments.hand.js exactly once"; exit 1 }
                 $mutFr = $fragmentsHandNow.Replace($mu.Anchor, $mu.With)
                 $frApplied = $mutFr -cne $fragmentsHandNow
-                $frCases = 'input,replay:fragments:' + $mu.Frame
+                # a mutant of the port's modules is judged by the midi case, every other by the committed replay
+                $frOfMidi = $mu.ContainsKey('Case')
+                $frCases = if ($frOfMidi) { $mu.Case } else { 'input,replay:fragments:' + $mu.Frame }
+                $frWant = if ($frOfMidi) { '*case midi*midi, Fragments: its replay, played with no port, is not the rack by hand at frame ' + $mu.Frame + ':*' } else { "*case replay*fragments's committed replay, played on a fresh host, is not its hand's at frame " + $mu.Frame + ':*' }
                 $rFr = Invoke-Mutant (New-MutantPage $mu.L $template $hostJs '' (New-HandCopy $mu.L 'fragments/fragments.hand.js' $mutFr)) $frCases
                 $jFr = Test-Mutant $rFr $frCases
-                $frFailed = @($jFr.Problems | Where-Object { $_ -like ("*case replay*fragments's committed replay, played on a fresh host, is not its hand's at frame " + $mu.Frame + ':*') }).Count
+                $frFailed = @($jFr.Problems | Where-Object { $_ -like $frWant }).Count
                 $fragmentsJudged.Add(@{ Name = $mu.Name; Problems = @($jFr.Problems) })
-                $fragmentsNotes.Add(("{0} applied ({1}) and failed the replay case at frame {2} ({3})" -f $mu.Name, $frApplied, $mu.Frame, $frFailed))
+                $fragmentsNotes.Add(("{0} applied ({1}) and failed the {4} case at frame {2} ({3})" -f $mu.Name, $frApplied, $mu.Frame, $frFailed, $(if ($frOfMidi) { 'midi' } else { 'replay' })))
                 if (-not ($frApplied -and $frFailed -ge 1)) { $fragmentsOk = $false }
             }
         }
@@ -4109,7 +4211,7 @@ if ($Control) {
         Write-Output ("control: the ladder's mutants in Seiyaku's hand: " + $ladderNote)
         Write-Output ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'three hundred and ninety-six' } else { 'one hundred and seventy-nine applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'four hundred and forty-two' } else { 'one hundred and eighty-nine applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'
@@ -4250,7 +4352,7 @@ try {
 }
 Write-Output ''
 if ($failed.Count -eq 0) {
-    Write-Output "=== CHECK: clean - every case OK, the replay, sound, save and keep cases at the first ratio and every other at both, every count at or above its floor, and the game's page's twenty-six cases OK with Alonzo's fifteen said absent ==="
+    Write-Output "=== CHECK: clean - every case OK, the replay, sound, save and keep cases at the first ratio and every other at both, every count at or above its floor, and the game's page's twenty-seven cases OK with Alonzo's fifteen said absent ==="
     exit 0
 }
 Write-Output "=== CHECK: $($failed.Count) problem(s) ==="
