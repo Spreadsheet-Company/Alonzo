@@ -463,7 +463,15 @@ its first line, and the Keys buffer's at its end, where a line of a
 person's own goes; a caret a person placed stays where it was (`IDE.1`'s
 third slice's hand test). Alt+F11, from anywhere on the
 page, gives the editor the keys, the drawer opened where it was shut, and
-from the editor gives them back to the game (`IDE.1`'s third slice). Press
+from the editor gives them back to the game (`IDE.1`'s third slice). In a
+buffer Enter keeps the indent of its line; Tab indents the lines the
+selection touches by two spaces, or writes spaces to the next stop at a
+caret, and Shift+Tab takes two spaces back; Ctrl+/ makes those lines
+comments, and code again where each is one already; and a parenthesis is
+typed with its pair, the caret between them, and lit with it while the
+caret stands beside it. The three keys are the keymap's, `indent`,
+`outdent` and `comment`, bound in the editor's buffers; Tab stays in the
+text, so the key out of it is Alt+F11 (`IDE.1`'s fourth slice). Press
 Build to run the pass in
 the page, the function `cargo run --release --example expand` runs, to the
 same bytes: it puts the cartridge it built in the Cartridge buffer and loads

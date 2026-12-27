@@ -8,7 +8,7 @@
 # mutant anchors on, changes, and they cost far more than the checks they
 # prove. The host loop's control alone runs the page's whole loop oracle
 # once for the real page and the cases of each of its mutants, forty then
-# and four hundred and fifty-eight on 2026-12-26, over the engine's own
+# and four hundred and ninety on 2026-12-26, over the engine's own
 # module. From REPO.2 they ran on every push in both of
 # checks.yml's jobs, until on 2026-10-14 they had grown to eighteen and a
 # half minutes of a push's 22m44s, the host loop's control 16m47s of it and

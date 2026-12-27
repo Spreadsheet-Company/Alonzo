@@ -295,6 +295,8 @@
   .ed-said.refused { color: #a2262b; }
   ::highlight(ed-found) { background-color: #2e2645; color: #fff; }
   ::highlight(ed-found-rest) { background-color: #a080e0; color: #fff; }
+  ::highlight(ed-pair) { background-color: #c4b1ee; color: #1d1d1b; }
+  ::highlight(ed-pair-none) { background-color: #a2262b; color: #fff; }
 </style>
 </head>
 <body>
@@ -356,7 +358,7 @@
       <div id="eng-grid" class="grid sheets" aria-label="a sheet of the grid, live"></div>
       <details id="eng-texts">
         <summary>The editor and its texts</summary>
-        <p>The editor at the drawer's head shows one text at a time, a buffer a tab: the source, each library the sources include, the cartridge, the replay and the keys. Each keeps its caret, its scroll and its own history while another shows; Ctrl+Z undoes in a buffer and Ctrl+Y or Ctrl+Shift+Z redoes. The lines are numbered at the left. Ctrl+F, from anywhere on the page, finds in the buffer shown: Enter the next place and Shift+Enter the one before, F3 and Shift+F3 from the text, a colon and a number, <code>:212</code>, going to that line, and Escape back to the text. Alt+PageDown and Alt+PageUp show the next buffer and the one before. Alt+F11, from anywhere on the page, gives the editor the keys, and from the editor gives them back to the game. While the drawer is open the palette opens as a line at its foot, under the editor, and lists each library by its file's name: Ctrl+K, a few letters of the name and Enter show it; a keymap that fixes the palette at the top or the bottom keeps it there. A refusal that names a line marks it, its tab too, and F8 goes there. Cmd is Ctrl on a Mac, and every key here is the keymap's, yours to move.</p>
+        <p>The editor at the drawer's head shows one text at a time, a buffer a tab: the source, each library the sources include, the cartridge, the replay and the keys. Each keeps its caret, its scroll and its own history while another shows; Ctrl+Z undoes in a buffer and Ctrl+Y or Ctrl+Shift+Z redoes. The lines are numbered at the left. In a buffer Enter keeps the indent of its line; Tab indents the lines the selection touches by two spaces, or writes spaces to the next stop at a caret, and Shift+Tab takes two spaces back; Ctrl+/ makes those lines comments, and code again where each of them is one already; and a parenthesis is typed with its pair, the caret between them, and the pair of the one the caret stands beside is lit. Tab stays in the text, so the key out of it is Alt+F11. Ctrl+F, from anywhere on the page, finds in the buffer shown: Enter the next place and Shift+Enter the one before, F3 and Shift+F3 from the text, a colon and a number, <code>:212</code>, going to that line, and Escape back to the text. Alt+PageDown and Alt+PageUp show the next buffer and the one before. Alt+F11, from anywhere on the page, gives the editor the keys, and from the editor gives them back to the game. While the drawer is open the palette opens as a line at its foot, under the editor, and lists each library by its file's name: Ctrl+K, a few letters of the name and Enter show it; a keymap that fixes the palette at the top or the bottom keeps it there. A refusal that names a line marks it, its tab too, and F8 goes there. Cmd is Ctrl on a Mac, and every key here is the keymap's, yours to move.</p>
         <p>The source is what a person writes: the cartridge's manifest, then its rows written short by template macros, a palette one call and a pattern one picture, a string a row of it, from the libraries the source includes. Apply (Ctrl+Enter in the source or a library) builds it by the pass in the page, the module's <code>alonzo_expand</code>, the function <code>cargo run --release --example expand</code> runs, to the same bytes, and applies the cartridge it writes to the game that runs, edit and continue: the rows it changed are written as a person's edit, the frame number and every other cell kept, and the replay records them. Where the cartridge names a beat, the Clock's fourth row (docs/SPEC.md section 3.5), an apply made while it runs waits for it and is written at the frame after, a patch's change at the top of a bar; Apply now (Ctrl+Shift+Enter) waits for nothing. What a write cannot carry, a line of the manifest, a sheet added or removed, a look, or a row removed, is named, and Load starts the cartridge from frame 0. Build (Ctrl+Alt+Enter) runs the pass alone and puts the cartridge it writes in the Cartridge buffer, to be read before Load loads it: the pass loads nothing, and a cartridge running goes on running (docs/SPEC.md section 7.8). The fake module holds no pass, and says so.</p>
         <p>The cartridge is the file the host loads, picked in the bar or pasted into its buffer. Paste another, edit this one, or build it again from its source, and press Load (Ctrl+Enter in its buffer): change <code>(rate 30)</code> to <code>(rate 0)</code> and the loop has no tick, one step for each edit. Apply the cartridge (Ctrl+Shift+Enter there) applies the buffer as it stands to the game that runs. The engine's module reads it whole, the manifest and every row, and the language computes each cell; the fake module, when no engine is built in, reads the manifest alone and draws its declared tiles whatever the rows say.</p>
         <p>The libraries are template macros, the author's and never the engine's: change one, or write one of your own in a source, and apply or build again. The pass is handed every library the page holds, as edited here.</p>
@@ -721,6 +723,9 @@
     { name: 'find-next', words: 'find the next place of the find bar\'s words, or of the selection\'s', repeats: true },
     { name: 'find-previous', words: 'find the place before of the find bar\'s words, or of the selection\'s', repeats: true },
     { name: 'to-refusal', words: 'go to the line the last refusal names, its buffer shown' },
+    { name: 'indent', words: 'indent the lines the selection touches in the editor\'s buffer shown, two spaces each; at a caret, write spaces to the next stop', repeats: true },
+    { name: 'outdent', words: 'take two spaces of indent from the lines the selection touches in the editor\'s buffer shown, or from the caret\'s line', repeats: true },
+    { name: 'comment', words: 'make the lines the selection touches in the editor\'s buffer shown comments, or the caret\'s line; where each is one already, make them code again' },
     { name: 'palette-floating', words: 'let the palette float, away from the cell the selection stands on: the keymap\'s (palette ...) line taken out, applied and kept in this browser' },
     { name: 'palette-top', words: 'fix the palette at the top: (palette "top") written into the keymap, applied and kept in this browser' },
     { name: 'palette-bottom', words: 'fix the palette at the bottom: (palette "bottom") written into the keymap, applied and kept in this browser' }
@@ -740,7 +745,9 @@
   // from anywhere, the drawer opened and the find bar given the keys: a press on Drawer leaves the keys where they were,
   // on the Screen, where the key was the browser's own find (the owner's hand test, 2026-12-23). And since its third
   // slice Alt+F11, the key a spreadsheet's own editor opens on, gives the editor the keys from anywhere and gives them
-  // back to the game from the editor, a function key, so that it holds in a box too.
+  // back to the game from the editor, a function key, so that it holds in a box too. And since its fourth slice the
+  // text's keys, Tab, Shift+Tab and Ctrl+/, in the editor's buffers and not in its find bar, whose Tab stays the
+  // browser's walk: each a bare key or a character's, so each names its places, the one word buffers.
   var KEYMAP_DEFAULTS = [
     '; The page\'s keys (ENGINE.23), yours to change and apply: a binding a line, (bind "keys" command [argument]',
     '; [place ...]), and a command of your own, (command "name" "its words" step ...), run from the palette by its name',
@@ -749,13 +756,13 @@
     '; Control (that key alone), Cmd, Alt and Shift, joined by +, then a letter, a digit, a named key (Enter, Escape,',
     '; Tab, PageDown, F2, Space) or a key by its place in brackets ([Backquote], the key under Escape). A place: anywhere,',
     '; the default, every place but a box, and a box too for a key held with Ctrl or Cmd; screen; viewer; a box, edit,',
-    '; source, library, cartridge, replay, keys or find, the editor\'s buffers and its find bar; or editor, each of',
-    '; those but edit. And a sheet, (on "Portfolio"): the Screen or the drawer\'s',
-    '; sheets while that sheet shows, before a binding of the same key on none. And (repeat) or (once): whether the key',
-    '; held runs its command again at each repeat, over the command\'s own word. The palette keeps a key, the way to',
-    '; every command. A game\'s own command is its cartridge\'s name and its own, (bind "B" buffet.buy-1): it holds',
-    '; while that cartridge is loaded and the command holds, its key passing on otherwise (ENGINE.25). And where the',
-    '; palette opens, (palette "floating"), away from the cell the selection stands on, or (palette "top") or',
+    '; source, library, cartridge, replay, keys or find, the editor\'s buffers and its find bar; editor, each of those',
+    '; but edit; or buffers, the editor\'s five without its find bar. And a sheet, (on "Portfolio"): the Screen or the',
+    '; drawer\'s sheets while that sheet shows, before a binding of the same key on none. And (repeat) or (once): whether',
+    '; the key held runs its command again at each repeat, over the command\'s own word. The palette keeps a key, the',
+    '; way to every command. A game\'s own command is its cartridge\'s name and its own, (bind "B" buffet.buy-1): it',
+    '; holds while that cartridge is loaded and the command holds, its key passing on otherwise (ENGINE.25). And where',
+    '; the palette opens, (palette "floating"), away from the cell the selection stands on, or (palette "top") or',
     '; (palette "bottom"), the line the commands palette-floating, palette-top and palette-bottom write and apply;',
     '; a key typed on a cell opens it holding that cell\'s row (CART.9), on a sheet the cartridge lets a person write,',
     '; and on a game\'s sheet = alone does, its other keys the game\'s or refused. A buffer of the editor is shown',
@@ -791,6 +798,9 @@
     '(bind "Alt+PageUp" previous-buffer editor)',
     '(bind "F8" to-refusal editor)',
     '(bind "Alt+F11" editor)',
+    '(bind "Tab" indent buffers)',
+    '(bind "Shift+Tab" outdent buffers)',
+    '(bind "Ctrl+/" comment buffers)',
     '; Commands of your own, for example:',
     '; (command "p" "the Portfolio" (sheet "Portfolio"))',
     '; (command "again" "the cartridge loaded again and run" (load) (run))',
@@ -804,17 +814,22 @@
   // a key held with Ctrl or Cmd, or a function key, and never for the box's own editing keys, so typing is the box's. A
   // binding on a sheet (ENGINE.24), (on "Portfolio"), holds on the Screen or in the drawer's sheets while that sheet shows
   // there, its name matched without case as a tab's is; shown: the name of the sheet the place shows, or null.
-  var KEY_PLACES = { anywhere: 1, screen: 1, viewer: 1, edit: 1, source: 1, library: 1, cartridge: 1, replay: 1, keys: 1, find: 1, editor: 1 };
+  var KEY_PLACES = { anywhere: 1, screen: 1, viewer: 1, edit: 1, source: 1, library: 1, cartridge: 1, replay: 1, keys: 1, find: 1, editor: 1, buffers: 1 };
   var BOX_PLACES = { edit: 1, source: 1, library: 1, cartridge: 1, replay: 1, keys: 1, find: 1, box: 1 };
   var PLACE_WORDS = { screen: 'on the Screen', viewer: 'in the drawer\'s sheets', edit: 'in the edit row', source: 'in the source\'s box', library: 'in a library\'s box',
-                      cartridge: 'in the cartridge\'s box', replay: 'in the replay\'s box', keys: 'in the keys\' box', find: 'in the find bar', editor: 'in the editor' };
+                      cartridge: 'in the cartridge\'s box', replay: 'in the replay\'s box', keys: 'in the keys\' box', find: 'in the find bar', editor: 'in the editor',
+                      buffers: 'in the editor\'s buffers' };
   // The editor's places (IDE.1's first slice): its buffers' boxes and its find bar. A binding written for editor holds in
   // each, and is read as holding in all six, so that a second binding of its key in one of them is caught as any is.
   var EDITOR_PLACES = ['source', 'library', 'cartridge', 'replay', 'keys', 'find'];
-  // A binding's places in words, the editor's six said as the editor.
+  // Its buffers' boxes alone (IDE.1's fourth slice), where a text of VLA is typed: a binding written for buffers holds
+  // in each and not in the find bar, the text's keys', Tab among them.
+  var BUFFER_PLACES = ['source', 'library', 'cartridge', 'replay', 'keys'];
+  // A binding's places in words, the editor's six said as the editor and its buffers' five as its buffers.
   function placeWords(places) {
     var names = Object.keys(places);
     if (EDITOR_PLACES.every(function (p) { return !!places[p]; })) names = names.filter(function (p) { return EDITOR_PLACES.indexOf(p) < 0; }).concat(['editor']);
+    else if (BUFFER_PLACES.every(function (p) { return !!places[p]; })) names = names.filter(function (p) { return BUFFER_PLACES.indexOf(p) < 0; }).concat(['buffers']);
     return names.map(function (p) { return PLACE_WORDS[p]; }).join(', ');
   }
   function holdsIn(b, place, shown) {
@@ -1002,8 +1017,9 @@
           continue;
         }
         var p = d[i] && d[i].sym;
-        if (!p || !KEY_PLACES[p]) { problems.push(at + 'no place named ' + (p || printForm(d[i])) + ': the places are anywhere, screen, viewer, edit, source, library, cartridge, replay, keys, find and editor, and a sheet, (on "Portfolio"); and a binding may say (repeat) or (once)'); return; }
+        if (!p || !KEY_PLACES[p]) { problems.push(at + 'no place named ' + (p || printForm(d[i])) + ': the places are anywhere, screen, viewer, edit, source, library, cartridge, replay, keys, find, editor, and buffers, and a sheet, (on "Portfolio"); and a binding may say (repeat) or (once)'); return; }
         if (p === 'editor') { b.places = b.places || {}; EDITOR_PLACES.forEach(function (q) { b.places[q] = 1; }); }   // the editor's buffers and its find bar (IDE.1)
+        else if (p === 'buffers') { b.places = b.places || {}; BUFFER_PLACES.forEach(function (q) { b.places[q] = 1; }); }   // its buffers without its find bar
         else if (p !== 'anywhere') { b.places = b.places || {}; b.places[p] = 1; }
       }
       if (takes(cmd) && b.arg === null) { problems.push(at + cmd + ' needs a ' + takes(cmd) + '\'s name: (bind "' + d[1] + '" ' + cmd + ' "' + (takes(cmd) === 'buffer' ? 'common.vla' : 'Portfolio') + '")'); return; }
@@ -1850,6 +1866,10 @@
   function TextBox(el, atStart) {
     var box = this;
     this.el = el; this.atStart = !!atStart; this.texts = ['']; this.sel = [0, 0]; this.undos = []; this.redos = [];
+    // code: a box of VLA, an editor's buffer (IDE.1's fourth slice), where Enter keeps its line's indent and a
+    // parenthesis is typed with its pair; pairs: the pairs the page wrote that still stand, [open, close] each,
+    // moved at every edit, an undo's and a redo's among them, and let go as the caret leaves them
+    this.code = false; this.pairs = [];
     this.native = -1; this.nativeSel = null; this.own = false; this.pointing = false;
     el.textContent = '';
     el.appendChild(boxBlock(''));
@@ -1935,6 +1955,7 @@
     if (!this.el.contains(r.startContainer) || !this.el.contains(r.endContainer)) return;
     var a = this.offsetOf(r.startContainer, r.startOffset), b = this.offsetOf(r.endContainer, r.endOffset);
     if (a !== null && b !== null) this.sel = [Math.min(a, b), Math.max(a, b)];
+    if (this.pairs.length) this.pairs = pairsHeld(this.pairs, this.sel[0], this.sel[1]);
   };
   TextBox.prototype.selection = function () { if (this.focused()) this.note(); return this.sel.slice(); };
   // The selection set by offsets into the text: kept, and drawn where the box has the keys.
@@ -1942,6 +1963,7 @@
     var n = this.start(this.texts.length) - 1;
     s = Math.max(0, Math.min(Number(s) || 0, n)); e = Math.max(s, Math.min(Number(e) || 0, n));
     this.sel = [s, e];
+    if (this.pairs.length) this.pairs = pairsHeld(this.pairs, s, e);
     if (this.focused()) this.restore();
   };
   TextBox.prototype.restore = function () {
@@ -1966,14 +1988,16 @@
     texts.forEach(function (t) { frag.appendChild(boxBlock(t)); });
     el.insertBefore(frag, after);
     Array.prototype.splice.apply(this.texts, [i, j - i].concat(texts));
-    if (this.wrote) this.wrote();   // told to whoever draws beside the box, an editor's gutter (IDE.1)
+    // told to whoever draws beside the box, an editor's gutter (IDE.1). The document's selection stands at the box's
+    // start just now, where the browser put it as the old blocks went, so nothing told here reads the caret.
+    if (this.wrote) this.wrote();
   };
   // A value written by the page: the text in blocks, the history cleared and the caret at its end, as a textarea's; in
   // a box made to open at its start (atStart, an editor's buffer), at its start, the line the view of a text just
   // written shows, so that the keys given to a box never pressed type where a person is looking.
   TextBox.prototype.put = function (v) {
     var text = String(v === undefined || v === null ? '' : v).replace(/\r\n?/g, '\n');
-    this.undos = []; this.redos = []; this.native = -1; this.texts = [];
+    this.undos = []; this.redos = []; this.native = -1; this.texts = []; this.pairs = [];
     this.render(0, this.el.childNodes.length, boxBlocks(text));
     var at = this.atStart ? 0 : text.length;
     this.sel = [at, at];
@@ -1987,12 +2011,14 @@
     this.render(a[0], z[0] + 1, boxLines(joined) > 2 * BOX_BLOCK_LINES ? boxBlocks(joined) : [joined]);
   };
   // An edit of the page's own: applied, recorded, the caret after it, told as the browser tells its own, by an input event.
-  TextBox.prototype.splice = function (at, len, text, kind) {
-    var before = this.sel.slice(), removed = this.text().slice(at, at + len);
+  // sel, the selection it leaves where that is not the caret after it (IDE.1's fourth slice): a caret between a pair,
+  // or the lines an indent moved, still selected and left where the view has them.
+  TextBox.prototype.splice = function (at, len, text, kind, sel) {
+    var before = this.sel.slice(), removed = this.text().slice(at, at + len), after = sel || [at + text.length, at + text.length];
     this.apply(at, len, text);
-    this.record(at, removed, text, before, kind);
-    this.select(at + text.length, at + text.length);
-    this.reveal(at + text.length);
+    this.record(at, removed, text, before, kind, after);
+    this.select(after[0], after[1]);
+    if (after[0] === after[1]) this.reveal(after[0]);
     this.told(kind);
   };
   TextBox.prototype.told = function (kind) {
@@ -2001,8 +2027,10 @@
   };
   // A step of the history: typing at the end of the step before and deleting back from its start join it, within
   // BOX_COALESCE_MS, as a word typed is one step of a textarea's; a step done anew forgets what was undone.
-  TextBox.prototype.record = function (at, removed, inserted, before, kind) {
-    var last = this.undos[this.undos.length - 1], now = Date.now(), after = [at + inserted.length, at + inserted.length];
+  TextBox.prototype.record = function (at, removed, inserted, before, kind, after) {
+    var last = this.undos[this.undos.length - 1], now = Date.now();
+    after = after || [at + inserted.length, at + inserted.length];
+    if (this.pairs.length) this.pairs = pairsAfter(this.pairs, at, removed.length, inserted.length);
     this.redos = [];
     if (last && last.kind === kind && now - last.when < BOX_COALESCE_MS) {
       if (kind === 'insertText' && !removed && !last.removed && at === last.at + last.inserted.length) { last.inserted += inserted; last.after = after; last.when = now; return; }
@@ -2015,6 +2043,7 @@
   TextBox.prototype.undo = function () {
     var u = this.undos.pop();
     if (!u) return false;
+    if (this.pairs.length) this.pairs = pairsAfter(this.pairs, u.at, u.inserted.length, u.removed.length);
     this.apply(u.at, u.inserted.length, u.removed);
     this.redos.push(u);
     this.select(u.before[0], u.before[1]); this.reveal(u.before[0]);
@@ -2024,6 +2053,7 @@
   TextBox.prototype.redo = function () {
     var u = this.redos.pop();
     if (!u) return false;
+    if (this.pairs.length) this.pairs = pairsAfter(this.pairs, u.at, u.removed.length, u.inserted.length);
     this.apply(u.at, u.removed.length, u.inserted);
     this.undos.push(u);
     this.select(u.after[0], u.after[1]); this.reveal(u.after[0]);
@@ -2051,11 +2081,27 @@
     this.note();
     if (ev.isComposing || /Composition/.test(t)) { this.native = this.blockOf(window.getSelection().focusNode); this.nativeSel = this.sel.slice(); return; }
     var span = this.targetOf(ev), data = boxData(ev);
+    // a box of code (IDE.1's fourth slice): a parenthesis typed with its pair, one the page wrote stepped over, and
+    // Backspace between an empty pair of the page's taking both (pairEdit); a ) or a Backspace asks only while a pair
+    // of the page's stands, so that a plain key costs no reading of the text
+    var paren = t === 'insertText' && (data === '(' || data === ')') ? data : t === 'deleteContentBackward' ? 'Backspace' : '';
+    if (this.code && paren && (paren === '(' || this.pairs.length)) {
+      var whole = this.text(), act = whole.length <= ED_PAIR_MOST ? pairEdit(whole, this.sel[0], this.sel[1], paren, this.pairs) : null;
+      if (act) {
+        ev.preventDefault();
+        if (act.over !== undefined) { this.pairs = this.pairs.filter(function (p) { return p[1] !== act.over; }); this.select(act.over + 1, act.over + 1); return; }
+        this.splice(act.at, act.len, act.text, t, act.sel);
+        if (act.pair) this.pairs.push(act.pair);
+        return;
+      }
+    }
     // the page's: a line break; a text carrying one, pasted, dropped, yanked or replaced; and any edit reaching across a
     // block's edge, the selection's or a delete's from a block's start or end, which the browser would leave as markup
     var across = this.locate(span[0])[0] !== this.locate(span[1])[0];
     if (t === 'insertParagraph' || t === 'insertLineBreak' || across || /^insertFrom|^insertReplacementText$|^insertTranspose$|^deleteBy/.test(t) || (data !== null && /[\r\n]/.test(data))) {
       ev.preventDefault();
+      // in a box of code Enter keeps its line's indent (enterEdit)
+      if (this.code && (t === 'insertParagraph' || t === 'insertLineBreak')) { var br = enterEdit(this.text(), span[0], span[1]); this.splice(br.at, br.len, br.text, t); return; }
       var text = t === 'insertParagraph' || t === 'insertLineBreak' ? '\n' : /^delete/.test(t) || data === null ? '' : data.replace(/\r\n?/g, '\n');
       this.splice(span[0], span[1] - span[0], text, t);
       return;
@@ -2299,12 +2345,209 @@
     }
     return at;
   }
+  // ---- the text's keys (IDE.1's fourth slice; docs/SPEC.md section 7.8) ----
+  // What a plain box lacks at the keys for a text of VLA. Enter keeps its line's indent. Tab and Shift+Tab move the
+  // lines a selection touches a stop, ED_TAB spaces, the sources' own unit, and no tab character is ever written.
+  // Ctrl+/ makes those lines comments and takes the leader away again. And a parenthesis is typed with its pair and
+  // shown with it. Each is an edit of the page's own and one step of the box's history (TextBox.splice). The three with
+  // keys are commands, indent, outdent and comment, bound in the editor's buffers and a person's to move; Enter and the
+  // pair are typing, the box's own (TextBox.beforeInput, a box of code alone). Every rule here is pure: a text, a
+  // selection's two offsets, and the edit they make, { at, len, text, sel }, or null where nothing changes.
+  var ED_TAB = 2, ED_LEADER = ';', ED_PAIR_MOST = 2000000;
+  function edSpaces(n) { return new Array(n + 1).join(' '); }
+  // where the line an offset stands on begins
+  function lineStartAt(text, at) { return at > 0 ? text.lastIndexOf('\n', at - 1) + 1 : 0; }
+  // how many spaces and tabs a line begins with
+  function indentOf(line) { var k = 0; while (k < line.length && (line.charCodeAt(k) === 32 || line.charCodeAt(k) === 9)) k++; return k; }
+  // The lines a selection touches, as one span of the text: from the start of the line it begins on to the end of the
+  // line it ends on, that line's feed not among them. A line the selection only reaches the start of is not touched,
+  // so that whole lines selected down to the next line's start are those lines and no more.
+  function linesTouched(text, s, e) {
+    var end = e > s && text.charCodeAt(e - 1) === 10 ? e - 1 : e, z = text.indexOf('\n', end);
+    return [lineStartAt(text, s), z < 0 ? text.length : z];
+  }
+  // Enter: a line feed and the indent of the line the selection begins on, as far as the selection's start. Where
+  // spaces alone stand before it on that line they go down with what follows, and the line above is left empty, so
+  // that Enter leaves no line of spaces behind it.
+  function enterEdit(text, s, e) {
+    var a = lineStartAt(text, s), k = a;
+    while (k < s && (text.charCodeAt(k) === 32 || text.charCodeAt(k) === 9)) k++;
+    var at = k === s ? a : s;
+    return { at: at, len: e - at, text: '\n' + text.slice(a, k) };
+  }
+  // Tab. At a caret, spaces to the next stop, counted from its line's start. Over a selection, each line it touches
+  // that holds anything gains a stop at its start; the selection stays over the same text, and one that begins at a
+  // line's start still begins there, so that whole lines stay whole.
+  function indentEdit(text, s, e) {
+    if (s === e) { var n = ED_TAB - (s - lineStartAt(text, s)) % ED_TAB; return { at: s, len: 0, text: edSpaces(n), sel: [s + n, s + n] }; }
+    var span = linesTouched(text, s, e), was = text.slice(span[0], span[1]), at = span[0], s2 = s, e2 = e;
+    var now = was.split('\n').map(function (line) {
+      var from = at;
+      at += line.length + 1;
+      if (!line) return line;
+      if (from < s) s2 += ED_TAB;
+      if (from < e) e2 += ED_TAB;
+      return edSpaces(ED_TAB) + line;
+    }).join('\n');
+    return now === was ? null : { at: span[0], len: was.length, text: now, sel: [s2, e2] };
+  }
+  // Shift+Tab: each line the selection touches, or the caret's, loses a stop of its indent, as many of ED_TAB spaces
+  // as it begins with, or one tab character where it begins with one. An offset inside what is taken stands where
+  // that began; one after it moves with its character.
+  function outdentEdit(text, s, e) {
+    var span = linesTouched(text, s, e), was = text.slice(span[0], span[1]), at = span[0], s2 = s, e2 = e;
+    var now = was.split('\n').map(function (line) {
+      var from = at, n = 0;
+      at += line.length + 1;
+      if (line.charCodeAt(0) === 9) n = 1; else while (n < ED_TAB && line.charCodeAt(n) === 32) n++;
+      s2 -= Math.max(0, Math.min(n, s - from)); e2 -= Math.max(0, Math.min(n, e - from));
+      return line.slice(n);
+    }).join('\n');
+    return now === was ? null : { at: span[0], len: was.length, text: now, sel: [s2, e2] };
+  }
+  // Ctrl+/: the lines the selection touches, or the caret's, made comments, or made code again. Where every one of
+  // them that holds more than spaces begins, after its indent, with the comment's leader, each loses it and one space
+  // after it. Otherwise each gains the leader and a space at the least indent among them, so that the leaders stand
+  // in one column and the lines' own indents stay as they were. A line of spaces alone is left as it is, and where no
+  // line holds more nothing changes. A caret moves with its character; a selection stays over the same text.
+  function commentEdit(text, s, e) {
+    var span = linesTouched(text, s, e), was = text.slice(span[0], span[1]), lines = was.split('\n'), least = -1, all = true;
+    lines.forEach(function (line) {
+      var k = indentOf(line);
+      if (k === line.length) return;
+      if (least < 0 || k < least) least = k;
+      if (line.charAt(k) !== ED_LEADER) all = false;
+    });
+    if (least < 0) return null;
+    var at = span[0], s2 = s, e2 = e, caret = s === e;
+    var now = lines.map(function (line) {
+      var from = at, k = indentOf(line);
+      at += line.length + 1;
+      if (k === line.length) return line;
+      if (all) {
+        var n = line.charAt(k + 1) === ' ' ? 2 : 1, q = from + k;
+        s2 -= Math.max(0, Math.min(n, s - q)); e2 -= Math.max(0, Math.min(n, e - q));
+        return line.slice(0, k) + line.slice(k + n);
+      }
+      var w = from + least;
+      if (w < s || (caret && w === s)) s2 += 2;
+      if (w < e || (caret && w === e)) e2 += 2;
+      return line.slice(0, least) + ED_LEADER + ' ' + line.slice(least);
+    }).join('\n');
+    return { at: span[0], len: was.length, text: now, sel: [s2, e2] };
+  }
+  // An edit as the least change that makes it: what its text and the text it replaces begin and end with alike left
+  // out, so that a rule written over whole lines changes only the spaces or the leader it adds or takes, the box
+  // writes those blocks alone, and a pair of the page's beside the change still stands.
+  function edTrim(text, e) {
+    var was = text.slice(e.at, e.at + e.len), now = e.text, m = Math.min(was.length, now.length), p = 0, q = 0;
+    while (p < m && was.charCodeAt(p) === now.charCodeAt(p)) p++;
+    while (q < m - p && was.charCodeAt(was.length - 1 - q) === now.charCodeAt(now.length - 1 - q)) q++;
+    return { at: e.at + p, len: e.len - p - q, text: now.slice(p, now.length - q), sel: e.sel };
+  }
+  // A text walked as the language's reader reads it (vla-lang's walk_tokens), for what a parenthesis is: each ( and )
+  // of the code told to visit, and each string and comment, which hold none. A comment runs from its ; to its line's
+  // end. A string runs from its quote to the next that no backslash stands before. A raw string opens where a word
+  // would begin, at one # or more directly before a quote, and closes at the first quote followed by as many. visit
+  // (kind, start, end, closed): 'open' or 'close', a parenthesis at start; 'string' or 'comment' from start to end,
+  // end not included, closed false for a string that runs to the text's end. visit answering true ends the walk.
+  function lexWalk(text, visit) {
+    var n = text.length, i = 0, c, j;
+    while (i < n) {
+      c = text.charCodeAt(i);
+      if (c === 40) { if (visit('open', i, i + 1, true)) return; i++; }
+      else if (c === 41) { if (visit('close', i, i + 1, true)) return; i++; }
+      else if (c === 32 || c === 10 || c === 9 || c === 13) i++;
+      else if (c === 59) { j = text.indexOf('\n', i); if (j < 0) j = n; if (visit('comment', i, j, true)) return; i = j; }
+      else if (c === 34) {
+        for (j = i + 1; j < n; j++) { c = text.charCodeAt(j); if (c === 92) j++; else if (c === 34) break; }
+        if (visit('string', i, j < n ? j + 1 : n, j < n)) return;
+        i = j < n ? j + 1 : n;
+      } else {
+        for (j = i; j < n && text.charCodeAt(j) === 35; j++) { /* the #s a raw string opens with */ }
+        if (j > i && j < n && text.charCodeAt(j) === 34) {
+          var close = '"' + text.slice(i, j), q = text.indexOf(close, j + 1), end = q < 0 ? n : q + close.length;
+          if (visit('string', i, end, q >= 0)) return;
+          i = end;
+        } else {
+          for (; i < n; i++) { c = text.charCodeAt(i); if (c === 40 || c === 41 || c === 32 || c === 10 || c === 9 || c === 13 || c === 59 || c === 34) break; }
+        }
+      }
+    }
+  }
+  // What a character typed at an offset of a text would be part of: 'code', a 'string' or a 'comment'. The place
+  // before a string's first quote or a comment's ; is code, the place after a string's last quote is code, and a
+  // comment's end is the comment's, where its line goes on.
+  function lexAt(text, at) {
+    var kind = 'code';
+    lexWalk(text, function (k, a, z, closed) {
+      if (a >= at) return true;
+      if (k === 'comment' && at <= z) { kind = 'comment'; return true; }
+      if (k === 'string' && (at < z || !closed)) { kind = 'string'; return true; }
+      return false;
+    });
+    return kind;
+  }
+  // The pair of the parenthesis at p of a text, as the language reads it: { at: p, pair }, pair the offset of the one
+  // it closes or is closed by, or -1 where it pairs with none; null where p holds no parenthesis of the code, a
+  // string's or a comment's among them.
+  function pairOf(text, p) {
+    var ch = text.charAt(p), stack = [], out = null, seen = false;
+    if (ch !== '(' && ch !== ')') return null;
+    lexWalk(text, function (kind, a, z) {
+      if (kind === 'open') { if (a === p) seen = true; stack.push(a); return false; }
+      if (kind === 'close') {
+        var o = stack.length ? stack.pop() : -1;
+        if (a === p) { seen = true; out = { at: p, pair: o }; return true; }
+        if (o === p) { out = { at: p, pair: a }; return true; }
+        return false;
+      }
+      return a <= p && p < z;   // a string or a comment over p: its parenthesis is no code's
+    });
+    return out || (seen ? { at: p, pair: -1 } : null);
+  }
+  // The parenthesis a caret stands beside and its pair: the one before the caret, else the one after it.
+  function pairAt(text, at) { return (at > 0 ? pairOf(text, at - 1) : null) || pairOf(text, at); }
+  // A parenthesis typed in a box of code, or Backspace. ( over a selection wraps it, the caret left after the (,
+  // where a list's head is typed. ( at a caret in the code, before a line's end, a space or a ), is written with its
+  // ), the caret between them. ) typed before a ) the page wrote so steps over it, and Backspace between a ( and the
+  // ) the page wrote for it takes both: only a pair of the page's that still stands (pairs, [open, close] each), so
+  // that a ) typed before one a person wrote is written, the list it closes being another. Answers the edit, { at,
+  // len, text, sel } and the pair it writes; { over }, the ) stepped over; or null, the browser's own typing.
+  function pairEdit(text, s, e, key, pairs) {
+    if (key === '(') {
+      if (e > s) return { at: s, len: e - s, text: '(' + text.slice(s, e) + ')', sel: [s + 1, s + 1], pair: [s, e + 1] };
+      var next = text.charAt(s);
+      if ((next === '' || next === '\n' || next === ' ' || next === ')') && lexAt(text, s) === 'code') return { at: s, len: 0, text: '()', sel: [s + 1, s + 1], pair: [s, s + 1] };
+      return null;
+    }
+    if (e > s) return null;
+    for (var i = 0; i < pairs.length; i++) {
+      if (key === ')' && pairs[i][1] === s) return { over: s };
+      if (key === 'Backspace' && pairs[i][0] === s - 1 && pairs[i][1] === s) return { at: s - 1, len: 2, text: '', sel: [s - 1, s - 1] };
+    }
+    return null;
+  }
+  // The pairs of the page's that still stand after an edit, `removed` characters taken at `at` and `inserted` written
+  // there: a pair one of whose parentheses was taken is forgotten, and a parenthesis after the edit moves with its
+  // character.
+  function pairsAfter(pairs, at, removed, inserted) {
+    var end = at + removed, d = inserted - removed, out = [];
+    pairs.forEach(function (p) {
+      if ((p[0] >= at && p[0] < end) || (p[1] >= at && p[1] < end)) return;
+      out.push([p[0] >= end ? p[0] + d : p[0], p[1] >= end ? p[1] + d : p[1]]);
+    });
+    return out;
+  }
+  // The pairs a selection still stands inside, after the ( and at or before the ): a caret that leaves a pair lets it
+  // go, and its ) is a person's from then on.
+  function pairsHeld(pairs, s, e) { return pairs.filter(function (p) { return p[0] < s && e <= p[1]; }); }
   // els: the frame, its gutter, the gutter's numbers, the marks' layer and, where the page has one, the line the last
   // answer is said on.
   function Editor(els) {
     var ed = this;
     this.els = els; this.buffers = {}; this.order = []; this.at = ''; this.marks = {}; this.lastMark = null; this.found = null; this.rest = false; this.said = { text: '', refused: false };
-    this.lh = 0; this.pad = 0; this.padLeft = 0; this.ch = 0; this.digits = 0; this.due = false;
+    this.lh = 0; this.pad = 0; this.padLeft = 0; this.ch = 0; this.digits = 0; this.due = false; this.pair = null; this.pairLit = false;
     this.c = { draws: 0 };
     if (window.ResizeObserver) new ResizeObserver(function () { ed.sized(); }).observe(els.frame);
   }
@@ -2314,10 +2557,13 @@
   Editor.prototype.add = function (name, el, tab, caret) {
     var ed = this, b = { name: name, el: el, tab: tab || null, box: new TextBox(el, caret !== 'end'), seen: [], counts: [], top: 0, left: 0, markedAt: 0 };
     this.buffers[name] = b; this.order.push(name);
+    b.box.code = true;   // a text of VLA: Enter's indent and a parenthesis's pair (IDE.1's fourth slice)
     el.hidden = true;
     if (tab) tab.setAttribute('aria-selected', 'false');
     b.box.wrote = function () { ed.changed(name, false); };
     el.addEventListener('input', function () { ed.changed(name, true); });
+    el.addEventListener('focus', function () { ed.paired(); });
+    el.addEventListener('blur', function () { ed.paired(); });
     el.addEventListener('scroll', function () { if (ed.at !== name || el.hidden || !el.clientHeight) return; b.top = el.scrollTop; b.left = el.scrollLeft; ed.draw(); });
     return b.box;
   };
@@ -2354,6 +2600,7 @@
     if (b.tab) b.tab.setAttribute('aria-selected', 'true');
     if (this.found && this.found.name !== name) { this.found = null; this.light(null); }
     this.draw();
+    this.paired();
     return true;
   };
   // The frame's size changed, the drawer opened among its causes: the gutter is drawn for the lines now in view. The
@@ -2446,11 +2693,13 @@
     if (this.found && this.found.name === name) { this.found = null; this.light(null); }
     if (this.marks[name] && this.lines(name) !== b.markedAt) this.mark(name, 0);
     if (this.at !== name) return;
-    if (typed) { this.draw(); return; }
+    // the pair beside the caret: at once for typing, the caret set by then, and with the draw for a text the page
+    // writes, whose caret is set after its blocks are
+    if (typed) { this.paired(); this.draw(); return; }
     if (this.due) return;
     this.due = true;
     var later = window.requestAnimationFrame ? function (fn) { window.requestAnimationFrame(fn); } : function (fn) { setTimeout(fn, 0); };
-    later(function () { ed.due = false; ed.draw(); });
+    later(function () { ed.due = false; ed.draw(); ed.paired(); });
   };
   // A refusal's line marked in a buffer, or the mark taken away for a line of 0: the band, the gutter's flag and the
   // tab's dot. It stands until the buffer's next answer, or until its text gains or loses a line.
@@ -2589,6 +2838,43 @@
     if (this.lineOf(f.name, this.buffers[f.name].box.selection()[0]) === f.line) return false;
     this.unfind();
     return true;
+  };
+  // One of the text's keys pressed in the buffer shown (IDE.1's fourth slice): the rule's edit made at the buffer's
+  // selection, one step of its history, the selection the rule leaves. edit, indentEdit, outdentEdit or commentEdit;
+  // kind, the edit's name in the box's history and in the input it tells. False where the rule changes nothing.
+  Editor.prototype.textKey = function (edit, kind) {
+    var b = this.has(this.at) ? this.buffers[this.at] : null;
+    if (!b) return false;
+    var sel = b.box.selection(), text = b.box.text(), e = edit(text, sel[0], sel[1]);
+    if (!e) return false;
+    e = edTrim(text, e);
+    b.box.splice(e.at, e.len, e.text, kind, e.sel);
+    return true;
+  };
+  // The parenthesis the caret stands beside in the buffer shown, lit with its pair while the text has the keys: the one
+  // before the caret, else the one after it, as the language reads the text (pairAt), a string's and a comment's none;
+  // one that pairs with nothing lit as a refusal is. By the CSS Custom Highlight API, as the words found are, over
+  // them where they meet. Nothing for a selection, for a text past ED_PAIR_MOST characters, or once the text lets the
+  // keys go. Asked at a selectionchange, at an edit and at a buffer shown. Answers what the caret stands beside,
+  // { at, pair }, pair -1 for none, or null.
+  Editor.prototype.paired = function () {
+    var reg = window.CSS && window.CSS.highlights, H = window.Highlight, b = this.has(this.at) ? this.buffers[this.at] : null, want = null;
+    if (b && b.box.focused()) {
+      var sel = b.box.selection(), text = sel[0] === sel[1] ? b.box.text() : '';
+      if (sel[0] === sel[1] && text.length <= ED_PAIR_MOST) want = pairAt(text, sel[0]);
+    }
+    this.pair = want;
+    if (!reg || typeof H !== 'function' || (!want && !this.pairLit)) return want;   // nothing lit and nothing to light: the registry left alone
+    reg.delete('ed-pair'); reg.delete('ed-pair-none');
+    this.pairLit = !!want;
+    if (want) {
+      var h = new H(), spot = function (at) { var a = b.box.place(at), z = b.box.place(at + 1), r = document.createRange(); r.setStart(a[0], a[1]); r.setEnd(z[0], z[1]); h.add(r); };
+      spot(want.at);
+      if (want.pair >= 0) spot(want.pair);
+      h.priority = 2;
+      reg.set(want.pair >= 0 ? 'ed-pair' : 'ed-pair-none', h);
+    }
+    return want;
   };
   // The editor's last answer, said under its frame: a refusal red.
   Editor.prototype.say = function (text, refused) {
@@ -3883,7 +4169,7 @@
       if (findInput.value) findRun(1, true);
     }
     function closeFind() { findEl.hidden = true; editor.dim(); var el = editor.el(editor.shown()); if (el) el.focus(); }
-    document.addEventListener('selectionchange', function () { var box = editor.box(editor.shown()); if (box && box.focused()) editor.moved(); });
+    document.addEventListener('selectionchange', function () { var box = editor.box(editor.shown()); if (box && box.focused()) { editor.moved(); editor.paired(); } });
     function findStep(dir) {
       if (!editor.has(editor.shown())) return;
       if (findEl.hidden || !findInput.value) {
@@ -3999,6 +4285,11 @@
       'find-next': function () { findStep(1); },
       'find-previous': function () { findStep(-1); },
       'to-refusal': function () { toRefusal(); },
+      // the text's keys (IDE.1's fourth slice): the buffer shown edited at its selection, the drawer opened so that
+      // the change is seen, and the keys left where they were
+      indent: function () { openDrawer(); editor.textKey(indentEdit, 'formatIndent'); },
+      outdent: function () { openDrawer(); editor.textKey(outdentEdit, 'formatOutdent'); },
+      comment: function () { openDrawer(); editor.textKey(commentEdit, 'formatComment'); },
       'apply-keys': function () { applyKeys(); },
       'default-keys': function () { defaultKeys(); },
       'record-key': function () { recordKey(); },
@@ -11284,7 +11575,8 @@
   // is an act's step, one whose rate a person writes to 0 while an apply waits, and one that names no beat.
   function caseEditor() {
     var P = [], k = { buffers: 0, markup: 0, gutter: 0, queries: 0, found: 0, counted: 0, places: 0, spans: 0, words: 0, named: 0, shown: 0, numbers: 0, widths: 0, kept: 0, marks: 0, view: 0, finds: 0, lit: 0, rest: 0, went: 0, stood: 0, across: 0, said: 0,
-                      sourced: 0, caret: 0, module: 0, built: 0, frames: 0, hand: 0, twin: 0, waited: 0, landed: 0, now: 0, letGo: 0, paused: 0, number: 0, stray: 0, unvalued: 0, taken: 0, atZero: 0, rateFell: 0, unnamed: 0 };
+                      sourced: 0, caret: 0, touched: 0, enters: 0, indents: 0, outdents: 0, comments: 0, trims: 0, lexed: 0, pairs: 0, parens: 0, tracked: 0, typing: 0, textKeys: 0, pairLit: 0,
+                      module: 0, built: 0, frames: 0, hand: 0, twin: 0, waited: 0, landed: 0, now: 0, letGo: 0, paused: 0, number: 0, stray: 0, unvalued: 0, taken: 0, atZero: 0, rateFell: 0, unnamed: 0 };
     function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
     // ---- the buffers, and the page's markup held to them ----
     var libs = { common: { path: 'cartridges/common.vla' }, modular: { path: 'cartridges\\modular.vla' } }, list = bufferList(['common', 'modular'], libs), bare = bufferList([], {});
@@ -11368,6 +11660,106 @@
      ['(clock)', 'no row', 0, 'a row that is no form']].forEach(function (x) {
       var n = sourceLineOf(x[0], x[1]);
       if (n === x[2]) k.sourced++; else P.push('editor: ' + x[3] + ' is found on line ' + n + ' of the source, where ' + x[2] + ' is due');
+    });
+    // ---- the text's keys (IDE.1's fourth slice): the rules, each a text and a selection to the edit they make ----
+    // A text marked, | at a caret or < and > round a selection, read into [text, start, end], and a text and a selection
+    // marked the same way; a rule's edit made on a marked text and marked again, null where the rule changes nothing.
+    var unmark = function (m) {
+      var s = m.indexOf('|');
+      if (s >= 0) return [m.replace('|', ''), s, s];
+      s = m.indexOf('<');
+      return [m.replace('<', '').replace('>', ''), s, m.indexOf('>') - 1];
+    };
+    var markAt = function (text, sel) { return sel[0] === sel[1] ? text.slice(0, sel[0]) + '|' + text.slice(sel[0]) : text.slice(0, sel[0]) + '<' + text.slice(sel[0], sel[1]) + '>' + text.slice(sel[1]); };
+    var ruleOn = function (rule, m) {
+      var x = unmark(m), e = rule(x[0], x[1], x[2]);
+      return e ? markAt(x[0].slice(0, e.at) + e.text + x[0].slice(e.at + e.len), e.sel || [e.at + e.text.length, e.at + e.text.length]) : null;
+    };
+    var ruleTable = function (rule, key, counter, rows) {
+      rows.forEach(function (x) {
+        var got = ruleOn(rule, x[0]);
+        if (got === x[1]) k[counter]++; else P.push('editor: ' + key + ' in ' + JSON.stringify(x[0]) + ' leaves ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[1]) + ' is due: ' + x[2]);
+      });
+    };
+    [['ab\ncd\nef', 0, 3, [0, 2], 'a selection that only reaches the next line\'s start'], ['ab\ncd\nef', 1, 4, [0, 5], 'a selection into the second line'], ['ab\ncd\nef', 4, 4, [3, 5], 'a caret in the second line'],
+     ['ab\ncd\nef', 2, 3, [0, 2], 'the first line\'s feed alone'], ['ab\ncd\nef', 3, 3, [3, 5], 'a caret at the second line\'s start'], ['ab\ncd\nef', 4, 8, [3, 8], 'a selection to the text\'s end'], ['\nab', 0, 0, [0, 0], 'a caret on an empty first line']].forEach(function (x) {
+      var got = linesTouched(x[0], x[1], x[2]);
+      if (same(got, x[3])) k.touched++; else P.push('editor: ' + x[4] + ', ' + x[1] + ' to ' + x[2] + ' of ' + JSON.stringify(x[0]) + ', touches ' + JSON.stringify(got) + ', where the lines from ' + x[3][0] + ' to ' + x[3][1] + ' are due');
+    });
+    ruleTable(enterEdit, 'Enter', 'enters', [
+      ['abc|def', 'abc\n|def', 'a line of no indent broken'], ['  (tab "Filters")|', '  (tab "Filters")\n  |', 'the indent of its line kept'], ['    (a b)| (c)', '    (a b)\n    | (c)', 'the indent kept before what follows'],
+      ['  |  foo', '\n  |  foo', 'spaces alone before the caret go down with the line'], ['    |foo', '\n    |foo', 'the caret at the indent\'s end, the line going down whole'], ['a\n    |', 'a\n\n    |', 'a line of spaces left empty above'],
+      ['a\n|b', 'a\n\n|b', 'the start of a line'], ['  ab<cd\n   e>f', '  ab\n  |f', 'a selection replaced, by the indent of the line it begins on'], ['\t(a)|', '\t(a)\n\t|', 'an indent of a tab kept as it is'],
+      ['x\n  y|', 'x\n  y\n  |', 'the indent of the caret\'s own line and no other']]);
+    ruleTable(indentEdit, 'Tab', 'indents', [
+      ['|abc', '  |abc', 'a caret at the start of a line, a stop on'], ['a|bc', 'a |bc', 'a caret a character in, one space to the stop'], ['ab|c', 'ab  |c', 'a caret at a stop, a whole stop on'], ['xy\nabc|', 'xy\nabc |', 'the stop counted from the caret\'s own line'],
+      ['a<b>c', '  a<b>c', 'a selection inside one line, the line indented'], ['a<b\n\ncd\ne>f\ng', '  a<b\n\n  cd\n  e>f\ng', 'each line touched a stop on, an empty line left empty'], ['<ab\ncd\n>ef', '<  ab\n  cd\n>ef', 'whole lines, the line the selection only reaches left'],
+      ['x\n<ab\nc>d', 'x\n<  ab\n  c>d', 'a selection from the start of a line still begins there'], ['a\n<\n\n>b', null, 'empty lines alone change nothing'], ['< >\n', '<   >\n', 'a line of spaces gains its stop']]);
+    ruleTable(outdentEdit, 'Shift+Tab', 'outdents', [
+      ['    ab|c', '  ab|c', 'a stop taken, the caret with its character'], [' ab|c', 'ab|c', 'one space where the line has one'], ['ab|c', null, 'a line of no indent changes nothing'], [' | ab', '|ab', 'a caret inside what is taken stands at the start of its line'],
+      ['  |  ab', '|  ab', 'one stop of two taken'], ['\t\tab|', '\tab|', 'one tab character where the line begins with one'], ['  a<b\n c\n\n    d>e\n  f', 'a<b\nc\n\n  d>e\n  f', 'each line touched, by what it has'],
+      ['<  ab\n  cd\n>  ef', '<ab\ncd\n>  ef', 'whole lines, the line the selection only reaches left'], ['<ab\ncd>', null, 'lines of no indent change nothing']]);
+    ruleTable(commentEdit, 'Ctrl+/', 'comments', [
+      ['(a|b)', '; (a|b)', 'the caret\'s line made a comment'], ['|(ab)', '; |(ab)', 'a caret at the start of its line moves with its character'], ['  (a|b)', '  ; (a|b)', 'the leader after the indent of its line'], ['  ; (a|b)', '  (a|b)', 'a comment made code, the leader and its space taken'],
+      [';(a|b)', '(a|b)', 'a leader with no space after it taken alone'], [';| ab', '|ab', 'a caret inside what is taken'], [';; a|b', '; a|b', 'one leader of two taken'],
+      ['  <(a\n      (b)\n\n    (c))>\nx', '  <; (a\n  ;     (b)\n\n  ;   (c))>\nx', 'the leaders in one column, the least indent, an empty line left'], ['<(a)\n(b)\n>(c)', '<; (a)\n; (b)\n>(c)', 'whole lines, the line the selection only reaches left'],
+      ['<; a\nb>', '<; ; a\n; b>', 'a comment among code commented again, so that the key gives it back'], ['<  ; (a\n  ;     (b)\n\n  ;   (c))>', '<  (a\n      (b)\n\n    (c))>', 'every line a comment, each made code'],
+      ['a\n<\n  \n>b', null, 'lines of spaces alone change nothing'], ['|', null, 'an empty text changes nothing'], ['(a<b)\n(c>d)', '; (a<b)\n; (c>d)', 'a selection from inside a line keeps its text'], ['  ;|', '  |', 'a leader alone taken'],
+      ['<a\n; b>', '<; a\n; ; b>', 'code above a comment commented, the comment again']]);
+    // an edit trimmed to the least change that makes the same text
+    [['ab (c)', { at: 0, len: 6, text: '; ab (c)', sel: [2, 2] }, { at: 0, len: 0, text: '; ', sel: [2, 2] }, 'a leader written before a line'],
+     ['  ab', { at: 0, len: 4, text: 'ab', sel: [0, 0] }, { at: 0, len: 2, text: '', sel: [0, 0] }, 'a stop taken from a line'],
+     ['  ab\n  cd', { at: 0, len: 9, text: '    ab\n    cd', sel: [2, 13] }, { at: 2, len: 3, text: '  ab\n  ', sel: [2, 13] }, 'two lines indented, from the first change to the last'],
+     ['x\n  ab\ny', { at: 2, len: 4, text: '    ab', sel: [8, 8] }, { at: 4, len: 0, text: '  ', sel: [8, 8] }, 'a line inside a text'],
+     ['ab', { at: 0, len: 2, text: 'cd' }, { at: 0, len: 2, text: 'cd' }, 'a text replaced whole']].forEach(function (x) {
+      var got = edTrim(x[0], x[1]), made = function (e) { return x[0].slice(0, e.at) + e.text + x[0].slice(e.at + e.len); };
+      if (same(got, x[2]) && made(got) === made(x[1])) k.trims++; else P.push('editor: the edit ' + JSON.stringify(x[1]) + ' of ' + JSON.stringify(x[0]) + ', ' + x[3] + ', is trimmed to ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[2]) + ', the least change that makes the same text, is due');
+    });
+    // what a character typed at a place would be part of, as the language's reader reads the text
+    [['(a b)', 3, 'code', 'a word of a list'], ['a ; b', 2, 'code', 'the place before a comment\'s leader'], ['a ; b', 3, 'comment', 'the place after a comment\'s leader'], ['a ; b\nc', 5, 'comment', 'the end of a comment, where its line goes on'], ['a ; b\nc', 6, 'code', 'the line after a comment'],
+     ['a "b" c', 2, 'code', 'the place before the first quote of a text'], ['a "b" c', 3, 'string', 'the place after the first quote of a text'], ['a "b" c', 4, 'string', 'the place before the last quote of a text'], ['a "b" c', 5, 'code', 'the place after the last quote of a text'],
+     ['"a\\"b" c', 5, 'string', 'a quote after a backslash, the text\'s own'], ['"a\\"b" c', 6, 'code', 'the place after a text that holds a quote'], ['"a\\\\" c', 5, 'code', 'a backslash after a backslash, which keeps no quote'], ['a "bc', 5, 'string', 'a text that never closes'],
+     ['"a;b" c', 6, 'code', 'a ; inside a text, which begins no comment'], ['; "a\nb', 6, 'code', 'a quote inside a comment, which opens no text'], ['#"a"b"# c', 4, 'string', 'a raw text past a quote of its own'], ['#"a"b"# c', 6, 'string', 'a raw text before its closing quote'],
+     ['#"a"b"# c', 7, 'code', 'the place after a raw text'], ['##"a"#b"## c', 7, 'string', 'a raw text of two #s past a quote and one #'], ['##"a"#b"## c', 10, 'code', 'the place after a raw text of two #s'], ['#"abc', 5, 'string', 'a raw text that never closes'],
+     ['a#"b" c', 6, 'code', 'a # inside a word, which opens no raw text'], ['#a (b)', 4, 'code', 'a word that begins with #'], ['"a\nb" c', 3, 'string', 'a text over two lines']].forEach(function (x) {
+      var got = lexAt(x[0], x[1]);
+      if (got === x[2]) k.lexed++; else P.push('editor: a character typed at ' + x[1] + ' of ' + JSON.stringify(x[0]) + ' is read as ' + got + ', where ' + x[2] + ' is due: ' + x[3]);
+    });
+    // a parenthesis's pair, and the parenthesis a caret stands beside
+    [['(a (b) c)', 0, { at: 0, pair: 8 }, 'the outer ('], ['(a (b) c)', 8, { at: 8, pair: 0 }, 'the outer )'], ['(a (b) c)', 3, { at: 3, pair: 5 }, 'the inner ('], ['(a (b) c)', 5, { at: 5, pair: 3 }, 'the inner )'], ['(a (b) c)', 1, null, 'a letter'],
+     ['(a (b)', 0, { at: 0, pair: -1 }, 'a ( that never closes'], ['a) (b)', 1, { at: 1, pair: -1 }, 'a ) that closes nothing'], ['(a ; (b)\n)', 5, null, 'a ( in a comment'], ['(a ; (b)\n)', 0, { at: 0, pair: 9 }, 'a ( closed past the parentheses of a comment'],
+     ['(a "(" b)', 4, null, 'a ( in a text'], ['(a ")" b)', 0, { at: 0, pair: 8 }, 'a ( closed past the ) of a text'], ['(a #"("# b)', 0, { at: 0, pair: 10 }, 'a ( closed past the ( of a raw text'], ['(a #")"# b)', 5, null, 'a ) in a raw text'],
+     ['("\\")" x)', 0, { at: 0, pair: 8 }, 'a ( closed past a text that holds a quote and a )']].forEach(function (x) {
+      var got = pairOf(x[0], x[1]);
+      if (same(got, x[2])) k.pairs++; else P.push('editor: the pair of ' + x[3] + ', at ' + x[1] + ' of ' + JSON.stringify(x[0]) + ', is ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[2]) + ' is due');
+    });
+    [['(a)(b)', 3, { at: 2, pair: 0 }, 'between a ) and a (, the one before it'], ['(a)(b)', 0, { at: 0, pair: 2 }, 'at the start of a text, the one after it'], ['(a)', 1, { at: 0, pair: 2 }, 'after a ('], ['(a)', 2, { at: 2, pair: 0 }, 'before a )'],
+     ['(ab)', 2, null, 'between two letters'], ['(a)', 3, { at: 2, pair: 0 }, 'at the end of a text'], ['', 0, null, 'in an empty text']].forEach(function (x) {
+      var got = pairAt(x[0], x[1]);
+      if (same(got, x[2])) k.pairs++; else P.push('editor: a caret at ' + x[1] + ' of ' + JSON.stringify(x[0]) + ', ' + x[3] + ', stands beside ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[2]) + ' is due');
+    });
+    // a parenthesis typed, or Backspace, beside the pairs the page wrote that still stand
+    [['(a |', '(', [], { at: 3, len: 0, text: '()', sel: [4, 4], pair: [3, 4] }, 'a ( at the end of a line, written with its )'], ['(a | b)', '(', [], { at: 3, len: 0, text: '()', sel: [4, 4], pair: [3, 4] }, 'a ( before a space, written with its )'],
+     ['(a |)', '(', [], { at: 3, len: 0, text: '()', sel: [4, 4], pair: [3, 4] }, 'a ( before a ), written with its own'], ['(a |b)', '(', [], null, 'a ( before a word, written alone'], ['(a |(b))', '(', [], null, 'a ( before a (, written alone'], ['(a |"b")', '(', [], null, 'a ( before a quote, written alone'],
+     ['; a |', '(', [], null, 'a ( in a comment, written alone'], ['"a | b"', '(', [], null, 'a ( in a text, written alone'], ['|', '(', [], { at: 0, len: 0, text: '()', sel: [1, 1], pair: [0, 1] }, 'a ( in an empty text, written with its )'],
+     ['(a <b c> d)', '(', [], { at: 3, len: 3, text: '(b c)', sel: [4, 4], pair: [3, 7] }, 'a ( over a selection, which it wraps'], ['; <b>', '(', [], { at: 2, len: 1, text: '(b)', sel: [3, 3], pair: [2, 4] }, 'a ( over a selection in a comment, which it wraps'],
+     ['(a (b|))', ')', [[3, 5]], { over: 5 }, 'a ) before the ) the page wrote, stepped over'], ['(a (b|))', ')', [], null, 'a ) before a ) a person wrote, written'], ['(a (b|))', ')', [[0, 6]], null, 'a ) before the ) of another pair, written'],
+     ['(a <b>)', ')', [[0, 4]], null, 'a ) over a selection, written'], ['(a (|))', 'Backspace', [[3, 4]], { at: 3, len: 2, text: '', sel: [3, 3] }, 'Backspace between a ( and the ) the page wrote, both taken'], ['(a (|))', 'Backspace', [], null, 'Backspace between a pair a person wrote, the browser\'s'],
+     ['(a (b|))', 'Backspace', [[3, 5]], null, 'Backspace in a pair that holds a character, the browser\'s']].forEach(function (x) {
+      var m = unmark(x[0]), got = pairEdit(m[0], m[1], m[2], x[1], x[2]);
+      if (same(got, x[3])) k.parens++; else P.push('editor: ' + x[4] + ': ' + x[1] + ' in ' + JSON.stringify(x[0]) + ' beside the pairs ' + JSON.stringify(x[2]) + ' answers ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[3]) + ' is due');
+    });
+    // the pairs that still stand after an edit, and those a selection still stands inside
+    [[[[3, 4]], 4, 0, 1, [[3, 5]], 'a character typed between them'], [[[3, 4]], 1, 0, 2, [[5, 6]], 'two typed before them'], [[[3, 4]], 5, 0, 2, [[3, 4]], 'two typed after them'], [[[3, 4]], 3, 0, 1, [[4, 5]], 'one typed at the ('],
+     [[[3, 6]], 3, 1, 0, [], 'the ( taken'], [[[3, 6]], 5, 2, 0, [], 'the ) taken with the character before it'], [[[3, 6]], 4, 2, 0, [[3, 4]], 'what stands between them taken'], [[[3, 6], [0, 9]], 2, 5, 1, [[0, 5]], 'a span over both of one pair, inside another'],
+     [[[3, 6]], 0, 2, 5, [[6, 9]], 'a span before them replaced by a longer']].forEach(function (x) {
+      var got = pairsAfter(x[0], x[1], x[2], x[3]);
+      if (same(got, x[4])) k.tracked++; else P.push('editor: the pairs ' + JSON.stringify(x[0]) + ' after ' + x[5] + ', ' + x[2] + ' taken at ' + x[1] + ' and ' + x[3] + ' written, are ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[4]) + ' are due');
+    });
+    [[[[3, 6]], 4, 4, [[3, 6]], 'a caret between them'], [[[3, 6]], 6, 6, [[3, 6]], 'a caret before the )'], [[[3, 6]], 7, 7, [], 'a caret after the )'], [[[3, 6]], 3, 3, [], 'a caret before the ('], [[[3, 6]], 4, 6, [[3, 6]], 'a selection between them'],
+     [[[3, 6]], 4, 7, [], 'a selection past the )'], [[[0, 9], [3, 6]], 8, 8, [[0, 9]], 'a caret inside the outer of two alone']].forEach(function (x) {
+      var got = pairsHeld(x[0], x[1], x[2]);
+      if (same(got, x[3])) k.tracked++; else P.push('editor: ' + x[4] + ', ' + x[1] + ' to ' + x[2] + ', holds the pairs ' + JSON.stringify(got) + ' of ' + JSON.stringify(x[0]) + ', where ' + JSON.stringify(x[3]) + ' are due');
     });
     // ---- an editor over a box of the stage ----
     var stage = document.getElementById('stage'), wrap = document.createElement('div'), boxText = '<div class="box ed-box" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false"></div>';
@@ -11605,6 +11997,171 @@
       if (saidEl.textContent === 'The pass refused beat.source.vla.' && saidEl.className === 'ed-said refused' && ed.said.refused) k.said++; else P.push('editor: a refusal is said ' + JSON.stringify(saidEl.textContent) + ' in the class ' + saidEl.className + ', where it is red');
       ed.unfind();
     } finally { stage.removeChild(wrap); }
+    // ---- the text's keys over a buffer of the stage: Enter and a parenthesis typed, the three keys' edits, the pair lit ----
+    var wrapT = document.createElement('div');
+    wrapT.className = 'case'; wrapT.style.cssText = 'width:560px;padding:4px;';
+    wrapT.innerHTML = '<div class="ed-frame" style="height:191px"><div class="ed-marks"></div><div class="ed-gutter"><div class="ed-numbers"></div></div>' + boxText + '</div>' +
+      '<div class="box" contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" style="height:60px"></div>';
+    stage.appendChild(wrapT);
+    try {
+      var codeEl = wrapT.querySelector('.ed-frame .ed-box'), plainEl = wrapT.lastChild;
+      var tk = new Editor({ frame: wrapT.querySelector('.ed-frame'), gutter: wrapT.querySelector('.ed-gutter'), numbers: wrapT.querySelector('.ed-numbers'), marks: wrapT.querySelector('.ed-marks'), said: null });
+      tk.add('source', codeEl, null);
+      var plainBox = new TextBox(plainEl), codeBox = tk.box('source');
+      tk.show('source');
+      // a marked text written into a box given the keys, its selection set; the box's text and selection, marked; an input
+      // the box is asked before, true where the page takes it; and a character the browser types, asked first and, where
+      // the page leaves it, written as the browser writes one
+      var setBox = function (el, box, m) { var x = unmark(m); el.focus(); el.value = x[0]; box.select(x[1], x[2]); };
+      var boxNow = function (box) { return markAt(box.text(), box.selection()); };
+      var asked = function (el, type, data) { var ev = new InputEvent('beforeinput', { inputType: type, data: data === undefined ? null : data, cancelable: true, bubbles: true }); el.dispatchEvent(ev); return ev.defaultPrevented; };
+      var browserTypes = function (el, ch) {
+        if (asked(el, 'insertText', ch)) return true;
+        var sel = window.getSelection(), n = sel.focusNode, o = sel.focusOffset;
+        if (!n || n.nodeType !== 3) return false;
+        n.insertData(o, ch); sel.collapse(n, o + ch.length);
+        el.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: ch, bubbles: true }));
+        return false;
+      };
+      // Enter in a buffer keeps the indent of its line, Shift+Enter too, each one step of the history; in a box that is no
+      // buffer Enter writes a line feed alone and a ( is the browser's
+      [['  (tab "Filters")|', 'insertParagraph', '  (tab "Filters")\n  |', 'Enter at the end of an indented line'], ['    |foo', 'insertParagraph', '\n    |foo', 'Enter at the end of an indent'], ['  ab|', 'insertLineBreak', '  ab\n  |', 'Shift+Enter'],
+       ['  ab<cd\n   e>f', 'insertParagraph', '  ab\n  |f', 'Enter over a selection across two lines']].forEach(function (x) {
+        setBox(codeEl, codeBox, x[0]);
+        var took = asked(codeEl, x[1]), got = boxNow(codeBox);
+        if (took && got === x[2] && codeBox.undos.length === 1) k.typing++;
+        else P.push('editor: ' + x[3] + ' in a buffer, ' + JSON.stringify(x[0]) + ', ' + (took ? 'leaves ' : 'is left to the browser, at ') + JSON.stringify(got) + ' in ' + codeBox.undos.length + ' step(s) of its history, where the page writes ' + JSON.stringify(x[2]) + ' in one');
+      });
+      setBox(plainEl, plainBox, '  ab|');
+      var plainEnter = asked(plainEl, 'insertParagraph'), plainNow = boxNow(plainBox), plainParen = asked(plainEl, 'insertText', '(');
+      if (plainEnter && plainNow === '  ab\n|' && !plainParen && plainBox.text() === '  ab\n') k.typing++;
+      else P.push('editor: a box that is no buffer, at "  ab|", is left ' + JSON.stringify(plainNow) + ' by Enter and its ( is ' + (plainParen ? 'the page\'s' : 'the browser\'s') + ', where Enter writes a line feed alone and a ( is the browser\'s to type');
+      // a ( typed with its ), the caret between them; the ) typed then steps over the one the page wrote, once
+      setBox(codeEl, codeBox, '(a |');
+      var t1 = asked(codeEl, 'insertText', '('), s1 = boxNow(codeBox), t2 = asked(codeEl, 'insertText', ')'), s2 = boxNow(codeBox), t3 = asked(codeEl, 'insertText', ')');
+      if (t1 && s1 === '(a (|)' && t2 && s2 === '(a ()|' && !t3 && codeBox.undos.length === 1) k.typing++;
+      else P.push('editor: a ( typed at "(a |" leaves ' + JSON.stringify(s1) + ', a ) typed after it ' + JSON.stringify(s2) + (t2 ? '' : ', left to the browser,') + ' and a second ) is ' + (t3 ? 'the page\'s' : 'the browser\'s') + ', where the ( is written with its ), the ) steps over it, and a second is the browser\'s to write');
+      // Backspace between an empty pair of the page's takes both; with a character typed between them it is the
+      // browser's, and the ) is stepped over still, the pair kept through what was typed
+      setBox(codeEl, codeBox, '(a |');
+      asked(codeEl, 'insertText', '(');
+      var b1 = asked(codeEl, 'deleteContentBackward'), sb1 = boxNow(codeBox);
+      setBox(codeEl, codeBox, '(a |');
+      asked(codeEl, 'insertText', '(');
+      var typedB = browserTypes(codeEl, 'b'), sb2 = boxNow(codeBox), b2 = asked(codeEl, 'deleteContentBackward'), b3 = asked(codeEl, 'insertText', ')'), sb3 = boxNow(codeBox);
+      if (b1 && sb1 === '(a |') k.typing++;
+      else P.push('editor: Backspace between a ( and the ) the page wrote for it leaves ' + JSON.stringify(sb1) + (b1 ? '' : ', left to the browser') + ', where both are taken, "(a |"');
+      if (!typedB && sb2 === '(a (b|)' && !b2 && b3 && sb3 === '(a (b)|') k.typing++;
+      else P.push('editor: a character typed between a pair of the page\'s leaves ' + JSON.stringify(sb2) + ', Backspace after it is ' + (b2 ? 'the page\'s' : 'the browser\'s') + ' and a ) typed then leaves ' + JSON.stringify(sb3) + (b3 ? '' : ', left to the browser') + ', where the character is the browser\'s, Backspace too, and the ) steps over the page\'s, "(a (b)|"');
+      // a ( over a selection wraps it; a caret that moves inside the pair keeps it, and one that leaves it lets it go
+      setBox(codeEl, codeBox, '(a <b c> d)');
+      var w1 = asked(codeEl, 'insertText', '('), sw1 = boxNow(codeBox);
+      codeBox.select(6, 6); codeBox.select(7, 7);
+      var w2 = asked(codeEl, 'insertText', ')'), sw2 = boxNow(codeBox);
+      setBox(codeEl, codeBox, '(a <b c> d)');
+      asked(codeEl, 'insertText', '(');
+      codeBox.select(8, 8); codeBox.select(7, 7);
+      var w3 = asked(codeEl, 'insertText', ')');
+      if (w1 && sw1 === '(a (|b c) d)' && w2 && sw2 === '(a (b c)| d)') k.typing++;
+      else P.push('editor: a ( typed over the selection of "(a <b c> d)" leaves ' + JSON.stringify(sw1) + ', and a ) typed before its ) by a caret that stayed inside the pair leaves ' + JSON.stringify(sw2) + (w2 ? '' : ', left to the browser') + ', where the selection is wrapped, the caret after the (, and the ) is stepped over');
+      if (!w3) k.typing++;
+      else P.push('editor: a ) typed before the ) of a pair the caret left and came back to is stepped over, where the pair is let go once the caret leaves it and the ) is the browser\'s to write');
+      // a caret the browser moves out of a pair lets it go as one the page moves does
+      setBox(codeEl, codeBox, '(a <b c> d)');
+      asked(codeEl, 'insertText', '(');
+      var out = codeBox.place(8), ds = window.getSelection();
+      ds.collapse(out[0], out[1]);
+      var outAt = codeBox.selection()[0], inn = codeBox.place(7);
+      ds.collapse(inn[0], inn[1]);
+      var w4 = asked(codeEl, 'insertText', ')');
+      if (outAt === 8 && !w4) k.typing++;
+      else P.push('editor: a ) typed before the ) of a pair the browser\'s own caret left, to ' + outAt + ', and came back to is ' + (w4 ? 'stepped over' : 'the browser\'s') + ', where the pair is let go as the caret leaves it and the ) is the browser\'s to write');
+      // Enter typed inside a pair of the page's keeps it, the box writing its blocks again with the caret away
+      setBox(codeEl, codeBox, '(a |');
+      asked(codeEl, 'insertText', '(');
+      var e1 = asked(codeEl, 'insertParagraph'), se1 = boxNow(codeBox), e2 = asked(codeEl, 'insertText', ')'), se2 = boxNow(codeBox);
+      if (e1 && se1 === '(a (\n|)' && e2 && se2 === '(a (\n)|') k.typing++;
+      else P.push('editor: Enter typed between a ( and the ) the page wrote for it leaves ' + JSON.stringify(se1) + ', and a ) typed then leaves ' + JSON.stringify(se2) + (e2 ? '' : ', left to the browser') + ', where the pair stands through the line feed and its ) is stepped over');
+      // where a ( is the browser's to write alone
+      [['; a |', 'in a comment'], ['"a | b"', 'in a text'], ['(a |b)', 'before a word']].forEach(function (x) {
+        setBox(codeEl, codeBox, x[0]);
+        var took = asked(codeEl, 'insertText', '(');
+        if (!took && boxNow(codeBox) === x[0]) k.typing++; else P.push('editor: a ( typed ' + x[1] + ', ' + JSON.stringify(x[0]) + ', leaves ' + JSON.stringify(boxNow(codeBox)) + ', where it is the browser\'s to write alone');
+      });
+      // the history holds no pair: a ( undone and done again is text, its ) the browser's to write
+      setBox(codeEl, codeBox, '(a |');
+      asked(codeEl, 'insertText', '(');
+      codeBox.undo();
+      var u1 = boxNow(codeBox);
+      codeBox.redo();
+      var u2 = boxNow(codeBox), u3 = asked(codeEl, 'insertText', ')');
+      if (u1 === '(a |' && u2 === '(a (|)' && !u3) k.typing++;
+      else P.push('editor: a ( typed at "(a |" and undone leaves ' + JSON.stringify(u1) + ', done again ' + JSON.stringify(u2) + ', and a ) typed then is ' + (u3 ? 'stepped over' : 'the browser\'s') + ', where the pair comes back as text and its ) is the browser\'s to write');
+      // an undo and a redo move the pairs as any edit does: a character typed inside a pair and undone, then done again
+      setBox(codeEl, codeBox, '(a |');
+      asked(codeEl, 'insertText', '(');
+      browserTypes(codeEl, 'b');
+      codeBox.undo();
+      var h1 = boxNow(codeBox), h2 = asked(codeEl, 'insertText', ')'), h3 = boxNow(codeBox);
+      setBox(codeEl, codeBox, '(a |');
+      asked(codeEl, 'insertText', '(');
+      browserTypes(codeEl, 'b');
+      codeBox.undo(); codeBox.redo();
+      var h4 = boxNow(codeBox), h5 = asked(codeEl, 'insertText', ')'), h6 = boxNow(codeBox);
+      if (h1 === '(a (|)' && h2 && h3 === '(a ()|') k.typing++;
+      else P.push('editor: a character typed inside a pair of the page\'s and undone leaves ' + JSON.stringify(h1) + ', and a ) typed then leaves ' + JSON.stringify(h3) + (h2 ? '' : ', left to the browser') + ', where the pair stands through the undo and its ) is stepped over');
+      if (h4 === '(a (b|)' && h5 && h6 === '(a (b)|') k.typing++;
+      else P.push('editor: a character typed inside a pair of the page\'s, undone and done again, leaves ' + JSON.stringify(h4) + ', and a ) typed then leaves ' + JSON.stringify(h6) + (h5 ? '' : ', left to the browser') + ', where the pair stands through the redo and its ) is stepped over');
+      // the three keys' edits at the buffer's selection: one step of its history each, told once as an input, of its kind
+      // where the browser knows the kind (a comment's is the page's own word, which Chrome tells as no kind), the selection
+      // the rule leaves, undone to the text and the selection before it
+      var kinds = [];
+      codeEl.addEventListener('input', function (ev) { kinds.push(ev.inputType); });
+      [[indentEdit, 'formatIndent', 'a<b\n\ncd\ne>f\ng', '  a<b\n\n  cd\n  e>f\ng', 'Tab over four lines'], [indentEdit, 'formatIndent', 'ab|c', 'ab  |c', 'Tab at a caret'], [outdentEdit, 'formatOutdent', '    ab|c', '  ab|c', 'Shift+Tab at a caret'],
+       [commentEdit, 'formatComment', '  (a|b)', '  ; (a|b)', 'Ctrl+/ at a caret'], [commentEdit, 'formatComment', '<; (a)\n; (b)>', '<(a)\n(b)>', 'Ctrl+/ over two comments']].forEach(function (x) {
+        setBox(codeEl, codeBox, x[2]);
+        kinds = [];
+        var did = tk.textKey(x[0], x[1]), got = boxNow(codeBox), steps = codeBox.undos.length, told = kinds.slice();
+        codeBox.undo();
+        var back = boxNow(codeBox);
+        if (did && got === x[3] && steps === 1 && told.length === 1 && (told[0] === x[1] || told[0] === '') && back === x[2]) k.textKeys++;
+        else P.push('editor: ' + x[4] + ', ' + JSON.stringify(x[2]) + ', ' + (did ? 'leaves ' : 'changes nothing, at ') + JSON.stringify(got) + ' in ' + steps + ' step(s) of the history, told as ' + JSON.stringify(told) + ', and undone ' + JSON.stringify(back) + ', where ' + JSON.stringify(x[3]) + ' in one step told once, as ' + x[1] + ' or as no kind, undone to the text and the selection before it, is due');
+      });
+      // where a rule changes nothing, nothing is recorded and nothing told
+      setBox(codeEl, codeBox, 'a\n<\n>b');
+      kinds = [];
+      var idle = [tk.textKey(indentEdit, 'formatIndent'), tk.textKey(outdentEdit, 'formatOutdent'), tk.textKey(commentEdit, 'formatComment')];
+      if (same(idle, [false, false, false]) && !kinds.length && !codeBox.undos.length && boxNow(codeBox) === 'a\n<\n>b') k.textKeys++;
+      else P.push('editor: over an empty line alone the three keys answer ' + JSON.stringify(idle) + ', told ' + JSON.stringify(kinds) + ' and left ' + codeBox.undos.length + ' step(s) of the history, where each changes nothing, tells nothing, and records nothing');
+      // a key's edit is the least change that makes it, so that a pair of the page's on its line still stands
+      setBox(codeEl, codeBox, '  (a |');
+      asked(codeEl, 'insertText', '(');
+      var c1 = tk.textKey(commentEdit, 'formatComment'), sc1 = boxNow(codeBox), c2 = asked(codeEl, 'insertText', ')'), sc2 = boxNow(codeBox);
+      if (c1 && sc1 === '  ; (a (|)' && c2 && sc2 === '  ; (a ()|') k.textKeys++;
+      else P.push('editor: Ctrl+/ on a line whose ) the page has just written leaves ' + JSON.stringify(sc1) + ', and a ) typed then leaves ' + JSON.stringify(sc2) + (c2 ? '' : ', left to the browser') + ', where the leader alone is written and the ) is stepped over still');
+      // the pair lit: the parenthesis beside the caret and its pair while the buffer has the keys, one that pairs with none
+      // lit apart, and nothing for a comment's parenthesis, for a selection or once the keys are let go
+      var hl = window.CSS && window.CSS.highlights;
+      if (canLight && hl) { hl.delete('ed-pair'); hl.delete('ed-pair-none'); }
+      var litAt = function (name) {
+        var h = canLight && hl ? hl.get(name) : null, out = [];
+        if (h) h.forEach(function (r) { out.push([codeBox.offsetOf(r.startContainer, r.startOffset), r.toString()]); });
+        return out.sort(function (p, q) { return p[0] - q[0]; });
+      };
+      [['(a (b) c)|', { at: 8, pair: 0 }, [[0, '('], [8, ')']], [], 'a caret after the last )'], ['(a (|b) c)', { at: 3, pair: 5 }, [[3, '('], [5, ')']], [], 'a caret after the inner ('], ['|(a)', { at: 0, pair: 2 }, [[0, '('], [2, ')']], [], 'a caret before the first ('],
+       ['(a))|', { at: 3, pair: -1 }, [], [[3, ')']], 'a caret after a ) that closes nothing'], ['; (a)|', null, [], [], 'a caret after the ) of a comment'], ['(<a>)', null, [], [], 'a selection'], ['(a|b)', null, [], [], 'a caret between two letters']].forEach(function (x) {
+        setBox(codeEl, codeBox, x[0]);
+        var got = tk.paired(), a = litAt('ed-pair'), b = litAt('ed-pair-none');
+        if (same(got, x[1]) && same(tk.pair, x[1]) && (!canLight || (same(a, x[2]) && same(b, x[3])))) k.pairLit++;
+        else P.push('editor: ' + x[4] + ', ' + JSON.stringify(x[0]) + ', stands beside ' + JSON.stringify(got) + ', lit as a pair at ' + JSON.stringify(a) + ' and as one with none at ' + JSON.stringify(b) + ', where ' + JSON.stringify(x[1]) + ', ' + JSON.stringify(x[2]) + ' and ' + JSON.stringify(x[3]) + ' are due');
+      });
+      setBox(codeEl, codeBox, '(a)|');
+      var pairBefore = tk.paired();
+      codeEl.blur();
+      var pairAfter = tk.paired();
+      if (pairBefore && pairAfter === null && document.activeElement !== codeEl && !litAt('ed-pair').length && !litAt('ed-pair-none').length) k.pairLit++;
+      else P.push('editor: once the buffer lets the keys go the caret stands beside ' + JSON.stringify(pairAfter) + ' and ' + (litAt('ed-pair').length + litAt('ed-pair-none').length) + ' place(s) stay lit, where nothing is lit while the text has no keys');
+    } finally { stage.removeChild(wrapT); }
     // ---- the beat, over the engine's module ----
     var wasm = builtModule();
     if (!wasm) return { counters: k, problems: P };
@@ -11760,10 +12317,10 @@
   // key it spells; and the list's words, what keeps a key from the page and a game's button a binding shadows on the
   // Screen. It needs no file, so a game's page runs it, holding the vendored template there.
   function caseKeys() {
-    var P = [], k = { defaults: 0, refused: 0, places: 0, steps: 0, lines: 0, kept: 0, spelled: 0, said: 0, sheets: 0, last: 0, game: 0 };
+    var P = [], k = { defaults: 0, refused: 0, places: 0, steps: 0, lines: 0, kept: 0, spelled: 0, said: 0, sheets: 0, last: 0, game: 0, text: 0 };
     var map = readKeymap(KEYMAP_DEFAULTS, COMMANDS);
-    if (map.ok && map.bindings.length === 31 && !map.order.length && ['palette', 'save', 'save-as', 'copy', 'cut', 'paste', 'undo', 'redo', 'apply', 'apply-now', 'build', 'find', 'find-next', 'find-previous', 'next-buffer', 'previous-buffer', 'to-refusal', 'editor'].every(function (n) { return map.bindings.some(function (b) { return b.command === n; }); })) k.defaults++;
-    else P.push('keys: the page\'s own keymap reads ' + (map.ok ? map.bindings.length + ' binding(s)' : 'refused: ' + map.problems.join('; ')) + ', where 31 bindings, the palette\'s, Save\'s and Open\'s, since ENGINE.39 the clipboard\'s three, since ENGINE.49 Save as\'s, since ENGINE.30 undo\'s and redo\'s three and since IDE.1 the editor\'s, Apply now\'s, the find\'s three, the buffers\' two, the refusal\'s and Alt+F11, the editor\'s own, among them, are due');
+    if (map.ok && map.bindings.length === 34 && !map.order.length && ['palette', 'save', 'save-as', 'copy', 'cut', 'paste', 'undo', 'redo', 'apply', 'apply-now', 'build', 'find', 'find-next', 'find-previous', 'next-buffer', 'previous-buffer', 'to-refusal', 'editor', 'indent', 'outdent', 'comment'].every(function (n) { return map.bindings.some(function (b) { return b.command === n; }); })) k.defaults++;
+    else P.push('keys: the page\'s own keymap reads ' + (map.ok ? map.bindings.length + ' binding(s)' : 'refused: ' + map.problems.join('; ')) + ', where 34 bindings, the palette\'s, Save\'s and Open\'s, since ENGINE.39 the clipboard\'s three, since ENGINE.49 Save as\'s, since ENGINE.30 undo\'s and redo\'s three and since IDE.1 the editor\'s, Apply now\'s, the find\'s three, the buffers\' two, the refusal\'s, Alt+F11, the editor\'s own, and the text\'s three, Tab, Shift+Tab and Ctrl+/, among them, are due');
     // every refusal whole, by its line and its words
     var base = KEYMAP_DEFAULTS + '\n', at = base.split('\n').length;
     var noPalette = KEYMAP_DEFAULTS.replace('(bind "Ctrl+K" palette)\n', '').replace('(bind "Control+Shift+[Backquote]" palette)\n', '');
@@ -11775,7 +12332,9 @@
      [base + '(bind "Ctrl+J" run)\n(bind "Ctrl+J" pause)', 'lines ' + at + ' and ' + (at + 1) + ' both bind Ctrl+J'],
      [base + '(bind "Ctrl+Enter" run)', 'both bind Ctrl+Enter in'],
      [base + '(bind "F8" run find)', 'both bind F8 in the find bar'],
+     [base + '(bind "Tab" run source)', 'both bind Tab in the source\'s box'],
      [base + '(bind "Ctrl+J" run nowhere)', 'line ' + at + ': no place named nowhere'],
+     [base + '(bind "Ctrl+J" run buffer)', 'line ' + at + ': no place named buffer: the places are anywhere, screen, viewer, edit, source, library, cartridge, replay, keys, find, editor, and buffers, and a sheet'],
      [base + '(bind "Ctrl+J" sheet)', 'line ' + at + ': sheet needs a sheet\'s name: (bind "Ctrl+J" sheet "Portfolio")'],
      [base + '(bind "Ctrl+J" buffer)', 'line ' + at + ': buffer needs a buffer\'s name: (bind "Ctrl+J" buffer "common.vla")'],
      [base + '(command "m" (buffer))', 'line ' + at + ': the step (buffer) of m needs a buffer\'s name'],
@@ -11865,6 +12424,27 @@
       if (bk === 'Alt+2 on the Screen, in the editor (modular.vla)' && ek === 'Alt+F11') k.lines++;
       else P.push('keys: buffer\'s keys are said ' + JSON.stringify(bk) + ' and editor\'s ' + JSON.stringify(ek) + ', where Alt+2 on the Screen, in the editor (modular.vla) and Alt+F11 are due');
     }
+    // IDE.1's fourth slice. The text's keys, Tab, Shift+Tab and Ctrl+/: a bare key, a shifted one and a character's, so
+    // each bound in its places, the editor's buffers, one word: held in each of the five and in no other place, the find
+    // bar, the edit row and the Screen among those, with its modifiers exactly; said with its place, the buffers with the
+    // find bar said as the editor; and Tab and Shift+Tab pressed again while held, Ctrl+/ once, a person's word over it
+    var TAB = { key: 'Tab', code: 'Tab' }, BACKTAB = { shiftKey: true, key: 'Tab', code: 'Tab' }, SLASH = { ctrlKey: true, key: '/', code: 'Slash' };
+    [[TAB, 'source', 'indent'], [TAB, 'library', 'indent'], [TAB, 'cartridge', 'indent'], [TAB, 'replay', 'indent'], [TAB, 'keys', 'indent'], [TAB, 'find', 'nothing'], [TAB, 'edit', 'nothing'], [TAB, 'screen', 'nothing'], [TAB, 'viewer', 'nothing'],
+     [TAB, 'page', 'nothing'], [BACKTAB, 'source', 'outdent'], [BACKTAB, 'keys', 'outdent'], [BACKTAB, 'find', 'nothing'], [BACKTAB, 'screen', 'nothing'], [SLASH, 'source', 'comment'], [SLASH, 'library', 'comment'], [SLASH, 'find', 'nothing'],
+     [SLASH, 'edit', 'nothing'], [SLASH, 'screen', 'nothing'], [{ ctrlKey: true, key: 'Tab', code: 'Tab' }, 'source', 'nothing'], [{ altKey: true, key: 'Tab', code: 'Tab' }, 'source', 'nothing'],
+     [{ ctrlKey: true, shiftKey: true, key: '?', code: 'Slash' }, 'source', 'nothing'], [{ key: '/', code: 'Slash' }, 'source', 'nothing']].forEach(function (x) {
+      var b = keymapFind(map, x[0], x[1]), got = b ? b.command : 'nothing';
+      if (got === x[2]) k.places++; else P.push('keys: ' + JSON.stringify(x[0]) + ' in the place ' + x[1] + ' presses ' + got + ', where ' + x[2] + ' is due');
+    });
+    var inBuffers = readKeymap(base + '(bind "Ctrl+J" run buffers find)\n(bind "Ctrl+U" pause buffers edit)\n', COMMANDS);
+    var textSaid = [commandKeys(map, 'indent'), commandKeys(map, 'outdent'), commandKeys(map, 'comment'), inBuffers.ok ? commandKeys(inBuffers, 'run') : 'refused', inBuffers.ok ? commandKeys(inBuffers, 'pause') : 'refused'];
+    if (JSON.stringify(textSaid) === JSON.stringify(['Tab in the editor\'s buffers', 'Shift+Tab in the editor\'s buffers', 'Ctrl+/ in the editor\'s buffers', 'Ctrl+J in the editor', 'Ctrl+U in the edit row, in the editor\'s buffers'])) k.text++;
+    else P.push('keys: the text\'s keys and two bindings in the buffers are said ' + JSON.stringify(textSaid) + ', where each of the three is said in the editor\'s buffers, the buffers with the find bar as the editor, and a place beside the buffers beside them');
+    var bindingOf = function (m, name) { return m.bindings.filter(function (b) { return b.command === name; })[0]; };
+    var onceMap = readKeymap(KEYMAP_DEFAULTS.replace('(bind "Tab" indent buffers)', '(bind "Tab" indent buffers (once))').replace('(bind "Ctrl+/" comment buffers)', '(bind "Ctrl+/" comment buffers (repeat))'), COMMANDS);
+    var textHeld = map.ok ? ['indent', 'outdent', 'comment'].map(function (n) { return bindingRepeats(bindingOf(map, n), [], ''); }) : [], textOver = onceMap.ok ? [bindingRepeats(bindingOf(onceMap, 'indent'), [], ''), bindingRepeats(bindingOf(onceMap, 'comment'), [], '')] : [];
+    if (JSON.stringify(textHeld) === JSON.stringify([true, true, false]) && JSON.stringify(textOver) === JSON.stringify([false, true])) k.text++;
+    else P.push('keys: Tab, Shift+Tab and Ctrl+/ held press their commands again ' + JSON.stringify(textHeld) + ', and Tab written (once) and Ctrl+/ written (repeat) ' + JSON.stringify(textOver) + ', where the two that move lines repeat, the comment\'s does not, and a person\'s word goes over each');
     // the keymap kept, read again and forgotten, through a double of the browser's storage
     var shelf = {}, dbl = { getItem: function (n) { return Object.prototype.hasOwnProperty.call(shelf, n) ? shelf[n] : null; }, setItem: function (n, v) { shelf[n] = String(v); }, removeItem: function (n) { delete shelf[n]; } };
     var store = new KeyStore(dbl, 'the oracle\'s');
@@ -11901,6 +12481,11 @@
     var beforeEditor = readKeymap(KEYMAP_DEFAULTS.split('\n').filter(function (l) { return l !== '(bind "Alt+F11" editor)'; }).join('\n'), COMMANDS, true);
     var o9 = offeredLines(beforeEditor, names.filter(function (n) { return n !== 'editor' && n !== 'buffer'; }), KEYMAP_DEFAULTS, COMMANDS), o10 = offeredLines(beforeEditor, names, KEYMAP_DEFAULTS, COMMANDS);
     if (JSON.stringify(o9) === JSON.stringify(['(bind "Alt+F11" editor)']) && o10.length === 0) k.offered++; else P.push('keys: a keymap kept before the editor\'s key is offered ' + JSON.stringify(o9) + ', and ' + JSON.stringify(o10) + ' once it has been offered it, where Alt+F11 alone and then nothing are due');
+    // IDE.1's fourth slice: a keymap kept before the text's keys gains Tab, Shift+Tab and Ctrl+/, once
+    var textLines = ['(bind "Tab" indent buffers)', '(bind "Shift+Tab" outdent buffers)', '(bind "Ctrl+/" comment buffers)'];
+    var beforeText = readKeymap(KEYMAP_DEFAULTS.split('\n').filter(function (l) { return textLines.indexOf(l) < 0; }).join('\n'), COMMANDS, true);
+    var o11 = offeredLines(beforeText, names.filter(function (n) { return n !== 'indent' && n !== 'outdent' && n !== 'comment'; }), KEYMAP_DEFAULTS, COMMANDS), o12 = offeredLines(beforeText, names, KEYMAP_DEFAULTS, COMMANDS);
+    if (JSON.stringify(o11) === JSON.stringify(textLines) && o12.length === 0) k.offered++; else P.push('keys: a keymap kept before the text\'s keys is offered ' + JSON.stringify(o11) + ', and ' + JSON.stringify(o12) + ' once it has been offered them, where Tab, Shift+Tab and Ctrl+/ and then nothing are due');
     store.keep(mine, KEYMAP_DEFAULTS); store.know(names);
     var knownBack = store.known();
     store.keep(KEYMAP_DEFAULTS, KEYMAP_DEFAULTS);
