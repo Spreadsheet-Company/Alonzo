@@ -31,6 +31,11 @@
 # an ordinary night and not at a slow one. tools/run_checks.ps1 ends a check
 # run side by side that has taken thirty minutes and says what still runs
 # every five, so that a night stopped by a limit names what stopped it.
+#
+# Since 2026-12-26 the loop control's runs are tabs of one browser, a quarter
+# of its time on the machine it was built on and not yet measured here; the
+# limits above stand until a week of nights says what they should be. A step
+# that sets ALONZO_LOOP_RUNNER to browsers has the pool of browsers as it was.
 name: controls
 on:
   workflow_dispatch:
@@ -51,7 +56,7 @@ jobs:
         # a step's limit: a job ended by GitHub's own six hours leaves no log of the step it was in
         timeout-minutes: 90
         env:
-          ALONZO_LOOP_JOBS: '1'   # browsers side by side hung on this runner (REPO.8's addendum)
+          ALONZO_LOOP_JOBS: '1'   # browsers side by side hung on this runner (REPO.8's addendum); one tab at a time since the tabs
         shell: pwsh
         run: |
           & powershell -NoProfile -ExecutionPolicy Bypass -File tools/run_checks.ps1 -WithExtras

@@ -661,6 +661,33 @@ of the control's whole time, and eleven of its twelve mutants are judged by
 the parts after it, which need no game, so they play none (keep:), and ME,
 which a settling cartridge's restore past a keyframe fails, plays Naught's.
 
+Since 2026-12-26 the control's pooled runs are tabs of one browser (-Runner
+tabs, the default; ALONZO_LOOP_RUNNER names it for a workflow): a mutant
+page's run is a fifth of a second of its page and, in a browser of its own,
+a second of the browser's start before it, several seconds beside seven
+others, so that 462 runs took 675 s of a control's 802 here and most of a
+night on GitHub. The browser is started once with the flags a run's own
+browser is given but the dump, the clock and the two that let a browser
+draw frames without limit, its DevTools port its own choice, and a run is a
+tab in a browser context of its own, so that no two runs share what a page
+keeps: the tab's clock paused, the page opened, the clock given the same
+budget under the same policy as --virtual-time-budget gives a browser's one
+page, and the loop element's text read when the budget is spent. The text
+is the dump's, line ends aside (measured over every case of the real page
+that day, but the grid case's two counts that change by the run in a
+browser of its own too). Frames without limit cost a browser of one page a
+processor each in three of its processes for as long as it lives, and one
+browser of eight tabs fell behind its own frames, 6.5 GB held after nine
+minutes; and no case waits on a frame: the editor case asks for two after
+its verdict, the keep case for one timer, and every other case, the sound
+case aside, which is no tab's, runs to its end at once. -Jobs is then the
+tabs at a time, and -Jobs 1 one tab at a time through the same two passes. A run the
+browser of the tabs leaves unanswered, its socket closed or a page it could
+not open, is made by the pool of browsers after it and counted on the
+control's pool line, so the tabs decide how long a control takes and never
+what it says. -Runner browsers is the pool as it was. The check's own runs
+stay browsers of their own: two ratios, and the sound case alone.
+
 A control that fails says every mutant's first problems, those that failed
 as they must too, and then, last, WHAT DID NOT BEHAVE: the notes that hold
 a mutant unapplied or failing for no reason of its own, the runs ended by
@@ -677,6 +704,7 @@ Usage:  powershell -File tools\check_host_loop.ps1
         powershell -File tools\check_host_loop.ps1 -Page C:\somewhere\index.html
         powershell -File tools\check_host_loop.ps1 -Control
         powershell -File tools\check_host_loop.ps1 -Control -Jobs 1
+        powershell -File tools\check_host_loop.ps1 -Control -Runner browsers
 #>
 param(
     [string]$Page = '',
@@ -684,7 +712,10 @@ param(
     [switch]$Control,
     # REPO.8: the browsers side by side, by default half the logical processors, a browser a 0.6 GB of the memory free, and
     # at most eight; 1 is one at a time
-    [int]$Jobs = 0
+    [int]$Jobs = 0,
+    # REPO.8, 2026-12-26: how the control's pooled runs are made, 'tabs' (one browser, a tab a run, -Jobs at a time; the
+    # default) or 'browsers' (a browser a run, as before); ALONZO_LOOP_RUNNER names it where no argument does
+    [string]$Runner = ''
 )
 $ErrorActionPreference = 'Stop'
 # The memory free in GB, or $null where it cannot be read: a run of the replay case holds up to half a GB, and the owner's
@@ -703,6 +734,9 @@ if ($Jobs -le 0) {
     $freeGB = Get-FreeGB
     if ($null -ne $freeGB) { $Jobs = [Math]::Max(1, [Math]::Min($Jobs, [int][Math]::Floor($freeGB / 0.6))) }
 }
+if ($Runner -eq '' -and $env:ALONZO_LOOP_RUNNER) { $Runner = $env:ALONZO_LOOP_RUNNER }
+if ($Runner -eq '') { $Runner = 'tabs' }
+if (@('tabs', 'browsers') -cnotcontains $Runner) { Write-Output "FAIL: -Runner is '$Runner', where it is tabs or browsers"; exit 1 }
 $repoRoot = Split-Path -Parent $PSScriptRoot
 if ($Page -eq '') { $Page = Join-Path $repoRoot 'web/index.html' }
 elseif (-not [System.IO.Path]::IsPathRooted($Page)) { $Page = Join-Path $repoRoot $Page }
@@ -1928,6 +1962,228 @@ function Invoke-LoopPool([object[]]$plan, [int]$jobs, $results) {
     }
     foreach ($d in $folders) { Remove-LoopTemp $d }
 }
+# ---- one browser, a tab a run (REPO.8, 2026-12-26) ----
+# What the browser of the tabs could not do, each said once on the control's pool line: a run it left unanswered, and
+# the browser itself where it did not start or closed its socket.
+$script:TabTroubles = New-Object System.Collections.Generic.List[string]
+# A browser started for many runs: headless, with the flags a run's own browser is given but the dump and the clock,
+# and but --disable-frame-rate-limit and --disable-gpu-vsync: with them every tab draws frames as fast as its
+# processes can pass them, and one browser's eight tabs kept its own process a processor behind, 3 GB held after
+# eight minutes of a control and 6.5 after nine and a half; sixty runs of the palette case took 45 s with them and
+# 6.6 without, the answers the same. Its DevTools port is the browser's own choice, read from the file it writes
+# into its profile, DevToolsActivePort, the port on its first line and the browser's path of the protocol on its
+# second, or from the line it writes to its stderr, whichever is there first. The socket is the protocol's, opened
+# to the browser itself with no origin said, which a browser answers on its own machine; a run is a tab attached to
+# it, its messages carrying the tab's session.
+function Start-TabBrowser([string]$browser, [string]$scale) {
+    $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('alonzo_tabs_' + [System.IO.Path]::GetRandomFileName())
+    New-Item -ItemType Directory -Path $tmp | Out-Null
+    $userDir = Join-Path $tmp 'profile'
+    $argList = @('--headless=new', '--disable-gpu', '--run-all-compositor-stages-before-draw',
+                 '--remote-debugging-port=0', ('--force-device-scale-factor=' + $scale), '--window-size=1600,1200', '--no-first-run', '--no-default-browser-check',
+                 ('--user-data-dir="' + $userDir + '"'))
+    if (-not $onWindows) { $argList += @('--no-sandbox', '--disable-dev-shm-usage') }
+    $argList += @('about:blank')
+    $start = @{ FilePath = $browser; ArgumentList = $argList; RedirectStandardOutput = (Join-Path $tmp 'out.txt'); RedirectStandardError = (Join-Path $tmp 'err.txt'); PassThru = $true }
+    if ($onWindows) { $start['NoNewWindow'] = $true }
+    $watch = [System.Diagnostics.Stopwatch]::StartNew()
+    $proc = Start-Process @start
+    $b = @{ Proc = $proc; Tmp = $tmp; Socket = $null; NextId = 0; Pending = $null; Buffer = (New-Object byte[] 65536); Stream = (New-Object System.IO.MemoryStream) }
+    try {
+        $portFile = Join-Path $userDir 'DevToolsActivePort'
+        $address = ''
+        while ($address -eq '') {
+            if ($proc.HasExited) { throw 'it exited before it said its port' }
+            if ($watch.Elapsed.TotalSeconds -gt 180) { throw 'it had not said its port after 180 s' }
+            Start-Sleep -Milliseconds 50
+            $lines = @()
+            if (Test-Path -LiteralPath $portFile) { try { $lines = @([System.IO.File]::ReadAllLines($portFile) | Where-Object { $_ -ne '' }) } catch { $lines = @() } }
+            if ($lines.Count -ge 2) { $address = 'ws://127.0.0.1:' + $lines[0].Trim() + $lines[1].Trim(); break }
+            try {
+                $fs = New-Object System.IO.FileStream((Join-Path $tmp 'err.txt'), [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+                try { $said = [regex]::Match((New-Object System.IO.StreamReader($fs)).ReadToEnd(), 'DevTools listening on (ws://\S+)') } finally { $fs.Dispose() }
+                if ($said.Success) { $address = $said.Groups[1].Value }
+            } catch { }
+        }
+        $b.Segment = New-Object 'System.ArraySegment[byte]' -ArgumentList @(, $b.Buffer)
+        $b.Socket = New-Object System.Net.WebSockets.ClientWebSocket
+        $b.Socket.Options.KeepAliveInterval = [TimeSpan]::Zero
+        $uri = [Uri]$address
+        # a task with no result still answers an object under PowerShell, which a function would hand back with its own;
+        # and a socket that does not open is waited for a minute and no longer, no limit of the check's standing over it
+        $opening = $b.Socket.ConnectAsync($uri, [System.Threading.CancellationToken]::None)
+        if (-not $opening.Wait(60000)) { throw 'its socket had not opened after 60 s' }
+        $null = $opening.GetAwaiter().GetResult()
+        return $b
+    } catch {
+        Stop-TabBrowser $b
+        throw
+    }
+}
+# The browser of the tabs ended and its folder removed.
+function Stop-TabBrowser($b) {
+    if ($null -eq $b) { return }
+    try { if ($b.Socket) { $b.Socket.Dispose() } } catch {}
+    try { if (-not $b.Proc.HasExited) { $b.Proc.Kill() } } catch {}
+    try { $null = $b.Proc.WaitForExit(60000) } catch {}
+    Remove-LoopTemp $b.Tmp
+}
+# A command sent to the browser, or to a tab by its session: its number, which its answer carries back. A browser
+# that takes no message in a minute has failed, as one whose socket does not open has.
+function Send-Tab($b, [string]$method, $params, [string]$session = '') {
+    $b.NextId++
+    $msg = @{ id = $b.NextId; method = $method; params = $params }
+    if ($session -ne '') { $msg['sessionId'] = $session }
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes((ConvertTo-Json $msg -Depth 6 -Compress))
+    $seg = New-Object 'System.ArraySegment[byte]' -ArgumentList @(, $bytes)
+    $sending = $b.Socket.SendAsync($seg, [System.Net.WebSockets.WebSocketMessageType]::Text, $true, [System.Threading.CancellationToken]::None)
+    if (-not $sending.Wait(60000)) { throw 'it had not taken a message after 60 s' }
+    $null = $sending.GetAwaiter().GetResult()
+    return $b.NextId
+}
+# The next message the browser sent, read as JSON, or $null where none came within $waitMs. One receive is kept
+# pending across calls, a socket taking one at a time, and a message longer than the buffer comes in pieces.
+function Read-Tab($b, [int]$waitMs) {
+    while ($true) {
+        if ($null -eq $b.Pending) { $b.Pending = $b.Socket.ReceiveAsync($b.Segment, [System.Threading.CancellationToken]::None) }
+        if (-not $b.Pending.Wait($waitMs)) { return $null }
+        $r = $b.Pending.Result
+        $b.Pending = $null
+        if ($r.MessageType -eq [System.Net.WebSockets.WebSocketMessageType]::Close) { throw 'it closed its socket' }
+        $b.Stream.Write($b.Buffer, 0, $r.Count)
+        if (-not $r.EndOfMessage) { $waitMs = 30000; continue }
+        $text = [System.Text.Encoding]::UTF8.GetString($b.Stream.ToArray())
+        $b.Stream.SetLength(0)
+        return (ConvertFrom-Json $text)
+    }
+}
+# Runs in one browser, a tab each: each run of $plan, @{ Key; Page; Scale; Cases }, in its order, a tab of a browser
+# context of its own, started while fewer than $tabs run, and answered into $results by its key when its clock's
+# budget is spent, as Complete-LoopRun answers a browser's: the loop element's text, or '' with the reason, and its
+# seconds. A run's steps, each sent when the one before is answered: a context, a tab in it, the tab attached, its
+# clock paused, the page opened, the clock given its budget, the budget's end awaited, and the text read. A run past
+# the run's limit is ended, said by its page, its cases and its step, and counted as a browser's is, a third stopping
+# the check. A run the browser could not make, and every run not yet answered where the browser itself failed, is
+# left out of $results and said in $script:TabTroubles, for its caller to make another way. The browser's own
+# process is looked at every five seconds and ended past $script:TabBrowserMost of memory: it holds a fifth of a GB
+# through a control, and held 6.5 the day its tabs drew frames without limit.
+$script:TabBrowserMost = 3GB
+function Invoke-LoopTabs([object[]]$plan, [int]$tabs, $results, [string]$scale = '1') {
+    $queue = New-Object System.Collections.Generic.Queue[object]
+    foreach ($p in @($plan)) { $queue.Enqueue($p) }
+    $waiting = @{}     # a run by the number of the command it waits on
+    $bySession = @{}   # a run by its tab's session
+    $live = 0
+    $read = "(function () { var p = document.getElementById('loop'); return p ? 'loop:' + p.textContent : 'none:' + document.documentElement.outerHTML.length; })()"
+    $b = $null
+    $looked = [System.Diagnostics.Stopwatch]::StartNew()
+    try {
+        $b = Start-TabBrowser $script:browser $scale
+        while ($queue.Count -gt 0 -or $live -gt 0) {
+            if ($looked.Elapsed.TotalSeconds -ge 5) {
+                $looked.Restart()
+                $b.Proc.Refresh()
+                if ($b.Proc.HasExited) { throw 'it exited' }
+                if ($b.Proc.WorkingSet64 -gt $script:TabBrowserMost) { throw ("it held {0:N1} GB of memory, where {1:N1} is the most it may" -f ($b.Proc.WorkingSet64 / 1GB), ($script:TabBrowserMost / 1GB)) }
+            }
+            while ($live -lt $tabs -and $queue.Count -gt 0) {
+                $run = @{ Plan = $queue.Dequeue(); Stage = 'context'; Context = ''; Session = ''; Expired = $false; Watch = [System.Diagnostics.Stopwatch]::StartNew() }
+                $waiting[(Send-Tab $b 'Target.createBrowserContext' @{ disposeOnDetach = $false })] = $run
+                $live++
+            }
+            $m = Read-Tab $b 100
+            # a run past its limit, whatever it waits on: ended, said and counted
+            foreach ($run in @($waiting.Values) + @($bySession.Values | Where-Object { $_.Stage -eq 'clock' })) {
+                if ($run.Watch.Elapsed.TotalSeconds -lt $script:LoopRunLimit) { continue }
+                $seconds = $run.Watch.Elapsed.TotalSeconds
+                $over = "the tab over {0} with the cases '{1}' had not ended after {2:N0} s, at the step {3}: ended by the run's limit" -f (Split-Path -Leaf $run.Plan.Page), $run.Plan.Cases, $seconds, $run.Stage
+                $script:LoopRunsOver.Add($over)
+                $results[$run.Plan.Key] = @{ Text = ''; Reason = $over; Seconds = $seconds }
+                foreach ($k in @($waiting.Keys)) { if ([object]::ReferenceEquals($waiting[$k], $run)) { $waiting.Remove($k) } }
+                if ($run.Session -ne '') { $bySession.Remove($run.Session); $null = Send-Tab $b 'Runtime.terminateExecution' @{} $run.Session }
+                if ($run.Context -ne '') { $null = Send-Tab $b 'Target.disposeBrowserContext' @{ browserContextId = $run.Context } }
+                $live--
+                if ($script:LoopRunsOver.Count -ge 3) { throw ("three runs ended by the run's limit, so the check stops here: " + ($script:LoopRunsOver -join '; ')) }
+            }
+            if ($null -eq $m) { continue }
+            if ($m.PSObject.Properties['method']) {
+                # the one event a run waits for: its clock's budget spent
+                if ($m.method -eq 'Emulation.virtualTimeBudgetExpired' -and $m.PSObject.Properties['sessionId'] -and $bySession.ContainsKey($m.sessionId)) {
+                    $run = $bySession[$m.sessionId]
+                    $run.Expired = $true
+                    if ($run.Stage -eq 'clock') { $run.Stage = 'read'; $waiting[(Send-Tab $b 'Runtime.evaluate' @{ expression = $read; returnByValue = $true } $run.Session)] = $run }
+                }
+                continue
+            }
+            if (-not $m.PSObject.Properties['id'] -or -not $waiting.ContainsKey([int]$m.id)) { continue }
+            $run = $waiting[[int]$m.id]
+            $waiting.Remove([int]$m.id)
+            $failed = ''
+            if ($m.PSObject.Properties['error']) { $failed = "the browser refused the step {0}: {1}" -f $run.Stage, $m.error.message }
+            elseif ($run.Stage -eq 'context') {
+                $run.Context = $m.result.browserContextId
+                $run.Stage = 'target'
+                $waiting[(Send-Tab $b 'Target.createTarget' @{ url = 'about:blank'; browserContextId = $run.Context })] = $run
+            }
+            elseif ($run.Stage -eq 'target') {
+                $run.Stage = 'attach'
+                $waiting[(Send-Tab $b 'Target.attachToTarget' @{ targetId = $m.result.targetId; flatten = $true })] = $run
+            }
+            elseif ($run.Stage -eq 'attach') {
+                $run.Session = $m.result.sessionId
+                $bySession[$run.Session] = $run
+                $run.Stage = 'pause'
+                $waiting[(Send-Tab $b 'Emulation.setVirtualTimePolicy' @{ policy = 'pause' } $run.Session)] = $run
+            }
+            elseif ($run.Stage -eq 'pause') {
+                $run.Stage = 'navigate'
+                $waiting[(Send-Tab $b 'Page.navigate' @{ url = (Get-PageUrl $run.Plan.Page $run.Plan.Cases) } $run.Session)] = $run
+            }
+            elseif ($run.Stage -eq 'navigate') {
+                if ($m.result.PSObject.Properties['errorText']) { $failed = 'the tab could not open the page: ' + $m.result.errorText }
+                else {
+                    $run.Stage = 'budget'
+                    $waiting[(Send-Tab $b 'Emulation.setVirtualTimePolicy' @{ policy = 'pauseIfNetworkFetchesPending'; budget = 60000 } $run.Session)] = $run
+                }
+            }
+            elseif ($run.Stage -eq 'budget') {
+                if ($run.Expired) { $run.Stage = 'read'; $waiting[(Send-Tab $b 'Runtime.evaluate' @{ expression = $read; returnByValue = $true } $run.Session)] = $run }
+                else { $run.Stage = 'clock' }
+            }
+            elseif ($run.Stage -eq 'read') {
+                $seconds = $run.Watch.Elapsed.TotalSeconds
+                $value = ''
+                if ($m.result.PSObject.Properties['result'] -and $m.result.result.PSObject.Properties['value']) { $value = [string]$m.result.result.value }
+                if ($value.StartsWith('loop:')) {
+                    $text = $value.Substring(5).Trim()
+                    if ($text -eq '') { $results[$run.Plan.Key] = @{ Text = ''; Reason = 'the loop block is empty'; Seconds = $seconds } }
+                    else { $results[$run.Plan.Key] = @{ Text = $text; Reason = ''; Seconds = $seconds } }
+                }
+                elseif ($value.StartsWith('none:')) { $results[$run.Plan.Key] = @{ Text = ''; Reason = ("no loop block in the page ({0:N0} characters)" -f [double]$value.Substring(5)); Seconds = $seconds } }
+                else { $failed = 'the tab answered nothing that can be read' }
+                if ($failed -eq '') {
+                    $bySession.Remove($run.Session)
+                    $null = Send-Tab $b 'Target.disposeBrowserContext' @{ browserContextId = $run.Context }
+                    $live--
+                }
+            }
+            if ($failed -ne '') {
+                # the browser's own trouble with a run: the run is left unanswered, for its caller to make another way
+                $script:TabTroubles.Add(("{0} with the cases '{1}': {2}" -f (Split-Path -Leaf $run.Plan.Page), $run.Plan.Cases, $failed))
+                if ($run.Session -ne '') { $bySession.Remove($run.Session) }
+                if ($run.Context -ne '') { $null = Send-Tab $b 'Target.disposeBrowserContext' @{ browserContextId = $run.Context } }
+                $live--
+            }
+        }
+    } catch {
+        if ($script:LoopRunsOver.Count -ge 3) { throw }
+        $e = $_.Exception
+        while ($e.InnerException) { $e = $e.InnerException }
+        $script:TabTroubles.Add('the browser of the tabs: ' + $e.Message)
+    } finally {
+        Stop-TabBrowser $b
+    }
+}
 # REPO.8's plan, the control's: $script:LoopMode is '' (each page built and run in its turn), 'plan' (each page's build
 # started in the background, at most -Jobs at a time, and each run noted) or 'run' (each run answered from the pool).
 $script:LoopMode = ''
@@ -2134,6 +2390,29 @@ if ($Control) {
         $script:LoopRunsOver.Clear()
         if ($rH.Text -ne '' -or $rH.Reason -notlike "*hung.html*'never'*ended by the run's limit" -or $rH.Seconds -gt 60) { Write-Output ("FAIL: a page that never yields was not ended by the run's limit: {0}" -f $rH.Reason); exit 1 }
         Write-Output ("control: a page that never yields, ended by the run's limit in {0:N1} s" -f $rH.Seconds)
+        # And a tab's limit (2026-12-26): the same page in one browser of two tabs beside a page that ends, the first
+        # ended by the limit and said by name, the second answered. A machine whose browser of tabs does not answer at
+        # all, its port never said or its socket closed, is found here: said, and the control's runs are then browsers
+        # of their own, so that the tabs can cost a night its time and never its verdict.
+        if ($Runner -eq 'tabs') {
+            $ends = Join-Path $tmp 'ends.html'
+            [System.IO.File]::WriteAllText($ends, '<!doctype html><pre id="loop">ended</pre>', $utf8)
+            $script:LoopRunLimit = 5
+            $tabAnswers = @{}
+            Invoke-LoopTabs @(@{ Key = 'hung'; Page = $hung; Scale = '1'; Cases = 'never' }, @{ Key = 'ends'; Page = $ends; Scale = '1'; Cases = 'never' }) 2 $tabAnswers
+            $script:LoopRunLimit = $limit
+            $script:LoopRunsOver.Clear()
+            $rT = $tabAnswers['hung']
+            $rE = $tabAnswers['ends']
+            if ($script:TabTroubles.Count -ne 0) {
+                Write-Output ("control: the browser of the tabs did not answer, so the control's runs are browsers of their own: {0}" -f ($script:TabTroubles -join '; '))
+                $script:TabTroubles.Clear()
+                $Runner = 'browsers'
+            }
+            elseif ($null -eq $rT -or $rT.Text -ne '' -or $rT.Reason -notlike "the tab over hung.html with the cases 'never'*ended by the run's limit" -or $rT.Seconds -gt 60) { Write-Output ("FAIL: a tab that never yields was not ended by the run's limit: {0}" -f $(if ($null -eq $rT) { 'no answer' } else { $rT.Reason + $rT.Text })); exit 1 }
+            elseif ($null -eq $rE -or $rE.Text -ne 'ended') { Write-Output ("FAIL: a tab that ends beside one that never yields was not answered: {0}" -f $(if ($null -eq $rE) { 'no answer' } else { $rE.Reason + $rE.Text })); exit 1 }
+            else { Write-Output ("control: a tab that never yields, ended by the run's limit in {0:N1} s, and the tab beside it answered" -f $rT.Seconds) }
+        }
         $builder = Join-Path $PSScriptRoot 'build_web.ps1'
         $template = Join-Path $repoRoot 'web/index.template.html'
         $hostJs = Join-Path $repoRoot 'web/host.js'
@@ -2164,7 +2443,15 @@ if ($Control) {
         # The pool's line, after the plan and its runs (REPO.8).
         function Get-PoolNote {
             $s = $script:PoolStats
-            return ("pool: {0} pages built in the background, at most {1} at a time, and {5} run(s) of the sound case alone, in {2:N1} s ({6:N1} s of the runs alone); {3} runs side by side, the longest first, in {4:N1} s, the longest {8:N1} s ({9}); {7} run(s) the plan missed" -f $s.Builds, $Jobs, $s.BuildSeconds, $s.Pooled, $s.PoolSeconds, $s.Alone, $s.AloneSeconds, $script:Misses, $s.Longest, $s.LongestName)
+            $how = if ($Runner -eq 'tabs') { 'in one browser, a tab each, at most {0} at a time, the longest first' -f $Jobs } else { 'side by side, the longest first' }
+            $note = ("pool: {0} pages built in the background, at most {1} at a time, and {5} run(s) of the sound case alone, in {2:N1} s ({6:N1} s of the runs alone); {3} runs {10}, in {4:N1} s, the longest {8:N1} s ({9}); {7} run(s) the plan missed" -f $s.Builds, $Jobs, $s.BuildSeconds, $s.Pooled, $s.PoolSeconds, $s.Alone, $s.AloneSeconds, $script:Misses, $s.Longest, $s.LongestName, $how)
+            if ($Runner -eq 'tabs') {
+                # what the browser of the tabs left, made by browsers of their own after it, and why, the first five
+                $note += ("; {0} of the runs left by the tabs to browsers of their own, {1:N1} s of the time" -f $s.Left, $s.LeftSeconds)
+                $said = @($script:TabTroubles | Select-Object -First 5)
+                if ($said.Count) { $note += ': ' + ($said -join '; ') + $(if ($script:TabTroubles.Count -gt 5) { '; and {0} more' -f ($script:TabTroubles.Count - 5) } else { '' }) }
+            }
+            return $note
         }
         $realNames = @($floors | ForEach-Object { $_.Case })
         $realParts = @(, @('abi', 'sound')) + @(, @('abi', 'input', 'replay')) + @(, @('abi', 'save')) + @(, @('abi', 'keep')) + @(, @($realNames | Where-Object { @('input', 'replay', 'sound', 'save', 'keep') -notcontains $_ }))
@@ -4485,11 +4772,12 @@ if ($Control) {
         if ($script:Misses -gt 0) { Write-Output ("  {0} run(s) the plan missed were made in the run pass" -f $script:Misses) }
         exit 1
         }
-        # REPO.8: -Jobs 1 runs the control's code once, each page built and run in its turn. Otherwise the plan pass
-        # builds every page in the background and notes every run; the pool makes the runs side by side, the longest
-        # first, and then each run of the sound case alone; and the run pass judges every mutant, each run answered
-        # from the pool. The run pass, as the one pass of -Jobs 1, ends the script.
-        if ($Jobs -le 1) { & $controlBody }
+        # REPO.8: -Jobs 1 over browsers runs the control's code once, each page built and run in its turn. Otherwise
+        # the plan pass builds every page in the background and notes every run, each run of the sound case made
+        # alone; the pool makes the runs, the longest first, tabs of one browser, -Jobs at a time, or browsers side by
+        # side (-Runner), a run the tabs left made by a browser of its own; and the run pass judges every mutant, each
+        # run answered from the pool. The run pass, as the one pass of -Jobs 1 over browsers, ends the script.
+        if ($Jobs -le 1 -and $Runner -ne 'tabs') { & $controlBody }
         $watch = [System.Diagnostics.Stopwatch]::StartNew()
         $script:LoopMode = 'plan'
         & $controlBody
@@ -4497,7 +4785,22 @@ if ($Control) {
         $script:PoolStats = @{ Builds = $script:Builds.Count; BuildSeconds = $watch.Elapsed.TotalSeconds }
         $pooled = @($script:Planned | Where-Object { -not $_.Alone } | Sort-Object -Property @{ Expression = { $_.Weight }; Descending = $true }, @{ Expression = { $_.Order }; Descending = $false })
         $watch.Restart()
-        Invoke-LoopPool $pooled $Jobs $script:Answers
+        $script:PoolStats.Left = 0
+        $script:PoolStats.LeftSeconds = 0.0
+        if ($Runner -eq 'tabs') {
+            # a browser a ratio, since a browser's ratio is its command line's; the control's runs are all at 1
+            foreach ($ratio in @($pooled | ForEach-Object { $_.Scale } | Select-Object -Unique)) {
+                Invoke-LoopTabs @($pooled | Where-Object { $_.Scale -eq $ratio }) $Jobs $script:Answers $ratio
+            }
+            $left = @($pooled | Where-Object { -not $script:Answers.ContainsKey($_.Key) })
+            if ($left.Count) {
+                $leftWatch = [System.Diagnostics.Stopwatch]::StartNew()
+                Invoke-LoopPool $left $Jobs $script:Answers
+                $script:PoolStats.Left = $left.Count
+                $script:PoolStats.LeftSeconds = $leftWatch.Elapsed.TotalSeconds
+            }
+        }
+        else { Invoke-LoopPool $pooled $Jobs $script:Answers }
         $script:PoolStats.Pooled = $pooled.Count
         $script:PoolStats.PoolSeconds = $watch.Elapsed.TotalSeconds
         $script:PoolStats.Longest = 0.0

@@ -245,7 +245,9 @@ $selfName = Split-Path -Leaf $PSCommandPath
 # and the loop check alone after them, the controls the same way; the loop
 # check's sound case first and alone, its other runs side by side, and its
 # control in two passes over a pool of browsers; the cartridge control keeps
-# each file's verdict by its bytes.
+# each file's verdict by its bytes. Since 2026-12-26 the loop control's pooled
+# runs are tabs of one browser (its -Runner, ALONZO_LOOP_RUNNER), a quarter of
+# the time; the pool of browsers is its fallback.
 # 2026-10-30, ENGINE.36: 13 still, no check added - the loop check's changes case holds line feeds, its control twelve
 # mutant pages more, LF to LQ; the render oracle a case of its own, line_feeds, its control fourteen; and
 # check_cartridge.ps1's grid card 270 rows.
