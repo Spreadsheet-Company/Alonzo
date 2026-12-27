@@ -2208,7 +2208,7 @@ function Invoke-PageBuild([string]$name, [string[]]$builderArgs, [string]$out, [
         if ($onWindows) { $start['NoNewWindow'] = $true }
         $proc = Start-Process @start
         if ($onWindows) { $null = $proc.Handle }   # held, so that Windows PowerShell reads its exit code after it exits
-        $script:Builds.Add(@{ Proc = $proc; Out = $out; Failure = $failure })
+        $script:Builds.Add(@{ Proc = $proc; Out = $out; Failure = $failure; Start = $start; Name = $name })
         $script:BuiltPages[$out] = $true
         return
     }
@@ -2218,13 +2218,41 @@ function Invoke-PageBuild([string]$name, [string[]]$builderArgs, [string]$out, [
     if ($code -ne 0 -or -not (Test-Path -LiteralPath $out)) { throw $failure }
     $script:BuiltPages[$out] = $true
 }
+# What a builder that ended with no page said of it: the first line of its words that names an exception, or its last
+# line, 200 characters of it at most.
+function Get-BuilderWord([string]$out) {
+    $said = New-Object System.Collections.Generic.List[string]
+    foreach ($f in @(($out + '.out.txt'), ($out + '.err.txt'))) {
+        try { foreach ($l in @(Get-Content -LiteralPath $f -ErrorAction Stop)) { if ($l.Trim() -ne '') { $said.Add($l.Trim()) } } } catch { }
+    }
+    if ($said.Count -eq 0) { return 'it said nothing' }
+    $named = @($said | Where-Object { $_ -match 'xception' } | Select-Object -First 1)
+    $word = if ($named.Count) { $named[0] } else { $said[$said.Count - 1] }
+    if ($word.Length -gt 200) { $word = $word.Substring(0, 200) }
+    return $word
+}
 # Every build the plan started, ended with its page written, or the first that failed named as it would have been, what
 # its builder said printed first (2026-12-26: on two nights of twenty-four a build failed on GitHub's Linux runner, the
 # pages i and bd, and the log held the page's name and nothing of why). The lines are written to the console, since a
-# caller may be reading this function's output.
+# caller may be reading this function's output. A builder that ended with no page is first started again, alone and
+# twice at most, and said on the pool's line (2026-12-27: the night that printed a builder's words printed these, the
+# page qd's, "Unhandled exception. System.IO.FileLoadException: The given assembly name was invalid.", the exit code
+# 134, the name it was given a character short: a PowerShell 7 that ended as it started beside seven others, which
+# no page's text decides; a page that does not build fails each time and is said as before).
+$script:BuildsAgain = New-Object System.Collections.Generic.List[string]
 function Wait-PageBuilds {
     foreach ($b in $script:Builds) {
         $b.Proc.WaitForExit()
+        $tries = 0
+        while (($b.Proc.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $b.Out)) -and $tries -lt 2) {
+            $tries++
+            $script:BuildsAgain.Add(("{0} (the exit code {1}: {2})" -f $b.Name, $b.Proc.ExitCode, (Get-BuilderWord $b.Out)))
+            $again = $b.Start
+            $proc = Start-Process @again
+            if ($onWindows) { $null = $proc.Handle }
+            $proc.WaitForExit()
+            $b.Proc = $proc
+        }
         if ($b.Proc.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $b.Out)) {
             [Console]::Out.WriteLine(("{0}: its builder ended with the exit code {1} and wrote {2} page; its last lines:" -f $b.Failure, $b.Proc.ExitCode, $(if (Test-Path -LiteralPath $b.Out) { 'a' } else { 'no' })))
             $any = $false
@@ -2450,6 +2478,10 @@ if ($Control) {
                 $note += ("; {0} of the runs left by the tabs to browsers of their own, {1:N1} s of the time" -f $s.Left, $s.LeftSeconds)
                 $said = @($script:TabTroubles | Select-Object -First 5)
                 if ($said.Count) { $note += ': ' + ($said -join '; ') + $(if ($script:TabTroubles.Count -gt 5) { '; and {0} more' -f ($script:TabTroubles.Count - 5) } else { '' }) }
+            }
+            if ($script:BuildsAgain.Count) {
+                # a builder that ended with no page and was started again, the first five
+                $note += ("; {0} build(s) started again, a builder having ended with no page: {1}{2}" -f $script:BuildsAgain.Count, (@($script:BuildsAgain | Select-Object -First 5) -join '; '), $(if ($script:BuildsAgain.Count -gt 5) { '; and {0} more' -f ($script:BuildsAgain.Count - 5) } else { '' }))
             }
             return $note
         }
