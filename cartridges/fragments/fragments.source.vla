@@ -44,7 +44,7 @@
 ; controller; the pad, the bells and the plucks a note at each gate. With no keyboard and no
 ; instrument the piece plays as it always did.
 ;
-; The sheets: the Roll, the piano roll the four voices draw, a playhead sweeping it; the
+; The sheets: the Roll, the piano roll the four voices draw, flowing past now at its right; the
 ; modules, Tempo, Scenes, Steps, Random, Chaos, LFOs, Harmony, Envelopes and Voices, the
 ; modules of sound, Filters, Mixer, Echo and Space, and the MIDI port's, Keyboard and
 ; Instruments, each a person's to type into, the form's sections Scenes' table; the Patch,
@@ -97,12 +97,13 @@
 ; ---- the looks ------------------------------------------------------------------------------
 ; The panels' and the Patch sheet's, 1 to 12, the rack's own; then the Roll's from 20: the roll
 ; a field of midnight plum, each C a line a shade lighter, numbers hidden by the code ;;;, and
-; the playhead's empty cells lighter still; each voice a color, four steps of it by its level,
-; the drone the deep lavender, the pad Lovelace Lavender, the bells white and the plucks mint.
+; the empty cells of now, its last column, lighter still; each voice a color, four steps of it
+; by its level, the drone the deep lavender, the pad Lovelace Lavender, the bells white and the
+; plucks mint.
 (rack-looks)
 (format 20 "2E2645" ";;;" nowrap)                    ; the roll's field
 (format 21 "362D52" ";;;" nowrap)                    ; the roll's line at each C
-(format 22 (fill "4C4175"))                          ; the playhead, over the field's empty cells
+(format 22 (fill "4C4175"))                          ; now, the roll's last column, over its empty cells
 (format 23 "2E2645" general nowrap (font bold (*expand rack-zoom 16) "FFFFFF") (align left middle))   ; the title
 (format 24 "2E2645" general nowrap (font (*expand rack-zoom 11) "C9B8F2") (align left middle))        ; the line beside it
 (format 25 "2E2645" general nowrap (font (*expand rack-zoom 8) "9E8FCB") (align right middle))        ; a C's name
@@ -412,17 +413,21 @@
 
 ; ---- the Roll: the piano roll ---------------------------------------------------------------
 ; Rows 3 to 62 are the notes from B6, MIDI 95, down to C2, 36, a row a semitone; columns B to
-; BM the last 64 steps. The playhead is the column of the step in play, which takes the Scope's
-; column of now at every frame of its step and keeps it after, so the roll is drawn by its
-; own last frame. The Scope's cell of a note is the voice sounding it, its level in four steps:
-; a voice's code its number times ten and the step, the higher voice drawn over the lower.
+; BM the last 64 steps, the oldest at the left. The roll flows from right to left past now, its
+; last column, BM (the owner's word, 2026-12-27: a patch is a continuous flow, not a bar that a
+; playhead scans): now takes the Scope's column at every frame, and at the frame the step in
+; play changes every other column takes its right neighbor's last value, so the step before
+; stands in BL as its own last frame drew it, and the oldest leaves at B. The Scope's cell of a
+; note is the voice sounding it, its level in four steps: a voice's code its number times ten
+; and the step, the higher voice drawn over the lower.
 (block-title 176 0 "Roll")
-(block-jack 176 1 "the playhead's column" playhead (+ (mod (- steps 1) 64) 1))
+(block-jack 176 1 "the step in play, in a ring of 64" playhead (+ (mod (- steps 1) 64) 1))
 ; The Roll's fill and its rule read the playhead's cell by its reference and not by its name:
 ; a defined name read by a fill of 3,840 cells costs every cell at every frame, 9.5 ms a frame
 ; natively, where the reference costs the cells it reaches, 0.14 ms (docs/REARVIEW.md, CART.5,
 ; its Found). A cable in a knob, one cell, reads a name at no such cost.
 (define the-playhead Patch!$B$177)
+(define the-playhead-was Patch.last!$B$177)
 
 (defmacro (sounding line code)
     "a voice's code at the Scope's note: its number times ten and its level's step, 1 to 4, where it sounds the note, or 0"
@@ -434,11 +439,12 @@
 (rule "Scope" "A3:A62"
     (max (sounding 2 10) (sounding 3 20) (sounding 4 30) (sounding 5 40)))
 
-(rule "Roll" "B3:BM62"
-    (if (= (- (column) 1) the-playhead)
-        Scope!$A3
-        (if (<= Clock!$B$1 1) 0 Roll.last!B3)))
-(conditional "Roll" 1 "B3:BM62" (formula-expand (and (= (- (column) 1) the-playhead) (= B3 0))) 22)
+(rule "Roll" "B3:BL62"
+    (if (<= Clock!$B$1 1)
+        0
+        (if (= the-playhead the-playhead-was) Roll.last!B3 Roll.last!C3)))
+(rule "Roll" "BM3:BM62" Scope!$A3)
+(conditional "Roll" 1 "BM3:BM62" (formula-expand (= BM3 0)) 22)
 
 (defmacro (roll-band from to look)
     "the roll's field over a band of rows, each cell in the look"

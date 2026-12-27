@@ -493,12 +493,15 @@
       }
       this.scope[r] = code;
     }
-    var head = this.now[ROLL + 1] - 1, first = this.at <= 1;
-    for (var rr = 0; rr < ROLL_ROWS; rr++)
-      for (var c = 0; c < ROLL_STEPS; c++) {
-        if (c === head) this.roll[rr][c] = this.scope[rr];
-        else if (first) this.roll[rr][c] = 0;
-      }
+    // the roll flows from right to left past now, its last column (the owner's word, 2026-12-27): at the frame the step
+    // in play changes every other column takes its right neighbor's last value, and now takes the Scope's at every frame
+    var moved = this.now[ROLL + 1] !== this.last(ROLL + 1), first = this.at <= 1;
+    for (var rr = 0; rr < ROLL_ROWS; rr++) {
+      var line = this.roll[rr];
+      if (first) for (var c = 0; c < ROLL_STEPS; c++) line[c] = 0;
+      else if (moved) line.copyWithin(0, 1);
+      line[ROLL_STEPS - 1] = this.scope[rr];
+    }
   };
   // A filter: its mode, the first of the four words its knob holds without case, or a lowpass; its cutoff, a note; and
   // its resonance.

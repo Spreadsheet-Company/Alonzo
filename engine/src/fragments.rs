@@ -1229,15 +1229,18 @@ impl Rack {
             }
             *slot = code;
         }
-        let (head, scope, first) = (self.now[ROLL + 1] as usize - 1, self.scope, self.frame <= 1);
+        // The roll flows from right to left past now, its last column (the owner's word,
+        // 2026-12-27): at the frame the step in play changes every other column takes
+        // its right neighbor's last value, and now takes the Scope's at every frame.
+        let moved = self.now[ROLL + 1] != self.last(ROLL + 1);
+        let (scope, first) = (self.scope, self.frame <= 1);
         for (line, &now) in self.roll.iter_mut().zip(scope.iter()) {
-            for (c, cell) in line.iter_mut().enumerate() {
-                if c == head {
-                    *cell = now;
-                } else if first {
-                    *cell = 0;
-                }
+            if first {
+                line.fill(0);
+            } else if moved {
+                line.copy_within(1.., 0);
             }
+            line[ROLL_STEPS - 1] = now;
         }
         Ok(())
     }
