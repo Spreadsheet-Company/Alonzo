@@ -442,10 +442,18 @@ under the Screen and across the window, half the window's height, the editor fil
 whole; `(drawer "side")` is the page's own place, which no line says. The word `"unpinned"` after the place makes the drawer
 shut when the keys go back to the Screen after they were in it, and Alt+F11 opens it again with the keys in the text; a whole
 percent of the window from 20 to 80 after that is its size, its width at the side and its height at the bottom:
-`(drawer "bottom" "unpinned" 40)`. The commands `drawer-side`, `drawer-bottom`, `drawer-pinned`, `drawer-unpinned`,
-`drawer-larger`, and `drawer-smaller` write that line into the keymap applied and apply it, kept in this browser, while the
-keys' box holds no keymap left unapplied; none has a key of the page's own, and a line of the keymap gives it one. The edge
-between the Screen and the drawer is dragged to size it, the keys staying where they were. A click on a button of the page or on a section of the drawer leaves the keys
+`(drawer "bottom" "unpinned" 40)`. Since its second slice the words after the place stand in any order, `"open"` opens the
+drawer at every load with the keys left with the Screen, and `(side 60)` or `(bottom 40)` is the size the other place keeps,
+so that moving the drawer returns it to the size it had there: `(drawer "bottom" "unpinned" 40 (side 60))`. The commands
+`drawer-side`, `drawer-bottom`, `drawer-move`, `drawer-pinned`, `drawer-unpinned`, `drawer-pin`, `drawer-larger`,
+`drawer-smaller`, `drawer-open-at-load`, and `drawer-shut-at-load` write that line into the keymap applied and apply it, kept
+in this browser, while the keys' box holds no keymap left unapplied. Ctrl+F7 moves the drawer to the other place, Ctrl+F8 and
+Ctrl+Shift+F8 make it larger and smaller, and Ctrl+F9 pins or unpins it, and the editor's top row has two buttons for the
+move and the pin. At the bottom of a window 1,000 pixels wide or more the drawer stands in two columns, the editor at the
+left and the log and the sheets at the right, each scrolled alone. The edge between the Screen and the drawer is dragged to
+size it, the keys staying where they were. A press anywhere on the Screen gives the game the keys, the strip of its sheets'
+tabs among them, so that an unpinned drawer shuts there too. A kept keymap's line this page cannot read, a later page's, is
+set aside with a note and kept in the keymap's text. A click on a button of the page or on a section of the drawer leaves the keys
 where they were, as the command's key does, so a game keeps them while the drawer opens; and the editor's boxes are
 the page's own, their text in blocks of a hundred lines, so that a long text, a long game's replay among them, selects
 and scrolls as a short one does, with the page's own undo (`CART.3`'s third slice). Type a

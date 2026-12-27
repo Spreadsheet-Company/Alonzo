@@ -231,6 +231,16 @@
   .player.drawer-bottom.drawer-sized .drawer { height: calc(var(--drawer-size) * 1vh); }
   .player.drawer-bottom .editor { display: flex; flex-direction: column; height: 100%; }
   .player.drawer-bottom .ed-frame { flex: 1 1 0; height: auto; resize: none; }
+  /* Since IDE.4's second slice: at the bottom the editor's frame keeps two lines and its box's padding, and the drawer
+     what holds the editor around them, so that the least drawer of a short window shows its editor whole; and at the
+     bottom of a window 1,000 pixels wide or more (drawerColumns) the drawer stands in two columns, the editor at the
+     left and its other sections at the right, three tenths of the drawer between 280 and 520 pixels, each scrolled
+     alone. */
+  .player.drawer-bottom .ed-frame { min-height: 53px; }
+  .player.drawer-bottom .drawer { min-height: 168px; }
+  .player.drawer-columns .drawer { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30%, 520px); grid-template-rows: minmax(0, 1fr); column-gap: 12px; overflow: hidden; }
+  .player.drawer-columns .editor { margin: 0; }
+  .player.drawer-columns .drawer-rest { min-height: 0; overflow: auto; }
   /* The drawer's edge (IDE.4), the strip a person drags to size the drawer: no size of its own, so that the Screen and
      the drawer stand as they did, seven pixels of it over the line between them. */
   .drawer-edge { flex: none; width: 0; position: relative; z-index: 5; cursor: col-resize; touch-action: none; }
@@ -293,6 +303,11 @@
   .ed-tabs button { font: inherit; font-size: 12.5px; padding: 3px 9px; border: 1px solid #c8c8c0; border-bottom: 0; border-radius: 4px 4px 0 0; background: #f3f3ee; color: #4b4b47; cursor: pointer; }
   .ed-tabs button[aria-selected="true"] { background: #fff; color: #1d1d1b; font-weight: 600; border-color: var(--lavender-deep); }
   .ed-tabs button.refused::after { content: " \25CF"; color: #a2262b; }
+  /* The editor's top row (IDE.4's second slice): its buffers' tabs, and at the right the drawer's two buttons, the one
+     that moves it to the other place and the one that pins or unpins it. */
+  .ed-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px 8px; }
+  .ed-top .ed-tabs { flex: 1 1 auto; min-width: 0; }
+  .drawer-acts { flex: none; display: flex; gap: 4px; margin: 0 0 3px; }
   .ed-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; padding: 4px 6px; border: 1px solid #c8c8c0; border-bottom: 0; background: #fff; font-size: 12.5px; color: #6b6b66; }
   .ed-head code { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ed-acts { white-space: nowrap; }
@@ -353,7 +368,7 @@
     <div id="drawer-edge" class="drawer-edge" role="separator" aria-orientation="vertical" aria-controls="drawer" hidden title="Drag this edge to size the drawer. From the keys, the commands drawer-larger and drawer-smaller size it."></div>
     <aside id="drawer" class="drawer" hidden aria-label="the drawer">
       <section id="editor" class="editor" aria-label="the editor">
-        <div id="ed-tabs" class="ed-tabs" role="tablist" aria-label="the editor's buffers"><button type="button" role="tab" id="ed-tab-source" data-command="source" aria-selected="true" aria-controls="eng-src">Source</button><button type="button" role="tab" id="ed-tab-cartridge" data-command="cartridge" aria-selected="false" aria-controls="eng-cart">Cartridge</button><button type="button" role="tab" id="ed-tab-replay" data-command="replay" aria-selected="false" aria-controls="eng-replay">Replay</button><button type="button" role="tab" id="ed-tab-keys" data-command="keys" aria-selected="false" aria-controls="eng-keys">Keys</button></div>
+        <div class="ed-top"><div id="ed-tabs" class="ed-tabs" role="tablist" aria-label="the editor's buffers"><button type="button" role="tab" id="ed-tab-source" data-command="source" aria-selected="true" aria-controls="eng-src">Source</button><button type="button" role="tab" id="ed-tab-cartridge" data-command="cartridge" aria-selected="false" aria-controls="eng-cart">Cartridge</button><button type="button" role="tab" id="ed-tab-replay" data-command="replay" aria-selected="false" aria-controls="eng-replay">Replay</button><button type="button" role="tab" id="ed-tab-keys" data-command="keys" aria-selected="false" aria-controls="eng-keys">Keys</button></div><span class="drawer-acts"><button type="button" id="eng-drawer-move" data-command="drawer-move">To the bottom</button><button type="button" id="eng-drawer-pin" data-command="drawer-pin">Unpin</button></span></div>
         <p class="ed-head"><code id="ed-path">none: an empty sheet has no source</code>
           <span class="ed-acts" data-for="source library"><button type="button" id="eng-apply" data-command="apply">Apply</button> <button type="button" id="eng-apply-now" data-command="apply-now">Apply now</button> <button type="button" id="eng-build" data-command="build">Build</button></span>
           <span class="ed-acts" data-for="cartridge" hidden><button type="button" id="eng-apply-cart" data-command="apply-cartridge">Apply the cartridge</button></span>
@@ -371,6 +386,7 @@
         <div id="ed-find" class="ed-find" hidden><label for="ed-find-input">Find</label> <input type="text" id="ed-find-input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="words to find in the buffer shown, or a colon and a line's number to go to; Enter the next, Shift+Enter the one before, Escape back to the text"> <span id="ed-find-count" class="ed-count" role="status"></span> <button type="button" id="ed-find-previous" data-command="find-previous">Previous</button> <button type="button" id="ed-find-next" data-command="find-next">Next</button></div>
         <p id="ed-said" class="ed-said" role="status" aria-live="polite"></p>
       </section>
+      <div id="drawer-rest" class="drawer-rest">
       <p id="frame-line" class="frame-line"></p>
       <p id="eng-promise" class="note"></p>
       <p id="eng-cart-notes" class="note"></p>
@@ -397,6 +413,7 @@
       <p id="module-line" class="note"></p>
       <p id="player-about" class="note"></p>
       <p class="note">The bench is this page opened with a mode: <code>?loop=1</code> the host loop's oracle, <code>?oracle=1</code> the render oracle, <code>?viewport=1</code> the viewport over the fixtures, <code>?frames=1</code> the frame floors, <code>?blit=1</code> the blit's, and <code>?bench=1</code> the renderer's floors, the last two run in fullscreen.</p>
+      </div>
     </aside>
   </div>
 </div>
@@ -754,12 +771,16 @@
     { name: 'palette-floating', words: 'let the palette float, away from the cell the selection stands on: the keymap\'s (palette ...) line taken out, applied, and kept in this browser' },
     { name: 'palette-top', words: 'fix the palette at the top: (palette "top") written into the keymap, applied, and kept in this browser' },
     { name: 'palette-bottom', words: 'fix the palette at the bottom: (palette "bottom") written into the keymap, applied, and kept in this browser' },
-    { name: 'drawer-side', words: 'put the drawer at the side of the window, beside the Screen, at the side\'s own size: the keymap\'s (drawer ...) line written, applied, and kept in this browser' },
-    { name: 'drawer-bottom', words: 'put the drawer at the bottom of the window, under the Screen, at the bottom\'s own size: (drawer "bottom") written into the keymap, applied, and kept in this browser' },
+    { name: 'drawer-side', words: 'put the drawer at the side of the window, beside the Screen, at the size it kept there, or at the side\'s own size where it stands there already: the keymap\'s (drawer ...) line written, applied, and kept in this browser' },
+    { name: 'drawer-bottom', words: 'put the drawer at the bottom of the window, under the Screen, at the size it kept there, or at the bottom\'s own size where it stands there already: the keymap\'s (drawer ...) line written, applied, and kept in this browser' },
     { name: 'drawer-pinned', words: 'pin the drawer, so that it stays open when the keys go back to the Screen: the keymap\'s (drawer ...) line written, applied, and kept in this browser' },
     { name: 'drawer-unpinned', words: 'unpin the drawer, so that it shuts when the keys go back to the Screen: "unpinned" written into the keymap\'s (drawer ...) line, applied, and kept in this browser' },
     { name: 'drawer-larger', words: 'make the drawer larger, to the next five percent of the window: its size written into the keymap\'s (drawer ...) line, applied, and kept in this browser' },
-    { name: 'drawer-smaller', words: 'make the drawer smaller, to the next five percent of the window: its size written into the keymap\'s (drawer ...) line, applied, and kept in this browser' }
+    { name: 'drawer-smaller', words: 'make the drawer smaller, to the next five percent of the window: its size written into the keymap\'s (drawer ...) line, applied, and kept in this browser' },
+    { name: 'drawer-move', words: 'move the drawer to the other place, from the side to the bottom or from the bottom to the side, at the size it kept there: the keymap\'s (drawer ...) line written, applied, and kept in this browser' },
+    { name: 'drawer-pin', words: 'pin the drawer, or unpin it: the keymap\'s (drawer ...) line written, applied, and kept in this browser' },
+    { name: 'drawer-open-at-load', words: 'open the drawer at every load of the page, the keys left with the Screen: "open" written into the keymap\'s (drawer ...) line, applied, and kept in this browser' },
+    { name: 'drawer-shut-at-load', words: 'keep the drawer shut at every load of the page, as the page\'s own does: the keymap\'s (drawer ...) line written, applied, and kept in this browser' }
   ];
   // The page's own keymap, the keys' box's first text. The palette on Ctrl+K, which Cmd+K presses on a Mac, the web's
   // key for a command palette, and on Ctrl+Shift+`, Frazaro's CLI key, the Control key alone since a Mac keeps Cmd+` for
@@ -782,7 +803,10 @@
   // fifth slice the sheets' own keys, Ctrl+Alt+PageDown and Ctrl+Alt+PageUp in a window and Ctrl+PageDown and
   // Ctrl+PageUp in full screen, show the next buffer and the one before in the editor, a binding written for a
   // place going before one written for anywhere (the owner's word, 2026-12-26: the tabs that switch are those of
-  // the pane that has the keys).
+  // the pane that has the keys). And since IDE.4's second slice the drawer's four, a spreadsheet's own keys for a
+  // window's move, its size and its minimizing: Ctrl+F7 moves the drawer to the other place, Ctrl+F8 and Ctrl+Shift+F8
+  // make it larger and smaller, and Ctrl+F9 pins or unpins it, each a function key held with Ctrl, so that it holds
+  // in a box too.
   var KEYMAP_DEFAULTS = [
     '; The page\'s keys (ENGINE.23), yours to change and apply: a binding a line, (bind "keys" command [argument]',
     '; [place ...]), and a command of your own, (command "name" "its words" step ...), run from the palette by its name',
@@ -804,10 +828,10 @@
     '; by its name or its tab\'s, as a sheet is by its own: (bind "Alt+2" buffer "common.vla" screen editor).',
     '; A binding written for a place goes before one written for anywhere: Ctrl+Alt+PageDown shows the next buffer',
     '; in the editor and the next sheet everywhere else, and Ctrl+PageDown does the same in full screen.',
-    '; And where the drawer stands, (drawer "side") or (drawer "bottom"), then "unpinned" where it shuts when the',
-    '; keys go back to the Screen, then its size, a whole percent of the window from 20 to 80, each of the last',
-    '; two left out or given: (drawer "bottom" "unpinned" 40), the line the commands drawer-side, drawer-bottom,',
-    '; drawer-pinned, drawer-unpinned, drawer-larger, and drawer-smaller write and apply, as a drag of its edge does.',
+    '; And where the drawer stands, (drawer "side") or (drawer "bottom"), then in any order "unpinned" where it shuts',
+    '; when the keys go back to the Screen, "open" where it opens at every load of the page, its size, a whole percent',
+    '; of the window from 20 to 80, and the size the other place keeps, (side 60) or (bottom 40): (drawer "bottom"',
+    '; "unpinned" 40 (side 60)), the line the drawer\'s commands write and apply, as a drag of its edge does.',
     '(bind "Ctrl+K" palette)',
     '(bind "Control+Shift+[Backquote]" palette)',
     '(bind "Ctrl+Alt+PageDown" next-sheet)',
@@ -846,6 +870,10 @@
     '(bind "Tab" indent buffers)',
     '(bind "Shift+Tab" outdent buffers)',
     '(bind "Ctrl+/" comment buffers)',
+    '(bind "Ctrl+F7" drawer-move)',
+    '(bind "Ctrl+F8" drawer-larger)',
+    '(bind "Ctrl+Shift+F8" drawer-smaller)',
+    '(bind "Ctrl+F9" drawer-pin)',
     '; Commands of your own, for example:',
     '; (command "p" "the Portfolio" (sheet "Portfolio"))',
     '; (command "again" "the cartridge loaded again and run" (load) (run))',
@@ -968,19 +996,36 @@
   }
   // The keymap read: its bindings, the commands of a person's own and the text, or every problem by its line, refused
   // whole, nothing applied. lenient: a kept keymap read at the load, whose lines naming a command this page lacks, a later
-  // page's, are set aside with a note rather than refusing the rest.
+  // page's, are set aside with a note rather than refusing the rest; and since IDE.4's second slice any line of it this
+  // page cannot read, a form it does not know, a place, or a word of a line it knows, set aside the same way, and kept
+  // in the text. lenient true sets aside any such line, the load's; an object of lines' texts, aside, those lines alone,
+  // an apply's, so that a later page's lines kept at the load are kept again and applied around, and a line typed is
+  // refused as ever.
   function readKeymap(text, commands, lenient) {
-    var top = topForms(text), problems = [], notes = [], bindings = [], customs = {}, order = [], builtin = {}, place = null, drawerAt = null, watches = [], watchKeys = {}, i;
-    if (top.error) return { ok: false, problems: [top.error], notes: [] };
+    var top = topForms(text), problems = [], notes = [], bindings = [], customs = {}, order = [], builtin = {}, place = null, drawerAt = null, watches = [], watchKeys = {}, asideNow = {}, i;
+    if (top.error) return { ok: false, problems: [top.error], notes: [], aside: {} };
     commands.forEach(function (c) { builtin[c.name] = c; });
-    var forms = top.forms.map(function (f) { return { line: f.line, d: (VP.readForms(f.text) || [])[0] }; });
+    var forms = top.forms.map(function (f) { return { line: f.line, text: f.text, d: (VP.readForms(f.text) || [])[0] }; });
     function head(d) { return Array.isArray(d) && d[0] && d[0].sym !== undefined ? d[0].sym : null; }
     // a command of the page's, of the person's own, or of a game's by its spelling (ENGINE.25), whatever cartridge is loaded
     function known(name) { return builtin[name] || customs[String(name).toLowerCase()] || !!gameName(name); }
     // what a command of the page takes after its name, a sheet's name or since IDE.1's third slice a buffer's; null for none
     function takes(name) { return builtin[name] && builtin[name].arg ? builtin[name].arg : null; }
+    // whether a line's problems set it aside: any line of a keymap read at the load, and at an apply a line the load set
+    // aside, standing as it stood (IDE.4's second slice)
+    function aside(f) { return lenient === true || (!!lenient && lenient[f.text] === 1); }
+    function setAside(f, before) {
+      problems.splice(before);
+      notes.push('line ' + f.line + ': ' + keymapLineShown(f.text) + ', which this page cannot read: set aside');
+      asideNow[f.text] = 1;
+    }
     // the commands of a person's own first, so that a binding or a step may name one written below it
     forms.forEach(function (f) {
+      var before = problems.length;
+      nameCommand(f);
+      if (problems.length > before && aside(f)) setAside(f, before);
+    });
+    function nameCommand(f) {
       if (head(f.d) !== 'command') return;
       var d = f.d, name = d[1], at = 'line ' + f.line + ': ';
       if (typeof name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(name)) { problems.push(at + 'a command of your own is named by a string of letters, digits, and hyphens: (command "p" ...)'); return; }
@@ -989,8 +1034,13 @@
       var words = typeof d[2] === 'string' ? d[2] : null, steps = d.slice(words === null ? 2 : 3);
       customs[name.toLowerCase()] = { name: name, words: words, rawSteps: steps, line: f.line, steps: [] };
       order.push(name.toLowerCase());
-    });
+    }
     forms.forEach(function (f) {
+      var before = problems.length;
+      keymapForm(f);
+      if (problems.length > before && aside(f)) setAside(f, before);
+    });
+    function keymapForm(f) {
       var d = f.d, h = head(d), at = 'line ' + f.line + ': ';
       if (h === 'command') {
         var c = customs[String(d[1]).toLowerCase()];
@@ -1000,7 +1050,7 @@
           var sh = head(s);
           if (!sh) { problems.push(at + 'a step of ' + c.name + ' is no form: a step is (run), (sheet "Portfolio"), or (write (cell "Screen" "A1" 1))'); return; }
           if (sh === 'write' && Array.isArray(s[1])) { c.steps.push({ name: 'write', row: printForm(s[1]) }); return; }
-          if (!known(sh)) { if (lenient) notes.push(at + c.name + ' runs ' + sh + ', which this page has no command of: set aside'); else problems.push(at + 'a step of ' + c.name + ' names no command: ' + sh); return; }
+          if (!known(sh)) { if (aside(f)) { notes.push(at + c.name + ' runs ' + sh + ', which this page has no command of: set aside'); asideNow[f.text] = 1; } else problems.push(at + 'a step of ' + c.name + ' names no command: ' + sh); return; }
           if (takes(sh)) { if (typeof s[1] !== 'string') problems.push(at + 'the step (' + sh + ') of ' + c.name + ' needs a ' + takes(sh) + '\'s name'); else c.steps.push({ name: sh, arg: s[1] }); return; }
           if (s.length > 1) { problems.push(at + 'the step (' + sh + ') of ' + c.name + ' takes nothing after its name'); return; }
           c.steps.push({ name: customs[sh.toLowerCase()] ? customs[sh.toLowerCase()].name : sh });
@@ -1015,11 +1065,12 @@
         place = d[1];
         return;
       }
-      // where the drawer stands (IDE.4): (drawer "side"), the default, or (drawer "bottom"), then "pinned" or "unpinned",
-      // then its size, a whole percent of the window
+      // where the drawer stands (IDE.4): (drawer "side"), the default, or (drawer "bottom"), then in any order "pinned"
+      // or "unpinned", "open" or "shut" at a load, its size, a whole percent of the window, and the size the other place
+      // keeps, (side 60) or (bottom 40) (its second slice)
       if (h === 'drawer') {
         var dw = drawerRead(d.slice(1));
-        if (!dw) { problems.push(at + 'the drawer stands at the side or at the bottom, pinned or unpinned, and may say its size, a whole percent of the window from ' + DRAWER_LEAST + ' to ' + DRAWER_MOST + ': (drawer "side"), (drawer "bottom" "unpinned"), or (drawer "bottom" "pinned" 40)'); return; }
+        if (!dw) { problems.push(at + 'the drawer stands at the side or at the bottom, pinned or unpinned, open or shut at a load, and may say its size, a whole percent of the window from ' + DRAWER_LEAST + ' to ' + DRAWER_MOST + ', and the size the other place keeps, each once: (drawer "side"), (drawer "bottom" "unpinned" "open"), or (drawer "bottom" 40 (side 60))'); return; }
         if (drawerAt !== null) { problems.push(at + 'where the drawer stands is written twice'); return; }
         drawerAt = dw;
         return;
@@ -1053,7 +1104,7 @@
       if (k.alt && k.mod && k.mod !== 'meta' && (k.kind === 'letter' || k.kind === 'digit' || k.kind === 'char')) { problems.push(at + k.text + ' is AltGr on Windows, Ctrl with Alt, which types a character there'); return; }
       var cmd = d[2] && d[2].sym !== undefined ? d[2].sym : null;
       if (!cmd) { problems.push(at + 'a binding names its command after its keys: (bind "' + d[1] + '" run)'); return; }
-      if (!known(cmd)) { if (lenient) notes.push(at + 'the binding of ' + k.text + ' to ' + cmd + ', which this page has no command of: set aside'); else problems.push(at + k.text + ' names no command: ' + cmd); return; }
+      if (!known(cmd)) { if (aside(f)) { notes.push(at + 'the binding of ' + k.text + ' to ' + cmd + ', which this page has no command of: set aside'); asideNow[f.text] = 1; } else problems.push(at + k.text + ' names no command: ' + cmd); return; }
       var b = { keys: k, command: customs[cmd.toLowerCase()] ? customs[cmd.toLowerCase()].name : cmd, custom: !!customs[cmd.toLowerCase()], arg: null, places: null, line: f.line };
       var gn = gameName(cmd);
       if (gn) { b.game = true; b.cart = gn.cart; }   // a game's command (ENGINE.25), held while its cartridge is loaded and it holds
@@ -1082,7 +1133,7 @@
       if (takes(cmd) && b.arg === null) { problems.push(at + cmd + ' needs a ' + takes(cmd) + '\'s name: (bind "' + d[1] + '" ' + cmd + ' "' + (takes(cmd) === 'buffer' ? 'common.vla' : 'Portfolio') + '")'); return; }
       if (b.sheets && b.places && Object.keys(b.places).some(function (p) { return p !== 'screen' && p !== 'viewer'; })) { problems.push(at + 'a binding on a sheet holds on the Screen or in the drawer\'s sheets, where a sheet shows, never in a box'); return; }
       bindings.push(b);
-    });
+    }
     // a key bound twice where both hold: two bindings on no sheet that share a place, or two on a sheet that share a place
     // and a sheet; a binding on a sheet goes before one on none there, and is no second binding of its key, and neither
     // is one written for a place beside one written for anywhere, which it goes before there (IDE.1's fifth slice)
@@ -1111,9 +1162,11 @@
       }
     });
     if (!bindings.some(function (b) { return b.command === 'palette'; })) problems.push('the palette keeps a key: no line binds palette, the way to every command');
-    if (problems.length) return { ok: false, problems: problems, notes: notes };
-    return { ok: true, problems: [], notes: notes, bindings: bindings, customs: customs, order: order, place: place || 'floating', drawer: drawerAt || drawerOwn(), watches: watches, text: String(text) };
+    if (problems.length) return { ok: false, problems: problems, notes: notes, aside: asideNow };
+    return { ok: true, problems: [], notes: notes, aside: asideNow, bindings: bindings, customs: customs, order: order, place: place || 'floating', drawer: drawerAt || drawerOwn(), watches: watches, text: String(text) };
   }
+  // A line of a keymap as a note says it: its spaces each one, and a long one cut.
+  function keymapLineShown(t) { var s = String(t).replace(/\s+/g, ' '); return s.length > 72 ? s.slice(0, 69) + '...' : s; }
   // A command of a person's own run: its steps in order, a command of the page by its act, one of the person's by its own
   // steps, a row of VLA written as a person's edit. act(name, arg, row) runs a step of the page's.
   function runSteps(map, name, act, depth) {
@@ -1288,8 +1341,9 @@
   // And since IDE.1's fifth slice a default line that gives a command the page already had another key (KEYMAP_LATER):
   // a kept keymap knows the command, so the line is known by a word of its own, the command's name, a colon and the
   // key, and offered once where the keymap holds that key as the page's own keymap does, for the page's other
-  // command of it or for nothing; a key a person gave a command of their choosing is left theirs.
-  var KEYMAP_LATER = { 'next-buffer:Ctrl+Alt+PageDown': 1, 'previous-buffer:Ctrl+Alt+PageUp': 1, 'next-buffer:Ctrl+PageDown': 1, 'previous-buffer:Ctrl+PageUp': 1 };
+  // command of it or for nothing; a key a person gave a command of their choosing is left theirs. The drawer's size
+  // since IDE.4's second slice, Ctrl+F8 and Ctrl+Shift+F8, are two such lines, its commands its first slice's.
+  var KEYMAP_LATER = { 'next-buffer:Ctrl+Alt+PageDown': 1, 'previous-buffer:Ctrl+Alt+PageUp': 1, 'next-buffer:Ctrl+PageDown': 1, 'previous-buffer:Ctrl+PageUp': 1, 'drawer-larger:Ctrl+F8': 1, 'drawer-smaller:Ctrl+Shift+F8': 1 };
   function offerWord(b) { var w = b.command + ':' + b.keys.text; return KEYMAP_LATER[w] ? w : b.command; }
   // every word a keymap kept now has been offered: the commands' names and the later lines' words
   function offeredWords(commands) { return commands.map(function (c) { return c.name; }).concat(Object.keys(KEYMAP_LATER)); }
@@ -1883,6 +1937,15 @@
   function midiShown(s) { return { text: s.on ? 'MIDI off' : 'MIDI on', pressed: s.on ? 'true' : 'false', hidden: !(s.on || s.asking || s.sheets) }; }
   // The rule heard over root: a press of the left button that keeps the keys has its focus refused.
   function pressesKeepTheKeys(root) { root.addEventListener('mousedown', function (ev) { if (ev.button === 0 && keepsTheKeys(ev.target)) ev.preventDefault(); }, true); }
+  // Whether a press on the Screen gives the game the keys by the page's own hand (IDE.4's second slice, the owner's
+  // hand test, where a click on the Screen left his unpinned drawer open: a press on the strip of sheets' tabs beside
+  // its tabs took the keys from the drawer and gave them to no one), pure: a press on what takes no keys of its own,
+  // that strip or the plane's dark ground; a press on a tab, a box, the grid, or the plane itself is the browser's,
+  // which gives that element the keys. el, the element pressed.
+  function screenTakesThePress(el) { return !!el && typeof el.closest === 'function' && !el.closest('button, input, select, textarea, label, a[href], [tabindex], [contenteditable]'); }
+  // The rule heard over the Screen's element: a press of the left button the Screen takes has the browser's focus
+  // refused, which would give the keys to no one, and give(), the game's keys given.
+  function pressesGiveTheScreen(screen, give) { screen.addEventListener('mousedown', function (ev) { if (ev.button === 0 && screenTakesThePress(ev.target)) { ev.preventDefault(); give(); } }); }
   // A box a person types a text into, the drawer's five (CART.3's third slice, decision 31 as the owner amended it,
   // 2026-11-18): the browser's own plain-text editing over the text laid in blocks of BOX_BLOCK_LINES lines, each block a
   // <div> of one text node. Chrome's own box, its text selected whole by Ctrl+A while a game runs, takes a time at every
@@ -3379,33 +3442,55 @@
   // the palette is when it runs a line; and its size, a whole percent of the window, its width at the side and its
   // height at the bottom, null for the place's own: 720 pixels and half the window at most at the side, half the
   // window's height at the bottom. The keymap's (drawer ...) line says it, beside the palette's, and the page's
-  // own is the side, pinned, at the side's own size, which no line says.
-  var DRAWER_LEAST = 20, DRAWER_MOST = 80, DRAWER_STEP = 5, DRAWER_FOOT = 50, DRAWER_SIDE = 720, DRAWER_SIDE_MOST = 50;
-  function drawerOwn() { return { place: 'side', pinned: true, size: null }; }
-  // The line's items after its head, read: a place in quotes, then pinned or unpinned in quotes, then a size, each of
-  // the last two left out or given; null for anything else. parts, the form's items after the word drawer.
+  // own is the side, pinned, at the side's own size, which no line says. Since its second slice the line also says the
+  // size the other place keeps, other, so that a change of place returns to the size left there, and whether the drawer
+  // opens at every load of the page, open; and at the bottom of a window DRAWER_COLUMNS pixels wide or more the drawer
+  // stands in two columns, the editor at the left and its other sections at the right.
+  var DRAWER_LEAST = 20, DRAWER_MOST = 80, DRAWER_STEP = 5, DRAWER_FOOT = 50, DRAWER_SIDE = 720, DRAWER_SIDE_MOST = 50, DRAWER_COLUMNS = 1000;
+  function drawerOwn() { return { place: 'side', pinned: true, size: null, other: null, open: false }; }
+  // The line's items after its head, read (IDE.4, in any order since its second slice): a place in quotes, "pinned" or
+  // "unpinned", "open" or "shut", a size, the size where it stands, and the size a place keeps, (side 60) or (bottom 40),
+  // each once and the place required; a size named for the place where it stands is its size, and said twice is
+  // refused. null for anything else. parts, the form's items after the word drawer.
   function drawerRead(parts) {
-    var w = drawerOwn(), i = 1;
-    if (!/^(side|bottom)$/.test(typeof parts[0] === 'string' ? parts[0] : '')) return null;
-    w.place = parts[0];
-    if (typeof parts[i] === 'string') {
-      if (!/^(pinned|unpinned)$/.test(parts[i])) return null;
-      w.pinned = parts[i] === 'pinned';
-      i++;
+    var w = drawerOwn(), said = {}, sizes = {}, own = null, i, p;
+    for (i = 0; i < parts.length; i++) {
+      p = parts[i];
+      if (typeof p === 'string') {
+        var kind = /^(side|bottom)$/.test(p) ? 'place' : /^(pinned|unpinned)$/.test(p) ? 'manner' : /^(open|shut)$/.test(p) ? 'load' : null;
+        if (!kind || said[kind]) return null;
+        said[kind] = p;
+      } else if (Array.isArray(p)) {
+        var named = p[0] && p[0].sym, size = p.length === 2 ? drawerPercent(p[1]) : null;
+        if (!/^(side|bottom)$/.test(named || '') || size === null || sizes[named] !== undefined) return null;
+        sizes[named] = size;
+      } else {
+        if (own !== null || drawerPercent(p) === null) return null;
+        own = drawerPercent(p);
+      }
     }
-    if (i < parts.length) {
-      var n = parts[i] && parts[i].num !== undefined ? +parts[i].num : NaN;
-      if (!(n >= DRAWER_LEAST && n <= DRAWER_MOST) || n !== Math.floor(n)) return null;
-      w.size = n;
-      i++;
-    }
-    return i === parts.length ? w : null;
+    if (!said.place) return null;
+    if (own !== null && sizes[said.place] !== undefined) return null;   // the size where it stands said twice
+    w.place = said.place;
+    w.pinned = said.manner !== 'unpinned';
+    w.open = said.load === 'open';
+    w.size = own !== null ? own : sizes[said.place] !== undefined ? sizes[said.place] : null;
+    w.other = sizes[w.place === 'side' ? 'bottom' : 'side'];
+    if (w.other === undefined) w.other = null;
+    return w;
   }
-  // The drawer's line as the keymap writes it, '' for the page's own, which no line says: pinned, the default, is left
-  // out, and so is the size where it is the place's own.
+  // A size the line says: a whole percent of the window from the least to the most, or null.
+  function drawerPercent(x) {
+    var n = x && x.num !== undefined ? +x.num : NaN;
+    return n >= DRAWER_LEAST && n <= DRAWER_MOST && n === Math.floor(n) ? n : null;
+  }
+  // The drawer's line as the keymap writes it, '' for the page's own, which no line says: pinned and shut, the
+  // defaults, are left out, and so is a size that is a place's own; written in one order, the place, "unpinned",
+  // "open", the size where it stands, and the size the other place keeps.
   function drawerLine(w) {
-    if (w.place === 'side' && w.pinned && w.size === null) return '';
-    return '(drawer "' + w.place + '"' + (w.pinned ? '' : ' "unpinned"') + (w.size === null ? '' : ' ' + w.size) + ')';
+    if (w.place === 'side' && w.pinned && w.size === null && w.other === null && !w.open) return '';
+    var away = w.place === 'side' ? 'bottom' : 'side';
+    return '(drawer "' + w.place + '"' + (w.pinned ? '' : ' "unpinned"') + (w.open ? ' "open"' : '') + (w.size === null ? '' : ' ' + w.size) + (w.other === null ? '' : ' (' + away + ' ' + w.other + ')') + ')';
   }
   // A keymap's text with the drawer's place, as keymapWithPlace writes the palette's: every (drawer ...) line taken out
   // and the drawer's own written before the text's last empty lines, none for the page's own. A comment that names the
@@ -3439,16 +3524,24 @@
     return Math.max(DRAWER_LEAST, Math.min(DRAWER_MOST, Math.round(part * 100)));
   }
   // What a command of the drawer's place asks (IDE.4): the drawer as the keymap has it, w, with the place, the manner,
-  // or the size the command names, and the words that lead its line. A place's command writes the place at its own
-  // size; pinned and unpinned keep the place and the size; a step is the next five percent that way, and a size the
-  // percent a drag let go at. { drawer, words }, or { said } where nothing is to change, the drawer already as large
-  // or as small as it goes. width, the window's.
+  // or the size the command names, and the words that lead its line. A place's command from the other place writes the
+  // place at the size it kept there and keeps the size left, and from the place itself its own size; the move, the
+  // other place so (its second slice); pinned and unpinned keep the place and the size, and the pin turns the manner
+  // over; open and shut at a load change that alone; a step is the next five percent that way, and a size the percent
+  // a drag let go at. { drawer, words }, or { said } where nothing is to change, the drawer already as large or as
+  // small as it goes. width, the window's.
   function drawerAsked(w, ask, width) {
-    var next = { place: w.place, pinned: w.pinned, size: w.size }, across = w.place === 'bottom' ? 'height' : 'width';
-    if (ask.place) {
-      next.place = ask.place;
-      next.size = null;
-      return { drawer: next, words: 'The drawer is at the ' + ask.place + ' of the window' };
+    var next = { place: w.place, pinned: w.pinned, size: w.size, other: w.other, open: w.open }, across = w.place === 'bottom' ? 'height' : 'width';
+    var to = ask.move ? (w.place === 'side' ? 'bottom' : 'side') : ask.place;
+    if (to) {
+      if (to === w.place) next.size = null;
+      else { next.place = to; next.size = w.other; next.other = w.size; }
+      return { drawer: next, words: 'The drawer is at the ' + to + ' of the window' };
+    }
+    if (ask.pin) ask = { pinned: !w.pinned };
+    if (ask.open !== undefined) {
+      next.open = !!ask.open;
+      return { drawer: next, words: next.open ? 'The drawer opens at every load of the page' : 'The drawer is shut at every load of the page' };
     }
     if (ask.pinned !== undefined) {
       next.pinned = !!ask.pinned;
@@ -3459,10 +3552,14 @@
     next.size = size;
     return { drawer: next, words: 'The drawer is ' + size + ' percent of the window\'s ' + across };
   }
+  // Whether the drawer stands in two columns (IDE.4's second slice): at the bottom of a window DRAWER_COLUMNS pixels
+  // wide or more, where the editor at the left still shows more of a line than at the side. width, the window's.
+  function drawerColumns(w, width) { return w.place === 'bottom' && width >= DRAWER_COLUMNS; }
   // The page dressed for the drawer's place: the player's classes, which its styles read, and the size they count by.
-  // el, the player's element.
-  function dressDrawer(el, w) {
+  // el, the player's element; width, the window's, by which the drawer stands in two columns or one.
+  function dressDrawer(el, w, width) {
     el.classList.toggle('drawer-bottom', w.place === 'bottom');
+    el.classList.toggle('drawer-columns', drawerColumns(w, width));
     el.classList.toggle('drawer-sized', w.size !== null);
     if (w.size === null) el.style.removeProperty('--drawer-size');
     else el.style.setProperty('--drawer-size', String(w.size));
@@ -4188,6 +4285,7 @@
       moduleEl.textContent = why + ' The loop runs against the fake module, web/fake.js.';
       if (a.ok) loadCartridge();
       sayKept();
+      openAtLoad();
     }
     // Run and Pause each say so in the bar with the frame, so that the line never reads paused while the loop
     // runs (the owner's hand test of ENGINE.14: "Paused at frame 740." beside the frame counter at 1,553).
@@ -4632,7 +4730,11 @@
       'drawer-pinned': function () { placeDrawer({ pinned: true }); },
       'drawer-unpinned': function () { placeDrawer({ pinned: false }); },
       'drawer-larger': function () { placeDrawer({ step: 1 }); },
-      'drawer-smaller': function () { placeDrawer({ step: -1 }); }
+      'drawer-smaller': function () { placeDrawer({ step: -1 }); },
+      'drawer-move': function () { placeDrawer({ move: true }); },
+      'drawer-pin': function () { placeDrawer({ pin: true }); },
+      'drawer-open-at-load': function () { placeDrawer({ open: true }); },
+      'drawer-shut-at-load': function () { placeDrawer({ open: false }); }
     };
     var actless = COMMANDS.filter(function (c) { return !ACTS[c.name]; }).map(function (c) { return c.name; });
     if (actless.length) { statusEl.textContent = 'The commands ' + actless.join(', ') + ' have no act on this page.'; statusEl.className = 'status refused'; }
@@ -4759,12 +4861,21 @@
     host.setWatches(keymap.watches);   // the keymap's watches, the host's to read at every frame's end (ENGINE.30's second slice)
     // The drawer where the keymap has it (IDE.4): the player dressed for its place and its size, the edge turned to lie
     // along it, and a line docked at the drawer's foot placed again; at the page's load and at every apply of the keys.
+    var moveBtn = document.getElementById('eng-drawer-move'), pinBtn = document.getElementById('eng-drawer-pin');
     function standDrawer() {
-      dressDrawer(playerEl, keymap.drawer);
+      dressDrawer(playerEl, keymap.drawer, window.innerWidth);
       edgeEl.setAttribute('aria-orientation', keymap.drawer.place === 'bottom' ? 'horizontal' : 'vertical');
+      // the drawer's two buttons name what a press does (IDE.4's second slice), as the MIDI button does
+      moveBtn.textContent = keymap.drawer.place === 'bottom' ? 'To the side' : 'To the bottom';
+      pinBtn.textContent = keymap.drawer.pinned ? 'Unpin' : 'Pin';
       if (palette) palette.placeAgain();
     }
     standDrawer();
+    moveBtn.addEventListener('click', function () { ACTS['drawer-move'](); });
+    pinBtn.addEventListener('click', function () { ACTS['drawer-pin'](); });
+    // The drawer opened at a load where the keymap's line says "open" (IDE.4's second slice), the keys left with the
+    // Screen, as the Drawer button leaves them, so that the game has its keys at once and Alt+F11 gives the editor them.
+    function openAtLoad() { if (keymap.drawer.open && drawer.hidden) drawerBtn.click(); }
     // Every command's keys said: the list in the drawer, describe-bindings, with what keeps a key from the page and a
     // game's button a binding shadows, drawn again at every apply and every load; and each button's title and
     // aria-keyshortcuts, so that a rebound key moves its words.
@@ -4833,7 +4944,7 @@
     // the page's own text forgetting the one kept. lead, the words a command that applies them says first, a text alone
     // (a click hands it its event).
     function applyKeys(lead) {
-      var r = readKeymap(keysEl.value, COMMANDS);
+      var r = readKeymap(keysEl.value, COMMANDS, keymap.aside);   // the lines the load set aside set aside again while they stand (IDE.4's second slice)
       editor.mark('keys', r.ok ? 0 : lineNamed(r.problems[0]));   // a refusal at the line its first problem names (IDE.1)
       if (!r.ok) { sayKeysLine('The keys were not applied, and nothing changed: ' + r.problems.join('; ') + '.', true); return; }
       keymap = r;
@@ -4844,7 +4955,7 @@
       if (kept && !own) store.know(offeredWords(COMMANDS));   // the commands and the later keys this keymap has been offered (ENGINE.5)
       sayKeys();
       sayKeysLine((typeof lead === 'string' ? lead + '; the keys applied: ' : 'The keys applied: ') + r.bindings.length + ' binding' + (r.bindings.length === 1 ? '' : 's') + (mine ? ' and ' + mine + ' command' + (mine === 1 ? '' : 's') + ' of your own' : '') +
-        (own ? ', the page\'s own, no keymap kept in this browser' : kept ? ', kept in this browser' : ', which this browser will not keep, so a reload brings back the page\'s own') + (unread ? '; ' + unread : '') + '.', false);
+        (own ? ', the page\'s own, no keymap kept in this browser' : kept ? ', kept in this browser' : ', which this browser will not keep, so a reload brings back the page\'s own') + (unread ? '; ' + unread : '') + (r.notes.length ? '; ' + r.notes.join('; ') : '') + '.', false);
     }
     // The palette's place as a command (SPEC.5's rider, the owner's food for thought at CART.9's second hand test): the
     // keymap applied with its (palette ...) line rewritten, put in the keys' box and applied, so that the box stays the one
@@ -4993,6 +5104,10 @@
     // palette's convenience, so keeps the prompt's focus while the palette is open, and its click shuts the palette
     // rather than opening it again.
     pressesKeepTheKeys(document.getElementById('player'));
+    // A press anywhere on the Screen gives the game the keys (IDE.4's second slice): where what was pressed takes no keys
+    // of its own, the strip of sheets' tabs beside its tabs or the plane's dark ground, the page gives them, so that an
+    // unpinned drawer the keys were in shuts at that press too.
+    pressesGiveTheScreen(document.querySelector('.player-screen'), focusScreen);
     // The drawer's edge dragged (IDE.4): the drawer's size follows the pointer, a whole percent of the window, and is
     // written into the keymap as the pointer lets go, as drawer-larger and drawer-smaller write it from the keys. The
     // press leaves the keys where they were, and is refused, as the commands are, while the keys' box holds a keymap
@@ -5087,7 +5202,9 @@
     // entered, paused or at rate zero too, where no frame would bring the next blit (ENGINE.14); the grid's
     // viewport refits by its own observer.
     if (window.ResizeObserver) new ResizeObserver(function () { host.refit(); }).observe(planeBox);
-    window.addEventListener('resize', function () { palette.placeAgain(); });   // a docked line follows its pane (IDE.1's third slice)
+    // a docked line follows its pane (IDE.1's third slice), and the drawer at the bottom stands in two columns or one by
+    // the window's width (IDE.4's second slice)
+    window.addEventListener('resize', function () { dressDrawer(playerEl, keymap.drawer, window.innerWidth); palette.placeAgain(); });
     var wasm = builtModule();
     if (!wasm) { useFake('No engine module was built into this page.'); return; }
     var bytes = bytesOfBase64(wasm);
@@ -5095,7 +5212,7 @@
       var a = host.attach(x);
       // the Screen given the keys as the page opens, a tab duplicated or reloaded among them, so that typing goes into the
       // grid without a click (ENGINE.38's hand test)
-      if (a.ok) { moduleEl.textContent = 'The engine module, ' + a.version + '.'; loadCartridge(); focusScreen(); sayKept(); }
+      if (a.ok) { moduleEl.textContent = 'The engine module, ' + a.version + '.'; loadCartridge(); focusScreen(); sayKept(); openAtLoad(); }
       else useFake('The engine module built into this page (' + bytes.length + ' bytes) was refused: ' + a.sentence);
     }, function (e) { useFake('The engine module built into this page did not instantiate: ' + (e && e.message ? e.message : e) + '.'); });
   }
@@ -11936,19 +12053,26 @@
   // in each place (laid); and where the keys go, an unpinned drawer shut as the Screen takes the keys back from it and
   // a pinned one left (keysOut).
   function drawerPlaceRows(P, k) {
-    k.lineRead = 0; k.lineRefused = 0; k.lineWritten = 0; k.asked = 0; k.dragged = 0; k.laid = 0; k.keysOut = 0;
-    var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); }, W = function (place, pinned, size) { return { place: place, pinned: pinned, size: size }; };
+    k.lineRead = 0; k.lineRefused = 0; k.lineWritten = 0; k.asked = 0; k.dragged = 0; k.laid = 0; k.keysOut = 0; k.columns = 0; k.screenPress = 0;
+    var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+    var W = function (place, pinned, size, other, open) { return { place: place, pinned: pinned, size: size, other: other === undefined ? null : other, open: !!open }; };
     [['', W('side', true, null)], ['(drawer "side")', W('side', true, null)], ['(drawer "bottom")', W('bottom', true, null)], ['(drawer "bottom" "pinned")', W('bottom', true, null)],
      ['(drawer "bottom" "unpinned")', W('bottom', false, null)], ['(drawer "side" "unpinned")', W('side', false, null)], ['(drawer "bottom" 45)', W('bottom', true, 45)],
      ['(drawer "side" "unpinned" 60)', W('side', false, 60)], ['(drawer "bottom" "pinned" 20)', W('bottom', true, 20)], ['(drawer "side" 80)', W('side', true, 80)],
-     ['(palette "top")\n(drawer "bottom" "unpinned" 35)', W('bottom', false, 35)]].forEach(function (x) {
+     ['(palette "top")\n(drawer "bottom" "unpinned" 35)', W('bottom', false, 35)],
+     // the second slice's: the words in any order, open or shut at a load, and the size the other place keeps
+     ['(drawer "bottom" 40 "pinned")', W('bottom', true, 40)], ['(drawer "unpinned" 35 "bottom")', W('bottom', false, 35)], ['(drawer "bottom" "open")', W('bottom', true, null, null, true)],
+     ['(drawer "side" "shut")', W('side', true, null)], ['(drawer "bottom" 40 (side 60))', W('bottom', true, 40, 60)], ['(drawer "side" (bottom 45))', W('side', true, null, 45)],
+     ['(drawer "bottom" (bottom 30))', W('bottom', true, 30)], ['(drawer (side 30) (bottom 70) "open" "unpinned" "side")', W('side', false, 30, 70, true)]].forEach(function (x) {
       var m = readKeymap(KEYMAP_DEFAULTS + x[0] + '\n', COMMANDS);
       if (m.ok && same(m.drawer, x[1])) k.lineRead++;
       else P.push('drawer: the keymap with ' + JSON.stringify(x[0] || 'no drawer line') + ' reads ' + (m.ok ? 'the drawer as ' + JSON.stringify(m.drawer) : 'refused: ' + m.problems.join('; ')) + ', where ' + JSON.stringify(x[1]) + ' is due');
     });
-    var HOW = 'the drawer stands at the side or at the bottom, pinned or unpinned, and may say its size, a whole percent of the window from 20 to 80';
+    var HOW = 'the drawer stands at the side or at the bottom, pinned or unpinned, open or shut at a load, and may say its size, a whole percent of the window from 20 to 80, and the size the other place keeps, each once';
     [['(drawer)', HOW], ['(drawer "top")', HOW], ['(drawer bottom)', HOW], ['(drawer "bottom" "floating")', HOW], ['(drawer "bottom" 19)', HOW], ['(drawer "bottom" 81)', HOW], ['(drawer "side" 40.5)', HOW],
-     ['(drawer "bottom" 40 "pinned")', HOW], ['(drawer "bottom" "pinned" 40 40)', HOW], ['(drawer "bottom" "pinned" "unpinned")', HOW], ['(drawer "side")\n(drawer "bottom")', 'where the drawer stands is written twice']].forEach(function (x) {
+     ['(drawer "bottom" "pinned" 40 40)', HOW], ['(drawer "bottom" "pinned" "unpinned")', HOW], ['(drawer "side")\n(drawer "bottom")', 'where the drawer stands is written twice'],
+     ['(drawer "unpinned" 40)', HOW], ['(drawer "side" "bottom")', HOW], ['(drawer "bottom" "open" "shut")', HOW], ['(drawer "bottom" 40 (bottom 45))', HOW], ['(drawer "bottom" (side 19))', HOW],
+     ['(drawer "bottom" (top 40))', HOW], ['(drawer "bottom" (side))', HOW], ['(drawer "bottom" (side 40) (side 50))', HOW]].forEach(function (x) {
       var m = readKeymap(KEYMAP_DEFAULTS + x[0] + '\n', COMMANDS);
       if (!m.ok && m.problems.length === 1 && m.problems[0].indexOf(x[1]) >= 0) k.lineRefused++;
       else P.push('drawer: the keymap with ' + JSON.stringify(x[0]) + ' was ' + (m.ok ? 'read, the drawer as ' + JSON.stringify(m.drawer) : 'refused: ' + m.problems.join('; ')) + ', where it is refused once, by ' + JSON.stringify(x[1]));
@@ -11959,14 +12083,16 @@
      [OWN + '(drawer "bottom" 45)\n', W('side', true, null), OWN], [OWN + '(drawer "bottom" 45)\n', W('bottom', false, null), OWN + '(drawer "bottom" "unpinned")\n'],
      [OWN + '(palette "top")\n(drawer "side" 30)\n\n', W('bottom', true, 30), OWN + '(palette "top")\n(drawer "bottom" 30)\n\n'],
      ['  (drawer "side" 30)   ; mine\n' + BARE, W('bottom', true, null), BARE + '(drawer "bottom")\n'],
-     ['; (drawer "bottom") is where it stands\n' + BARE, W('side', true, null), '; (drawer "bottom") is where it stands\n' + BARE]].forEach(function (x, i) {
+     ['; (drawer "bottom") is where it stands\n' + BARE, W('side', true, null), '; (drawer "bottom") is where it stands\n' + BARE],
+     [OWN, W('bottom', false, 40, 60, true), OWN + '(drawer "bottom" "unpinned" "open" 40 (side 60))\n'], [OWN, W('side', true, null, 45), OWN + '(drawer "side" (bottom 45))\n'],
+     [OWN, W('side', true, null, null, true), OWN + '(drawer "side" "open")\n']].forEach(function (x, i) {
       var out = keymapWithDrawer(x[0], x[1]), m = readKeymap(out, COMMANDS);
       if (out === x[2] && m.ok && same(m.drawer, x[1])) k.lineWritten++;
       else P.push('drawer: the keymap\'s text ' + i + ' written with the drawer as ' + JSON.stringify(x[1]) + ' ends ' + JSON.stringify(out.slice(-64)) + ' and reads ' + (m.ok ? 'the drawer as ' + JSON.stringify(m.drawer) : 'refused: ' + m.problems.join('; ')) + ', where it ends ' + JSON.stringify(x[2].slice(-64)) + ' and reads as it was written');
     });
     // what each command asks: the drawer as it stands, the ask, the window's width, and the drawer or the words due
     [[W('side', true, null), { place: 'bottom' }, 1366, W('bottom', true, null), 'The drawer is at the bottom of the window'],
-     [W('bottom', false, 55), { place: 'side' }, 1366, W('side', false, null), 'The drawer is at the side of the window'],
+     [W('bottom', false, 55), { place: 'side' }, 1366, W('side', false, null, 55), 'The drawer is at the side of the window'],
      [W('bottom', true, 55), { place: 'bottom' }, 1366, W('bottom', true, null), 'The drawer is at the bottom of the window'],
      [W('bottom', true, 55), { pinned: false }, 1366, W('bottom', false, 55), 'The drawer is unpinned, and shuts when the keys go back to the Screen'],
      [W('side', false, null), { pinned: true }, 1366, W('side', true, null), 'The drawer is pinned, and stays open when the keys go back to the Screen'],
@@ -11981,7 +12107,17 @@
      [W('side', false, 20), { step: -1 }, 1366, null, 'The drawer is as small as it goes, 20 percent of the window\'s width.'],
      [W('side', true, null), { step: -1 }, 3840, null, 'The drawer is as small as it goes, 19 percent of the window\'s width.'],
      [W('side', true, null), { step: 1 }, 3840, W('side', true, 20), 'The drawer is 20 percent of the window\'s width'],
-     [W('bottom', false, null), { size: 33 }, 1366, W('bottom', false, 33), 'The drawer is 33 percent of the window\'s height']].forEach(function (x) {
+     [W('bottom', false, null), { size: 33 }, 1366, W('bottom', false, 33), 'The drawer is 33 percent of the window\'s height'],
+     // the second slice's: a place's command at the size the place kept, the move, the pin, open and shut at a load
+     [W('bottom', true, 45, 70), { place: 'side' }, 1366, W('side', true, 70, 45), 'The drawer is at the side of the window'],
+     [W('side', true, 60, 40), { place: 'side' }, 1366, W('side', true, null, 40), 'The drawer is at the side of the window'],
+     [W('side', true, 60, 40), { move: true }, 1366, W('bottom', true, 40, 60), 'The drawer is at the bottom of the window'],
+     [W('bottom', false, null, 30, true), { move: true }, 1366, W('side', false, 30, null, true), 'The drawer is at the side of the window'],
+     [W('side', true, null), { pin: true }, 1366, W('side', false, null), 'The drawer is unpinned, and shuts when the keys go back to the Screen'],
+     [W('bottom', false, 40, null, true), { pin: true }, 1366, W('bottom', true, 40, null, true), 'The drawer is pinned, and stays open when the keys go back to the Screen'],
+     [W('side', true, null), { open: true }, 1366, W('side', true, null, null, true), 'The drawer opens at every load of the page'],
+     [W('bottom', false, 40, 60, true), { open: false }, 1366, W('bottom', false, 40, 60), 'The drawer is shut at every load of the page'],
+     [W('bottom', true, null, 60, true), { step: 1 }, 1366, W('bottom', true, 55, 60, true), 'The drawer is 55 percent of the window\'s height']].forEach(function (x) {
       var got = drawerAsked(x[0], x[1], x[2]);
       if (x[3] ? same(got, { drawer: x[3], words: x[4] }) : same(got, { said: x[4] })) k.asked++;
       else P.push('drawer: ' + JSON.stringify(x[1]) + ' asked of the drawer as ' + JSON.stringify(x[0]) + ' in a window ' + x[2] + ' wide answers ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[3] ? { drawer: x[3], words: x[4] } : { said: x[4] }) + ' is due');
@@ -11993,12 +12129,19 @@
       if (got === x[5]) k.dragged++;
       else P.push('drawer: the edge of a drawer at the ' + x[0] + ' dragged to ' + x[1] + ', ' + x[2] + ' in a window ' + x[3] + ' by ' + x[4] + ' asks for ' + got + ' percent, where ' + x[5] + ' is due');
     });
+    // whether the drawer stands in two columns: at the bottom of a window a thousand pixels wide or more, and never at
+    // the side (IDE.4's second slice)
+    [[W('bottom', true, null), 1366, true], [W('bottom', false, 40), 1000, true], [W('bottom', true, null), 999, false], [W('side', true, null), 1920, false]].forEach(function (x) {
+      var got = drawerColumns(x[0], x[1]);
+      if (got === x[2]) k.columns++;
+      else P.push('drawer: the drawer as ' + JSON.stringify(x[0]) + ' in a window ' + x[1] + ' wide stands in ' + (got ? 'two columns' : 'one') + ', where ' + (x[2] ? 'two columns' : 'one') + ' are due');
+    });
     // a player of the page's own classes, a thousand pixels wide and nine tenths of the window high, so that the
     // largest drawer stands inside it, laid out in each place
     var stage = document.getElementById('stage'), play = document.createElement('div'), vw = window.innerWidth, vh = window.innerHeight, high = Math.max(600, Math.round(vh * 0.9));
     play.className = 'player';
     play.style.cssText = 'width: 1000px; height: ' + high + 'px;';
-    play.innerHTML = '<div class="player-body"><div class="player-screen"></div><div class="drawer-edge"></div><aside class="drawer"><section class="editor"><div class="ed-tabs"><button type="button">Source</button></div><p class="ed-head"><code>a.vla</code></p><div class="ed-frame"></div><p class="ed-said">said</p></section><p class="note">under the editor</p></aside></div>';
+    play.innerHTML = '<div class="player-body"><div class="player-screen"></div><div class="drawer-edge"></div><aside class="drawer"><section class="editor"><div class="ed-tabs"><button type="button">Source</button></div><p class="ed-head"><code>a.vla</code></p><div class="ed-frame"></div><p class="ed-said">said</p></section><div class="drawer-rest"><p class="note">under the editor</p></div></aside></div>';
     stage.appendChild(play);
     try {
       var box = function (s) { return play.querySelector(s).getBoundingClientRect(); }, near = function (a, b) { return Math.abs(a - b) <= 1; };
@@ -12006,7 +12149,7 @@
       var contained = function () { var c = getComputedStyle(play.querySelector('.drawer')).contain; return /\b(strict|size)\b/.test(c) && /\b(strict|layout)\b/.test(c); };
       [[W('side', true, null), Math.min(720, vw / 2)], [W('side', false, 30), Math.min(vw * 0.3, vw - 160)], [W('bottom', true, null), Math.min(vh * 0.5, vh - 160)],
        [W('bottom', false, 25), Math.min(vh * 0.25, vh - 160)], [W('bottom', true, 80), Math.min(vh * 0.8, vh - 160)], [W('side', true, null), Math.min(720, vw / 2)]].forEach(function (x) {
-        dressDrawer(play, x[0]);
+        dressDrawer(play, x[0], 900);   // one column, as the first slice laid it
         var d = box('.drawer'), s = box('.player-screen'), e = box('.drawer-edge'), p = play.getBoundingClientRect(), f = box('.ed-frame'), said = box('.ed-said'), ok;
         if (x[0].place === 'side') ok = near(d.width, x[1]) && near(d.height, high) && near(d.right, p.right) && near(s.left, p.left) && near(s.right, d.left) && near(s.height, high) && e.width === 0 && near(e.left, d.left) && near(e.height, high);
         else ok = near(d.height, x[1]) && near(d.width, 1000) && near(d.bottom, p.bottom) && near(s.top, p.top) && near(s.bottom, d.top) && near(s.width, 1000) && e.height === 0 && near(e.top, d.top) && near(e.width, 1000);
@@ -12018,6 +12161,24 @@
         if (x[0].place === 'side' ? near(f.height, Math.max(96, vh * 0.56)) : (f.height >= 96 && near(said.bottom, d.bottom - 16) && f.bottom <= said.top && near(box('.editor').height, d.height - 25))) k.laid++;
         else P.push('drawer: dressed as ' + JSON.stringify(x[0]) + ' the editor\'s frame is ' + round(f) + ' and its last line ends at ' + Math.round(said.bottom) + ' in a drawer at ' + round(d) + ', where ' + (x[0].place === 'side' ? 'the frame is ' + Math.round(Math.max(96, vh * 0.56)) + ' pixels high, as it was' : 'the editor fills the drawer, its last line at the drawer\'s foot'));
       });
+      // two columns at the bottom of a wide window (IDE.4's second slice): the editor at the left filling the drawer's
+      // height, and the drawer's other sections at the right, three tenths of its width between 280 and 520 pixels, as
+      // high, scrolled alone, the drawer itself scrolling nothing
+      [[W('bottom', true, null), 1366], [W('bottom', false, 40), 1920]].forEach(function (x) {
+        dressDrawer(play, x[0], x[1]);
+        var d = box('.drawer'), ed = box('.editor'), rest = box('.drawer-rest'), wide = Math.min(520, Math.max(280, (d.width - 24) * 0.3));
+        var restStyle = getComputedStyle(play.querySelector('.drawer-rest')), drawerStyle = getComputedStyle(play.querySelector('.drawer'));
+        if (play.classList.contains('drawer-columns') && near(ed.left, d.left + 12) && near(rest.right, d.right - 12) && near(rest.width, wide) && near(rest.left, ed.right + 12) && near(rest.top, ed.top) &&
+            near(rest.height, ed.height) && near(ed.height, d.height - 25) && restStyle.overflowY === 'auto' && drawerStyle.overflowY === 'hidden' && contained()) k.laid++;
+        else P.push('drawer: dressed as ' + JSON.stringify(x[0]) + ' in a window ' + x[1] + ' wide the player lays its editor at ' + round(ed) + ' and the drawer\'s other sections at ' + round(rest) + ', scrolled ' + restStyle.overflowY + ', in a drawer at ' + round(d) + ' scrolled ' + drawerStyle.overflowY + ', where two columns are due, the sections ' + Math.round(wide) + ' pixels wide at the right and scrolled alone');
+      });
+      // the least drawer at the bottom of a short window: its editor whole in it, the frame two lines at least and the
+      // editor's last line at the drawer's foot
+      dressDrawer(play, W('bottom', true, 5), 900);
+      var ld = box('.drawer'), lf = box('.ed-frame'), ls = box('.ed-said');
+      if (ld.height < 240 && lf.height >= 52 && ls.bottom <= ld.bottom - 15) k.laid++;
+      else P.push('drawer: the least drawer at the bottom is ' + Math.round(ld.height) + ' pixels high, its editor\'s frame ' + Math.round(lf.height) + ' and the editor\'s last line ending at ' + Math.round(ls.bottom) + ' in a drawer ending at ' + Math.round(ld.bottom) + ', where the editor stands whole in it, its frame two lines at least');
+      dressDrawer(play, W('side', true, null), 900);
       if (play.className === 'player' && !play.style.getPropertyValue('--drawer-size')) k.laid++;
       else P.push('drawer: dressed again as the page\'s own, the player keeps the classes ' + JSON.stringify(play.className) + ' and the size ' + JSON.stringify(play.style.getPropertyValue('--drawer-size')) + ', where it keeps neither');
     } finally { stage.removeChild(play); }
@@ -12049,6 +12210,28 @@
       go([ta, cv]);
       if (shuts === 0) k.keysOut++; else P.push('drawer: the keys\' way out still shuts a drawer after it is let go');
     } finally { keysOut.destroy(); stage.removeChild(room); }
+    // a press on the Screen (IDE.4's second slice): on what takes no keys of its own, the strip of sheets' tabs beside its
+    // tabs, the plane's dark ground or the grid's box, the game given the keys once and the browser's focus refused; on
+    // a tab, its words, the hidden sheets' label and box, the grid, inside it, and the plane, the browser's; and a press
+    // of the right button, the browser's
+    var screen = document.createElement('div'), gave = 0;
+    screen.className = 'player-screen';
+    screen.innerHTML = '<div class="plane-box"><canvas tabindex="0"></canvas></div><div class="alonzo-viewport"><div class="alonzo-grid"><div class="alonzo-scroller" tabindex="0"><div class="spacer"></div></div></div>' +
+      '<div class="alonzo-tabs"><button type="button" class="alonzo-tab"><span>Roll</span></button><label><input type="checkbox"> hidden sheets (2)</label></div></div>';
+    stage.appendChild(screen);
+    try {
+      pressesGiveTheScreen(screen, function () { gave++; });
+      var at = function (sel) { return screen.querySelector(sel); };
+      var hit = function (el, button) { gave = 0; var ev = new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: button }); el.dispatchEvent(ev); return [gave, ev.defaultPrevented]; };
+      [[at('.alonzo-tabs'), 0, true, 'the strip of sheets\' tabs beside its tabs'], [at('.plane-box'), 0, true, 'the plane\'s dark ground'], [at('.alonzo-grid'), 0, true, 'the grid\'s box under its scroller'],
+       [at('.alonzo-tab'), 0, false, 'a sheet\'s tab'], [at('.alonzo-tab span'), 0, false, 'the words of a sheet\'s tab'], [at('label'), 0, false, 'the hidden sheets\' label'], [at('input'), 0, false, 'the hidden sheets\' box'],
+       [at('.alonzo-scroller'), 0, false, 'the grid'], [at('.spacer'), 0, false, 'what the grid holds'], [at('canvas'), 0, false, 'the plane'], [at('.alonzo-tabs'), 2, false, 'the strip by the right button']].forEach(function (x) {
+        var got = hit(x[0], x[1]);
+        if (x[2] ? got[0] === 1 && got[1] : got[0] === 0 && !got[1]) k.screenPress++;
+        else P.push('drawer: a press on ' + x[3] + (x[2] ? ' gave the game the keys ' + got[0] + ' time(s), its focus ' + (got[1] ? 'refused' : 'the browser\'s') + ', where the page gives them once and refuses the browser its focus' :
+                                                       ' was the page\'s ' + got[0] + ' time(s), its focus ' + (got[1] ? 'refused' : 'the browser\'s') + ', where it is the browser\'s, which gives that element the keys'));
+      });
+    } finally { stage.removeChild(screen); }
   }
   // The beat card (IDE.1's first slice; docs/SPEC.md sections 3.5 and 7.8), written here, so that the editor case needs
   // nothing of Alonzo's own files and runs on a game's page too: a cartridge written to version 13 whose Clock's fourth
@@ -13014,10 +13197,10 @@
   // key it spells; and the list's words, what keeps a key from the page and a game's button a binding shadows on the
   // Screen. It needs no file, so a game's page runs it, holding the vendored template there.
   function caseKeys() {
-    var P = [], k = { defaults: 0, refused: 0, places: 0, steps: 0, lines: 0, kept: 0, spelled: 0, said: 0, sheets: 0, last: 0, game: 0, text: 0 };
+    var P = [], k = { defaults: 0, refused: 0, places: 0, steps: 0, lines: 0, kept: 0, spelled: 0, said: 0, sheets: 0, last: 0, game: 0, text: 0, aside: 0 };
     var map = readKeymap(KEYMAP_DEFAULTS, COMMANDS);
-    if (map.ok && map.bindings.length === 38 && !map.order.length && ['palette', 'save', 'save-as', 'copy', 'cut', 'paste', 'undo', 'redo', 'apply', 'apply-now', 'build', 'find', 'find-next', 'find-previous', 'next-buffer', 'previous-buffer', 'to-refusal', 'editor', 'indent', 'outdent', 'comment'].every(function (n) { return map.bindings.some(function (b) { return b.command === n; }); })) k.defaults++;
-    else P.push('keys: the page\'s own keymap reads ' + (map.ok ? map.bindings.length + ' binding(s)' : 'refused: ' + map.problems.join('; ')) + ', where 38 bindings, the palette\'s, Save\'s and Open\'s, since ENGINE.39 the clipboard\'s three, since ENGINE.49 Save as\'s, since ENGINE.30 undo\'s and redo\'s three and since IDE.1 the editor\'s, Apply now\'s, the find\'s three, the buffers\' two, the refusal\'s, Alt+F11, the editor\'s own, the text\'s three, Tab, Shift+Tab and Ctrl+/, and since its fifth slice the editor\'s four on the sheets\' keys, among them, are due');
+    if (map.ok && map.bindings.length === 42 && !map.order.length && ['palette', 'save', 'save-as', 'copy', 'cut', 'paste', 'undo', 'redo', 'apply', 'apply-now', 'build', 'find', 'find-next', 'find-previous', 'next-buffer', 'previous-buffer', 'to-refusal', 'editor', 'indent', 'outdent', 'comment', 'drawer-move', 'drawer-larger', 'drawer-smaller', 'drawer-pin'].every(function (n) { return map.bindings.some(function (b) { return b.command === n; }); })) k.defaults++;
+    else P.push('keys: the page\'s own keymap reads ' + (map.ok ? map.bindings.length + ' binding(s)' : 'refused: ' + map.problems.join('; ')) + ', where 42 bindings, the palette\'s, Save\'s and Open\'s, since ENGINE.39 the clipboard\'s three, since ENGINE.49 Save as\'s, since ENGINE.30 undo\'s and redo\'s three and since IDE.1 the editor\'s, Apply now\'s, the find\'s three, the buffers\' two, the refusal\'s, Alt+F11, the editor\'s own, the text\'s three, Tab, Shift+Tab and Ctrl+/, and since its fifth slice the editor\'s four on the sheets\' keys, and since IDE.4\'s second slice the drawer\'s four, among them, are due');
     // every refusal whole, by its line and its words
     var base = KEYMAP_DEFAULTS + '\n', at = base.split('\n').length;
     var noPalette = KEYMAP_DEFAULTS.replace('(bind "Ctrl+K" palette)\n', '').replace('(bind "Control+Shift+[Backquote]" palette)\n', '');
@@ -13162,7 +13345,26 @@
     store.keep(KEYMAP_DEFAULTS, KEYMAP_DEFAULTS);
     if (store.read() === null) k.kept++; else P.push('keys: the page\'s own keymap applied left a keymap kept, where it forgets it');
     var later = readKeymap(mine + '(bind "Ctrl+Q" a-later-command)\n', COMMANDS, true), strict = readKeymap(mine + '(bind "Ctrl+Q" a-later-command)\n', COMMANDS);
-    if (later.ok && later.notes.length === 1 && !strict.ok) k.kept++; else P.push('keys: a kept keymap naming a later page\'s command was ' + (later.ok ? 'read with ' + later.notes.length + ' note(s)' : 'refused') + ' and a typed one ' + (strict.ok ? 'applied' : 'refused') + ', where the kept is read with its line set aside and the typed refused');
+    if (later.ok && later.notes.length === 1 && / the binding of Ctrl\+Q to a-later-command, which this page has no command of: set aside$/.test(later.notes[0]) && !strict.ok) k.kept++;
+    else P.push('keys: a kept keymap naming a later page\'s command was ' + (later.ok ? 'read with ' + later.notes.length + ' note(s), ' + JSON.stringify(later.notes[0]) : 'refused') + ' and a typed one ' + (strict.ok ? 'applied' : 'refused') + ', where the kept is read with its line set aside, said as a binding of a command this page has not, and the typed refused');
+    // IDE.4's second slice: a kept keymap's lines this page cannot read, a later page's, set aside with a note and kept
+    // in its text, the rest read: a form it does not know, a place, and a word of the drawer's, the palette's, and a
+    // watch's lines; set aside again at an apply while each stands as it stood, a line changed refused; refused typed
+    var laterText = mine.replace(/\s*$/, '\n') + '(settings "dark")\n(bind "Ctrl+Q" run transcript)\n(drawer "bottom" "unpinned" (glide 3))\n(palette "left")\n(watch "State" "B1" 4 (every 2))\n';
+    var laterAt = laterText.split('\n').indexOf('(settings "dark")') + 1;
+    var keptLater = readKeymap(laterText, COMMANDS, true), typedLater = readKeymap(laterText, COMMANDS);
+    var againLater = readKeymap(laterText, COMMANDS, keptLater.aside), changedLater = readKeymap(laterText.replace('(settings "dark")', '(settings "light")'), COMMANDS, keptLater.aside);
+    if (keptLater.ok && keptLater.notes.length === 5 && m.ok && keptLater.bindings.length === m.bindings.length && keptLater.drawer.place === 'side' && keptLater.place === 'floating' && !keptLater.watches.length &&
+        Object.keys(keptLater.aside).length === 5 && keptLater.text === laterText) k.aside++;
+    else P.push('keys: a kept keymap with five lines a later page wrote was ' + (keptLater.ok ? 'read with ' + keptLater.notes.length + ' note(s), ' + keptLater.bindings.length + ' binding(s), the drawer at the ' + keptLater.drawer.place + ' and ' + Object.keys(keptLater.aside).length + ' line(s) set aside' : 'refused: ' + keptLater.problems.join('; ')) + ', where the five are set aside and kept in its text and the rest read');
+    if (keptLater.ok && keptLater.notes[0] === 'line ' + laterAt + ': (settings "dark"), which this page cannot read: set aside') k.aside++;
+    else P.push('keys: the first line set aside is said ' + JSON.stringify(keptLater.notes && keptLater.notes[0]) + ', where its line, its text and that this page cannot read it are due');
+    if (!typedLater.ok && typedLater.problems.length === 5) k.aside++;
+    else P.push('keys: the five lines typed were ' + (typedLater.ok ? 'applied' : 'refused by ' + typedLater.problems.length + ' problem(s)') + ', where each is refused');
+    if (againLater.ok && againLater.notes.length === 5 && Object.keys(againLater.aside).length === 5) k.aside++;
+    else P.push('keys: the five lines applied again as they stood were ' + (againLater.ok ? 'read with ' + againLater.notes.length + ' note(s)' : 'refused: ' + againLater.problems.join('; ')) + ', where they are set aside again');
+    if (!changedLater.ok && changedLater.problems.length === 1 && changedLater.problems[0] === 'line ' + laterAt + ': no form named settings: a keymap holds bind, command, palette, drawer, and watch lines') k.aside++;
+    else P.push('keys: a line the load set aside, changed after the load and applied, was ' + (changedLater.ok ? 'read' : 'refused: ' + changedLater.problems.join('; ')) + ', where it alone is refused, as a line typed is');
     // ENGINE.5's hand test: a keymap kept before Save and Open gains Ctrl+S and Ctrl+O, once; a keymap offered them gains
     // nothing, a key taken out staying out; a key the keymap holds for another command is not taken; and the commands
     // known are kept beside the keymap and forgotten with it
@@ -13203,8 +13405,15 @@
     var o15 = offeredLines(readKeymap(beforeLater.replace('(bind "Ctrl+Alt+PageDown" next-sheet)', '(bind "Ctrl+Alt+PageDown" run)'), COMMANDS, true), names, KEYMAP_DEFAULTS, COMMANDS);
     var o16 = offeredLines(readKeymap(beforeLater.replace('(bind "Ctrl+Alt+PageDown" next-sheet)\n', ''), COMMANDS, true), names, KEYMAP_DEFAULTS, COMMANDS);
     var gainedMap = readKeymap(beforeLater.replace(/\s*$/, '\n') + o13.join('\n') + '\n', COMMANDS, true);
-    if (JSON.stringify(o13) === JSON.stringify(laterLines) && o14.length === 0 && JSON.stringify(o15) === JSON.stringify(laterLines.slice(1)) && JSON.stringify(o16) === JSON.stringify(laterLines) && gainedMap.ok && gainedMap.bindings.length === 38) k.offered++;
-    else P.push('keys: a keymap kept before the editor took the sheets\' keys is offered ' + JSON.stringify(o13) + ', then ' + JSON.stringify(o14) + ' once it has been offered them, ' + JSON.stringify(o15) + ' where it holds Ctrl+Alt+PageDown for run, and ' + JSON.stringify(o16) + ' where it holds that key for nothing, and with the lines reads ' + (gainedMap.ok ? gainedMap.bindings.length + ' binding(s)' : 'refused: ' + gainedMap.problems.join('; ')) + ', where the four, nothing, the other three, the four, and 38 bindings are due');
+    if (JSON.stringify(o13) === JSON.stringify(laterLines) && o14.length === 0 && JSON.stringify(o15) === JSON.stringify(laterLines.slice(1)) && JSON.stringify(o16) === JSON.stringify(laterLines) && gainedMap.ok && gainedMap.bindings.length === 42) k.offered++;
+    else P.push('keys: a keymap kept before the editor took the sheets\' keys is offered ' + JSON.stringify(o13) + ', then ' + JSON.stringify(o14) + ' once it has been offered them, ' + JSON.stringify(o15) + ' where it holds Ctrl+Alt+PageDown for run, and ' + JSON.stringify(o16) + ' where it holds that key for nothing, and with the lines reads ' + (gainedMap.ok ? gainedMap.bindings.length + ' binding(s)' : 'refused: ' + gainedMap.problems.join('; ')) + ', where the four, nothing, the other three, the four, and 42 bindings are due');
+    // IDE.4's second slice: a keymap kept before the drawer's keys gains Ctrl+F7 and Ctrl+F9, its two commands new, and
+    // Ctrl+F8 and Ctrl+Shift+F8, later keys of two commands it knew, once
+    var drawerLines = ['(bind "Ctrl+F7" drawer-move)', '(bind "Ctrl+F8" drawer-larger)', '(bind "Ctrl+Shift+F8" drawer-smaller)', '(bind "Ctrl+F9" drawer-pin)'];
+    var beforeDrawer = readKeymap(KEYMAP_DEFAULTS.split('\n').filter(function (l) { return drawerLines.indexOf(l) < 0; }).join('\n'), COMMANDS, true);
+    var o17 = offeredLines(beforeDrawer, names.filter(function (n) { return !/^drawer-(move|pin|open-at-load|shut-at-load)$/.test(n); }), KEYMAP_DEFAULTS, COMMANDS), o18 = offeredLines(beforeDrawer, offeredWords(COMMANDS), KEYMAP_DEFAULTS, COMMANDS);
+    if (JSON.stringify(o17) === JSON.stringify(drawerLines) && o18.length === 0) k.offered++;
+    else P.push('keys: a keymap kept before the drawer\'s keys is offered ' + JSON.stringify(o17) + ', and ' + JSON.stringify(o18) + ' once it has been offered them, where Ctrl+F7, Ctrl+F8, Ctrl+Shift+F8 and Ctrl+F9 and then nothing are due');
     store.keep(mine, KEYMAP_DEFAULTS); store.know(names);
     var knownBack = store.known();
     store.keep(KEYMAP_DEFAULTS, KEYMAP_DEFAULTS);

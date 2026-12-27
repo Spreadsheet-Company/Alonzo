@@ -367,6 +367,9 @@ $selfName = Split-Path -Leaf $PSCommandPath
 # 2026-12-27, IDE.4: 13 still - the drawer case holds the drawer's place, the keymap's line read and written, what its
 # commands ask, a drag's size, the player laid out at the side and at the bottom, and where the keys go, its control
 # five hundred and forty-two, WR to XM, each needing no module; two hundred and eighty-nine apply without it.
+# 2026-12-27, IDE.4's second slice: 13 still - the drawer case holds a press on the Screen, the line's new words, the
+# columns and the least drawer, and the keys case the drawer's four keys and the lines a kept keymap sets aside, its
+# control five hundred and sixty-four, XN to YI, each needing no module; three hundred and eleven apply without it.
 $expectedAtLeast = 13
 if ($Floor -gt 0) { $expectedAtLeast = $Floor }
 
