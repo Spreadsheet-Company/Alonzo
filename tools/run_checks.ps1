@@ -364,6 +364,9 @@ $selfName = Split-Path -Leaf $PSCommandPath
 # 2026-12-27, the owner's notes at that slice's hand test: 13 still - the editor case holds the find's marks let go
 # at Escape and once the selection is no longer the place found, and the parentheses of the list a caret stands in,
 # its control five hundred and twenty, WP and WQ, each needing no module; two hundred and sixty-seven apply without it.
+# 2026-12-27, IDE.4: 13 still - the drawer case holds the drawer's place, the keymap's line read and written, what its
+# commands ask, a drag's size, the player laid out at the side and at the bottom, and where the keys go, its control
+# five hundred and forty-two, WR to XM, each needing no module; two hundred and eighty-nine apply without it.
 $expectedAtLeast = 13
 if ($Floor -gt 0) { $expectedAtLeast = $Floor }
 

@@ -437,7 +437,15 @@ the cartridge, Run, Pause, Sound, Load, the frame and the latest sentence;
 without the engine the player runs against the fake module and says so.
 Press Full screen for the browser's fullscreen over the whole player, the bar
 kept; Esc leaves it, pressed twice where the page holds Escape (below). Press Drawer, and the drawer opens at the right and
-pushes the Screen aside, which refits. A click on a button of the page or on a section of the drawer leaves the keys
+pushes the Screen aside, which refits. Where the drawer stands is a line of the keymap (`IDE.4`): `(drawer "bottom")` puts it
+under the Screen and across the window, half the window's height, the editor filling it, where a source's long lines show
+whole; `(drawer "side")` is the page's own place, which no line says. The word `"unpinned"` after the place makes the drawer
+shut when the keys go back to the Screen after they were in it, and Alt+F11 opens it again with the keys in the text; a whole
+percent of the window from 20 to 80 after that is its size, its width at the side and its height at the bottom:
+`(drawer "bottom" "unpinned" 40)`. The commands `drawer-side`, `drawer-bottom`, `drawer-pinned`, `drawer-unpinned`,
+`drawer-larger`, and `drawer-smaller` write that line into the keymap applied and apply it, kept in this browser, while the
+keys' box holds no keymap left unapplied; none has a key of the page's own, and a line of the keymap gives it one. The edge
+between the Screen and the drawer is dragged to size it, the keys staying where they were. A click on a button of the page or on a section of the drawer leaves the keys
 where they were, as the command's key does, so a game keeps them while the drawer opens; and the editor's boxes are
 the page's own, their text in blocks of a hundred lines, so that a long text, a long game's replay among them, selects
 and scrolls as a short one does, with the page's own undo (`CART.3`'s third slice). Type a
