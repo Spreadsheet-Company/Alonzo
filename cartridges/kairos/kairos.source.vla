@@ -46,14 +46,14 @@
 ;     of its run, so a stop is two comparisons and the tower costs nothing however tall.
 
 (cartridge "kairos"
-  (spec 3)                          ; the version of docs/SPEC.md this cartridge is written to
-  (title "Kairos")                  ; what the host shows
-  (rate 60)                         ; frames a second: a level's period is in frames
-  (screen plane 15 7)               ; the board on its side, a level a column; (screen plane 7 15) to stand it up
-  (seed 1)                          ; the dice, which nothing here throws
-  (author "Spreadsheet Company")    ; who wrote it
-  (license "0BSD")                  ; the header's twin: copy this file to start a game of your own
-  (notes "Kairos: stop each row of lights over the row beneath with Z, Space or a click. Lights not over a light fall; a complete miss ends the game. At level 11, X takes the minor prize and Z goes on; level 15 wins the major. The Levels sheet holds every level's speed and window in the open."))
+    (spec 3)                        ; the version of docs/SPEC.md this cartridge is written to
+    (title "Kairos")                ; what the host shows
+    (rate 60)                       ; frames a second: a level's period is in frames
+    (screen plane 15 7)             ; the board on its side, a level a column; (screen plane 7 15) to stand it up
+    (seed 1)                        ; the dice, which nothing here throws
+    (author "Spreadsheet Company")  ; who wrote it
+    (license "0BSD")                ; the header's twin: copy this file to start a game of your own
+    (notes "Kairos: stop each row of lights over the row beneath with Z, Space or a click. Lights not over a light fall; a complete miss ends the game. At level 11, X takes the minor prize and Z goes on; level 15 wins the major. The Levels sheet holds every level's speed and window in the open."))
 
 ; The library whose macros this source calls: sheets, labels and headers; names, at and
 ; devices, the State's words, a verb's row at a word and the buttons the game reads; on,
@@ -70,10 +70,10 @@
 ; colors, so that one model is drawn by two renderers side by side (docs/SPEC.md decision 19).
 
 (defmacro (colors & entries)
-  "Each entry is a fill color and its name. It writes a Palette row, and a look on the Screen for the value its place in the list gives, counted from 0."
-  (each-index (index (fill name) entries 0)
-    (palette-entry index (&expand "#" fill) name)
-    (look-entry "Screen" index fill)))
+    "Each entry is a fill color and its name. It writes a Palette row, and a look on the Screen for the value its place in the list gives, counted from 0."
+    (each-index (index (fill name) entries 0)
+        (palette-entry index (&expand "#" fill) name)
+        (look-entry "Screen" index fill)))
 
 ; ---- the board, lying on its side or standing up -----------------------------------
 ; Everything that turns with the board: the Gate's rows, the Tower, the WIN picture, the
@@ -95,256 +95,256 @@
 ; board's cells.
 
 (defmacro (either-way orientation sideways upright)
-  "one of two forms by the board's orientation: the first lying on its side, the second standing up"
-  (quote-if (eq? orientation "sideways") sideways upright))
+    "one of two forms by the board's orientation: the first lying on its side, the second standing up"
+    (quote-if (eq? orientation "sideways") sideways upright))
 
 (defmacro (level-here orientation)
-  "the level this cell is at: its column lying on its side, 16 less its row standing up"
-  (either-way orientation (column) (- 16 (row))))
+    "the level this cell is at: its column lying on its side, 16 less its row standing up"
+    (either-way orientation (column) (- 16 (row))))
 
 (defmacro (along orientation)
-  "the cabinet column this cell is at, along its level: its row lying on its side, its column standing up"
-  (either-way orientation (row) (column)))
+    "the cabinet column this cell is at, along its level: its row lying on its side, its column standing up"
+    (either-way orientation (row) (column)))
 
 (defmacro (gate-field orientation field)
-  "a field of the Gate at this cell's level, read from the Screen: field 4 is Gate!A$4 lying on its side and Gate!$D1 standing up"
-  (either-way orientation
-    (ref "Gate" (&expand "A$" field))
-    (ref "Gate" (&expand "$" (column-letters-expand field) "1"))))
+    "a field of the Gate at this cell's level, read from the Screen: field 4 is Gate!A$4 lying on its side and Gate!$D1 standing up"
+    (either-way orientation
+        (ref "Gate" (&expand "A$" field))
+        (ref "Gate" (&expand "$" (column-letters-expand field) "1"))))
 
 (defmacro (gate-own orientation field)
-  "a field of the Gate at this level, read on the Gate itself: field 4 is A4 lying on its side and D1 standing up"
-  (either-way orientation
-    (symbol "A" field)
-    (symbol (column-letters-expand field) "1")))
+    "a field of the Gate at this level, read on the Gate itself: field 4 is A4 lying on its side and D1 standing up"
+    (either-way orientation
+        (symbol "A" field)
+        (symbol (column-letters-expand field) "1")))
 
 (defmacro (gate-range orientation field)
-  "a field's fill on the Gate, a cell a level: field 4 is A4:O4 lying on its side and D1:D15 standing up"
-  (either-way orientation
-    (&expand "A" field ":O" field)
-    (&expand (column-letters-expand field) "1:" (column-letters-expand field) "15")))
+    "a field's fill on the Gate, a cell a level: field 4 is A4:O4 lying on its side and D1:D15 standing up"
+    (either-way orientation
+        (&expand "A" field ":O" field)
+        (&expand (column-letters-expand field) "1:" (column-letters-expand field) "15")))
 
 (defmacro (board-range orientation)
-  "the board's cells, the fifteen levels by the cabinet's seven columns: A1:O7 lying on its side, A1:G15 standing up"
-  (either-way orientation "A1:O7" "A1:G15"))
+    "the board's cells, the fifteen levels by the cabinet's seven columns: A1:O7 lying on its side, A1:G15 standing up"
+    (either-way orientation "A1:O7" "A1:G15"))
 
 ; The Gate's fields, each a fill over the fifteen levels, and the tests they read: the
 ; level played is the State's; a live level shows a row sliding, in its beat, or fallen
 ; with the result held; and a prize's level is the Levels sheet's.
 
 (defmacro (played-here orientation)
-  "this cell's level is the level played, the State's"
-  (= (level-here orientation) (absolute level)))
+    "this cell's level is the level played, the State's"
+    (= (level-here orientation) (absolute level)))
 
 (defmacro (a-held-fall)
-  "the game ended in a fall, and its result is still held"
-  (and (= (absolute phase) over) (= (absolute result) 1) (= (absolute ready) 0)))
+    "the game ended in a fall, and its result is still held"
+    (and (= (absolute phase) over) (= (absolute result) 1) (= (absolute ready) 0)))
 
 (defmacro (a-live-level)
-  "the level played shows a row: sliding, in the beat after its stop, or fallen with its result held"
-  (or (= (absolute phase) sliding) (= (absolute phase) the-beat) (a-held-fall)))
+    "the level played shows a row: sliding, in the beat after its stop, or fallen with its result held"
+    (or (= (absolute phase) sliding) (= (absolute phase) the-beat) (a-held-fall)))
 
 (defmacro (stayed-here orientation)
-  "this cell's level is the level played, in the beat after a stop that kept something"
-  (and (played-here orientation) (= (absolute phase) the-beat) (> (absolute stayed) 0)))
+    "this cell's level is the level played, in the beat after a stop that kept something"
+    (and (played-here orientation) (= (absolute phase) the-beat) (> (absolute stayed) 0)))
 
 (defmacro (at-the-minor-prize orientation)
-  "this cell's level is the minor prize's"
-  (= (level-here orientation) Levels!$K$1))
+    "this cell's level is the minor prize's"
+    (= (level-here orientation) Levels!$K$1))
 
 (defmacro (at-the-major-prize orientation)
-  "this cell's level is the major prize's"
-  (= (level-here orientation) Levels!$K$2))
+    "this cell's level is the major prize's"
+    (= (level-here orientation) Levels!$K$2))
 
 (defmacro (the-offer-blinks)
-  "the minor prize is offered, and the blink is on"
-  (and (= (absolute phase) the-offer) (= (absolute blink) 1)))
+    "the minor prize is offered, and the blink is on"
+    (and (= (absolute phase) the-offer) (= (absolute blink) 1)))
 
 (defmacro (sliding-from orientation)
-  "field 1, the row's first column: where it slides or where it stopped, at a live level played, else 99"
-  (if (and (played-here orientation) (a-live-level))
-      (if (= (absolute phase) sliding) (absolute left) (absolute stopped-at))
-      99))
+    "field 1, the row's first column: where it slides or where it stopped, at a live level played, else 99"
+    (if (and (played-here orientation) (a-live-level))
+        (if (= (absolute phase) sliding) (absolute left) (absolute stopped-at))
+        99))
 
 (defmacro (sliding-to orientation)
-  "field 2, the row's last column: its first and its width, less one, and 0 where the level shows no row"
-  (if (= (gate-own orientation 1) 99)
-      0
-      (- (+ (gate-own orientation 1) (absolute width)) 1)))
+    "field 2, the row's last column: its first and its width, less one, and 0 where the level shows no row"
+    (if (= (gate-own orientation 1) 99)
+        0
+        (- (+ (gate-own orientation 1) (absolute width)) 1)))
 
 (defmacro (sliding-look orientation)
-  "field 3, the row's look: lavender while it slides, deep lavender blinking as it falls, and 0 where the level shows no row"
-  (if (= (gate-own orientation 1) 99)
-      0
-      (priority
-        ((= (absolute phase) sliding) 2)
-        ((= (absolute blink) 1) 3)
-        (else 0))))
+    "field 3, the row's look: lavender while it slides, deep lavender blinking as it falls, and 0 where the level shows no row"
+    (if (= (gate-own orientation 1) 99)
+        0
+        (priority
+            ((= (absolute phase) sliding) 2)
+            ((= (absolute blink) 1) 3)
+            (else 0))))
 
 (defmacro (stayed-from orientation)
-  "field 4, the first column of the span that stayed, in the beat after a stop at the level played, else 99"
-  (if (stayed-here orientation) (absolute run-first) 99))
+    "field 4, the first column of the span that stayed, in the beat after a stop at the level played, else 99"
+    (if (stayed-here orientation) (absolute run-first) 99))
 
 (defmacro (stayed-to orientation)
-  "field 5, the last column of the span that stayed, and 0 where nothing stayed"
-  (if (= (gate-own orientation 4) 99) 0 (absolute run-last)))
+    "field 5, the last column of the span that stayed, and 0 where nothing stayed"
+    (if (= (gate-own orientation 4) 99) 0 (absolute run-last)))
 
 (defmacro (prize-mark orientation)
-  "field 7, the prize levels' marks: the minor's, blinking while it is offered, and the major's; else 0"
-  (priority
-    ((at-the-minor-prize orientation) (if (the-offer-blinks) 5 6))
-    ((at-the-major-prize orientation) 7)
-    (else 0)))
+    "field 7, the prize levels' marks: the minor's, blinking while it is offered, and the major's; else 0"
+    (priority
+        ((at-the-minor-prize orientation) (if (the-offer-blinks) 5 6))
+        ((at-the-major-prize orientation) 7)
+        (else 0)))
 
 (defmacro (gate orientation)
-  "the Gate: its seven fields, each a fill of a cell a level, the sixth a value"
-  (rules "Gate"
-    ((gate-range orientation 1) (sliding-from orientation))
-    ((gate-range orientation 2) (sliding-to orientation))
-    ((gate-range orientation 3) (sliding-look orientation))
-    ((gate-range orientation 4) (stayed-from orientation))
-    ((gate-range orientation 5) (stayed-to orientation))
-    ((gate-range orientation 7) (prize-mark orientation)))
-  (cell "Gate" (gate-range orientation 6) 1))   ; field 6, the light that stayed
+    "the Gate: its seven fields, each a fill of a cell a level, the sixth a value"
+    (rules "Gate"
+        ((gate-range orientation 1) (sliding-from orientation))
+        ((gate-range orientation 2) (sliding-to orientation))
+        ((gate-range orientation 3) (sliding-look orientation))
+        ((gate-range orientation 4) (stayed-from orientation))
+        ((gate-range orientation 5) (stayed-to orientation))
+        ((gate-range orientation 7) (prize-mark orientation)))
+    (cell "Gate" (gate-range orientation 6) 1))   ; field 6, the light that stayed
 
 ; The Tower, a cell a light, which the Write sheet writes at each stop; and WIN, drawn in
 ; each orientation, since a fill cannot turn a picture.
 
 (defmacro (tower orientation)
-  "the Tower: a cell a light of the board, 0 until the Write sheet writes a stop's run"
-  (cell "Tower" (board-range orientation) 0))
+    "the Tower: a cell a light of the board, 0 until the Write sheet writes a stop's run"
+    (cell "Tower" (board-range orientation) 0))
 
 (defmacro (win-sideways)
-  "WIN lying on its side, the board's fifteen columns by seven rows"
-  (picture "Win" "A1" (("#" 4))
-    "#...#.###.#...#"
-    "#...#..#..##..#"
-    "#...#..#..##..#"
-    "#.#.#..#..#.#.#"
-    "#.#.#..#..#..##"
-    "##.##..#..#..##"
-    "#...#.###.#...#"))
+    "WIN lying on its side, the board's fifteen columns by seven rows"
+    (picture "Win" "A1" (("#" 4))
+        "#...#.###.#...#"
+        "#...#..#..##..#"
+        "#...#..#..##..#"
+        "#.#.#..#..#.#.#"
+        "#.#.#..#..#..##"
+        "##.##..#..#..##"
+        "#...#.###.#...#"))
 
 (defmacro (win-upright)
-  "WIN standing up, the board's seven columns by fifteen rows"
-  (picture "Win" "A1" (("#" 4))
-    "......."
-    "#.....#"
-    "#..#..#"
-    "#.#.#.#"
-    ".#...#."
-    "......."
-    ".#####."
-    "...#..."
-    "...#..."
-    ".#####."
-    "......."
-    "##...#."
-    "#.#..#."
-    "#..#.#."
-    "#...##."))
+    "WIN standing up, the board's seven columns by fifteen rows"
+    (picture "Win" "A1" (("#" 4))
+        "......."
+        "#.....#"
+        "#..#..#"
+        "#.#.#.#"
+        ".#...#."
+        "......."
+        ".#####."
+        "...#..."
+        "...#..."
+        ".#####."
+        "......."
+        "##...#."
+        "#.#..#."
+        "#..#.#."
+        "#...##."))
 
 (defmacro (win orientation)
-  "WIN, in the board's own orientation"
-  (either-way orientation (win-sideways) (win-upright)))
+    "WIN, in the board's own orientation"
+    (either-way orientation (win-sideways) (win-upright)))
 
 ; The Screen: a cell of the board is WIN while it flashes, the span that stayed, the row
 ; sliding or falling, the tower, else the level's mark, the checker's twin over it; and
 ; beyond the window stand the prize levels' names and what the game says.
 
 (defmacro (in-the-stayed-span orientation)
-  "this cell lies in the span that stayed, between the Gate's fields 4 and 5"
-  (within (along orientation) (gate-field orientation 4) (gate-field orientation 5)))
+    "this cell lies in the span that stayed, between the Gate's fields 4 and 5"
+    (within (along orientation) (gate-field orientation 4) (gate-field orientation 5)))
 
 (defmacro (in-the-sliding-row orientation)
-  "this cell lies in the row sliding or stopped, between the Gate's fields 1 and 2"
-  (within (along orientation) (gate-field orientation 1) (gate-field orientation 2)))
+    "this cell lies in the row sliding or stopped, between the Gate's fields 1 and 2"
+    (within (along orientation) (gate-field orientation 1) (gate-field orientation 2)))
 
 (defmacro (row-plus-column)
-  "this cell's row and column, summed"
-  (+ (row) (column)))
+    "this cell's row and column, summed"
+    (+ (row) (column)))
 
 (defmacro (an-odd-cell)
-  "a cell whose row and column sum odd, the checker's dark squares"
-  (= (mod (row-plus-column) 2) 1))
+    "a cell whose row and column sum odd, the checker's dark squares"
+    (= (mod (row-plus-column) 2) 1))
 
 (defmacro (checker-twin)
-  "8 on an odd cell, the Palette's step from a light to its twin, and 0 on the others"
-  (if (an-odd-cell) 8 0))
+    "8 on an odd cell, the Palette's step from a light to its twin, and 0 on the others"
+    (if (an-odd-cell) 8 0))
 
 (defmacro (board-cell orientation)
-  "a cell of the board: WIN while it flashes, the span that stayed, the row sliding or falling, the tower, else the level's mark; the checker's twin over it"
-  (+ (priority
-       ((= (absolute overlay) 1) Win!A1)                             ; WIN, shown
-       ((= (absolute overlay) 2) 0)                                  ; WIN, dark between its flashes
-       ((in-the-stayed-span orientation) (gate-field orientation 6)) ; the span that stayed, lit
-       ((in-the-sliding-row orientation) (gate-field orientation 3)) ; the row, in its look
-       ((> Tower!A1 0) Tower!A1)                                     ; the tower
-       (else (gate-field orientation 7)))                            ; the level's mark
-     (checker-twin)))
+    "a cell of the board: WIN while it flashes, the span that stayed, the row sliding or falling, the tower, else the level's mark; the checker's twin over it"
+    (+ (priority
+           ((= (absolute overlay) 1) Win!A1)                             ; WIN, shown
+           ((= (absolute overlay) 2) 0)                                  ; WIN, dark between its flashes
+           ((in-the-stayed-span orientation) (gate-field orientation 6)) ; the span that stayed, lit
+           ((in-the-sliding-row orientation) (gate-field orientation 3)) ; the row, in its look
+           ((> Tower!A1 0) Tower!A1)                                     ; the tower
+           (else (gate-field orientation 7)))                            ; the level's mark
+       (checker-twin)))
 
 (defmacro (prize-name orientation)
-  "the prize levels' names: minor at the minor prize's level, major at the major's, else nothing"
-  (priority
-    ((at-the-minor-prize orientation) "minor")
-    ((at-the-major-prize orientation) "major")
-    (else "")))
+    "the prize levels' names: minor at the minor prize's level, major at the major's, else nothing"
+    (priority
+        ((at-the-minor-prize orientation) "minor")
+        ((at-the-major-prize orientation) "major")
+        (else "")))
 
 (defmacro (prize-names-range orientation)
-  "the prize levels' names beyond the window: the row under the board lying on its side, the column beside it standing up"
-  (either-way orientation "A8:O8" "H1:H15"))
+    "the prize levels' names beyond the window: the row under the board lying on its side, the column beside it standing up"
+    (either-way orientation "A8:O8" "H1:H15"))
 
 (defmacro (words-cell orientation)
-  "what the game says beyond the window: under the names lying on its side, two rows under the board standing up"
-  (either-way orientation "A9" "A17"))
+    "what the game says beyond the window: under the names lying on its side, two rows under the board standing up"
+    (either-way orientation "A9" "A17"))
 
 (defmacro (screen orientation)
-  "the Screen: the board, the prize levels' names and what the game says"
-  (rules "Screen"
-    ((board-range orientation) (board-cell orientation))
-    ((prize-names-range orientation) (prize-name orientation))
-    ((words-cell orientation) says)))
+    "the Screen: the board, the prize levels' names and what the game says"
+    (rules "Screen"
+        ((board-range orientation) (board-cell orientation))
+        ((prize-names-range orientation) (prize-name orientation))
+        ((words-cell orientation) says)))
 
 ; The Write sheet's two rows: a stop's run into the Tower, its address computed from the
 ; State, and the tower cleared once a result has been held.
 
 (defmacro (cabinet-letter cabinet-column)
-  "a cabinet column's letter on the upright board, A to G"
-  (choose cabinet-column "A" "B" "C" "D" "E" "F" "G"))
+    "a cabinet column's letter on the upright board, A to G"
+    (choose cabinet-column "A" "B" "C" "D" "E" "F" "G"))
 
 (defmacro (level-row)
-  "the level's row on the upright board, 16 less the level"
-  (- 16 level))
+    "the level's row on the upright board, 16 less the level"
+    (- 16 level))
 
 (defmacro (stop-run orientation)
-  "a stop's run as an address, its first cabinet column to its last: down the level's column lying on its side, its letter the State's, and along its row standing up"
-  (either-way orientation
-    (& letter run-first ":" letter run-last)
-    (& (cabinet-letter run-first) (level-row) ":" (cabinet-letter run-last) (level-row))))
+    "a stop's run as an address, its first cabinet column to its last: down the level's column lying on its side, its letter the State's, and along its row standing up"
+    (either-way orientation
+        (& letter run-first ":" letter run-last)
+        (& (cabinet-letter run-first) (level-row) ":" (cabinet-letter run-last) (level-row))))
 
 (defmacro (writes orientation)
-  "the Write sheet's two rows: a stop's run into the Tower, and the tower cleared once a result has been held"
-  (on "Write"
-    (put "A2"                       ; a stop's run into the Tower, one range:
-      (sheet "Tower")
-      (when (and (= stop 1) (> stayed 0)))  ; a stop, something stayed
-      (address (stop-run orientation))  ; the run, at the level played
-      (value 1))                    ; a light that stayed
-    (put "A3"                       ; the tower cleared, once a result has been held:
-      (sheet "Tower")
-      (when (and (= phase over) (= since-phase Levels!$K$4)))  ; the result's hold just ended
-      (address (board-range orientation))  ; the whole tower
-      (value 0))))                  ; no light
+    "the Write sheet's two rows: a stop's run into the Tower, and the tower cleared once a result has been held"
+    (on "Write"
+        (put "A2"                   ; a stop's run into the Tower, one range:
+            (sheet "Tower")
+            (when (and (= stop 1) (> stayed 0)))  ; a stop, something stayed
+            (address (stop-run orientation))  ; the run, at the level played
+            (value 1))              ; a light that stayed
+        (put "A3"                   ; the tower cleared, once a result has been held:
+            (sheet "Tower")
+            (when (and (= phase over) (= since-phase Levels!$K$4)))  ; the result's hold just ended
+            (address (board-range orientation))  ; the whole tower
+            (value 0))))            ; no light
 
 ; The board: its five parts, in the order their rows stand in the cartridge.
 
 (defmacro (board orientation)
-  "the Gate, the Tower, WIN, the Screen and the tower's two writes, each written once over the orientation's helpers"
-  (gate orientation)
-  (tower orientation)
-  (win orientation)
-  (screen orientation)
-  (writes orientation))
+    "the Gate, the Tower, WIN, the Screen and the tower's two writes, each written once over the orientation's helpers"
+    (gate orientation)
+    (tower orientation)
+    (win orientation)
+    (screen orientation)
+    (writes orientation))
 
 ; The sheets, in tab order: the Screen and the sheets a player reads, then the workings,
 ; then the devices.
@@ -352,28 +352,28 @@
 
 ; ---- the Palette: Lovelace Lavender, and the same as looks ---------------------------
 (colors                             ; each a fill without its #, and its name
-  ("1C1828" "night: no light")                          ; 0
-  ("A080E0" "Lovelace Lavender: a light that stayed")   ; 1, the logo's lavender
-  ("E2D8F6" "lavender: the row sliding")                ; 2, a focused cell's
-  ("6B4FC8" "deep lavender: a light falling")           ; 3
-  ("F7F4FC" "lavender whisper: WIN")                    ; 4
-  ("C4B0F0" "the minor prize, offered")                 ; 5
-  ("2E2645" "the minor prize's level")                  ; 6
-  ("3B3159" "the major prize's level")                  ; 7
-  ("231E31" "night, its twin")                          ; 8, each light's twin from here, the checker's
-  ("9073CA" "Lovelace Lavender, its twin")              ; 9
-  ("D0C7E2" "lavender, its twin")                       ; 10
-  ("5E46B0" "deep lavender, its twin")                  ; 11
-  ("E9E2F7" "lavender whisper, its twin")               ; 12
-  ("B09ED8" "the minor prize, offered, its twin")       ; 13
-  ("352C4F" "the minor prize's level, its twin")        ; 14
-  ("433864" "the major prize's level, its twin"))       ; 15
+    ("1C1828" "night: no light")                          ; 0
+    ("A080E0" "Lovelace Lavender: a light that stayed")   ; 1, the logo's lavender
+    ("E2D8F6" "lavender: the row sliding")                ; 2, a focused cell's
+    ("6B4FC8" "deep lavender: a light falling")           ; 3
+    ("F7F4FC" "lavender whisper: WIN")                    ; 4
+    ("C4B0F0" "the minor prize, offered")                 ; 5
+    ("2E2645" "the minor prize's level")                  ; 6
+    ("3B3159" "the major prize's level")                  ; 7
+    ("231E31" "night, its twin")                          ; 8, each light's twin from here, the checker's
+    ("9073CA" "Lovelace Lavender, its twin")              ; 9
+    ("D0C7E2" "lavender, its twin")                       ; 10
+    ("5E46B0" "deep lavender, its twin")                  ; 11
+    ("E9E2F7" "lavender whisper, its twin")               ; 12
+    ("B09ED8" "the minor prize, offered, its twin")       ; 13
+    ("352C4F" "the minor prize's level, its twin")        ; 14
+    ("433864" "the major prize's level, its twin"))       ; 15
 
 ; ---- the Keys and the Camera --------------------------------------------------------
 (default-keys)                      ; a is Z, b is X, select is Space: docs/SPEC.md section 3.4's defaults
 (camera                             ; a still Camera, so that the Screen holds words beyond the window:
-  1                                 ;   the window's top row
-  1)                                ;   the window's left column
+    1                               ;   the window's top row
+    1)                              ;   the window's left column
 
 ; ---- Levels: the cabinet's operator menu, in the open -------------------------------
 ; A row a level: its period, the frames the row holds a place; its width; and its window,
@@ -381,32 +381,32 @@
 ; a later press stopping it a column on. A window equal to the period counts every frame.
 (headers "Levels" "A1" "level" "period" "width" "window")
 (cells "Levels"                     ; level, period, width, window
-  ("A2" 1) ("B2" 10) ("C2" 3) ("D2" 10)
-  ("A3" 2) ("B3" 10) ("C3" 3) ("D3" 10)
-  ("A4" 3) ("B4" 9) ("C4" 3) ("D4" 9)
-  ("A5" 4) ("B5" 9) ("C5" 2) ("D5" 9)
-  ("A6" 5) ("B6" 8) ("C6" 2) ("D6" 8)
-  ("A7" 6) ("B7" 8) ("C7" 2) ("D7" 8)
-  ("A8" 7) ("B8" 7) ("C8" 2) ("D8" 7)
-  ("A9" 8) ("B9" 7) ("C9" 2) ("D9" 7)
-  ("A10" 9) ("B10" 6) ("C10" 2) ("D10" 6)
-  ("A11" 10) ("B11" 6) ("C11" 1) ("D11" 6)
-  ("A12" 11) ("B12" 5) ("C12" 1) ("D12" 5)
-  ("A13" 12) ("B13" 5) ("C13" 1) ("D13" 5)
-  ("A14" 13) ("B14" 4) ("C14" 1) ("D14" 4)
-  ("A15" 14) ("B15" 4) ("C15" 1) ("D15" 4)
-  ("A16" 15) ("B16" 3) ("C16" 1) ("D16" 3)
-  ("J1" "minor prize at") ("K1" 11)  ; the level whose stop offers the minor prize
-  ("J2" "major prize at") ("K2" 15)  ; the level whose stop wins the major
-  ("J3" "the beat after a stop") ("K3" 20)   ; frames: the stopped row shows what stayed and what falls
-  ("J4" "the result's hold") ("K4" 90))      ; frames: a game's end held, before the tower clears
+    ("A2" 1) ("B2" 10) ("C2" 3) ("D2" 10)
+    ("A3" 2) ("B3" 10) ("C3" 3) ("D3" 10)
+    ("A4" 3) ("B4" 9) ("C4" 3) ("D4" 9)
+    ("A5" 4) ("B5" 9) ("C5" 2) ("D5" 9)
+    ("A6" 5) ("B6" 8) ("C6" 2) ("D6" 8)
+    ("A7" 6) ("B7" 8) ("C7" 2) ("D7" 8)
+    ("A8" 7) ("B8" 7) ("C8" 2) ("D8" 7)
+    ("A9" 8) ("B9" 7) ("C9" 2) ("D9" 7)
+    ("A10" 9) ("B10" 6) ("C10" 2) ("D10" 6)
+    ("A11" 10) ("B11" 6) ("C11" 1) ("D11" 6)
+    ("A12" 11) ("B12" 5) ("C12" 1) ("D12" 5)
+    ("A13" 12) ("B13" 5) ("C13" 1) ("D13" 5)
+    ("A14" 13) ("B14" 4) ("C14" 1) ("D14" 4)
+    ("A15" 14) ("B15" 4) ("C15" 1) ("D15" 4)
+    ("A16" 15) ("B16" 3) ("C16" 1) ("D16" 3)
+    ("J1" "minor prize at") ("K1" 11)  ; the level whose stop offers the minor prize
+    ("J2" "major prize at") ("K2" 15)  ; the level whose stop wins the major
+    ("J3" "the beat after a stop") ("K3" 20)   ; frames: the stopped row shows what stayed and what falls
+    ("J4" "the result's hold") ("K4" 90))      ; frames: a game's end held, before the tower clears
 ; The live level's row, read without a lookup: each cell its row's value when its level is
 ; the State's, and 0 else; the State sums each column.
 (headers "Levels" "F1" "this period" "this width" "this window")
 (rules "Levels"
-  ("F2:F16" (if (= A2 State!$B$3) B2 0))
-  ("G2:G16" (if (= A2 State!$B$3) C2 0))
-  ("H2:H16" (if (= A2 State!$B$3) D2 0)))
+    ("F2:F16" (if (= A2 State!$B$3) B2 0))
+    ("G2:G16" (if (= A2 State!$B$3) C2 0))
+    ("H2:H16" (if (= A2 State!$B$3) D2 0)))
 
 ; ---- State: the game in 31 cells ----------------------------------------------------
 ; The phase is 1 sliding, 2 the beat after a stop, 3 the minor prize offered, 4 over. A row
@@ -422,51 +422,51 @@
 (define over 4)                     ;   and the game over
 (devices a b select-button mouse-left)   ; the buttons the game reads
 (names "State" "A1" phase ("since" since-phase) level width left direction step held press take
-  start stop resolve advance moves turn stayed period cap window ("within" in-window)
-  ("stopped at" stopped-at) ("first" run-first) ("last" run-last) result games blink overlay
-  ready letter says)
+    start stop resolve advance moves turn stayed period cap window ("within" in-window)
+    ("stopped at" stopped-at) ("first" run-first) ("last" run-last) result games blink overlay
+    ready letter says)
 ; the phase: a game or a row begins sliding; a stop begins the beat; a beat that ends with
 ; something stayed at the minor prize's level offers it; one that ends with nothing, or at
 ; the major's level, and the minor prize taken, end the game
 (at phase
-  (rule
-    (priority
-      ((or (= start 1) (= advance 1)) sliding)                                 ; sliding, at a start or an advance;
-      ((= stop 1) the-beat)                                                    ; the beat, at a stop;
-      ((and (= resolve 1) (> stayed 0) (= (last level) Levels!$K$1)) the-offer)   ; the offer, at a resolve with something stayed at the minor's level;
-      ((or (and (= resolve 1) (= stayed 0))                                    ; over, at a resolve with nothing stayed,
-           (and (= resolve 1) (= (last level) Levels!$K$2))                    ;   or at the major's level,
-           (and (= (last phase) the-offer) (= take 1)))                        ;   or the minor prize taken;
-       over)
-      (else (last phase)))))                                                   ; else as it was
-(at since-phase                     ; the frames since the phase began:
-  (since (<> phase (last phase))))  ;   0 in the frame the phase changes
-(at level                           ; the level:
-  (hold
-    (or (= start 1) (= advance 1))  ;   when a game or a row begins,
-    (if (= start 1) 1 (+ (last level) 1))))   ; 1 for a game, one up for a row
-(at width                           ; the row's width:
-  (hold
-    (or (= start 1) (= advance 1))  ;   when a game or a row begins,
-    (min stayed cap)))              ;   what stayed, at most the level's width
+    (rule
+        (priority
+            ((or (= start 1) (= advance 1)) sliding)                           ; sliding, at a start or an advance;
+            ((= stop 1) the-beat)                                              ; the beat, at a stop;
+            ((and (= resolve 1) (> stayed 0) (= (last level) Levels!$K$1)) the-offer)   ; the offer, at a resolve with something stayed at the minor's level;
+            ((or (and (= resolve 1) (= stayed 0))                              ; over, at a resolve with nothing stayed,
+                 (and (= resolve 1) (= (last level) Levels!$K$2))              ;   or at the major's level,
+                 (and (= (last phase) the-offer) (= take 1)))                  ;   or the minor prize taken;
+             over)
+            (else (last phase)))))                                             ; else as it was
+(at since-phase                       ; the frames since the phase began:
+    (since (<> phase (last phase))))  ;   0 in the frame the phase changes
+(at level                               ; the level:
+    (hold
+        (or (= start 1) (= advance 1))  ;   when a game or a row begins,
+        (if (= start 1) 1 (+ (last level) 1))))   ; 1 for a game, one up for a row
+(at width                               ; the row's width:
+    (hold
+        (or (= start 1) (= advance 1))  ;   when a game or a row begins,
+        (min stayed cap)))              ;   what stayed, at most the level's width
 (at left                            ; the row's left end:
-  (hold
-    (or (= start 1) (= advance 1) (= moves 1))   ; when a row begins or moves,
-    (if (= moves 1) (+ (last left) turn) 1)))    ; a column on, or 1 at the start
+    (hold
+        (or (= start 1) (= advance 1) (= moves 1))   ; when a row begins or moves,
+        (if (= moves 1) (+ (last left) turn) 1)))    ; a column on, or 1 at the start
 (at direction                       ; the row's direction:
-  (hold
-    (or (= start 1) (= advance 1) (= moves 1))   ; when a row begins or moves,
-    (if (= moves 1) turn 1)))       ;   the turn's, or right at the start
+    (hold
+        (or (= start 1) (= advance 1) (= moves 1))   ; when a row begins or moves,
+        (if (= moves 1) turn 1)))   ;   the turn's, or right at the start
 (at step                            ; the step: 1 in every period's frame of the phase
-  (every since-phase period))       ;   the frames since the phase began, n the level's period
+    (every since-phase period))     ;   the frames since the phase began, n the level's period
 ; held: the stop's button, a, select or the left mouse button
 (at held (rule (max a select-button mouse-left)))
 (at press (pressed held))           ; the press, held's rising edge
 (at take (pressed b))               ; take, the minor prize's button, b's rising edge
 (at start                           ; start: a game begins
-  (first-frame
-    1                               ;   in the first frame
-    (if (and (= (last phase) over) (= (last ready) 1) (= press 1)) 1 0)))   ; and at a press once a result has been held
+    (first-frame
+        1                           ;   in the first frame
+        (if (and (= (last phase) over) (= (last ready) 1) (= press 1)) 1 0)))   ; and at a press once a result has been held
 ; stop: a press while the row slides
 (at stop (rule (if (and (= (last phase) sliding) (= press 1)) 1 0)))
 ; resolve: the beat after a stop ends
@@ -474,19 +474,19 @@
 ; advance: the next row begins, after a beat that kept something below either prize, or at
 ; a press when the minor prize is offered and not taken
 (at advance
-  (rule
-    (if (or (and (= resolve 1) (> stayed 0) (<> (last level) Levels!$K$1) (<> (last level) Levels!$K$2))
-            (and (= (last phase) the-offer) (= press 1) (= take 0)))
-      1 0)))
+    (rule
+        (if (or (and (= resolve 1) (> stayed 0) (<> (last level) Levels!$K$1) (<> (last level) Levels!$K$2))
+                (and (= (last phase) the-offer) (= press 1) (= take 0)))
+            1 0)))
 ; moves: the row moves on its step while it slides, never in the frame it began
 (at moves (rule (if (and (= (last phase) sliding) (= phase sliding) (= step 1) (> since-phase 0)) 1 0)))
 ; turn: the direction of the next move, turned at either end of the seven columns
 (at turn
-  (rule
-    (if (or (and (= (last direction) 1) (> (+ (last left) (last width)) 7))
-            (and (= (last direction) -1) (< (last left) 2)))
-      (- (last direction))
-      (last direction))))
+    (rule
+        (if (or (and (= (last direction) 1) (> (+ (last left) (last width)) 7))
+                (and (= (last direction) -1) (< (last left) 2)))
+            (- (last direction))
+            (last direction))))
 ; stayed: the run's length, 0 when the run is empty
 (at stayed (rule (max 0 (+ (- run-last run-first) 1))))
 ; the live level's period, width and window, the Levels' gated columns summed
@@ -496,25 +496,25 @@
 ; within: the last frame's place had been held fewer frames than the window
 (at in-window (rule (if (< (mod (last since-phase) (last period)) (last window)) 1 0)))
 (at stopped-at                      ; stopped at: the row's left end at a stop
-  (hold
-    (= stop 1)                      ;   when the row stops,
-    (if (= in-window 1) (last left) (+ (last left) turn))))   ; where it was seen, or a column on after the window
+    (hold
+        (= stop 1)                  ;   when the row stops,
+        (if (= in-window 1) (last left) (+ (last left) turn))))   ; where it was seen, or a column on after the window
 (at run-first                       ; first: the run beneath's first column
-  (hold
-    (or (= start 1) (= stop 1))     ;   when a game begins or the row stops,
-    (if (= start 1) 1 (max stopped-at (last run-first)))))   ; the floor's 1, or the larger first
+    (hold
+        (or (= start 1) (= stop 1)) ;   when a game begins or the row stops,
+        (if (= start 1) 1 (max stopped-at (last run-first)))))   ; the floor's 1, or the larger first
 (at run-last                        ; last: the run beneath's last column
-  (hold
-    (or (= start 1) (= stop 1))     ;   when a game begins or the row stops,
-    (if (= start 1) 7 (min (- (+ stopped-at (last width)) 1) (last run-last)))))   ; the floor's 7, or the smaller last
+    (hold
+        (or (= start 1) (= stop 1)) ;   when a game begins or the row stops,
+        (if (= start 1) 7 (min (- (+ stopped-at (last width)) 1) (last run-last)))))   ; the floor's 7, or the smaller last
 (at result                          ; the result: 0 playing, 1 fell, 2 the minor prize, 3 the major
-  (hold
-    (or (= start 1) (and (= phase over) (<> (last phase) over)))   ; when a game begins or ends,
-    (priority                       ;   how it ended:
-      ((= start 1) 0)               ;     playing, at a start;
-      ((= (last phase) the-offer) 2)   ;  the minor prize, taken at the offer;
-      ((= stayed 0) 1)              ;     fell, with nothing stayed;
-      (else 3))))                   ;     else the major
+    (hold
+        (or (= start 1) (and (= phase over) (<> (last phase) over)))   ; when a game begins or ends,
+        (priority                   ;   how it ended:
+            ((= start 1) 0)         ;     playing, at a start;
+            ((= (last phase) the-offer) 2)   ;  the minor prize, taken at the offer;
+            ((= stayed 0) 1)        ;     fell, with nothing stayed;
+            (else 3))))             ;     else the major
 (at games (count start))            ; the games begun: one at each start
 ; blink: on for four frames, off for four, from the phase's start
 (at blink (rule (if (< (mod since-phase 8) 4) 1 0)))
@@ -526,16 +526,16 @@
 (at letter (rule (choose level "A" "B" "C" "D" "E" "F" "G" "H" "I" "J" "K" "L" "M" "N" "O")))
 ; says: the words the Screen shows beyond its window
 (at says
-  (rule
-    (priority
-      ((= phase the-offer) (& "Level " level " stacked: the minor prize. Z goes on for the major; X takes the minor."))
-      ((= phase over)
-       (& (priority
-            ((= result 3) "Fifteen rows: the major prize!")
-            ((= result 2) "The minor prize, taken.")
-            (else "The stack fell."))
-          (if (= ready 1) " Z, Space or a click plays again." "")))
-      (else (& "Level " level ": stop the row with Z, Space or a click.")))))
+    (rule
+        (priority
+            ((= phase the-offer) (& "Level " level " stacked: the minor prize. Z goes on for the major; X takes the minor."))
+            ((= phase over)
+             (& (priority
+                    ((= result 3) "Fifteen rows: the major prize!")
+                    ((= result 2) "The minor prize, taken.")
+                    (else "The stack fell."))
+                (if (= ready 1) " Z, Space or a click plays again." "")))
+            (else (& "Level " level ": stop the row with Z, Space or a click.")))))
 
 ; ---- the board, the Tower, WIN, the Screen and the Write sheet's rows -----------------
 (headers "Write" "A1" "sheet" "address" "value")
@@ -544,19 +544,19 @@
 ; ---- the Audio sheet: four voices ---------------------------------------------------
 (audio)
 (cells "Audio"                      ; the waves, which never change
-  ("B2" "square")                   ; voice 1, the tick
-  ("B3" "triangle")                 ; voice 2, the stop
-  ("B4" "sawtooth")                 ; voice 3, the fall
-  ("B5" "square"))                  ; voice 4, the fanfare and the offer's chime
+    ("B2" "square")                 ; voice 1, the tick
+    ("B3" "triangle")               ; voice 2, the stop
+    ("B4" "sawtooth")               ; voice 3, the fall
+    ("B5" "square"))                ; voice 4, the fanfare and the offer's chime
 (rules "Audio"
-  ("C2" (+ 72 level))               ; the tick's note, rising with the level
-  ("D2" (if (= moves 1) 0.3 0))     ; a frame at each move
-  ("C3" (+ 60 (* 2 level)))         ; the stop's note, rising with the level
-  ("D3" (if (and (= phase the-beat) (< since-phase 8) (> stayed 0)) 0.6 0))   ; eight frames when something stayed
-  ("C4" (if (= phase over) (- 55 (/ since-phase 2)) 55))   ; the fall's note, sliding down
-  ("D4" (if (or (and (= phase the-beat) (= stayed 0) (< since-phase 8)) (and (= phase over) (= result 1) (< since-phase 40))) 0.5 0))   ; a stop where nothing stayed, then the game's fall
-  ("C5" (choose (+ 1 (mod (int (/ since-phase 8)) 4)) 72 76 79 84))   ; C, E, G and C an octave up, eight frames each
-  ("D5" (if (or (and (= phase over) (= result 3) (< since-phase 64)) (and (= phase the-offer) (< since-phase 16))) 0.5 0)))   ; the major's fanfare, the offer's chime
+    ("C2" (+ 72 level))             ; the tick's note, rising with the level
+    ("D2" (if (= moves 1) 0.3 0))   ; a frame at each move
+    ("C3" (+ 60 (* 2 level)))       ; the stop's note, rising with the level
+    ("D3" (if (and (= phase the-beat) (< since-phase 8) (> stayed 0)) 0.6 0))   ; eight frames when something stayed
+    ("C4" (if (= phase over) (- 55 (/ since-phase 2)) 55))   ; the fall's note, sliding down
+    ("D4" (if (or (and (= phase the-beat) (= stayed 0) (< since-phase 8)) (and (= phase over) (= result 1) (< since-phase 40))) 0.5 0))   ; a stop where nothing stayed, then the game's fall
+    ("C5" (choose (+ 1 (mod (int (/ since-phase 8)) 4)) 72 76 79 84))   ; C, E, G and C an octave up, eight frames each
+    ("D5" (if (or (and (= phase over) (= result 3) (< since-phase 64)) (and (= phase the-offer) (< since-phase 16))) 0.5 0)))   ; the major's fanfare, the offer's chime
 
 ; ---- the Tally: every game, counted; a replay's golden --------------------------------
 ; For each level, the rows that began there, the stops that kept something, and the lights
@@ -565,20 +565,20 @@
 (headers "Tally" "A1" "level" "reached" "stacked" "fell")
 (labels "Tally" "A2" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15)
 (on "Tally"
-  (count                            ; reached: a row began at this level
-    "B2:B16"                        ;   a cell a level
-    (if (and (or (= (absolute start) 1) (= (absolute advance) 1)) (= (absolute level) $A2)) 1 0))
-  (count                            ; stacked: a beat ended with something stayed at this level
-    "C2:C16"                        ;   a cell a level
-    (if (and (= (absolute resolve) 1) (> (absolute stayed) 0) (= (last (absolute level)) $A2)) 1 0))
-  (count                            ; fell: the lights a stop at this level let fall
-    "D2:D16"                        ;   a cell a level
-    (if (and (= (absolute stop) 1) (= (absolute level) $A2)) (- (absolute width) (absolute stayed)) 0)))
+    (count                          ; reached: a row began at this level
+        "B2:B16"                    ;   a cell a level
+        (if (and (or (= (absolute start) 1) (= (absolute advance) 1)) (= (absolute level) $A2)) 1 0))
+    (count                          ; stacked: a beat ended with something stayed at this level
+        "C2:C16"                    ;   a cell a level
+        (if (and (= (absolute resolve) 1) (> (absolute stayed) 0) (= (last (absolute level)) $A2)) 1 0))
+    (count                          ; fell: the lights a stop at this level let fall
+        "D2:D16"                    ;   a cell a level
+        (if (and (= (absolute stop) 1) (= (absolute level) $A2)) (- (absolute width) (absolute stayed)) 0)))
 (labels "Tally" "A18" "games" "presses" "moves" "minor" "major" "fell")
 (on "Tally"
-  (count "B18" start)               ; games begun
-  (count "B19" press)               ; presses
-  (count "B20" moves)               ; moves
-  (count "B21" (if (and (= result 2) (<> (last result) 2)) 1 0))   ; minor prizes taken
-  (count "B22" (if (and (= result 3) (<> (last result) 3)) 1 0))   ; major prizes won
-  (count "B23" (if (and (= result 1) (<> (last result) 1)) 1 0)))  ; games that fell
+    (count "B18" start)             ; games begun
+    (count "B19" press)             ; presses
+    (count "B20" moves)             ; moves
+    (count "B21" (if (and (= result 2) (<> (last result) 2)) 1 0))   ; minor prizes taken
+    (count "B22" (if (and (= result 3) (<> (last result) 3)) 1 0))   ; major prizes won
+    (count "B23" (if (and (= result 1) (<> (last result) 1)) 1 0)))  ; games that fell

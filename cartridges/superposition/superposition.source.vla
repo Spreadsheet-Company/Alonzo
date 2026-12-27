@@ -51,19 +51,19 @@
 ;     block and a row's sum of its blocks, never 512 sites again.
 
 (cartridge "superposition"
-  (spec 6)                          ; the version of docs/SPEC.md this cartridge is written to: (settle K), (bound ...) and the keyboard's sheets are version 6's
-  (title "Superposition")           ; what the host shows
-  (rate 0)                          ; an act steps the lattice; nothing else does
-  (screen grid 80 50)               ; the Screen, hidden: the Camera shows the Field in its place
-  (seed host)                       ; the host's seed, a new lattice each load; a seed typed into Clock!B3 brings a world back
-  (settle 4096)                     ; an act's settle, at most 4,096 steps
-  (bound "Field")                   ; the Field drawn to its extent and no further: the lattice is the grid
-  (game "Field" "Observer")         ; the game's keys on the Field and the Observer, N where the world's counts show among them
-  (read "Field" "Observer")         ; read-only: no key or row of a person's writes either, so no site loses its formula
-  (work "Constants")                ; the decay probability, a person's to type into
-  (author "Spreadsheet Company")    ; who wrote it
-  (license "0BSD")                  ; the header's twin: copy this file to start a game of your own
-  (notes "Superposition: every site of the lattice is safe and decayed at once until you observe it. Space observes the site the selection stands on, B boxes it, C collapses a reading whose boxes equal it, N branches to another world. A decay observed is counted, and the experiment goes on."))
+    (spec 6)                        ; the version of docs/SPEC.md this cartridge is written to: (settle K), (bound ...) and the keyboard's sheets are version 6's
+    (title "Superposition")         ; what the host shows
+    (rate 0)                        ; an act steps the lattice; nothing else does
+    (screen grid 80 50)             ; the Screen, hidden: the Camera shows the Field in its place
+    (seed host)                     ; the host's seed, a new lattice each load; a seed typed into Clock!B3 brings a world back
+    (settle 4096)                   ; an act's settle, at most 4,096 steps
+    (bound "Field")                 ; the Field drawn to its extent and no further: the lattice is the grid
+    (game "Field" "Observer")       ; the game's keys on the Field and the Observer, N where the world's counts show among them
+    (read "Field" "Observer")       ; read-only: no key or row of a person's writes either, so no site loses its formula
+    (work "Constants")              ; the decay probability, a person's to type into
+    (author "Spreadsheet Company")  ; who wrote it
+    (license "0BSD")                ; the header's twin: copy this file to start a game of your own
+    (notes "Superposition: every site of the lattice is safe and decayed at once until you observe it. Space observes the site the selection stands on, B boxes it, C collapses a reading whose boxes equal it, N branches to another world. A decay observed is counted, and the experiment goes on."))
 
 ; The library whose macros this source calls: sheets, labels and headers; on, cells and
 ; rules, each naming a sheet once over a run of its rows; rule; the verb count; camera;
@@ -83,8 +83,8 @@
 (parameter sites-a-side 512)
 
 (defmacro (lattice-side then & args)
-  "the lattice's side, sites-a-side sites, handed on: (then 512 args...) at the source's own"
-  (quasiquote ((unquote then) sites-a-side (unquote-splicing args))))
+    "the lattice's side, sites-a-side sites, handed on: (then 512 args...) at the source's own"
+    (quasiquote ((unquote then) sites-a-side (unquote-splicing args))))
 
 ; ---- the sheets, in tab order --------------------------------------------------------
 ; The Field, the Observer and the Constants a person sees; the rest hidden, each a
@@ -111,10 +111,10 @@
 ; on a sheet other than the Field touches nothing (the Probe's test of Input!B19).
 (headers "Commands" "A1" "name" "words" "holds" "key")
 (cells "Commands"
-  ("A2" "observe")  ("B2" "observe the site the selection stands on: it collapses, safe or decayed; a reading its boxes equal collapses its neighbors") ("D2" "Space")
-  ("A3" "box")      ("B3" "seal the site in a box, or open the box: a box marks a site you believe has decayed") ("D3" "KeyB")
-  ("A4" "collapse") ("B4" "collapse a reading whose boxes equal it: every site around it is observed") ("D4" "KeyC")
-  ("A5" "branch")   ("B5" "branch to another world: a new lattice, dealt from the world's number") ("D5" "KeyN"))
+    ("A2" "observe")  ("B2" "observe the site the selection stands on: it collapses, safe or decayed; a reading its boxes equal collapses its neighbors") ("D2" "Space")
+    ("A3" "box")      ("B3" "seal the site in a box, or open the box: a box marks a site you believe has decayed") ("D3" "KeyB")
+    ("A4" "collapse") ("B4" "collapse a reading whose boxes equal it: every site around it is observed") ("D4" "KeyC")
+    ("A5" "branch")   ("B5" "branch to another world: a new lattice, dealt from the world's number") ("D5" "KeyN"))
 
 ; ---- the Constants: the decay probability, the assumption anyone edits ---------------
 (labels "Constants" "A1" "decay probability")
@@ -129,79 +129,79 @@
 ; A touch, named once for the Lab and the Probe: a press of a mouse button, or one of the
 ; three commands that touch a site; an act is a touch while the Field is the sheet shown.
 (defmacro (a-touch)
-  "a press of a mouse button, or observe, box or collapse run"
-  (or (= Input!$B$13 1) (= Input!$B$14 1) (= Input!$B$15 1) (= Input!$B$20 "observe") (= Input!$B$20 "box") (= Input!$B$20 "collapse")))
+    "a press of a mouse button, or observe, box or collapse run"
+    (or (= Input!$B$13 1) (= Input!$B$14 1) (= Input!$B$15 1) (= Input!$B$20 "observe") (= Input!$B$20 "box") (= Input!$B$20 "collapse")))
 
 (on "Lab"
-  (count "B1" (if (and (a-touch) (= Input!$B$19 "Field")) 1 0))   ; the acts, one at each touch on the Field
-  (count "B2" (if (= Input!$B$20 "branch") 1 0)))                 ; the worlds, one at each branch
+    (count "B1" (if (and (a-touch) (= Input!$B$19 "Field")) 1 0))   ; the acts, one at each touch on the Field
+    (count "B2" (if (= Input!$B$20 "branch") 1 0)))                 ; the worlds, one at each branch
 
 ; ---- the layers, each one formula over the lattice -----------------------------------
 (defmacro (layers n)
-  "every row whose range or whose arithmetic is the lattice's side's: the Probe, the First, the Decays, the Readings, the Field, the Tally and the Field's widths"
-  (quasiquote
-    (begin
-      (probe (unquote n))
-      (first-observation (unquote n))
-      (decays (unquote n))
-      (readings (unquote n))
-      (field (unquote n))
-      (tally (unquote n))
-      (widths "Field" 1 (unquote n) 3 none))))
+    "every row whose range or whose arithmetic is the lattice's side's: the Probe, the First, the Decays, the Readings, the Field, the Tally and the Field's widths"
+    (quasiquote
+        (begin
+            (probe (unquote n))
+            (first-observation (unquote n))
+            (decays (unquote n))
+            (readings (unquote n))
+            (field (unquote n))
+            (tally (unquote n))
+            (widths "Field" 1 (unquote n) 3 none))))
 
 ; The lattice's range, A1 to its last site; a column of it from row 1; and its three parts
 ; past the corner, A1: the rest of the first row, the rest of the first column, and the
 ; sites inside them, each of whose eight neighbors is a cell of the sheet.
 (defmacro (lattice-range n)
-  "A1 to the lattice's last site"
-  (&expand "A1:" (address-expand n n)))
+    "A1 to the lattice's last site"
+    (&expand "A1:" (address-expand n n)))
 
 (defmacro (rows-range letters n)
-  "a column's rows 1 to n"
-  (&expand letters "1:" letters n))
+    "a column's rows 1 to n"
+    (&expand letters "1:" letters n))
 
 (defmacro (top-range n)
-  "the first row past the corner, B1 to the row's last site"
-  (&expand "B1:" (address-expand 1 n)))
+    "the first row past the corner, B1 to the row's last site"
+    (&expand "B1:" (address-expand 1 n)))
 
 (defmacro (left-range n)
-  "the first column past the corner, A2 to the column's last site"
-  (&expand "A2:" (address-expand n 1)))
+    "the first column past the corner, A2 to the column's last site"
+    (&expand "A2:" (address-expand n 1)))
 
 (defmacro (inner-range n)
-  "B2 to the lattice's last site"
-  (&expand "B2:" (address-expand n n)))
+    "B2 to the lattice's last site"
+    (&expand "B2:" (address-expand n n)))
 
 ; The Probe: a row's last act, sticky, three cells a row: B its column, C its kind (1 an
 ; observation, 2 a box, 3 a collapse), D its serial. Only the row the act stands on
 ; changes, so that an act reaches one row of the Field.
 (defmacro (an-act-on-this-row)
-  "an act on the Field whose pointer stands on this row"
-  (and (a-touch) (= Input!$B$19 "Field") (= Input!$B$12 (row))))
+    "an act on the Field whose pointer stands on this row"
+    (and (a-touch) (= Input!$B$19 "Field") (= Input!$B$12 (row))))
 
 (defmacro (probe n)
-  "the Probe's three columns over the lattice's rows"
-  (rules "Probe"
-    ((rows-range "B" n) (if (an-act-on-this-row) Input!$B$11 Probe.last!B1))
-    ((rows-range "C" n) (if (an-act-on-this-row) (if (or (= Input!$B$14 1) (= Input!$B$20 "box")) 2 (if (or (= Input!$B$15 1) (= Input!$B$20 "collapse")) 3 1)) Probe.last!C1))
-    ((rows-range "D" n) (if (an-act-on-this-row) Lab!$B$1 Probe.last!D1))))
+    "the Probe's three columns over the lattice's rows"
+    (rules "Probe"
+        ((rows-range "B" n) (if (an-act-on-this-row) Input!$B$11 Probe.last!B1))
+        ((rows-range "C" n) (if (an-act-on-this-row) (if (or (= Input!$B$14 1) (= Input!$B$20 "box")) 2 (if (or (= Input!$B$15 1) (= Input!$B$20 "collapse")) 3 1)) Probe.last!C1))
+        ((rows-range "D" n) (if (an-act-on-this-row) Lab!$B$1 Probe.last!D1))))
 
 ; The First observation of a world: its row and its column, 0 until it is made, and back
 ; to 0 at a branch. FirstRow holds, on the three rows around it, its column, and 0 on
 ; every other row, so that the first observation's 3 by 3 is cleared of decays by three
 ; rows of the Decays, 1,536 sites, and never the lattice.
 (defmacro (an-observation-within n)
-  "an observation, a click or the command, of a site of the lattice's n by n, the Field shown"
-  (and (or (= Input!$B$13 1) (= Input!$B$20 "observe")) (= Input!$B$19 "Field") (>= Input!$B$12 1) (<= Input!$B$12 n) (>= Input!$B$11 1) (<= Input!$B$11 n)))
+    "an observation, a click or the command, of a site of the lattice's n by n, the Field shown"
+    (and (or (= Input!$B$13 1) (= Input!$B$20 "observe")) (= Input!$B$19 "Field") (>= Input!$B$12 1) (<= Input!$B$12 n) (>= Input!$B$11 1) (<= Input!$B$11 n)))
 
 (defmacro (first-observation n)
-  "the First observation and its three rows"
-  (labels "First" "A1" "row" "column")
-  (rules "First"
-    ("B1" (if (<> Lab!$B$2 Lab.last!$B$2) 0 (if (> First.last!B1 0) First.last!B1 (if (an-observation-within n) Input!$B$12 0))))
-    ("B2" (if (<> Lab!$B$2 Lab.last!$B$2) 0 (if (> First.last!B2 0) First.last!B2 (if (an-observation-within n) Input!$B$11 0)))))
-  (rules "FirstRow"
-    ((rows-range "B" n) (if (<= (abs (- (row) First!$B$1)) 1) First!$B$2 0))))
+    "the First observation and its three rows"
+    (labels "First" "A1" "row" "column")
+    (rules "First"
+        ("B1" (if (<> Lab!$B$2 Lab.last!$B$2) 0 (if (> First.last!B1 0) First.last!B1 (if (an-observation-within n) Input!$B$12 0))))
+        ("B2" (if (<> Lab!$B$2 Lab.last!$B$2) 0 (if (> First.last!B2 0) First.last!B2 (if (an-observation-within n) Input!$B$11 0)))))
+    (rules "FirstRow"
+        ((rows-range "B" n) (if (<= (abs (- (row) First!$B$1)) 1) First!$B$2 0))))
 
 ; The Decays: 1 where a site has decayed. Life's soup hash (cartridges/life) over the seed,
 ; the site's row and column and the world, under the probability: two linear forms reduced
@@ -211,34 +211,34 @@
 ; are 12,345 and 54,321 with a row's and a column's multipliers added, so that each site
 ; keeps the world it was dealt when the lattice stood a row and a column further in, at B2.
 (defmacro (linear k1 k2 k3 k4 k5)
-  "one linear form of the seed, the row, the column and the world: Clock!$B$3*k1+ROW()*k2+COLUMN()*k3+Lab!$B$2*k4+k5"
-  (+ (* Clock!$B$3 k1) (* (row) k2) (* (column) k3) (* Lab!$B$2 k4) k5))
+    "one linear form of the seed, the row, the column and the world: Clock!$B$3*k1+ROW()*k2+COLUMN()*k3+Lab!$B$2*k4+k5"
+    (+ (* Clock!$B$3 k1) (* (row) k2) (* (column) k3) (* Lab!$B$2 k4) k5))
 
 (defmacro (hash)
-  "the soup's hash h over the world: the two linear forms, each reduced modulo P, multiplied and reduced again"
-  (mod (* (mod (linear 1103515 1597334 1830421 7919 3440100) 67108859) (mod (linear 2012345 1209487 1949213 104729 3213021) 67108859)) 67108859))
+    "the soup's hash h over the world: the two linear forms, each reduced modulo P, multiplied and reduced again"
+    (mod (* (mod (linear 1103515 1597334 1830421 7919 3440100) 67108859) (mod (linear 2012345 1209487 1949213 104729 3213021) 67108859)) 67108859))
 
 (defmacro (decays n)
-  "the Decays over the lattice"
-  (rules "Decays"
-    ((lattice-range n) (if (and (> FirstRow!$B1 0) (<= (abs (- (column) FirstRow!$B1)) 1)) 0   ; the first observation's 3 by 3 holds no decay;
-                         (if (< (mod (* (hash) (hash)) 67108859) (* Constants!$B$1 67108859)) 1 0)))))   ; else a decay where h squared, modulo P, is under the probability's share
+    "the Decays over the lattice"
+    (rules "Decays"
+        ((lattice-range n) (if (and (> FirstRow!$B1 0) (<= (abs (- (column) FirstRow!$B1)) 1)) 0   ; the first observation's 3 by 3 holds no decay;
+                               (if (< (mod (* (hash) (hash)) 67108859) (* Constants!$B$1 67108859)) 1 0)))))   ; else a decay where h squared, modulo P, is under the probability's share
 
 ; The Readings, each site's face: a decay's code, or 10,000 plus the decays of its 3 by 3,
 ; the part of it on the sheet: the corner's 2 by 2, the first row's and the first column's
 ; 3 by 2, and the 3 by 3 inside, whose cells past the lattice's last row and column hold
 ; nothing.
 (defmacro (reading-rule site block)
-  "a site's reading, its decay's code or 10,000 and the decays of its block, each a reference into the Decays"
-  (if (= site 1) 10000000000 (+ 10000 (sum block))))
+    "a site's reading, its decay's code or 10,000 and the decays of its block, each a reference into the Decays"
+    (if (= site 1) 10000000000 (+ 10000 (sum block))))
 
 (defmacro (readings n)
-  "the Readings over the lattice, the corner's, the first row's, the first column's and the inner sites'"
-  (rules "Readings"
-    ("A1" (reading-rule Decays!A1 Decays!A1:B2))
-    ((top-range n) (reading-rule Decays!B1 Decays!A1:C2))
-    ((left-range n) (reading-rule Decays!A2 Decays!A1:B3))
-    ((inner-range n) (reading-rule Decays!B2 Decays!A1:C3))))
+    "the Readings over the lattice, the corner's, the first row's, the first column's and the inner sites'"
+    (rules "Readings"
+        ("A1" (reading-rule Decays!A1 Decays!A1:B2))
+        ((top-range n) (reading-rule Decays!B1 Decays!A1:C2))
+        ((left-range n) (reading-rule Decays!A2 Decays!A1:B3))
+        ((inner-range n) (reading-rule Decays!B2 Decays!A1:C3))))
 
 ; The Field, every site one formula of its own last value, its eight neighbors' last
 ; values, its reading and its row's Probe:
@@ -263,142 +263,142 @@
 ; since a loop takes no macro's call for its list, and each counts them by a loop
 ; (KIT.6's second slice).
 (defmacro (site kind)
-  "the fill's first cell by its kind: the corner's A1, the first row's B1, the first column's A2, the inner sites' B2"
-  (cond
-    ((eq? kind "corner") "A1")
-    ((eq? kind "top") "B1")
-    ((eq? kind "left") "A2")
-    (else "B2")))
+    "the fill's first cell by its kind: the corner's A1, the first row's B1, the first column's A2, the inner sites' B2"
+    (cond
+        ((eq? kind "corner") "A1")
+        ((eq? kind "top") "B1")
+        ((eq? kind "left") "A2")
+        (else "B2")))
 
 (defmacro (probe-cell layer letters kind)
-  "a cell of the Probe, or of its twin, on the site's row: its column's letters with a $, and the row the fill's first cell stands on, 1 on the first row and 2 below it"
-  (ref layer
-    (&expand letters
-      (cond
-        ((eq? kind "left") 2)
-        ((eq? kind "inner") 2)
-        (else 1)))))
+    "a cell of the Probe, or of its twin, on the site's row: its column's letters with a $, and the row the fill's first cell stands on, 1 on the first row and 2 below it"
+    (ref layer
+        (&expand letters
+            (cond
+                ((eq? kind "left") 2)
+                ((eq? kind "inner") 2)
+                (else 1)))))
 
 (defmacro (neighbors kind then)
-  "the eight neighbors of the fill's first cell, handed on as one list, (then (a b c d e f g h)), a neighbor off the sheet the site itself"
-  (cond
-    ((eq? kind "corner") (call-expand then ("A1" "A1" "A1" "A1" "B1" "A1" "A2" "B2")))
-    ((eq? kind "top") (call-expand then ("B1" "B1" "B1" "A1" "C1" "A2" "B2" "C2")))
-    ((eq? kind "left") (call-expand then ("A2" "A1" "B1" "A2" "B2" "A2" "A3" "B3")))
-    (else (call-expand then ("A1" "B1" "C1" "A2" "C2" "A3" "B3" "C3")))))
+    "the eight neighbors of the fill's first cell, handed on as one list, (then (a b c d e f g h)), a neighbor off the sheet the site itself"
+    (cond
+        ((eq? kind "corner") (call-expand then ("A1" "A1" "A1" "A1" "B1" "A1" "A2" "B2")))
+        ((eq? kind "top") (call-expand then ("B1" "B1" "B1" "A1" "C1" "A2" "B2" "C2")))
+        ((eq? kind "left") (call-expand then ("A2" "A1" "B1" "A2" "B2" "A2" "A3" "B3")))
+        (else (call-expand then ("A1" "B1" "C1" "A2" "C2" "A3" "B3" "C3")))))
 
 (defmacro (was at)
-  "a site's last value, a reference into the Field's twin from its address"
-  (ref "Field.last" at))
+    "a site's last value, a reference into the Field's twin from its address"
+    (ref "Field.last" at))
 
 (defmacro (reading-of at)
-  "a site's reading, a reference into the Readings from its address"
-  (ref "Readings" at))
+    "a site's reading, a reference into the Readings from its address"
+    (ref "Readings" at))
 
 (defmacro (site-was kind)
-  "the site's own last value"
-  (was (site kind)))
+    "the site's own last value"
+    (was (site kind)))
 
 (defmacro (site-reading kind)
-  "the site's own reading"
-  (reading-of (site kind)))
+    "the site's own reading"
+    (reading-of (site kind)))
 
 (defmacro (serial kind)
-  "the serial of the last act on the site's row"
-  (probe-cell "Probe" "$D" kind))
+    "the serial of the last act on the site's row"
+    (probe-cell "Probe" "$D" kind))
 
 (defmacro (serial-was kind)
-  "the same serial, the frame before"
-  (probe-cell "Probe.last" "$D" kind))
+    "the same serial, the frame before"
+    (probe-cell "Probe.last" "$D" kind))
 
 (defmacro (act-column kind)
-  "the column of the last act on the site's row"
-  (probe-cell "Probe" "$B" kind))
+    "the column of the last act on the site's row"
+    (probe-cell "Probe" "$B" kind))
 
 (defmacro (act-kind kind)
-  "the kind of the last act on the site's row: 1 an observation, 2 a box, 3 a collapse"
-  (probe-cell "Probe" "$C" kind))
+    "the kind of the last act on the site's row: 1 an observation, 2 a box, 3 a collapse"
+    (probe-cell "Probe" "$C" kind))
 
 (defmacro (boxes-around sites)
-  "the boxes among the eight neighbors, counted: a comparison a neighbor, summed"
-  (+ (each (n sites)
-       (= (was n) 10000000))))
+    "the boxes among the eight neighbors, counted: a comparison a neighbor, summed"
+    (+ (each (n sites)
+           (= (was n) 10000000))))
 
 (defmacro (a-nothing-around sites)
-  "a neighbor that holds a reading of nothing, 10,000"
-  (or (each (n sites)
-        (= (was n) 10000))))
+    "a neighbor that holds a reading of nothing, 10,000"
+    (or (each (n sites)
+            (= (was n) 10000))))
 
 (defmacro (a-nothing-indeed-around sites)
-  "a neighbor that is a reading of nothing on the Field and on the Readings both, their sum 20,000"
-  (or (each (n sites)
-        (= (+ (was n) (reading-of n)) 20000))))
+    "a neighbor that is a reading of nothing on the Field and on the Readings both, their sum 20,000"
+    (or (each (n sites)
+            (= (+ (was n) (reading-of n)) 20000))))
 
 (defmacro (a-branch)
-  "a branch this frame: the world's count moved"
-  (<> Lab!$B$2 Lab.last!$B$2))
+    "a branch this frame: the world's count moved"
+    (<> Lab!$B$2 Lab.last!$B$2))
 
 (defmacro (an-act-here kind)
-  "an act on the site this frame: its row's serial moved, and its column is the site's"
-  (and (<> (serial kind) (serial-was kind)) (= (act-column kind) (column))))
+    "an act on the site this frame: its row's serial moved, and its column is the site's"
+    (and (<> (serial kind) (serial-was kind)) (= (act-column kind) (column))))
 
 (defmacro (a-box-toggled kind)
-  "a box sealed on a site in superposition, opened on a box, and any other site as it was"
-  (priority
-    ((= (site-was kind) 0) 10000000)
-    ((= (site-was kind) 10000000) 0)
-    (else (site-was kind))))
+    "a box sealed on a site in superposition, opened on a box, and any other site as it was"
+    (priority
+        ((= (site-was kind) 0) 10000000)
+        ((= (site-was kind) 10000000) 0)
+        (else (site-was kind))))
 
 (defmacro (its-boxes-match kind)
-  "the boxes around the site equal its reading"
-  (= (neighbors kind boxes-around) (- (site-was kind) 10000)))
+    "the boxes around the site equal its reading"
+    (= (neighbors kind boxes-around) (- (site-was kind) 10000)))
 
 (defmacro (a-reading-collapsed kind)
-  "a reading whose boxes around it equal it turns to 10,000 for one frame, so that its neighbors open as a nothing's do; any other site as it was"
-  (if (within (site-was kind) 10001 10008)
-      (if (its-boxes-match kind) 10000 (site-was kind))
-      (site-was kind)))
+    "a reading whose boxes around it equal it turns to 10,000 for one frame, so that its neighbors open as a nothing's do; any other site as it was"
+    (if (within (site-was kind) 10001 10008)
+        (if (its-boxes-match kind) 10000 (site-was kind))
+        (site-was kind)))
 
 (defmacro (an-observation kind)
-  "an observation takes a site in superposition's reading where a collapse leaves it; on a reading, either collapses it where its boxes equal it"
-  (if (= (site-was kind) 0)
-      (if (= (act-kind kind) 1) (site-reading kind) 0)
-      (a-reading-collapsed kind)))
+    "an observation takes a site in superposition's reading where a collapse leaves it; on a reading, either collapses it where its boxes equal it"
+    (if (= (site-was kind) 0)
+        (if (= (act-kind kind) 1) (site-reading kind) 0)
+        (a-reading-collapsed kind)))
 
 (defmacro (acted-on kind)
-  "the site an act stands on: a box toggled, else an observation or a collapse"
-  (if (= (act-kind kind) 2) (a-box-toggled kind) (an-observation kind)))
+    "the site an act stands on: a box toggled, else an observation or a collapse"
+    (if (= (act-kind kind) 2) (a-box-toggled kind) (an-observation kind)))
 
 (defmacro (a-superposition-opened kind)
-  "a site in superposition takes its reading when a neighbor holds a reading of nothing"
-  (if (neighbors kind a-nothing-around) (site-reading kind) 0))
+    "a site in superposition takes its reading when a neighbor holds a reading of nothing"
+    (if (neighbors kind a-nothing-around) (site-reading kind) 0))
 
 (defmacro (a-box-opened kind)
-  "a box takes its reading when a neighbor is a reading of nothing indeed"
-  (if (neighbors kind a-nothing-indeed-around) (site-reading kind) 10000000))
+    "a box takes its reading when a neighbor is a reading of nothing indeed"
+    (if (neighbors kind a-nothing-indeed-around) (site-reading kind) 10000000))
 
 (defmacro (untouched kind)
-  "a site no act stands on: in superposition or a box, opened beside a reading of nothing; a 10,000, its reading again; else as it was"
-  (priority
-    ((= (site-was kind) 0) (a-superposition-opened kind))
-    ((= (site-was kind) 10000000) (a-box-opened kind))
-    ((= (site-was kind) 10000) (site-reading kind))
-    (else (site-was kind))))
+    "a site no act stands on: in superposition or a box, opened beside a reading of nothing; a 10,000, its reading again; else as it was"
+    (priority
+        ((= (site-was kind) 0) (a-superposition-opened kind))
+        ((= (site-was kind) 10000000) (a-box-opened kind))
+        ((= (site-was kind) 10000) (site-reading kind))
+        (else (site-was kind))))
 
 (defmacro (field-rule kind)
-  "the Field's rule for a site of the kind given: back to superposition at a branch, else the site acted on or untouched"
-  (priority
-    ((a-branch) 0)
-    ((an-act-here kind) (acted-on kind))
-    (else (untouched kind))))
+    "the Field's rule for a site of the kind given: back to superposition at a branch, else the site acted on or untouched"
+    (priority
+        ((a-branch) 0)
+        ((an-act-here kind) (acted-on kind))
+        (else (untouched kind))))
 
 (defmacro (field n)
-  "the Field over the lattice: the corner's rule, the first row's, the first column's and the inner sites'"
-  (rules "Field"
-    ("A1" (field-rule "corner"))
-    ((top-range n) (field-rule "top"))
-    ((left-range n) (field-rule "left"))
-    ((inner-range n) (field-rule "inner"))))
+    "the Field over the lattice: the corner's rule, the first row's, the first column's and the inner sites'"
+    (rules "Field"
+        ("A1" (field-rule "corner"))
+        ((top-range n) (field-rule "top"))
+        ((left-range n) (field-rule "left"))
+        ((inner-range n) (field-rule "inner"))))
 
 ; The Tally: each row of the lattice in blocks of 32 sites, a block's sum in each of the
 ; columns from B, then the row's sum of its blocks, and the row's sum decoded into its
@@ -406,28 +406,28 @@
 ; observed sites hold 10,000 and their readings, at most 512 and 4,096, under 10,000,000;
 ; its boxes 10,000,000 each, under 10,000,000,000; its decays 10,000,000,000 each.
 (defmacro (tally n)
-  "the Tally's blocks, its rows' sums and their decoding"
-  (quasiquote
-    (begin
-      (tally-blocks (unquote n) 1 (unquote (quotient-expand n 32)))
-      (tally-sums (unquote n) (unquote (+expand (quotient-expand n 32) 2))))))
+    "the Tally's blocks, its rows' sums and their decoding"
+    (quasiquote
+        (begin
+            (tally-blocks (unquote n) 1 (unquote (quotient-expand n 32)))
+            (tally-sums (unquote n) (unquote (+expand (quotient-expand n 32) 2))))))
 
 (defmacro (tally-blocks n block blocks)
-  "a column of block sums a block, from the block given to the last"
-  (quote-if (>expand block blocks)
-    (begin)
-    (begin
-      (rule "Tally" (rows-range (column-letters-expand (+expand block 1)) n)
-        (sum (ref "Field" (&expand (column-letters-expand (+expand 1 (*expand 32 (-expand block 1)))) "1:" (column-letters-expand (*expand 32 block)) "1"))))
-      (quasiquote (tally-blocks (unquote n) (unquote (+expand block 1)) (unquote blocks))))))
+    "a column of block sums a block, from the block given to the last"
+    (quote-if (>expand block blocks)
+        (begin)
+        (begin
+            (rule "Tally" (rows-range (column-letters-expand (+expand block 1)) n)
+                (sum (ref "Field" (&expand (column-letters-expand (+expand 1 (*expand 32 (-expand block 1)))) "1:" (column-letters-expand (*expand 32 block)) "1"))))
+            (quasiquote (tally-blocks (unquote n) (unquote (+expand block 1)) (unquote blocks))))))
 
 (defmacro (tally-sums n at)
-  "a row's sum of its blocks in the column at, then its observations, boxes and decays in the three after; a reference on the Tally itself is a symbol fused from its letters and row"
-  (rules "Tally"
-    ((rows-range (column-letters-expand at) n) (sum (symbol "B1:" (column-letters-expand (-expand at 1)) "1")))
-    ((rows-range (column-letters-expand (+expand at 1)) n) (int (/ (mod (symbol (column-letters-expand at) "1") 10000000) 10000)))
-    ((rows-range (column-letters-expand (+expand at 2)) n) (int (/ (mod (symbol (column-letters-expand at) "1") 10000000000) 10000000)))
-    ((rows-range (column-letters-expand (+expand at 3)) n) (int (/ (symbol (column-letters-expand at) "1") 10000000000)))))
+    "a row's sum of its blocks in the column at, then its observations, boxes and decays in the three after; a reference on the Tally itself is a symbol fused from its letters and row"
+    (rules "Tally"
+        ((rows-range (column-letters-expand at) n) (sum (symbol "B1:" (column-letters-expand (-expand at 1)) "1")))
+        ((rows-range (column-letters-expand (+expand at 1)) n) (int (/ (mod (symbol (column-letters-expand at) "1") 10000000) 10000)))
+        ((rows-range (column-letters-expand (+expand at 2)) n) (int (/ (mod (symbol (column-letters-expand at) "1") 10000000000) 10000000)))
+        ((rows-range (column-letters-expand (+expand at 3)) n) (int (/ (symbol (column-letters-expand at) "1") 10000000000)))))
 
 ; The lattice's sites are three characters wide, 21 pixels, so that a full screen shows
 ; about 120 by 67: the kit's widths, a column row a column (moved to the kit at CART.3).
@@ -436,23 +436,23 @@
 
 ; ---- the Observer: the experiment's counts -------------------------------------------
 (defmacro (observer n)
-  "the Observer's counts, read from the Tally's decoded columns"
-  (labels "Observer" "A1" "Superposition")
-  (labels "Observer" "A3" "world" "sites observed" "boxes sealed" "decays observed" "sites in superposition" "decay probability" "seed")
-  (labels "Observer" "A11" "Every site is safe and decayed at once until you observe it."
-          "Space observes, B boxes, C collapses, N branches to another world." "A decay observed is counted, and the experiment goes on.")
-  (rules "Observer"
-    ("B3" (+ Lab!$B$2 1))
-    ("B4" (sum (tally-column (+expand (quotient-expand n 32) 3) n)))   ; the observations, the Tally's decoded column
-    ("B5" (sum (tally-column (+expand (quotient-expand n 32) 4) n)))   ; the boxes
-    ("B6" (sum (tally-column (+expand (quotient-expand n 32) 5) n)))   ; the decays observed
-    ("B7" (- (*expand n n) B4 B5 B6))                                  ; the sites in superposition: the rest
-    ("B8" Constants!$B$1)
-    ("B9" Clock!$B$3)))
+    "the Observer's counts, read from the Tally's decoded columns"
+    (labels "Observer" "A1" "Superposition")
+    (labels "Observer" "A3" "world" "sites observed" "boxes sealed" "decays observed" "sites in superposition" "decay probability" "seed")
+    (labels "Observer" "A11" "Every site is safe and decayed at once until you observe it."
+            "Space observes, B boxes, C collapses, N branches to another world." "A decay observed is counted, and the experiment goes on.")
+    (rules "Observer"
+        ("B3" (+ Lab!$B$2 1))
+        ("B4" (sum (tally-column (+expand (quotient-expand n 32) 3) n)))   ; the observations, the Tally's decoded column
+        ("B5" (sum (tally-column (+expand (quotient-expand n 32) 4) n)))   ; the boxes
+        ("B6" (sum (tally-column (+expand (quotient-expand n 32) 5) n)))   ; the decays observed
+        ("B7" (- (*expand n n) B4 B5 B6))                                  ; the sites in superposition: the rest
+        ("B8" Constants!$B$1)
+        ("B9" Clock!$B$3)))
 
 (defmacro (tally-column at n)
-  "a column of the Tally from row 1 to the lattice's last, a reference from its column's number"
-  (ref "Tally" (&expand (column-letters-expand at) "1:" (column-letters-expand at) n)))
+    "a column of the Tally from row 1 to the lattice's last, a reference from its column's number"
+    (ref "Tally" (&expand (column-letters-expand at) "1:" (column-letters-expand at) n)))
 
 (lattice-side observer)
 
@@ -467,8 +467,8 @@
 ; do since ENGINE.28 (the owner's look, 2026-10-29); every site draws through a look.
 
 (defmacro (site-grid)
-  "a site's right and bottom edges, thin, in the gridlines' gray: the grid its looks keep"
-  (border (right thin "D9D9D2") (bottom thin "D9D9D2")))
+    "a site's right and bottom edges, thin, in the gridlines' gray: the grid its looks keep"
+    (border (right thin "D9D9D2") (bottom thin "D9D9D2")))
 
 (format 1 "6B4FC8" ";;;" nowrap (site-grid))       ; 0, a site in superposition
 (format 2 "FFFFFF" ";;;" nowrap (site-grid))       ; 10,000, a reading of nothing
@@ -483,9 +483,9 @@
 (format 11 "A080E0" "\"▣\"" nowrap (site-grid))    ; 10,000,000, a box
 (format 12 "FFD5D5" "\"☢\"" nowrap (site-grid))    ; 10,000,000,000, a decay observed
 (on "Field"
-  (look 0 1) (look 10000 2) (look 10001 3) (look 10002 4) (look 10003 5) (look 10004 6)
-  (look 10005 7) (look 10006 8) (look 10007 9) (look 10008 10) (look 10000000 11) (look 10000000000 12)
-  (gridlines on))
+    (look 0 1) (look 10000 2) (look 10001 3) (look 10002 4) (look 10003 5) (look 10004 6)
+    (look 10005 7) (look 10006 8) (look 10007 9) (look 10008 10) (look 10000000 11) (look 10000000000 12)
+    (gridlines on))
 
 ; The Observer's and the Constants' columns wide enough for their labels and for the seed, a number of up
 ; to ten digits that a person reads off to share a world (CART.12's hand test).

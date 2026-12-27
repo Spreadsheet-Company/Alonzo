@@ -9,14 +9,14 @@
 ; which the plane reads as 0, dead. The format is docs/SPEC.md section 7.
 
 (cartridge "gun"
-  (spec 2)                          ; the version of docs/SPEC.md this cartridge is written to
-  (title "Gosper's glider gun")     ; what the host shows
-  (rate 30)                         ; frames a second
-  (screen plane 320 200)            ; plane mode, 320 cells wide and 200 high: A1:LH200
-  (seed 1)                          ; the dice, Clock!B3: the gun reads none, and every directive is given
-  (author "Spreadsheet Company")    ; who wrote it
-  (license "0BSD")                  ; the header's twin: copy this file to start a cartridge of your own
-  (notes "Gosper's glider gun, found by Bill Gosper's group at MIT in 1970, the first pattern known to grow without bound: a glider every thirty frames, south-east across the plane until the stream meets the border at frame 741. Every cell is Life's rule; the first frame reads the Seed sheet. Edit the Seed's rows and load again to fire another pattern."))
+    (spec 2)                        ; the version of docs/SPEC.md this cartridge is written to
+    (title "Gosper's glider gun")   ; what the host shows
+    (rate 30)                       ; frames a second
+    (screen plane 320 200)          ; plane mode, 320 cells wide and 200 high: A1:LH200
+    (seed 1)                        ; the dice, Clock!B3: the gun reads none, and every directive is given
+    (author "Spreadsheet Company")  ; who wrote it
+    (license "0BSD")                ; the header's twin: copy this file to start a cartridge of your own
+    (notes "Gosper's glider gun, found by Bill Gosper's group at MIT in 1970, the first pattern known to grow without bound: a glider every thirty frames, south-east across the plane until the stream meets the border at frame 741. Every cell is Life's rule; the first frame reads the Seed sheet. Edit the Seed's rows and load again to fire another pattern."))
 
 ; The library whose macros this source calls: sheets, palette, picture and interior.
 (include "../common.vla")
@@ -28,22 +28,22 @@
 ; The Palette (docs/SPEC.md section 3.2), as life.source.vla's: sixteen entries from index 0,
 ; each a color as #RRGGBB and a name. Index 0 is a dead cell and index 1 a live one.
 (palette                            ; the sixteen colors, index 0 first
-  ("#000000" "dead")                ; 0, black: a dead cell
-  ("#FFFFFF" "alive")               ; 1, white: a live cell
-  ("#0000AA" "blue")                ; 2
-  ("#00AA00" "green")               ; 3
-  ("#00AAAA" "cyan")                ; 4
-  ("#AA0000" "red")                 ; 5
-  ("#AA00AA" "magenta")             ; 6
-  ("#AA5500" "brown")               ; 7
-  ("#AAAAAA" "light gray")          ; 8
-  ("#555555" "dark gray")           ; 9
-  ("#5555FF" "light blue")          ; 10
-  ("#55FF55" "light green")         ; 11
-  ("#55FFFF" "light cyan")          ; 12
-  ("#FF5555" "light red")           ; 13
-  ("#FF55FF" "light magenta")       ; 14
-  ("#FFFF55" "yellow"))             ; 15
+    ("#000000" "dead")              ; 0, black: a dead cell
+    ("#FFFFFF" "alive")             ; 1, white: a live cell
+    ("#0000AA" "blue")              ; 2
+    ("#00AA00" "green")             ; 3
+    ("#00AAAA" "cyan")              ; 4
+    ("#AA0000" "red")               ; 5
+    ("#AA00AA" "magenta")           ; 6
+    ("#AA5500" "brown")             ; 7
+    ("#AAAAAA" "light gray")        ; 8
+    ("#555555" "dark gray")         ; 9
+    ("#5555FF" "light blue")        ; 10
+    ("#55FF55" "light green")       ; 11
+    ("#55FFFF" "light cyan")        ; 12
+    ("#FF5555" "light red")         ; 13
+    ("#FF55FF" "light magenta")     ; 14
+    ("#FFFF55" "yellow"))           ; 15
 
 ; The Seed: the gun's 36 live cells, its 9 by 36 box with the top-left at J10, drawn
 ; from its published pattern (LifeWiki, "Gosper glider gun"; RLE x = 36, y = 9:
@@ -54,18 +54,18 @@
 ; a cell, in PICO-8's legend, hex, so 1 is a live cell and the Palette's alive, and a dot
 ; writes no cell, dead, which the first frame reads as 0.
 (picture                                    ; the gun's box, drawn:
-  "Seed"                                    ;   the sheet the first frame reads
-  "J10"                                     ;   the box's top-left
-  hex                                       ;   the legend, PICO-8's sixteen digits: 1 alive
-  "........................1..........."    ;   the box's nine rows, top to bottom
-  "......................1.1..........."
-  "............11......11............11"
-  "...........1...1....11............11"
-  "11........1.....1...11.............."
-  "11........1...1.11....1.1..........."
-  "..........1.....1.......1..........."
-  "...........1...1...................."
-  "............11......................")
+    "Seed"                                  ;   the sheet the first frame reads
+    "J10"                                   ;   the box's top-left
+    hex                                     ;   the legend, PICO-8's sixteen digits: 1 alive
+    "........................1..........."  ;   the box's nine rows, top to bottom
+    "......................1.1..........."
+    "............11......11............11"
+    "...........1...1....11............11"
+    "11........1.....1...11.............."
+    "11........1...1.11....1.1..........."
+    "..........1.....1.......1..........."
+    "...........1...1...................."
+    "............11......................")
 
 ; The board, as life.source.vla's: the Screen's cells the rule covers, 320 by 200, the
 ; window's own size, its width and height this source's two parameters (ENGINE.9). The
@@ -76,12 +76,12 @@
 (parameter board-height 200)
 
 (defmacro (still-camera)
-  "a still Camera at the board's top-left where the board is wider than the window's 320 cells, nothing at the window's own size"
-  (quote-if (>expand board-width 320) (camera 1 1) (begin)))
+    "a still Camera at the board's top-left where the board is wider than the window's 320 cells, nothing at the window's own size"
+    (quote-if (>expand board-width 320) (camera 1 1) (begin)))
 
 (defmacro (board-size then & args)
-  "the board, board-width by board-height cells, handed on under a still Camera where it is larger than the window: (then 320 200 args...) at the source's own"
-  (quasiquote (begin (still-camera) ((unquote then) board-width board-height (unquote-splicing args)))))
+    "the board, board-width by board-height cells, handed on under a still Camera where it is larger than the window: (then 320 200 args...) at the source's own"
+    (quasiquote (begin (still-camera) ((unquote then) board-width board-height (unquote-splicing args)))))
 
 ; The rule, one row over the board's interior, B2:LG199 on this board, which the
 ; library's interior writes through first-frame, every reference relative but the
@@ -92,9 +92,9 @@
 ;   a cell is alive when its eight neighbors hold three live cells, or two and it was
 ;   alive itself.
 (board-size interior                ; the rule, one fill over the board's interior:
-  "Screen"                          ;   the sheet it writes; the border stays empty, dead
-  Seed!B2                           ;   the first frame: the Seed's cell at the same address
-  (if (or (= (- (sum Screen.last!A1:C3) Screen.last!B2) 3)   ;   every later frame: Conway's rule over the previous frame, alive with three live neighbors,
-          (and (= Screen.last!B2 1)                           ;   or with two and alive itself
-               (= (- (sum Screen.last!A1:C3) Screen.last!B2) 2)))
-      1 0))
+    "Screen"                        ;   the sheet it writes; the border stays empty, dead
+    Seed!B2                         ;   the first frame: the Seed's cell at the same address
+    (if (or (= (- (sum Screen.last!A1:C3) Screen.last!B2) 3)   ;   every later frame: Conway's rule over the previous frame, alive with three live neighbors,
+            (and (= Screen.last!B2 1)                         ;   or with two and alive itself
+                 (= (- (sum Screen.last!A1:C3) Screen.last!B2) 2)))
+        1 0))

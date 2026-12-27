@@ -51,16 +51,16 @@
 ; out as a file. Walter Alder, whose reel this cartridge holds, is invented.
 
 (cartridge "afterlife"
-  (spec 9)                          ; the version of docs/SPEC.md this cartridge is written to: the Format sheet
-  (title "Afterlife")               ; what the host shows
-  (rate 0)                          ; an edit steps the grid; nothing else does
-  (screen grid 1 1)                 ; the Screen, hidden: the Camera shows the Summary in its place
-  (seed 1)                          ; the dice, which nothing here reads
-  (settle 2)                        ; the load steps once, so that the comments' rule is answered before the first edit
-  (work "Summary" "Responses" "Answers" "Follows" "Anytime" "Tells" "Needs" "Unknown")   ; the tabs, every cell a person's to type into
-  (author "Spreadsheet Company")    ; who wrote the cartridge; the reel is Afterlife's
-  (license "0BSD")                  ; the header's twin
-  (notes "Afterlife's sheet: a reel's facts in eight tabs, a tab a relation, a column an argument and a row a line of the file. An empty row is an empty line; a row whose first cell starts with a percent sign is a comment line; each tab's last column is the comment at the end of its line. A paragraph's break in a text is typed \\n\\n, as the file writes it. Open takes a reel's file, a .prolog, and Save writes the tabs back into that file. Walter Alder is invented."))
+    (spec 9)                        ; the version of docs/SPEC.md this cartridge is written to: the Format sheet
+    (title "Afterlife")             ; what the host shows
+    (rate 0)                        ; an edit steps the grid; nothing else does
+    (screen grid 1 1)               ; the Screen, hidden: the Camera shows the Summary in its place
+    (seed 1)                        ; the dice, which nothing here reads
+    (settle 2)                      ; the load steps once, so that the comments' rule is answered before the first edit
+    (work "Summary" "Responses" "Answers" "Follows" "Anytime" "Tells" "Needs" "Unknown")   ; the tabs, every cell a person's to type into
+    (author "Spreadsheet Company")  ; who wrote the cartridge; the reel is Afterlife's
+    (license "0BSD")                ; the header's twin
+    (notes "Afterlife's sheet: a reel's facts in eight tabs, a tab a relation, a column an argument and a row a line of the file. An empty row is an empty line; a row whose first cell starts with a percent sign is a comment line; each tab's last column is the comment at the end of its line. A paragraph's break in a text is typed \\n\\n, as the file writes it. Open takes a reel's file, a .prolog, and Save writes the tabs back into that file. Walter Alder is invented."))
 
 ; The library whose macros this source calls, sheets and headers among them.
 (include "../common.vla")
@@ -69,9 +69,9 @@
 ; the format's whole number a number. The reel's block is this call, once a line that
 ; holds anything.
 (defmacro (line tab row & texts)
-  "a line of the reel: its cells along a row of its tab, from column A"
-  (each-index (column text texts 1)
-    (cell tab (address-expand row column) text)))
+    "a line of the reel: its cells along a row of its tab, from column A"
+    (each-index (column text texts 1)
+        (cell tab (address-expand row column) text)))
 
 ; The tabs, in the file's order, which is the order they are written back in, and after
 ; them the Format sheet, shown (the owner's word at the hand test): the reel's lines, said
@@ -99,19 +99,19 @@
 ; {C:note@49} is the comment at the end of a line, at column 49. The file is written tab
 ; by tab in this order.
 (file-lines ".prolog" "%" 2
-  ("Summary"   "{A=reel}({B:whole}).{C:note@49}")
-  ("Summary"   "{A=speaker}({B:text}).{C:note@49}")
-  ("Summary"   "{A=about}({B:text}).{C:note@49}")
-  ("Summary"   "{A=language}({B:name|text}).{C:note@49}")
-  ("Summary"   "{A=opening}({B:name}).{C:note@49}")
-  ("Summary"   "{A=generated}({B:text}).{C:note@49}")
-  ("Responses" "response({A:name}, {B:text}).{C:note@49}")
-  ("Answers"   "answers({A:name},{B:text@24}).{C:note@49}")
-  ("Follows"   "follow({A:name},{B:text@23},{C:name@64}).{D:note@49}")
-  ("Anytime"   "ask({A:text},{B:name@48}).{C:note@49}")
-  ("Tells"     "tells({A:name},{B:name@20}).{C:note@49}")
-  ("Needs"     "needs({A:name},{B:name@22}).{C:note@49}")
-  ("Unknown"   "unknown({A:name}).{B:note@49}"))
+    ("Summary"   "{A=reel}({B:whole}).{C:note@49}")
+    ("Summary"   "{A=speaker}({B:text}).{C:note@49}")
+    ("Summary"   "{A=about}({B:text}).{C:note@49}")
+    ("Summary"   "{A=language}({B:name|text}).{C:note@49}")
+    ("Summary"   "{A=opening}({B:name}).{C:note@49}")
+    ("Summary"   "{A=generated}({B:text}).{C:note@49}")
+    ("Responses" "response({A:name}, {B:text}).{C:note@49}")
+    ("Answers"   "answers({A:name},{B:text@24}).{C:note@49}")
+    ("Follows"   "follow({A:name},{B:text@23},{C:name@64}).{D:note@49}")
+    ("Anytime"   "ask({A:text},{B:name@48}).{C:note@49}")
+    ("Tells"     "tells({A:name},{B:name@20}).{C:note@49}")
+    ("Needs"     "needs({A:name},{B:name@22}).{C:note@49}")
+    ("Unknown"   "unknown({A:name}).{B:note@49}"))
 
 ; Each tab's headers, row 1, which no file holds: the words the reel's own comments give
 ; its arguments, and Comment over every tab's last column. A response's name is the name

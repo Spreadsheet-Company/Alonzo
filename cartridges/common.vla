@@ -90,19 +90,19 @@
 ; there, as the record prints it (docs/SPEC.md section 7.3).
 
 (defmacro (cells sheet & entries)
-  "Puts values in cells of one sheet. Each entry is a cell's address, or a range of cells, and the value that goes there."
-  (each ((address value) entries)
-    (cell sheet address value)))
+    "Puts values in cells of one sheet. Each entry is a cell's address, or a range of cells, and the value that goes there."
+    (each ((address value) entries)
+        (cell sheet address value)))
 
 (defmacro (formulas sheet & entries)
-  "Puts formulas in cells of one sheet. Each entry is a cell's address, or a range of cells, and its formula's text, written out or by formula-expand."
-  (each ((address text) entries)
-    (formula sheet address text)))
+    "Puts formulas in cells of one sheet. Each entry is a cell's address, or a range of cells, and its formula's text, written out or by formula-expand."
+    (each ((address text) entries)
+        (formula sheet address text)))
 
 (defmacro (on sheet & forms)
-  "rows of one sheet, named once: each a row, or a call whose first argument is the sheet, written without it"
-  (each (item forms)
-    (cons (car item) (cons sheet (cdr item)))))
+    "rows of one sheet, named once: each a row, or a call whose first argument is the sheet, written without it"
+    (each (item forms)
+        (cons (car item) (cons sheet (cdr item)))))
 
 ; A formula written as an expression (KIT.5): rule is the formula row with the syntax
 ; writing its text, (rule "Screen" "A1" (mod Clock!$B$1 16)) the row (formula "Screen"
@@ -111,13 +111,13 @@
 ; shows it or one the syntax cannot write.
 
 (defmacro (rule sheet range expression)
-  "one formula row from an expression: the formula syntax writes its text in Excel's spelling"
-  (formula sheet range (formula-expand expression)))
+    "one formula row from an expression: the formula syntax writes its text in Excel's spelling"
+    (formula sheet range (formula-expand expression)))
 
 (defmacro (rules sheet & entries)
-  "Puts formulas in cells of one sheet from expressions. Each entry is a cell's address, or a range of cells, and the expression its formula says."
-  (each ((address expression) entries)
-    (rule sheet address expression)))
+    "Puts formulas in cells of one sheet from expressions. Each entry is a cell's address, or a range of cells, and the expression its formula says."
+    (each ((address expression) entries)
+        (rule sheet address expression)))
 
 ; ---- the sheets, and their words ----------------------------------------------------
 ; A cartridge's sheets in tab order, each visible; a sheet hidden is written as its own
@@ -127,19 +127,19 @@
 ; the texts in order, a text or a number each.
 
 (defmacro (sheets & tabs)
-  "the sheets in tab order, each visible: a (sheet name visible) row a name"
-  (each (tab tabs)
-    (sheet tab visible)))
+    "the sheets in tab order, each visible: a (sheet name visible) row a name"
+    (each (tab tabs)
+        (sheet tab visible)))
 
 (defmacro (labels sheet first & texts)
-  "texts down a column from a cell, one a row: a block's labels"
-  (each-index (row text texts (row-expand first))
-    (cell sheet (address-expand row (column-expand first)) text)))
+    "texts down a column from a cell, one a row: a block's labels"
+    (each-index (row text texts (row-expand first))
+        (cell sheet (address-expand row (column-expand first)) text)))
 
 (defmacro (headers sheet first & texts)
-  "texts along a row from a cell, one a column: a table's headers"
-  (each-index (column text texts (column-expand first))
-    (cell sheet (address-expand (row-expand first) column) text)))
+    "texts along a row from a cell, one a column: a table's headers"
+    (each-index (column text texts (column-expand first))
+        (cell sheet (address-expand (row-expand first) column) text)))
 
 ; A run of columns' widths and a run of rows' heights: a column row for each column from one
 ; to another, by number, each the width given and the format its empty cells draw, or none;
@@ -150,20 +150,20 @@
 ; application a column or a row.
 
 (defmacro (widths sheet from last width style)
-  "a column row a column, from the column given to the last, each its width and its empty cells' format"
-  (quote-if (>expand from last)
-    (begin)
-    (begin
-      (column sheet (column-letters-expand from) width shown style)
-      (quasiquote (widths (unquote sheet) (unquote (+expand from 1)) (unquote last) (unquote width) (unquote style))))))
+    "a column row a column, from the column given to the last, each its width and its empty cells' format"
+    (quote-if (>expand from last)
+        (begin)
+        (begin
+            (column sheet (column-letters-expand from) width shown style)
+            (quasiquote (widths (unquote sheet) (unquote (+expand from 1)) (unquote last) (unquote width) (unquote style))))))
 
 (defmacro (heights sheet from last height)
-  "a row row a row, from the row given to the last, each its height in points"
-  (quote-if (>expand from last)
-    (begin)
-    (begin
-      (row sheet from height shown)
-      (quasiquote (heights (unquote sheet) (unquote (+expand from 1)) (unquote last) (unquote height))))))
+    "a row row a row, from the row given to the last, each its height in points"
+    (quote-if (>expand from last)
+        (begin)
+        (begin
+            (row sheet from height shown)
+            (quasiquote (heights (unquote sheet) (unquote (+expand from 1)) (unquote last) (unquote height))))))
 
 ; ---- names: a block's words, a verb's row at a word, the devices (KIT.6) ---------------
 ; A name is a word for a cell (Frazaro's VLA.6): a define binds it for every form after its
@@ -182,84 +182,84 @@
 ; name nor one defined already, and a macro's parameter of the same word hides it.
 
 (defmacro (names sheet first & entries)
-  "A block of named cells. Each entry's label goes down a column from the first cell, and its word names the cell beside the label. An entry is a word that is its own label, or a label and its word."
-  (each-index (row entry entries (row-expand first))
-    (name-entry sheet row (column-expand first) entry)))
+    "A block of named cells. Each entry's label goes down a column from the first cell, and its word names the cell beside the label. An entry is a word that is its own label, or a label and its word."
+    (each-index (row entry entries (row-expand first))
+        (name-entry sheet row (column-expand first) entry)))
 
 (defmacro (name-entry sheet row column entry)
-  "One entry of a block: a word that is its own label, or a label and its word."
-  (quote-if (list? entry)
-    (label-and-name sheet row column (car entry) (car (cdr entry)))
-    (label-and-name sheet row column (&expand entry) entry)))
+    "One entry of a block: a word that is its own label, or a label and its word."
+    (quote-if (list? entry)
+        (label-and-name sheet row column (car entry) (car (cdr entry)))
+        (label-and-name sheet row column (&expand entry) entry)))
 
 (defmacro (label-and-name sheet row column label word)
-  "A label in its cell, and a word for the cell beside it."
-  (cell sheet (address-expand row column) label)
-  (define word (ref sheet (address-expand row (+expand column 1)))))
+    "A label in its cell, and a word for the cell beside it."
+    (cell sheet (address-expand row column) label)
+    (define word (ref sheet (address-expand row (+expand column 1)))))
 
 (defmacro (at word call)
-  "A verb's row at a word: the word's sheet and cell handed in after the verb's name, as on hands a sheet in."
-  (quasiquote
-    ((unquote (car call))
-     (sheet-expand (unquote word))
-     (range-expand (unquote word))
-     (unquote-splicing (cdr call)))))
+    "A verb's row at a word: the word's sheet and cell handed in after the verb's name, as on hands a sheet in."
+    (quasiquote
+        ((unquote (car call))
+         (sheet-expand (unquote word))
+         (range-expand (unquote word))
+         (unquote-splicing (cdr call)))))
 
 (defmacro (devices & words)
-  "Names the device cells a cartridge reads. Each word is the label of a cell of player 1's Input rows or of the Clock."
-  (each (word words)
-    (device word)))
+    "Names the device cells a cartridge reads. Each word is the label of a cell of player 1's Input rows or of the Clock."
+    (each (word words)
+        (device word)))
 
 (defmacro (device word)
-  "One device cell's word, found in the table of the Input sheet's rows for player 1 and the Clock's."
-  (device-entry word
-    (assoc-expand word
-      (quote ((up Input!B1) (down Input!B2) (left Input!B3) (right Input!B4)
-              (a Input!B5) (b Input!B6) (x Input!B7) (y Input!B8)
-              (start Input!B9) (select-button Input!B10)
-              (mouse-x Input!B11) (mouse-y Input!B12) (mouse-left Input!B13)
-              (mouse-right Input!B14) (mouse-middle Input!B15) (mouse-wheel Input!B16)
-              (key Input!B17) (code Input!B18) (sheet-shown Input!B19) (command Input!B20)
-              (frame Clock!B1) (rate Clock!B2) (seed Clock!B3))))))
+    "One device cell's word, found in the table of the Input sheet's rows for player 1 and the Clock's."
+    (device-entry word
+        (assoc-expand word
+            (quote ((up Input!B1) (down Input!B2) (left Input!B3) (right Input!B4)
+                    (a Input!B5) (b Input!B6) (x Input!B7) (y Input!B8)
+                    (start Input!B9) (select-button Input!B10)
+                    (mouse-x Input!B11) (mouse-y Input!B12) (mouse-left Input!B13)
+                    (mouse-right Input!B14) (mouse-middle Input!B15) (mouse-wheel Input!B16)
+                    (key Input!B17) (code Input!B18) (sheet-shown Input!B19) (command Input!B20)
+                    (frame Clock!B1) (rate Clock!B2) (seed Clock!B3))))))
 
 (defmacro (device-entry word entry)
-  "The define a device's entry gives, or the word written as a not-a-device row when no device has it."
-  (quote-if (null? entry)
-    (not-a-device word)
-    (define word (car (cdr entry)))))
+    "The define a device's entry gives, or the word written as a not-a-device row when no device has it."
+    (quote-if (null? entry)
+        (not-a-device word)
+        (define word (car (cdr entry)))))
 
 ; ---- the Palette (docs/SPEC.md section 3.2) ----------------------------------------------
 
 (defmacro (palette & entries)
-  "The Palette's sixteen rows. Each entry is a color and its name, and the entry's place in the list, counted from 0, is its index."
-  (each-index (index (color name) entries 0)
-    (palette-entry index color name)))
+    "The Palette's sixteen rows. Each entry is a color and its name, and the entry's place in the list, counted from 0, is its index."
+    (each-index (index (color name) entries 0)
+        (palette-entry index color name)))
 
 (defmacro (palette-entry index color name)
-  "One Palette row: the index in column A, the color in column B, the name in column C."
-  (cell "Palette" (address-expand (+expand index 1) 1) index)
-  (cell "Palette" (address-expand (+expand index 1) 2) color)
-  (cell "Palette" (address-expand (+expand index 1) 3) name))
+    "One Palette row: the index in column A, the color in column B, the name in column C."
+    (cell "Palette" (address-expand (+expand index 1) 1) index)
+    (cell "Palette" (address-expand (+expand index 1) 2) color)
+    (cell "Palette" (address-expand (+expand index 1) 3) name))
 
 (defmacro (cga-palette)
-  "the CGA's sixteen in their own order, docs/SPEC.md section 3.2's table, a palette with a name"
-  (palette                          ; the sixteen colors, index 0 first
-    ("#000000" "black")             ; 0
-    ("#0000AA" "blue")              ; 1
-    ("#00AA00" "green")             ; 2
-    ("#00AAAA" "cyan")              ; 3
-    ("#AA0000" "red")               ; 4
-    ("#AA00AA" "magenta")           ; 5
-    ("#AA5500" "brown")             ; 6
-    ("#AAAAAA" "light gray")        ; 7
-    ("#555555" "dark gray")         ; 8
-    ("#5555FF" "light blue")        ; 9
-    ("#55FF55" "light green")       ; 10
-    ("#55FFFF" "light cyan")        ; 11
-    ("#FF5555" "light red")         ; 12
-    ("#FF55FF" "light magenta")     ; 13
-    ("#FFFF55" "yellow")            ; 14
-    ("#FFFFFF" "white")))           ; 15
+    "the CGA's sixteen in their own order, docs/SPEC.md section 3.2's table, a palette with a name"
+    (palette                        ; the sixteen colors, index 0 first
+        ("#000000" "black")         ; 0
+        ("#0000AA" "blue")          ; 1
+        ("#00AA00" "green")         ; 2
+        ("#00AAAA" "cyan")          ; 3
+        ("#AA0000" "red")           ; 4
+        ("#AA00AA" "magenta")       ; 5
+        ("#AA5500" "brown")         ; 6
+        ("#AAAAAA" "light gray")    ; 7
+        ("#555555" "dark gray")     ; 8
+        ("#5555FF" "light blue")    ; 9
+        ("#55FF55" "light green")   ; 10
+        ("#55FFFF" "light cyan")    ; 11
+        ("#FF5555" "light red")     ; 12
+        ("#FF55FF" "light magenta") ; 13
+        ("#FFFF55" "yellow")        ; 14
+        ("#FFFFFF" "white")))       ; 15
 
 ; ---- the looks (docs/SPEC.md section 7.3) ------------------------------------------------
 ; The grid's twin of the Palette: a look map, each value drawn through a format whose
@@ -268,49 +268,49 @@
 ; no #.
 
 (defmacro (looks sheet & fills)
-  "a sheet's look map from a list of fills: the value n drawn through the format n+1, its fill the nth, from 0"
-  (each-index (index fill fills 0)
-    (look-entry sheet index fill)))
+    "a sheet's look map from a list of fills: the value n drawn through the format n+1, its fill the nth, from 0"
+    (each-index (index fill fills 0)
+        (look-entry sheet index fill)))
 
 (defmacro (look-entry sheet index fill)
-  "one fill of a look map: the format index+1 of the fill, and the value index drawn through it"
-  (format (+expand index 1) fill general nowrap)
-  (look sheet index (+expand index 1)))
+    "one fill of a look map: the format index+1 of the fill, and the value index drawn through it"
+    (format (+expand index 1) fill general nowrap)
+    (look sheet index (+expand index 1)))
 
 ; ---- the buttons and the keys (docs/SPEC.md sections 3.3 and 3.4) --------------------------
 
 (defmacro (button-labels sheet)
-  "the Input sheet's ten button labels in a sheet's column A, up to select, rows 1 to 10"
-  (labels sheet "A1" "up" "down" "left" "right" "a" "b" "x" "y" "start" "select"))
+    "the Input sheet's ten button labels in a sheet's column A, up to select, rows 1 to 10"
+    (labels sheet "A1" "up" "down" "left" "right" "a" "b" "x" "y" "start" "select"))
 
 (defmacro (keys letter & codes)
-  "a player's column of the Keys sheet: the KeyboardEvent.code that holds each button, up to select, from row 1; the column's letter joined to the row"
-  (each-index (row code codes 1)
-    (cell "Keys" (&expand letter row) code)))
+    "a player's column of the Keys sheet: the KeyboardEvent.code that holds each button, up to select, from row 1; the column's letter joined to the row"
+    (each-index (row code codes 1)
+        (cell "Keys" (&expand letter row) code)))
 
 (defmacro (default-keys)
-  "the Keys sheet as docs/SPEC.md section 3.4 tabulates it: the ten labels in column A, and player 1's keys, TIC-80's, in column B; a later player is a keys call"
-  (button-labels "Keys")
-  (keys "B"                         ; player 1: docs/SPEC.md section 3.4's defaults, TIC-80's
-    "ArrowUp"                       ; up
-    "ArrowDown"                     ; down
-    "ArrowLeft"                     ; left
-    "ArrowRight"                    ; right
-    "KeyZ"                          ; a
-    "KeyX"                          ; b
-    "KeyA"                          ; x
-    "KeyS"                          ; y
-    "Enter"                         ; start
-    "Space"))                       ; select
+    "the Keys sheet as docs/SPEC.md section 3.4 tabulates it: the ten labels in column A, and player 1's keys, TIC-80's, in column B; a later player is a keys call"
+    (button-labels "Keys")
+    (keys "B"                       ; player 1: docs/SPEC.md section 3.4's defaults, TIC-80's
+        "ArrowUp"                   ; up
+        "ArrowDown"                 ; down
+        "ArrowLeft"                 ; left
+        "ArrowRight"                ; right
+        "KeyZ"                      ; a
+        "KeyX"                      ; b
+        "KeyA"                      ; x
+        "KeyS"                      ; y
+        "Enter"                     ; start
+        "Space"))                   ; select
 
 ; ---- the Audio sheet (docs/SPEC.md section 3.6) ------------------------------------------
 ; A table, a voice a row: the header in row 1 and the voices' numbers in column A, rows 2
 ; to 5; a cartridge writes each voice's wave, note and volume in columns B to D itself.
 
 (defmacro (audio)
-  "the Audio sheet's header row, voice, wave, note and volume, and its four voices' numbers"
-  (headers "Audio" "A1" "voice" "wave" "note" "volume")
-  (labels "Audio" "A2" 1 2 3 4))
+    "the Audio sheet's header row, voice, wave, note and volume, and its four voices' numbers"
+    (headers "Audio" "A1" "voice" "wave" "note" "volume")
+    (labels "Audio" "A2" 1 2 3 4))
 
 ; ---- the Nodes and Cables sheets (docs/SPEC.md section 3.13) ------------------------------
 ; The patch as a sheet, for a cartridge written to (spec 12): the Nodes sheet, a node of the
@@ -326,42 +326,42 @@
 ; sheet, so that a cartridge puts a filter after a voice without the rack.
 
 (defmacro (graph)
-  "the Nodes and Cables sheets' headers, each column's name as the host reads it"
-  (cells "Nodes" ("A1" "node") ("B1" "kind") ("C1" "frequency") ("D1" "q") ("E1" "boost") ("F1" "time") ("G1" "level") ("H1" "pan"))
-  (cells "Cables" ("A1" "from") ("B1" "to") ("C1" "level")))
+    "the Nodes and Cables sheets' headers, each column's name as the host reads it"
+    (cells "Nodes" ("A1" "node") ("B1" "kind") ("C1" "frequency") ("D1" "q") ("E1" "boost") ("F1" "time") ("G1" "level") ("H1" "pan"))
+    (cells "Cables" ("A1" "from") ("B1" "to") ("C1" "level")))
 
 (defmacro (graph-cell sheet address value)
-  "a cell of the graph's two sheets: a number or a word as written, or a list, a formula"
-  (quote-if (list? value)
-    (rule sheet address value)
-    (cell sheet address value)))
+    "a cell of the graph's two sheets: a number or a word as written, or a list, a formula"
+    (quote-if (list? value)
+        (rule sheet address value)
+        (cell sheet address value)))
 
 (defmacro (graph-node line node kind)
-  "a node of the Nodes sheet in its row: its name, and its kind, a word or a formula"
-  (cell "Nodes" (&expand "A" line) node)
-  (graph-cell "Nodes" (&expand "B" line) kind))
+    "a node of the Nodes sheet in its row: its name, and its kind, a word or a formula"
+    (cell "Nodes" (&expand "A" line) node)
+    (graph-cell "Nodes" (&expand "B" line) kind))
 
 (defmacro (graph-setting line setting value)
-  "a node's setting in its row, by its header's word as a text, \"frequency\", \"q\", \"boost\", \"time\", \"level\" or \"pan\": a number, or a formula"
-  (graph-setting-in line setting value
-    (assoc-expand setting
-      (quote (("frequency" "C") ("q" "D") ("boost" "E") ("time" "F") ("level" "G") ("pan" "H"))))))
+    "a node's setting in its row, by its header's word as a text, \"frequency\", \"q\", \"boost\", \"time\", \"level\" or \"pan\": a number, or a formula"
+    (graph-setting-in line setting value
+        (assoc-expand setting
+            (quote (("frequency" "C") ("q" "D") ("boost" "E") ("time" "F") ("level" "G") ("pan" "H"))))))
 
 (defmacro (graph-setting-in line setting value entry)
-  "the setting's cell in the column its entry gives, or the word written as a not-a-node-setting row when the Nodes sheet has no such column"
-  (quote-if (null? entry)
-    (not-a-node-setting setting)
-    (graph-cell "Nodes" (&expand (car (cdr entry)) line) value)))
+    "the setting's cell in the column its entry gives, or the word written as a not-a-node-setting row when the Nodes sheet has no such column"
+    (quote-if (null? entry)
+        (not-a-node-setting setting)
+        (graph-cell "Nodes" (&expand (car (cdr entry)) line) value)))
 
 (defmacro (graph-cable line from to)
-  "a cable of the Cables sheet in its row, from a voice's number or a node's name to a node's name or out, its level left empty, which is 1"
-  (cell "Cables" (&expand "A" line) from)
-  (cell "Cables" (&expand "B" line) to))
+    "a cable of the Cables sheet in its row, from a voice's number or a node's name to a node's name or out, its level left empty, which is 1"
+    (cell "Cables" (&expand "A" line) from)
+    (cell "Cables" (&expand "B" line) to))
 
 (defmacro (graph-cable-at line from to level)
-  "a cable at a level, a number or a formula"
-  (graph-cable line from to)
-  (graph-cell "Cables" (&expand "C" line) level))
+    "a cable at a level, a number or a formula"
+    (graph-cable line from to)
+    (graph-cell "Cables" (&expand "C" line) level))
 
 ; ---- the MidiIn and MidiOut sheets (docs/SPEC.md section 3.14) ----------------------------
 ; The MIDI port, for a cartridge written to (spec 14): two sheets, a lane a row from row 2,
@@ -380,33 +380,33 @@
 ; page's MIDI on, and the browser asks them first.
 
 (defmacro (midi-in-heads)
-  "the MidiIn sheet's header row: kind, channel, number and value"
-  (headers "MidiIn" "A1" "kind" "channel" "number" "value"))
+    "the MidiIn sheet's header row: kind, channel, number and value"
+    (headers "MidiIn" "A1" "kind" "channel" "number" "value"))
 
 (defmacro (midi-out-heads)
-  "the MidiOut sheet's header row: kind, channel, number and value"
-  (headers "MidiOut" "A1" "kind" "channel" "number" "value"))
+    "the MidiOut sheet's header row: kind, channel, number and value"
+    (headers "MidiOut" "A1" "kind" "channel" "number" "value"))
 
 (defmacro (midi-in line kind channel number)
-  "A lane of the MidiIn sheet in its row, what the port hears there. Its kind is note, key, control, program, pressure or bend. Its channel is 1 to 16, or \"\" for every channel. Its number is a key's or a controller's, or \"\" where its kind has none. The lane's value, in column D, is the host's to write."
-  (lane-piece "MidiIn" (&expand "A" line) kind)
-  (lane-piece "MidiIn" (&expand "B" line) channel)
-  (lane-piece "MidiIn" (&expand "C" line) number))
+    "A lane of the MidiIn sheet in its row, what the port hears there. Its kind is note, key, control, program, pressure or bend. Its channel is 1 to 16, or \"\" for every channel. Its number is a key's or a controller's, or \"\" where its kind has none. The lane's value, in column D, is the host's to write."
+    (lane-piece "MidiIn" (&expand "A" line) kind)
+    (lane-piece "MidiIn" (&expand "B" line) channel)
+    (lane-piece "MidiIn" (&expand "C" line) number))
 
 (defmacro (midi-out line kind channel number value)
-  "A lane of the MidiOut sheet in its row, what the port sends from it. Its kind is note, control, program, pressure or bend. Its channel is 1 to 16, or \"\" for channel 1. Its number is a key's or a controller's, or \"\" where its kind has none. Its value is how hard a note is struck, 0 for the note off, or what a controller, a program, a pressure or a bend is sent."
-  (lane-piece "MidiOut" (&expand "A" line) kind)
-  (lane-piece "MidiOut" (&expand "B" line) channel)
-  (lane-piece "MidiOut" (&expand "C" line) number)
-  (lane-piece "MidiOut" (&expand "D" line) value))
+    "A lane of the MidiOut sheet in its row, what the port sends from it. Its kind is note, control, program, pressure or bend. Its channel is 1 to 16, or \"\" for channel 1. Its number is a key's or a controller's, or \"\" where its kind has none. Its value is how hard a note is struck, 0 for the note off, or what a controller, a program, a pressure or a bend is sent."
+    (lane-piece "MidiOut" (&expand "A" line) kind)
+    (lane-piece "MidiOut" (&expand "B" line) channel)
+    (lane-piece "MidiOut" (&expand "C" line) number)
+    (lane-piece "MidiOut" (&expand "D" line) value))
 
 (defmacro (lane-piece sheet address written)
-  "a lane's piece in its cell: a list a formula, the empty text no cell, and any other number or word as written"
-  (quote-if (list? written)
-    (rule sheet address written)
-    (quote-if (equal? written "")
-      (begin)
-      (cell sheet address written))))
+    "a lane's piece in its cell: a list a formula, the empty text no cell, and any other number or word as written"
+    (quote-if (list? written)
+        (rule sheet address written)
+        (quote-if (equal? written "")
+            (begin)
+            (cell sheet address written))))
 
 ; ---- the Camera (docs/SPEC.md section 3.8) -----------------------------------------------
 ; Two cells the host places the Screen's window by, each beside its label. A still
@@ -415,11 +415,11 @@
 ; sheet does. A Camera that pans holds a formula, and is written as rows.
 
 (defmacro (camera top left)
-  "a still Camera: the window's top row and left column as values, each beside its label"
-  (cell "Camera" "A1" "row")
-  (cell "Camera" "B1" top)
-  (cell "Camera" "A2" "column")
-  (cell "Camera" "B2" left))
+    "a still Camera: the window's top row and left column as values, each beside its label"
+    (cell "Camera" "A1" "row")
+    (cell "Camera" "B1" top)
+    (cell "Camera" "A2" "column")
+    (cell "Camera" "B2" left))
 
 ; A cell the page keeps in view, for a cartridge written to (spec 11): the row and the
 ; column of a cell of the sheet the game shows, each beside its label in the Camera's
@@ -429,11 +429,11 @@
 ; window nothing moves, and between the cell's moves the scroll is the person's.
 
 (defmacro (follow cell-row cell-column)
-  "The cell the page keeps in view. Its row and its column are written in the Camera's fourth and fifth rows, each an expression."
-  (cell "Camera" "A4" "follow-row")
-  (rule "Camera" "B4" cell-row)
-  (cell "Camera" "A5" "follow-column")
-  (rule "Camera" "B5" cell-column))
+    "The cell the page keeps in view. Its row and its column are written in the Camera's fourth and fifth rows, each an expression."
+    (cell "Camera" "A4" "follow-row")
+    (rule "Camera" "B4" cell-row)
+    (cell "Camera" "A5" "follow-column")
+    (rule "Camera" "B5" cell-column))
 
 ; ---- the Clock's beat (docs/SPEC.md section 3.5) ------------------------------------------
 ; The frame a change of the program waits for, for a cartridge written to (spec 13): an
@@ -444,8 +444,8 @@
 ; frame, as every cartridge did.
 
 (defmacro (beat frame-marked)
-  "The frame a change of the program waits for. Its expression is written in the Clock's fourth row, true at a frame the change may follow."
-  (rule "Clock" "B4" frame-marked))
+    "The frame a change of the program waits for. Its expression is written in the Clock's fourth row, true at a frame the change may follow."
+    (rule "Clock" "B4" frame-marked))
 
 ; ---- the Format sheet (docs/SPEC.md section 3.11) ----------------------------------------
 ; A file's lines, said once, for a cartridge written to (spec 9): the file's type, the
@@ -460,17 +460,17 @@
 ; which takes a quote as it stands.
 
 (defmacro (file-lines type comment first-row & lines)
-  "the Format sheet: a file's type, its comment's leader and the row a sheet's first line stands on, then each kind of line, its sheet and the line written out with holes"
-  (cells "Format"
-    ("A1" "type")       ("B1" type)
-    ("A2" "comment")    ("B2" comment)
-    ("A3" "first row")  ("B3" first-row)
-    ("A4" "line end")   ("B4" "LF")
-    ("A5" "sheet")      ("B5" "line"))
-  (each-index (place (tab template) lines 6)
-    (begin
-      (cell "Format" (&expand "A" place) tab)
-      (cell "Format" (&expand "B" place) template))))
+    "the Format sheet: a file's type, its comment's leader and the row a sheet's first line stands on, then each kind of line, its sheet and the line written out with holes"
+    (cells "Format"
+        ("A1" "type")       ("B1" type)
+        ("A2" "comment")    ("B2" comment)
+        ("A3" "first row")  ("B3" first-row)
+        ("A4" "line end")   ("B4" "LF")
+        ("A5" "sheet")      ("B5" "line"))
+    (each-index (place (tab template) lines 6)
+        (begin
+            (cell "Format" (&expand "A" place) tab)
+            (cell "Format" (&expand "B" place) template))))
 
 ; ---- the Write sheet (docs/SPEC.md section 3.9) ------------------------------------------
 ; A row a write, from its cell in column A: the sheet a value goes to; in column B its
@@ -485,14 +485,14 @@
 ; on names once, and it is write-sheet, since the piece sheet takes that word.
 
 (defmacro (put write-sheet at (sheet) (when) (address) (value))
-  "a row of the Write sheet from its cell in column A, its pieces named: the sheet a value goes to; =IF(when,address,\"\"); =value"
-  (cell write-sheet at sheet)
-  (formula write-sheet (beside at 1) (formula-expand (if when address "")))
-  (formula write-sheet (beside at 2) (formula-expand value)))
+    "a row of the Write sheet from its cell in column A, its pieces named: the sheet a value goes to; =IF(when,address,\"\"); =value"
+    (cell write-sheet at sheet)
+    (formula write-sheet (beside at 1) (formula-expand (if when address "")))
+    (formula write-sheet (beside at 2) (formula-expand value)))
 
 (defmacro (beside at columns)
-  "the cell a number of columns to the right of a cell, as a text: C2 two beside A2"
-  (address-expand (row-expand at) (+expand (column-expand at) columns)))
+    "the cell a number of columns to the right of a cell, as a text: C2 two beside A2"
+    (address-expand (row-expand at) (+expand (column-expand at) columns)))
 
 ; ---- the verbs: first frame, interior, press, count, hold, dice, every, since ---------
 ; Each verb writes one formula row, one shape filled over a range, which the language
@@ -510,8 +510,8 @@
 ; name, (at games (count start)), as it stands at an address.
 
 (defmacro (first-frame sheet range start rule)
-  "the first frame's value, then the rule every later frame: =IF(Clock!$B$1=1,start,rule)"
-  (formula sheet range (formula-expand (if (the-start) start rule))))
+    "the first frame's value, then the rule every later frame: =IF(Clock!$B$1=1,start,rule)"
+    (formula sheet range (formula-expand (if (the-start) start rule))))
 
 ; A board's interior (ENGINE.9): first-frame over every cell of a board but its border,
 ; one cell wide, which stays empty and reads as 0. The board's size comes first, its
@@ -522,40 +522,40 @@
 ; covers it. Its sheet is no first argument, so on cannot name it.
 
 (defmacro (interior width height sheet start rule)
-  "first-frame over a board width by height cells, less its border: B2 to the cell before its last row and column"
-  (quasiquote (first-frame (unquote sheet) (unquote (&expand "B2:" (address-expand (-expand height 1) (-expand width 1)))) (unquote start) (unquote rule))))
+    "first-frame over a board width by height cells, less its border: B2 to the cell before its last row and column"
+    (quasiquote (first-frame (unquote sheet) (unquote (&expand "B2:" (address-expand (-expand height 1) (-expand width 1)))) (unquote start) (unquote rule))))
 
 (defmacro (edge button)
-  "A button's rising edge, as a test any piece may hold: its cell is 1 this frame and was 0 the last, AND(button=1,its twin=0)."
-  (and (= button 1) (= (last button) 0)))
+    "A button's rising edge, as a test any piece may hold: its cell is 1 this frame and was 0 the last, AND(button=1,its twin=0)."
+    (and (= button 1) (= (last button) 0)))
 
 (defmacro (pressed sheet range button)
-  "1 in the frame a button goes down and 0 otherwise, its rising edge (docs/SPEC.md section 3.3): =IF(AND(button=1,its twin=0),1,0)"
-  (formula sheet range (formula-expand (if (edge button) 1 0))))
+    "1 in the frame a button goes down and 0 otherwise, its rising edge (docs/SPEC.md section 3.3): =IF(AND(button=1,its twin=0),1,0)"
+    (formula sheet range (formula-expand (if (edge button) 1 0))))
 
 (defmacro (its-last sheet range)
-  "The last frame's value of a range's first cell, as the fill's first cell reads it: Tally.last!B1 for Tally!B1:E10."
-  (last (ref sheet (first-cell-expand (ref sheet range)))))
+    "The last frame's value of a range's first cell, as the fill's first cell reads it: Tally.last!B1 for Tally!B1:E10."
+    (last (ref sheet (first-cell-expand (ref sheet range)))))
 
 (defmacro (count sheet range event)
-  "each cell its own last value plus an event, a count of the frames it is 1 or a sum of its numbers: =sheet.last!first+event"
-  (formula sheet range (formula-expand (+ (its-last sheet range) event))))
+    "each cell its own last value plus an event, a count of the frames it is 1 or a sum of its numbers: =sheet.last!first+event"
+    (formula sheet range (formula-expand (+ (its-last sheet range) event))))
 
 (defmacro (hold sheet range when new)
-  "each cell its own last value until an event replaces it, docs/SPEC.md section 3.9's keep-last: =IF(when,new,sheet.last!first)"
-  (formula sheet range (formula-expand (if when new (its-last sheet range)))))
+    "each cell its own last value until an event replaces it, docs/SPEC.md section 3.9's keep-last: =IF(when,new,sheet.last!first)"
+    (formula sheet range (formula-expand (if when new (its-last sheet range)))))
 
 (defmacro (dice sheet at)
-  "Park and Miller's minimal standard in one cell (docs/SPEC.md section 3.5): the seed in the first frame, then the last value times 16807, modulo 2147483647; one cell, since its Clock references are relative and a fill would move them"
-  (formula sheet at (formula-expand (if (= Clock!B1 1) Clock!B3 (next-die (its-last sheet at))))))
+    "Park and Miller's minimal standard in one cell (docs/SPEC.md section 3.5): the seed in the first frame, then the last value times 16807, modulo 2147483647; one cell, since its Clock references are relative and a fill would move them"
+    (formula sheet at (formula-expand (if (= Clock!B1 1) Clock!B3 (next-die (its-last sheet at))))))
 
 (defmacro (every sheet range counted n)
-  "1 in every nth frame of a count and 0 in the others, the clock divider of docs/SPEC.md section 12 over any count: =IF(MOD(count,n)=0,1,0)"
-  (formula sheet range (formula-expand (if (= (mod counted n) 0) 1 0))))
+    "1 in every nth frame of a count and 0 in the others, the clock divider of docs/SPEC.md section 12 over any count: =IF(MOD(count,n)=0,1,0)"
+    (formula sheet range (formula-expand (if (= (mod counted n) 0) 1 0))))
 
 (defmacro (since sheet range event)
-  "the frames since an event, 0 in its frame and one more in each frame after, Appendix C's age: =IF(event,0,sheet.last!first+1)"
-  (formula sheet range (formula-expand (if event 0 (+ (its-last sheet range) 1)))))
+    "the frames since an event, 0 in its frame and one more in each frame after, Appendix C's age: =IF(event,0,sheet.last!first+1)"
+    (formula sheet range (formula-expand (if event 0 (+ (its-last sheet range) 1)))))
 
 ; ---- the expressions a piece may hold: within, priority (KIT.6) -----------------------
 ; Each stands inside any piece, as edge does, and writes what a person writes in Excel by
@@ -570,18 +570,18 @@
 ; bytes keeps as it was.
 
 (defmacro (within x low high)
-  "x between two bounds, both included, as a test: AND(x>=low,x<=high)"
-  (and (>= x low) (<= x high)))
+    "x between two bounds, both included, as a test: AND(x>=low,x<=high)"
+    (and (>= x low) (<= x high)))
 
 (defmacro (priority & clauses)
-  "a choice by the first test that holds, as nested IFs: each clause a test and its value, the last (else value); #N/A with no else, as IFS answers"
-  (quote-if (null? clauses)
-    (error "#N/A")
-    (quote-if (equal? (car (car clauses)) else)
-      (car (cdr (car clauses)))
-      (if (car (car clauses))
-          (car (cdr (car clauses)))
-          (quasiquote (priority (unquote-splicing (cdr clauses))))))))
+    "a choice by the first test that holds, as nested IFs: each clause a test and its value, the last (else value); #N/A with no else, as IFS answers"
+    (quote-if (null? clauses)
+        (error "#N/A")
+        (quote-if (equal? (car (car clauses)) else)
+            (car (cdr (car clauses)))
+            (if (car (car clauses))
+                (car (cdr (car clauses)))
+                (quasiquote (priority (unquote-splicing (cdr clauses))))))))
 
 ; ---- the start, a value held within its bounds, a number typed, the next die ------------
 ; Four more expressions a piece may hold, each written alike by hand in more than one
@@ -596,24 +596,24 @@
 ; 3.5), which dice writes for one cell and a chain of dice writes a cell after a cell.
 
 (defmacro (the-start)
-  "the first frame, as a test any piece may hold: Clock!$B$1=1"
-  (= Clock!$B$1 1))
+    "the first frame, as a test any piece may hold: Clock!$B$1=1"
+    (= Clock!$B$1 1))
 
 (defmacro (held-within x lowest highest)
-  "x held within two bounds, the lowest where it is under and the highest where it is over: MAX(lowest,MIN(highest,x))"
-  (max lowest (min highest x)))
+    "x held within two bounds, the lowest where it is under and the highest where it is over: MAX(lowest,MIN(highest,x))"
+    (max lowest (min highest x)))
 
 (defmacro (number-typed typed lowest highest otherwise)
-  "what a person typed, as a rule reads it: the number, held within its bounds, or another value where the cell holds no number"
-  (if (isnumber typed) (held-within typed lowest highest) otherwise))
+    "what a person typed, as a rule reads it: the number, held within its bounds, or another value where the cell holds no number"
+    (if (isnumber typed) (held-within typed lowest highest) otherwise))
 
 (defmacro (whole-typed typed lowest highest otherwise)
-  "what a person typed, as a count: the number's whole part, held within its bounds, or another value where the cell holds no number"
-  (if (isnumber typed) (held-within (int typed) lowest highest) otherwise))
+    "what a person typed, as a count: the number's whole part, held within its bounds, or another value where the cell holds no number"
+    (if (isnumber typed) (held-within (int typed) lowest highest) otherwise))
 
 (defmacro (next-die die)
-  "Park and Miller's next number after a die: the die times 16807, modulo 2147483647"
-  (mod (* die 16807) 2147483647))
+    "Park and Miller's next number after a die: the die times 16807, modulo 2147483647"
+    (mod (* die 16807) 2147483647))
 
 ; ---- pictures -----------------------------------------------------------------------
 ; A picture is rows of text: each string one row of cells, down from a top-left cell,
@@ -634,42 +634,42 @@
 ; picture holds as many rows and cells as its sheet does (docs/SPEC.md section 7.8).
 
 (defmacro (picture sheet top-left legend & rows)
-  "rows of cells drawn as text: each string a row down from the top-left, each character a cell, its value the legend's; a dot writes no cell; the legend hex, PICO-8's sixteen digits, or a list of (character value) entries"
-  (each-index (row text rows (row-expand top-left))
-    (each-index (column character (characters-expand text) (column-expand top-left))
-      (picture-cell sheet (address-expand row column) character legend))))
+    "rows of cells drawn as text: each string a row down from the top-left, each character a cell, its value the legend's; a dot writes no cell; the legend hex, PICO-8's sixteen digits, or a list of (character value) entries"
+    (each-index (row text rows (row-expand top-left))
+        (each-index (column character (characters-expand text) (column-expand top-left))
+            (picture-cell sheet (address-expand row column) character legend))))
 
 (defmacro (picture-cell sheet at character legend)
-  "one character's cell: a dot writes none, and any other its value in hex or in the legend's entries"
-  (quote-if (eq? character ".")
-    (begin)
-    (quote-if (equal? legend hex)
-      (picture-hex sheet at character)
-      (picture-legend sheet at character legend))))
+    "one character's cell: a dot writes none, and any other its value in hex or in the legend's entries"
+    (quote-if (eq? character ".")
+        (begin)
+        (quote-if (equal? legend hex)
+            (picture-hex sheet at character)
+            (picture-legend sheet at character legend))))
 
 (defmacro (picture-hex sheet at character)
-  "a character's cell in PICO-8's sixteen digits, 0 to 9 and a to f the Palette's indices 0 to 15, its clauses tried in one application; any other character a row the load refuses"
-  (cond
-    ((eq? character "0") (cell sheet at 0))
-    ((eq? character "1") (cell sheet at 1))
-    ((eq? character "2") (cell sheet at 2))
-    ((eq? character "3") (cell sheet at 3))
-    ((eq? character "4") (cell sheet at 4))
-    ((eq? character "5") (cell sheet at 5))
-    ((eq? character "6") (cell sheet at 6))
-    ((eq? character "7") (cell sheet at 7))
-    ((eq? character "8") (cell sheet at 8))
-    ((eq? character "9") (cell sheet at 9))
-    ((eq? character "a") (cell sheet at 10))
-    ((eq? character "b") (cell sheet at 11))
-    ((eq? character "c") (cell sheet at 12))
-    ((eq? character "d") (cell sheet at 13))
-    ((eq? character "e") (cell sheet at 14))
-    ((eq? character "f") (cell sheet at 15))
-    (else (not-in-the-legend sheet at character))))
+    "a character's cell in PICO-8's sixteen digits, 0 to 9 and a to f the Palette's indices 0 to 15, its clauses tried in one application; any other character a row the load refuses"
+    (cond
+        ((eq? character "0") (cell sheet at 0))
+        ((eq? character "1") (cell sheet at 1))
+        ((eq? character "2") (cell sheet at 2))
+        ((eq? character "3") (cell sheet at 3))
+        ((eq? character "4") (cell sheet at 4))
+        ((eq? character "5") (cell sheet at 5))
+        ((eq? character "6") (cell sheet at 6))
+        ((eq? character "7") (cell sheet at 7))
+        ((eq? character "8") (cell sheet at 8))
+        ((eq? character "9") (cell sheet at 9))
+        ((eq? character "a") (cell sheet at 10))
+        ((eq? character "b") (cell sheet at 11))
+        ((eq? character "c") (cell sheet at 12))
+        ((eq? character "d") (cell sheet at 13))
+        ((eq? character "e") (cell sheet at 14))
+        ((eq? character "f") (cell sheet at 15))
+        (else (not-in-the-legend sheet at character))))
 
 (defmacro (picture-legend sheet at character legend)
-  "a character's cell in a legend of (character value) entries, the first whose key is the character giving its value; a character none holds a row the load refuses"
-  (quote-if (null? (assoc-expand character legend))
-    (not-in-the-legend sheet at character)
-    (cell sheet at (car (cdr (assoc-expand character legend))))))
+    "a character's cell in a legend of (character value) entries, the first whose key is the character giving its value; a character none holds a row the load refuses"
+    (quote-if (null? (assoc-expand character legend))
+        (not-in-the-legend sheet at character)
+        (cell sheet at (car (cdr (assoc-expand character legend))))))

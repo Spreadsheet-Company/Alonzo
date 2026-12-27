@@ -67,21 +67,21 @@
 ; The Patch sheet is the same card, its values white, a fraction to four places.
 
 (defmacro (rack-looks)
-  "the formats every module draws its panel and its block with, 1 to 14"
-  (format 1 "2E2645" general nowrap (font (*expand rack-zoom 11) "C9B8F2"))                          ; a label
-  (format 2 "2E2645" general nowrap (font bold (*expand rack-zoom 16) "FFFFFF") (align left middle))  ; a module's name
-  (format 3 "2E2645" general nowrap (font italic (*expand rack-zoom 11) "B7A3EC") (align left top))   ; what it does
-  (format 4 "3B3159" general nowrap (font bold (*expand rack-zoom 12) "FFFFFF") (align center middle) (border (left thin "2E2645") (right thin "2E2645") (top thin "2E2645") (bottom thin "2E2645")))   ; a knob
-  (format 5 "2E2645" general nowrap (font (*expand rack-zoom 10) "9E8FCB"))                          ; what a knob takes
-  (format 6 "2E2645" general nowrap (font bold (*expand rack-zoom 11) "A080E0") (align center middle)); a column's head
-  (format 7 "2E2645" general nowrap (font bold (*expand rack-zoom 11) "A080E0") (align center middle)); a jack's name
-  (format 8 "2E2645" general nowrap (font (*expand rack-zoom 11)))               ; the card
-  (format 9 "2E2645" general nowrap (font bold (*expand rack-zoom 11) "A080E0"))                      ; a section's name
-  (format 10 "2E2645" general nowrap (font (*expand rack-zoom 11) "FFFFFF") (align right middle))     ; a value on the Patch sheet
-  (format 11 "2E2645" general nowrap (font bold (*expand rack-zoom 13) "FFFFFF"))                     ; a block's title on the Patch sheet
-  (format 12 "2E2645" general nowrap (font bold (*expand rack-zoom 11) "A080E0") (align left middle)) ; a jack on the Patch sheet
-  (format 13 "2E2645" "0.0000" nowrap (font (*expand rack-zoom 11) "FFFFFF") (align right middle))   ; a fraction on the Patch sheet
-  (format 14 (number "0.0##") (font "C9B8F2")))   ; a knob holding a cable
+    "the formats every module draws its panel and its block with, 1 to 14"
+    (format 1 "2E2645" general nowrap (font (*expand rack-zoom 11) "C9B8F2"))                          ; a label
+    (format 2 "2E2645" general nowrap (font bold (*expand rack-zoom 16) "FFFFFF") (align left middle))  ; a module's name
+    (format 3 "2E2645" general nowrap (font italic (*expand rack-zoom 11) "B7A3EC") (align left top))   ; what it does
+    (format 4 "3B3159" general nowrap (font bold (*expand rack-zoom 12) "FFFFFF") (align center middle) (border (left thin "2E2645") (right thin "2E2645") (top thin "2E2645") (bottom thin "2E2645")))   ; a knob
+    (format 5 "2E2645" general nowrap (font (*expand rack-zoom 10) "9E8FCB"))                          ; what a knob takes
+    (format 6 "2E2645" general nowrap (font bold (*expand rack-zoom 11) "A080E0") (align center middle)); a column's head
+    (format 7 "2E2645" general nowrap (font bold (*expand rack-zoom 11) "A080E0") (align center middle)); a jack's name
+    (format 8 "2E2645" general nowrap (font (*expand rack-zoom 11)))             ; the card
+    (format 9 "2E2645" general nowrap (font bold (*expand rack-zoom 11) "A080E0"))                      ; a section's name
+    (format 10 "2E2645" general nowrap (font (*expand rack-zoom 11) "FFFFFF") (align right middle))     ; a value on the Patch sheet
+    (format 11 "2E2645" general nowrap (font bold (*expand rack-zoom 13) "FFFFFF"))                     ; a block's title on the Patch sheet
+    (format 12 "2E2645" general nowrap (font bold (*expand rack-zoom 11) "A080E0") (align left middle)) ; a jack on the Patch sheet
+    (format 13 "2E2645" "0.0000" nowrap (font (*expand rack-zoom 11) "FFFFFF") (align right middle))   ; a fraction on the Patch sheet
+    (format 14 (number "0.0##") (font "C9B8F2")))   ; a knob holding a cable
 
 ; ---- a block's rows on the Patch sheet ---------------------------------------------------
 ; A block is rows of the Patch sheet from its first, at, the module's title; its row k is k
@@ -90,93 +90,93 @@
 ; The first frame, the one every state cell begins at, is the kit's (the-start).
 
 (defmacro (block-value at k)
-  "a block's value in its row k, anchored: Patch!$B$9 for the sixth row of the block from row 3"
-  (ref "Patch" (&expand "$B$" (+expand at k))))
+    "a block's value in its row k, anchored: Patch!$B$9 for the sixth row of the block from row 3"
+    (ref "Patch" (&expand "$B$" (+expand at k))))
 
 (defmacro (block-last at k)
-  "a block's value in its row k as the frame before left it: Patch.last!B9"
-  (last (ref "Patch" (&expand "B" (+expand at k)))))
+    "a block's value in its row k as the frame before left it: Patch.last!B9"
+    (last (ref "Patch" (&expand "B" (+expand at k)))))
 
 (defmacro (block-title at k title)
-  "a block's title, the module's name, in its row k"
-  (cell "Patch" (&expand "A" (+expand at k)) title)
-  (style "Patch" (&expand "A" (+expand at k)) 11))
+    "a block's title, the module's name, in its row k"
+    (cell "Patch" (&expand "A" (+expand at k)) title)
+    (style "Patch" (&expand "A" (+expand at k)) 11))
 
 (defmacro (block-line at k label expression look)
-  "a block's row k: its label in column A and its value in B, a formula of the expression, in a look"
-  (cell "Patch" (&expand "A" (+expand at k)) label)
-  (rule "Patch" (&expand "B" (+expand at k)) expression)
-  (style "Patch" (&expand "A" (+expand at k)) 1)
-  (style "Patch" (&expand "B" (+expand at k)) look))
+    "a block's row k: its label in column A and its value in B, a formula of the expression, in a look"
+    (cell "Patch" (&expand "A" (+expand at k)) label)
+    (rule "Patch" (&expand "B" (+expand at k)) expression)
+    (style "Patch" (&expand "A" (+expand at k)) 1)
+    (style "Patch" (&expand "B" (+expand at k)) look))
 
 (defmacro (block-row at k label expression)
-  "a block's row k whose value counts, or is a word: shown as it is"
-  (block-line at k label expression 10))
+    "a block's row k whose value counts, or is a word: shown as it is"
+    (block-line at k label expression 10))
 
 (defmacro (block-fraction at k label expression)
-  "a block's row k whose value is a fraction: shown to four places"
-  (block-line at k label expression 13))
+    "a block's row k whose value is a fraction: shown to four places"
+    (block-line at k label expression 13))
 
 (defmacro (block-jack at k label jack expression)
-  "a block's row k whose value is a jack that counts: its row, and the jack's word in column C, a defined name of the value's cell"
-  (block-row at k label expression)
-  (jack-name at k jack))
+    "a block's row k whose value is a jack that counts: its row, and the jack's word in column C, a defined name of the value's cell"
+    (block-row at k label expression)
+    (jack-name at k jack))
 
 (defmacro (fraction-jack at k label jack expression)
-  "a block's row k whose value is a jack that is a fraction, a voltage: as block-jack, shown to four places"
-  (block-fraction at k label expression)
-  (jack-name at k jack))
+    "a block's row k whose value is a jack that is a fraction, a voltage: as block-jack, shown to four places"
+    (block-fraction at k label expression)
+    (jack-name at k jack))
 
 (defmacro (jack-name at k jack)
-  "a jack's word beside its value, a defined name of the value's cell, and a word for every form after it"
-  (cell "Patch" (&expand "C" (+expand at k)) (&expand jack))
-  (style "Patch" (&expand "C" (+expand at k)) 12)
-  (name (&expand jack) (&expand "Patch!$B$" (+expand at k)))
-  (define jack (ref (&expand jack))))
+    "a jack's word beside its value, a defined name of the value's cell, and a word for every form after it"
+    (cell "Patch" (&expand "C" (+expand at k)) (&expand jack))
+    (style "Patch" (&expand "C" (+expand at k)) 12)
+    (name (&expand jack) (&expand "Patch!$B$" (+expand at k)))
+    (define jack (ref (&expand jack))))
 
 (defmacro (block-knob at k label typed lowest highest fallback)
-  "a knob as its circuit reads it, in a block's row k: the number typed, held inside its bounds, or the fallback where its cell holds no number"
-  (block-fraction at k label
-    (number-typed typed lowest highest fallback)))
+    "a knob as its circuit reads it, in a block's row k: the number typed, held inside its bounds, or the fallback where its cell holds no number"
+    (block-fraction at k label
+        (number-typed typed lowest highest fallback)))
 
 (defmacro (block-whole at k label typed lowest highest fallback)
-  "a knob that counts, as its circuit reads it: the number typed, a whole number held inside its bounds, or the fallback"
-  (block-row at k label
-    (whole-typed typed lowest highest fallback)))
+    "a knob that counts, as its circuit reads it: the number typed, a whole number held inside its bounds, or the fallback"
+    (block-row at k label
+        (whole-typed typed lowest highest fallback)))
 
 (defmacro (block-trigger at k label typed)
-  "a trigger as its circuit reads it: the number its knob holds, a cable's 1 at a pulse, or 0 where it holds no number"
-  (block-row at k label
-    (number-or typed 0)))
+    "a trigger as its circuit reads it: the number its knob holds, a cable's 1 at a pulse, or 0 where it holds no number"
+    (block-row at k label
+        (number-or typed 0)))
 
 (defmacro (number-or typed otherwise)
-  "what a knob or a table's cell holds, where any number will do: the number, or another value where it holds none"
-  (if (isnumber typed) typed otherwise))
+    "what a knob or a table's cell holds, where any number will do: the number, or another value where it holds none"
+    (if (isnumber typed) typed otherwise))
 
 (defmacro (table-entry tab table its-line its-column)
-  "a cell of a panel's table by its line and its column, the table anchored: INDEX(Steps!$B$9:$Q$12,line,column)"
-  (index (ref tab table) its-line its-column))
+    "a cell of a panel's table by its line and its column, the table anchored: INDEX(Steps!$B$9:$Q$12,line,column)"
+    (index (ref tab table) its-line its-column))
 
 (defmacro (block-dice at k label count module)
-  "a module's dice in a block's rows from k: count cells a frame, Park and Miller's minimal standard, the first seeded at the start from the Clock's seed times the module's number"
-  (block-row at k (&expand label " 1")
-    (if (the-start)
-        (mod (* Clock!$B$3 module) 2147483647)
-        (next-die (block-last at (+expand k (-expand count 1))))))
-  (more-dice at (+expand k 1) label 2 count))
+    "a module's dice in a block's rows from k: count cells a frame, Park and Miller's minimal standard, the first seeded at the start from the Clock's seed times the module's number"
+    (block-row at k (&expand label " 1")
+        (if (the-start)
+            (mod (* Clock!$B$3 module) 2147483647)
+            (next-die (block-last at (+expand k (-expand count 1))))))
+    (more-dice at (+expand k 1) label 2 count))
 
 (defmacro (more-dice at k label d count)
-  "the dice after the first, each the next die after the one above it, in tail position"
-  (quote-if (>expand d count)
-    (begin)
-    (begin
-      (block-row at k (&expand label " " d)
-        (next-die (block-value at (-expand k 1))))
-      (more-dice at (+expand k 1) label (+expand d 1) count))))
+    "the dice after the first, each the next die after the one above it, in tail position"
+    (quote-if (>expand d count)
+        (begin)
+        (begin
+            (block-row at k (&expand label " " d)
+                (next-die (block-value at (-expand k 1))))
+            (more-dice at (+expand k 1) label (+expand d 1) count))))
 
 (defmacro (a-die at k)
-  "a die of a block's row k as a fraction, above 0 and below 1"
-  (/ (block-value at k) 2147483647))
+    "a die of a block's row k as a fraction, above 0 and below 1"
+    (/ (block-value at k) 2147483647))
 
 ; ---- a module's panel, its tab -----------------------------------------------------------
 ; A panel: the module's name in A1, what it does in A2, its knobs from row 4, each a line of
@@ -185,95 +185,95 @@
 ; panel is bound to its extent, drawn on the page's gray.
 
 (defmacro (knob tab address setting)
-  "a knob a person turns, in its cell on a module's tab: a number or a word as written, or a list, a formula: a cable and what it does to the signal. Its look is the knob's either way; the panel's rule shows a cable's value lilac, to three places"
-  (quote-if (list? setting)
-    (rule tab address setting)
-    (cell tab address setting))
-  (style tab address 4))
+    "a knob a person turns, in its cell on a module's tab: a number or a word as written, or a list, a formula: a cable and what it does to the signal. Its look is the knob's either way; the panel's rule shows a cable's value lilac, to three places"
+    (quote-if (list? setting)
+        (rule tab address setting)
+        (cell tab address setting))
+    (style tab address 4))
 
 (defmacro (cable jack)
-  "a cable from a jack alone: the knob it is patched into reads the jack's value, =lfo_1"
-  jack)
+    "a cable from a jack alone: the knob it is patched into reads the jack's value, =lfo_1"
+    jack)
 
 (defmacro (panel tab title words)
-  "a module's panel: its name, what it does, no gridlines, and the look of a knob that holds a cable"
-  (cell tab "A1" title)
-  (style tab "A1" 2)
-  (cell tab "A2" words)
-  (style tab "A2" 3)
-  (gridlines tab off)
-  (cabled-knobs tab)
-  (row tab 1 (*expand rack-zoom 27) shown)
-  (row tab 2 (*expand rack-zoom 20) shown)
-  (row tab 3 (*expand rack-zoom 9) shown))
+    "a module's panel: its name, what it does, no gridlines, and the look of a knob that holds a cable"
+    (cell tab "A1" title)
+    (style tab "A1" 2)
+    (cell tab "A2" words)
+    (style tab "A2" 3)
+    (gridlines tab off)
+    (cabled-knobs tab)
+    (row tab 1 (*expand rack-zoom 27) shown)
+    (row tab 2 (*expand rack-zoom 20) shown)
+    (row tab 3 (*expand rack-zoom 9) shown))
 
 (defmacro (cabled-knobs tab)
-  "the panel's one rule: a cell of its knobs that holds a formula, a cable, is drawn through format 14. The knobs and the tables stand from row 4 in columns B to Q on the widest panel, and every panel says that one range: its 208 cells are asked at the load, and a frame pays nothing a measurement finds"
-  (conditional tab 1 "B4:Q16" (formula-expand (isformula B4)) 14))
+    "the panel's one rule: a cell of its knobs that holds a formula, a cable, is drawn through format 14. The knobs and the tables stand from row 4 in columns B to Q on the widest panel, and every panel says that one range: its 208 cells are asked at the load, and a frame pays nothing a measurement finds"
+    (conditional tab 1 "B4:Q16" (formula-expand (isformula B4)) 14))
 
 (defmacro (knob-line tab line label setting takes)
-  "a knob's line on a panel of one channel: its label in A, the knob in B, what it takes in C"
-  (cell tab (&expand "A" line) label)
-  (style tab (&expand "A" line) 1)
-  (knob tab (&expand "B" line) setting)
-  (cell tab (&expand "C" line) takes)
-  (style tab (&expand "C" line) 5)
-  (row tab line (*expand rack-zoom 20) shown))
+    "a knob's line on a panel of one channel: its label in A, the knob in B, what it takes in C"
+    (cell tab (&expand "A" line) label)
+    (style tab (&expand "A" line) 1)
+    (knob tab (&expand "B" line) setting)
+    (cell tab (&expand "C" line) takes)
+    (style tab (&expand "C" line) 5)
+    (row tab line (*expand rack-zoom 20) shown))
 
 (defmacro (word-line tab line label word takes)
-  "a knob's line whose setting is a word, as written: a wave's or a shape's"
-  (cell tab (&expand "A" line) label)
-  (style tab (&expand "A" line) 1)
-  (cell tab (&expand "B" line) (&expand word))
-  (style tab (&expand "B" line) 4)
-  (cell tab (&expand "C" line) takes)
-  (style tab (&expand "C" line) 5)
-  (row tab line (*expand rack-zoom 20) shown))
+    "a knob's line whose setting is a word, as written: a wave's or a shape's"
+    (cell tab (&expand "A" line) label)
+    (style tab (&expand "A" line) 1)
+    (cell tab (&expand "B" line) (&expand word))
+    (style tab (&expand "B" line) 4)
+    (cell tab (&expand "C" line) takes)
+    (style tab (&expand "C" line) 5)
+    (row tab line (*expand rack-zoom 20) shown))
 
 (defmacro (channel-heads tab line first label count)
-  "the heads of a panel's channels, 1 to count, along a line from a column, its label in A"
-  (cell tab (&expand "A" line) label)
-  (style tab (&expand "A" line) 9)
-  (heads-from tab line first 1 count)
-  (row tab line (*expand rack-zoom 20) shown))
+    "the heads of a panel's channels, 1 to count, along a line from a column, its label in A"
+    (cell tab (&expand "A" line) label)
+    (style tab (&expand "A" line) 9)
+    (heads-from tab line first 1 count)
+    (row tab line (*expand rack-zoom 20) shown))
 
 (defmacro (heads-from tab line c n count)
-  "a channel's head and the heads after it, n to count, in tail position"
-  (quote-if (>expand n count)
-    (begin)
-    (begin
-      (cell tab (address-expand line c) n)
-      (style tab (address-expand line c) 6)
-      (heads-from tab line (+expand c 1) (+expand n 1) count))))
+    "a channel's head and the heads after it, n to count, in tail position"
+    (quote-if (>expand n count)
+        (begin)
+        (begin
+            (cell tab (address-expand line c) n)
+            (style tab (address-expand line c) 6)
+            (heads-from tab line (+expand c 1) (+expand n 1) count))))
 
 (defmacro (channel-label tab line label takes last-column)
-  "a line of a panel of channels: its label in A, and what its knobs take after the last channel"
-  (cell tab (&expand "A" line) label)
-  (style tab (&expand "A" line) 1)
-  (cell tab (address-expand line (+expand last-column 1)) takes)
-  (style tab (address-expand line (+expand last-column 1)) 5)
-  (row tab line (*expand rack-zoom 20) shown))
+    "a line of a panel of channels: its label in A, and what its knobs take after the last channel"
+    (cell tab (&expand "A" line) label)
+    (style tab (&expand "A" line) 1)
+    (cell tab (address-expand line (+expand last-column 1)) takes)
+    (style tab (address-expand line (+expand last-column 1)) 5)
+    (row tab line (*expand rack-zoom 20) shown))
 
 (defmacro (word-knob tab address word)
-  "a knob whose setting is a word, as written: a wave's or a shape's"
-  (cell tab address (&expand word))
-  (style tab address 4))
+    "a knob whose setting is a word, as written: a wave's or a shape's"
+    (cell tab address (&expand word))
+    (style tab address 4))
 
 (defmacro (jacks-line tab line jacks)
-  "a panel's jacks, their names along a line from B, the words a cable reads"
-  (cell tab (&expand "A" line) "jacks")
-  (style tab (&expand "A" line) 9)
-  (each-index (c jack jacks 2)
-    (begin
-      (cell tab (address-expand line c) (&expand jack))
-      (style tab (address-expand line c) 7)))
-  (row tab line (*expand rack-zoom 20) shown))
+    "a panel's jacks, their names along a line from B, the words a cable reads"
+    (cell tab (&expand "A" line) "jacks")
+    (style tab (&expand "A" line) 9)
+    (each-index (c jack jacks 2)
+        (begin
+            (cell tab (address-expand line c) (&expand jack))
+            (style tab (address-expand line c) 7)))
+    (row tab line (*expand rack-zoom 20) shown))
 
 (defmacro (panel-columns tab first-width others last-column last-width)
-  "a panel's columns: A at its width, B to the last but one at another, the last at its own, each the card's"
-  (column tab "A" (*expand rack-zoom first-width) shown 8)
-  (widths tab 2 (-expand last-column 1) (*expand rack-zoom others) 8)
-  (column tab (column-letters-expand last-column) (*expand rack-zoom last-width) shown 8))
+    "a panel's columns: A at its width, B to the last but one at another, the last at its own, each the card's"
+    (column tab "A" (*expand rack-zoom first-width) shown 8)
+    (widths tab 2 (-expand last-column 1) (*expand rack-zoom others) 8)
+    (column tab (column-letters-expand last-column) (*expand rack-zoom last-width) shown 8))
 
 ; ---- the clock ---------------------------------------------------------------------------
 ; The master clock, a tracker's speed: a pulse at the first frame of every step, its frames
@@ -281,33 +281,33 @@
 ; 100 beats a minute; and a downbeat at the first frame of every bar. Its block is ten rows.
 
 (defmacro (clock (tab) (block) (pulse-jack) (step-jack) (steps-jack) (downbeat-jack) (bars-jack) (frames-a-step 9) (steps-a-bar 16))
-  "the master clock, its pieces by name: its tab; its block, the first of its rows on the Patch sheet; its five jacks, the pulse's, the step's, the steps', the downbeat's and the bars'; and its two knobs, frames a step and steps a bar"
-  (panel tab "Tempo" "The master clock: a pulse at every step, and a downbeat at the first step of every bar.")
-  (knob-line tab 4 "frames a step" frames-a-step "2 to 240: at 60 frames a second, 9 is 400 steps a minute")
-  (knob-line tab 5 "steps a bar" steps-a-bar "1 to 16, the Steps grid's columns")
-  (cell tab "A7" "jacks") (style tab "A7" 9) (row tab 7 (*expand rack-zoom 20) shown)
-  (labels tab "B8" (&expand pulse-jack) (&expand step-jack) (&expand steps-jack) (&expand downbeat-jack) (&expand bars-jack))
-  (style tab "B8:B12" 12)
-  (labels tab "C8"
-    "1 at the first frame of every step, else 0"
-    "the step in its bar, 1 to steps a bar"
-    "the steps since the start"
-    "1 at the first frame of every bar, else 0"
-    "the bars since the start")
-  (style tab "C8:C12" 5)
-  (panel-columns tab 22 10 3 58)
-  (block-title block 0 "Tempo")
-  (block-whole block 1 "frames a step" (ref tab "B4") 2 240 9)
-  (block-whole block 2 "steps a bar" (ref tab "B5") 1 16 16)
-  (block-row block 3 "frames into the step"
-    (if (the-start) 0 (if (>= (+ (block-last block 3) 1) (block-value block 1)) 0 (+ (block-last block 3) 1))))
-  (block-jack block 4 "a pulse" pulse-jack (if (= (block-value block 3) 0) 1 0))
-  (block-jack block 5 "the step in its bar" step-jack
-    (if (the-start) 1 (if (= (block-value block 4) 1) (if (>= (block-last block 5) (block-value block 2)) 1 (+ (block-last block 5) 1)) (block-last block 5))))
-  (block-jack block 6 "the steps" steps-jack (if (the-start) 1 (+ (block-last block 6) (block-value block 4))))
-  (block-jack block 7 "a downbeat" downbeat-jack (if (and (= (block-value block 4) 1) (= (block-value block 5) 1)) 1 0))
-  (block-jack block 8 "the bars" bars-jack (if (the-start) 1 (+ (block-last block 8) (block-value block 7))))
-  (block-fraction block 9 "steps a minute" (/ 3600 (block-value block 1))))
+    "the master clock, its pieces by name: its tab; its block, the first of its rows on the Patch sheet; its five jacks, the pulse's, the step's, the steps', the downbeat's and the bars'; and its two knobs, frames a step and steps a bar"
+    (panel tab "Tempo" "The master clock: a pulse at every step, and a downbeat at the first step of every bar.")
+    (knob-line tab 4 "frames a step" frames-a-step "2 to 240: at 60 frames a second, 9 is 400 steps a minute")
+    (knob-line tab 5 "steps a bar" steps-a-bar "1 to 16, the Steps grid's columns")
+    (cell tab "A7" "jacks") (style tab "A7" 9) (row tab 7 (*expand rack-zoom 20) shown)
+    (labels tab "B8" (&expand pulse-jack) (&expand step-jack) (&expand steps-jack) (&expand downbeat-jack) (&expand bars-jack))
+    (style tab "B8:B12" 12)
+    (labels tab "C8"
+        "1 at the first frame of every step, else 0"
+        "the step in its bar, 1 to steps a bar"
+        "the steps since the start"
+        "1 at the first frame of every bar, else 0"
+        "the bars since the start")
+    (style tab "C8:C12" 5)
+    (panel-columns tab 22 10 3 58)
+    (block-title block 0 "Tempo")
+    (block-whole block 1 "frames a step" (ref tab "B4") 2 240 9)
+    (block-whole block 2 "steps a bar" (ref tab "B5") 1 16 16)
+    (block-row block 3 "frames into the step"
+        (if (the-start) 0 (if (>= (+ (block-last block 3) 1) (block-value block 1)) 0 (+ (block-last block 3) 1))))
+    (block-jack block 4 "a pulse" pulse-jack (if (= (block-value block 3) 0) 1 0))
+    (block-jack block 5 "the step in its bar" step-jack
+        (if (the-start) 1 (if (= (block-value block 4) 1) (if (>= (block-last block 5) (block-value block 2)) 1 (+ (block-last block 5) 1)) (block-last block 5))))
+    (block-jack block 6 "the steps" steps-jack (if (the-start) 1 (+ (block-last block 6) (block-value block 4))))
+    (block-jack block 7 "a downbeat" downbeat-jack (if (and (= (block-value block 4) 1) (= (block-value block 5) 1)) 1 0))
+    (block-jack block 8 "the bars" bars-jack (if (the-start) 1 (+ (block-last block 8) (block-value block 7))))
+    (block-fraction block 9 "steps a minute" (/ 3600 (block-value block 1))))
 
 ; The frame a change of the patch may follow: the last frame of a bar of the clock whose
 ; block begins at block, the frame before its downbeat. A patch hands it to the kit's beat,
@@ -315,9 +315,9 @@
 ; downbeat's frame, so a change is heard from the top of a bar.
 
 (defmacro (bar-ends block)
-  "true at the last frame of a bar of the clock at block: the last frame of its step, in the last step of its bar"
-  (and (>= (+ (block-value block 3) 1) (block-value block 1))
-       (>= (block-value block 5) (block-value block 2))))
+    "true at the last frame of a bar of the clock at block: the last frame of its step, in the last step of its bar"
+    (and (>= (+ (block-value block 3) 1) (block-value block 1))
+         (>= (block-value block 5) (block-value block 2))))
 
 ; ---- the steps: a tracker of chances ------------------------------------------------------
 ; A step sequencer whose cells are chances: a row a gate and a column a step, each cell the
@@ -326,38 +326,38 @@
 ; may play the grid backward or in seven. Its block is twelve rows; its grid is B9:Q12.
 
 (defmacro (steps-grid (tab) (block) (jacks) (lines) (density 1) (clock-in 0) (column-in 1))
-  "the tracker, its pieces by name: its tab; its block; its four jacks, a gate a line; its three knobs, the density, clock in and column in; and its lines, four, each a name and sixteen chances"
-  (panel tab "Steps" "A tracker of chances: each gate opens at a step with the chance in a hundred written under it.")
-  (knob-line tab 4 "density" density "0 to 4: every chance multiplied by it")
-  (knob-line tab 5 "clock in" clock-in "a trigger: the gates are tried at each 1")
-  (knob-line tab 6 "column in" column-in "1 to 16: the column the gates read")
-  (channel-heads tab 8 2 "gate" 16)
-  (each-index (line (label chances) lines 9)
-    (begin
-      (cell tab (&expand "A" line) label)
-      (style tab (&expand "A" line) 1)
-      (each-index (c chance chances 2)
-        (cell tab (address-expand line c) chance))
-      (row tab line (*expand rack-zoom 24) shown)))
-  (style tab "B9:Q12" 4)
-  (jacks-line tab 14 jacks)
-  (column tab "A" (*expand rack-zoom 22) shown 8)
-  (widths tab 2 17 (*expand rack-zoom 7) 8)
-  (column tab "R" (*expand rack-zoom 2) shown 8)
-  (block-title block 0 "Steps")
-  (block-knob block 1 "density" (ref tab "B4") 0 4 1)
-  (block-trigger block 2 "clock in" (ref tab "B5"))
-  (block-whole block 3 "column in" (ref tab "B6") 1 16 1)
-  (block-dice block 4 "the dice," 4 2017)
-  (each-index (g gate jacks 1)
-    (block-jack block (+expand 7 g) (&expand "gate " g) gate
-      (if (and (= (block-value block 2) 1)
-               (< (* (a-die block (+expand 3 g)) 100) (* (chance-at tab g (block-value block 3)) (block-value block 1))))
-          1 0))))
+    "the tracker, its pieces by name: its tab; its block; its four jacks, a gate a line; its three knobs, the density, clock in and column in; and its lines, four, each a name and sixteen chances"
+    (panel tab "Steps" "A tracker of chances: each gate opens at a step with the chance in a hundred written under it.")
+    (knob-line tab 4 "density" density "0 to 4: every chance multiplied by it")
+    (knob-line tab 5 "clock in" clock-in "a trigger: the gates are tried at each 1")
+    (knob-line tab 6 "column in" column-in "1 to 16: the column the gates read")
+    (channel-heads tab 8 2 "gate" 16)
+    (each-index (line (label chances) lines 9)
+        (begin
+            (cell tab (&expand "A" line) label)
+            (style tab (&expand "A" line) 1)
+            (each-index (c chance chances 2)
+                (cell tab (address-expand line c) chance))
+            (row tab line (*expand rack-zoom 24) shown)))
+    (style tab "B9:Q12" 4)
+    (jacks-line tab 14 jacks)
+    (column tab "A" (*expand rack-zoom 22) shown 8)
+    (widths tab 2 17 (*expand rack-zoom 7) 8)
+    (column tab "R" (*expand rack-zoom 2) shown 8)
+    (block-title block 0 "Steps")
+    (block-knob block 1 "density" (ref tab "B4") 0 4 1)
+    (block-trigger block 2 "clock in" (ref tab "B5"))
+    (block-whole block 3 "column in" (ref tab "B6") 1 16 1)
+    (block-dice block 4 "the dice," 4 2017)
+    (each-index (g gate jacks 1)
+        (block-jack block (+expand 7 g) (&expand "gate " g) gate
+            (if (and (= (block-value block 2) 1)
+                     (< (* (a-die block (+expand 3 g)) 100) (* (chance-at tab g (block-value block 3)) (block-value block 1))))
+                1 0))))
 
 (defmacro (chance-at tab g col)
-  "a gate's chance in a hundred at a column of the grid, a number held from 0 to 100, or 0"
-  (number-typed (table-entry tab "$B$9:$Q$12" g col) 0 100 0))
+    "a gate's chance in a hundred at a column of the grid, a number held from 0 to 100, or 0"
+    (number-typed (table-entry tab "$B$9:$Q$12" g col) 0 100 0))
 
 ; ---- random: a loop that slowly changes, and noise held -----------------------------------
 ; A looping random sequence: sixteen voltages from 0 to 1, a place among the first of them as
@@ -367,57 +367,57 @@
 ; trigger, and noise itself, a new value every frame. Its block is thirty-five rows.
 
 (defmacro (random (tab) (block) (loop-jack) (moved-jack) (held-1-jack) (held-2-jack) (noise-jack) (loop-length 8) (chance-of-a-change 0.1) (clocks-a-move 2) (clock-in 0) (hold-1-on 0) (hold-2-on 0))
-  "the random module, its pieces by name: its tab; its block; its five jacks, the loop's, the move's, each held noise's and the noise's; and its six knobs, each its label on the panel"
-  (panel tab "Random" "A loop of sixteen voltages that slowly changes, and two samples of noise, each held at its trigger.")
-  (knob-line tab 4 "loop length" loop-length "1 to 16 steps")
-  (knob-line tab 5 "chance of a change" chance-of-a-change "0 to 1 at each move: 0 locks the loop, 1 is new every time")
-  (knob-line tab 6 "clocks a move" clocks-a-move "1 to 16 clocks")
-  (knob-line tab 7 "clock in" clock-in "a trigger: a clock at each 1")
-  (knob-line tab 8 "hold 1 on" hold-1-on "a trigger: noise is held at each 1")
-  (knob-line tab 9 "hold 2 on" hold-2-on "a trigger: noise is held at each 1")
-  (cell tab "A11" "jacks") (style tab "A11" 9) (row tab 11 (*expand rack-zoom 20) shown)
-  (labels tab "B12" (&expand loop-jack) (&expand moved-jack) (&expand held-1-jack) (&expand held-2-jack) (&expand noise-jack))
-  (style tab "B12:B16" 12)
-  (labels tab "C12"
-    "the loop's voltage at its place, 0 to 1"
-    "1 at the frame the loop moves, else 0"
-    "noise held at the first trigger, 0 to 1"
-    "noise held at the second trigger, 0 to 1"
-    "a new value every frame, 0 to 1")
-  (style tab "C12:C16" 5)
-  (panel-columns tab 22 10 3 58)
-  (block-title block 0 "Random")
-  (block-whole block 1 "loop length" (ref tab "B4") 1 16 8)
-  (block-knob block 2 "chance of a change" (ref tab "B5") 0 1 0.1)
-  (block-whole block 3 "clocks a move" (ref tab "B6") 1 16 2)
-  (block-trigger block 4 "clock in" (ref tab "B7"))
-  (block-trigger block 5 "hold 1 on" (ref tab "B8"))
-  (block-trigger block 6 "hold 2 on" (ref tab "B9"))
-  (block-dice block 7 "the dice," 5 7001)
-  (block-row block 12 "clocks since a move"
-    (if (the-start) 0 (if (= (block-value block 4) 1) (if (>= (+ (block-last block 12) 1) (block-value block 3)) 0 (+ (block-last block 12) 1)) (block-last block 12))))
-  (block-jack block 13 "a move" moved-jack (if (and (= (block-value block 4) 1) (= (block-value block 12) 0)) 1 0))
-  (block-row block 14 "the loop's place"
-    (if (the-start) 1 (if (= (block-value block 13) 1) (+ (mod (block-last block 14) (block-value block 1)) 1) (block-last block 14))))
-  (labels "Patch" (&expand "A" (+expand block 15))
-    "step 1" "step 2" "step 3" "step 4" "step 5" "step 6" "step 7" "step 8"
-    "step 9" "step 10" "step 11" "step 12" "step 13" "step 14" "step 15" "step 16")
-  (style "Patch" (&expand "A" (+expand block 15) ":A" (+expand block 30)) 1)
-  (formula "Patch" (&expand "B" (+expand block 15) ":B" (+expand block 30))
-    (formula-expand
-      (if (the-start)
-          (/ (mod (* Clock!$B$3 (+ (* 7919 (- (row) (+expand block 14))) 1)) 2147483647) 2147483647)
-          (if (and (= (block-value block 13) 1)
-                   (= (block-value block 14) (- (row) (+expand block 14)))
-                   (< (a-die block 7) (block-value block 2)))
-              (a-die block 8)
-              (block-last block 15)))))
-  (style "Patch" (&expand "B" (+expand block 15) ":B" (+expand block 30)) 13)
-  (fraction-jack block 31 "the loop" loop-jack
-    (index (ref "Patch" (&expand "$B$" (+expand block 15) ":$B$" (+expand block 30))) (block-value block 14)))
-  (fraction-jack block 32 "noise held, 1" held-1-jack (if (the-start) 0.5 (if (= (block-value block 5) 1) (a-die block 9) (block-last block 32))))
-  (fraction-jack block 33 "noise held, 2" held-2-jack (if (the-start) 0.5 (if (= (block-value block 6) 1) (a-die block 10) (block-last block 33))))
-  (fraction-jack block 34 "noise" noise-jack (a-die block 11)))
+    "the random module, its pieces by name: its tab; its block; its five jacks, the loop's, the move's, each held noise's and the noise's; and its six knobs, each its label on the panel"
+    (panel tab "Random" "A loop of sixteen voltages that slowly changes, and two samples of noise, each held at its trigger.")
+    (knob-line tab 4 "loop length" loop-length "1 to 16 steps")
+    (knob-line tab 5 "chance of a change" chance-of-a-change "0 to 1 at each move: 0 locks the loop, 1 is new every time")
+    (knob-line tab 6 "clocks a move" clocks-a-move "1 to 16 clocks")
+    (knob-line tab 7 "clock in" clock-in "a trigger: a clock at each 1")
+    (knob-line tab 8 "hold 1 on" hold-1-on "a trigger: noise is held at each 1")
+    (knob-line tab 9 "hold 2 on" hold-2-on "a trigger: noise is held at each 1")
+    (cell tab "A11" "jacks") (style tab "A11" 9) (row tab 11 (*expand rack-zoom 20) shown)
+    (labels tab "B12" (&expand loop-jack) (&expand moved-jack) (&expand held-1-jack) (&expand held-2-jack) (&expand noise-jack))
+    (style tab "B12:B16" 12)
+    (labels tab "C12"
+        "the loop's voltage at its place, 0 to 1"
+        "1 at the frame the loop moves, else 0"
+        "noise held at the first trigger, 0 to 1"
+        "noise held at the second trigger, 0 to 1"
+        "a new value every frame, 0 to 1")
+    (style tab "C12:C16" 5)
+    (panel-columns tab 22 10 3 58)
+    (block-title block 0 "Random")
+    (block-whole block 1 "loop length" (ref tab "B4") 1 16 8)
+    (block-knob block 2 "chance of a change" (ref tab "B5") 0 1 0.1)
+    (block-whole block 3 "clocks a move" (ref tab "B6") 1 16 2)
+    (block-trigger block 4 "clock in" (ref tab "B7"))
+    (block-trigger block 5 "hold 1 on" (ref tab "B8"))
+    (block-trigger block 6 "hold 2 on" (ref tab "B9"))
+    (block-dice block 7 "the dice," 5 7001)
+    (block-row block 12 "clocks since a move"
+        (if (the-start) 0 (if (= (block-value block 4) 1) (if (>= (+ (block-last block 12) 1) (block-value block 3)) 0 (+ (block-last block 12) 1)) (block-last block 12))))
+    (block-jack block 13 "a move" moved-jack (if (and (= (block-value block 4) 1) (= (block-value block 12) 0)) 1 0))
+    (block-row block 14 "the loop's place"
+        (if (the-start) 1 (if (= (block-value block 13) 1) (+ (mod (block-last block 14) (block-value block 1)) 1) (block-last block 14))))
+    (labels "Patch" (&expand "A" (+expand block 15))
+        "step 1" "step 2" "step 3" "step 4" "step 5" "step 6" "step 7" "step 8"
+        "step 9" "step 10" "step 11" "step 12" "step 13" "step 14" "step 15" "step 16")
+    (style "Patch" (&expand "A" (+expand block 15) ":A" (+expand block 30)) 1)
+    (formula "Patch" (&expand "B" (+expand block 15) ":B" (+expand block 30))
+        (formula-expand
+            (if (the-start)
+                (/ (mod (* Clock!$B$3 (+ (* 7919 (- (row) (+expand block 14))) 1)) 2147483647) 2147483647)
+                (if (and (= (block-value block 13) 1)
+                         (= (block-value block 14) (- (row) (+expand block 14)))
+                         (< (a-die block 7) (block-value block 2)))
+                    (a-die block 8)
+                    (block-last block 15)))))
+    (style "Patch" (&expand "B" (+expand block 15) ":B" (+expand block 30)) 13)
+    (fraction-jack block 31 "the loop" loop-jack
+        (index (ref "Patch" (&expand "$B$" (+expand block 15) ":$B$" (+expand block 30))) (block-value block 14)))
+    (fraction-jack block 32 "noise held, 1" held-1-jack (if (the-start) 0.5 (if (= (block-value block 5) 1) (a-die block 9) (block-last block 32))))
+    (fraction-jack block 33 "noise held, 2" held-2-jack (if (the-start) 0.5 (if (= (block-value block 6) 1) (a-die block 10) (block-last block 33))))
+    (fraction-jack block 34 "noise" noise-jack (a-die block 11)))
 
 ; ---- chaos: Lorenz's weather --------------------------------------------------------------
 ; Three slow voltages that never repeat: Lorenz's system of 1963, a model of the weather,
@@ -428,38 +428,38 @@
 ; range. Its block is eleven rows.
 
 (defmacro (chaos (tab) (block) (x-jack) (y-jack) (z-jack) (speed 0.0015) (sigma 10) (rho 28) (beta 2.6667))
-  "Lorenz's weather, its pieces by name: its tab; its block; its three jacks, x's, y's and z's; and its four knobs, the speed and Lorenz's sigma, rho and beta"
-  (panel tab "Chaos" "Lorenz's weather of 1963, a frame at a time: three slow voltages that never repeat.")
-  (knob-line tab 4 "speed" speed "0 to 0.02: the step of the integration a frame")
-  (knob-line tab 5 "sigma" sigma "0 to 50: Lorenz's is 10")
-  (knob-line tab 6 "rho" rho "0 to 100: Lorenz's is 28")
-  (knob-line tab 7 "beta" beta "0 to 10: Lorenz's is 8/3, 2.6667")
-  (cell tab "A9" "jacks") (style tab "A9" 9) (row tab 9 (*expand rack-zoom 20) shown)
-  (labels tab "B10" (&expand x-jack) (&expand y-jack) (&expand z-jack))
-  (style tab "B10:B12" 12)
-  (labels tab "C10" "x, brought to 0 to 1" "y, brought to 0 to 1" "z, brought to 0 to 1")
-  (style tab "C10:C12" 5)
-  (panel-columns tab 22 10 3 58)
-  (block-title block 0 "Chaos")
-  (block-knob block 1 "speed" (ref tab "B4") 0 0.02 0.0015)
-  (block-knob block 2 "sigma" (ref tab "B5") 0 50 10)
-  (block-knob block 3 "rho" (ref tab "B6") 0 100 28)
-  (block-knob block 4 "beta" (ref tab "B7") 0 10 2.6667)
-  (block-fraction block 5 "x"
-    (if (the-start)
-        (+ 1 (/ (mod Clock!$B$3 1000) 1000))
-        (held-within (+ (block-last block 5) (* (block-value block 1) (block-value block 2) (- (block-last block 6) (block-last block 5)))) -100 100)))
-  (block-fraction block 6 "y"
-    (if (the-start)
-        1
-        (held-within (+ (block-last block 6) (* (block-value block 1) (- (* (block-last block 5) (- (block-value block 3) (block-last block 7))) (block-last block 6)))) -100 100)))
-  (block-fraction block 7 "z"
-    (if (the-start)
-        20
-        (held-within (+ (block-last block 7) (* (block-value block 1) (- (* (block-last block 5) (block-last block 6)) (* (block-value block 4) (block-last block 7))))) -100 100)))
-  (fraction-jack block 8 "x, 0 to 1" x-jack (held-within (/ (+ (block-value block 5) 20) 40) 0 1))
-  (fraction-jack block 9 "y, 0 to 1" y-jack (held-within (/ (+ (block-value block 6) 27) 54) 0 1))
-  (fraction-jack block 10 "z, 0 to 1" z-jack (held-within (/ (- (block-value block 7) 2) 46) 0 1)))
+    "Lorenz's weather, its pieces by name: its tab; its block; its three jacks, x's, y's and z's; and its four knobs, the speed and Lorenz's sigma, rho and beta"
+    (panel tab "Chaos" "Lorenz's weather of 1963, a frame at a time: three slow voltages that never repeat.")
+    (knob-line tab 4 "speed" speed "0 to 0.02: the step of the integration a frame")
+    (knob-line tab 5 "sigma" sigma "0 to 50: Lorenz's is 10")
+    (knob-line tab 6 "rho" rho "0 to 100: Lorenz's is 28")
+    (knob-line tab 7 "beta" beta "0 to 10: Lorenz's is 8/3, 2.6667")
+    (cell tab "A9" "jacks") (style tab "A9" 9) (row tab 9 (*expand rack-zoom 20) shown)
+    (labels tab "B10" (&expand x-jack) (&expand y-jack) (&expand z-jack))
+    (style tab "B10:B12" 12)
+    (labels tab "C10" "x, brought to 0 to 1" "y, brought to 0 to 1" "z, brought to 0 to 1")
+    (style tab "C10:C12" 5)
+    (panel-columns tab 22 10 3 58)
+    (block-title block 0 "Chaos")
+    (block-knob block 1 "speed" (ref tab "B4") 0 0.02 0.0015)
+    (block-knob block 2 "sigma" (ref tab "B5") 0 50 10)
+    (block-knob block 3 "rho" (ref tab "B6") 0 100 28)
+    (block-knob block 4 "beta" (ref tab "B7") 0 10 2.6667)
+    (block-fraction block 5 "x"
+        (if (the-start)
+            (+ 1 (/ (mod Clock!$B$3 1000) 1000))
+            (held-within (+ (block-last block 5) (* (block-value block 1) (block-value block 2) (- (block-last block 6) (block-last block 5)))) -100 100)))
+    (block-fraction block 6 "y"
+        (if (the-start)
+            1
+            (held-within (+ (block-last block 6) (* (block-value block 1) (- (* (block-last block 5) (- (block-value block 3) (block-last block 7))) (block-last block 6)))) -100 100)))
+    (block-fraction block 7 "z"
+        (if (the-start)
+            20
+            (held-within (+ (block-last block 7) (* (block-value block 1) (- (* (block-last block 5) (block-last block 6)) (* (block-value block 4) (block-last block 7))))) -100 100)))
+    (fraction-jack block 8 "x, 0 to 1" x-jack (held-within (/ (+ (block-value block 5) 20) 40) 0 1))
+    (fraction-jack block 9 "y, 0 to 1" y-jack (held-within (/ (+ (block-value block 6) 27) 54) 0 1))
+    (fraction-jack block 10 "z, 0 to 1" z-jack (held-within (/ (- (block-value block 7) 2) 46) 0 1)))
 
 ; ---- four slow oscillators ----------------------------------------------------------------
 ; Four low-frequency oscillators, each a phase from 0 to 1 that gains a frame's share of its
@@ -469,51 +469,51 @@
 ; highest. Its block is twenty-nine rows, seven a channel after its title.
 
 (defmacro (lfos (tab) (block) (jacks) (channels))
-  "four slow oscillators, their pieces by name: their tab; their block; four jacks; and four channels, each its seconds a cycle, its shape, its lowest and its highest"
-  (panel tab "LFOs" "Four slow oscillators, each between its lowest and its highest.")
-  (channel-heads tab 4 2 "oscillator" 4)
-  (channel-label tab 5 "seconds a cycle" "0.1 to 600" 5)
-  (channel-label tab 6 "shape" "sine, triangle, ramp or square" 5)
-  (channel-label tab 7 "lowest" "0 to 1" 5)
-  (channel-label tab 8 "highest" "0 to 1" 5)
-  (each-index (c (seconds shape lowest highest) channels 2)
-    (begin
-      (knob tab (address-expand 5 c) seconds)
-      (word-knob tab (address-expand 6 c) shape)
-      (knob tab (address-expand 7 c) lowest)
-      (knob tab (address-expand 8 c) highest)))
-  (jacks-line tab 10 jacks)
-  (column tab "A" (*expand rack-zoom 22) shown 8)
-  (widths tab 2 5 (*expand rack-zoom 11) 8)
-  (column tab "F" (*expand rack-zoom 36) shown 8)
-  (block-title block 0 "LFOs")
-  (each-index (c jack jacks 1)
-    (lfo-rows tab block (+expand 1 (*expand 7 (-expand c 1))) (column-letters-expand (+expand c 1)) c jack)))
+    "four slow oscillators, their pieces by name: their tab; their block; four jacks; and four channels, each its seconds a cycle, its shape, its lowest and its highest"
+    (panel tab "LFOs" "Four slow oscillators, each between its lowest and its highest.")
+    (channel-heads tab 4 2 "oscillator" 4)
+    (channel-label tab 5 "seconds a cycle" "0.1 to 600" 5)
+    (channel-label tab 6 "shape" "sine, triangle, ramp or square" 5)
+    (channel-label tab 7 "lowest" "0 to 1" 5)
+    (channel-label tab 8 "highest" "0 to 1" 5)
+    (each-index (c (seconds shape lowest highest) channels 2)
+        (begin
+            (knob tab (address-expand 5 c) seconds)
+            (word-knob tab (address-expand 6 c) shape)
+            (knob tab (address-expand 7 c) lowest)
+            (knob tab (address-expand 8 c) highest)))
+    (jacks-line tab 10 jacks)
+    (column tab "A" (*expand rack-zoom 22) shown 8)
+    (widths tab 2 5 (*expand rack-zoom 11) 8)
+    (column tab "F" (*expand rack-zoom 36) shown 8)
+    (block-title block 0 "LFOs")
+    (each-index (c jack jacks 1)
+        (lfo-rows tab block (+expand 1 (*expand 7 (-expand c 1))) (column-letters-expand (+expand c 1)) c jack)))
 
 (defmacro (lfo-rows tab at k letter c jack)
-  "one oscillator's seven rows of a block from its row k, its knobs in its tab's column"
-  (block-knob at k (&expand "oscillator " c ", seconds a cycle") (ref tab (&expand letter "5")) 0.1 600 10)
-  (block-row at (+expand k 1) (&expand "oscillator " c ", its shape")
-    (priority
-      ((= (ref tab (&expand letter "6")) "triangle") 2)
-      ((= (ref tab (&expand letter "6")) "ramp") 3)
-      ((= (ref tab (&expand letter "6")) "square") 4)
-      (else 1)))
-  (block-knob at (+expand k 2) (&expand "oscillator " c ", lowest") (ref tab (&expand letter "7")) 0 1 0)
-  (block-knob at (+expand k 3) (&expand "oscillator " c ", highest") (ref tab (&expand letter "8")) 0 1 1)
-  (block-fraction at (+expand k 4) (&expand "oscillator " c ", its phase")
-    (if (the-start) (/ (-expand c 1) 4) (mod (+ (block-last at (+expand k 4)) (/ 1 (* 60 (block-value at k)))) 1)))
-  (block-fraction at (+expand k 5) (&expand "oscillator " c ", Bhaskara's bump")
-    (/ (* 16 (block-value at (+expand k 4)) (- 1 (block-value at (+expand k 4))))
-       (- 5 (* 4 (block-value at (+expand k 4)) (- 1 (block-value at (+expand k 4)))))))
-  (fraction-jack at (+expand k 6) (&expand "oscillator " c) jack
-    (+ (block-value at (+expand k 2))
-       (* (- (block-value at (+expand k 3)) (block-value at (+expand k 2)))
-          (choose (block-value at (+expand k 1))
-            (* (block-value at (+expand k 5)) (block-value at (+expand k 5)))
-            (- 1 (abs (- (* 2 (block-value at (+expand k 4))) 1)))
-            (block-value at (+expand k 4))
-            (if (< (block-value at (+expand k 4)) 0.5) 0 1))))))
+    "one oscillator's seven rows of a block from its row k, its knobs in its tab's column"
+    (block-knob at k (&expand "oscillator " c ", seconds a cycle") (ref tab (&expand letter "5")) 0.1 600 10)
+    (block-row at (+expand k 1) (&expand "oscillator " c ", its shape")
+        (priority
+            ((= (ref tab (&expand letter "6")) "triangle") 2)
+            ((= (ref tab (&expand letter "6")) "ramp") 3)
+            ((= (ref tab (&expand letter "6")) "square") 4)
+            (else 1)))
+    (block-knob at (+expand k 2) (&expand "oscillator " c ", lowest") (ref tab (&expand letter "7")) 0 1 0)
+    (block-knob at (+expand k 3) (&expand "oscillator " c ", highest") (ref tab (&expand letter "8")) 0 1 1)
+    (block-fraction at (+expand k 4) (&expand "oscillator " c ", its phase")
+        (if (the-start) (/ (-expand c 1) 4) (mod (+ (block-last at (+expand k 4)) (/ 1 (* 60 (block-value at k)))) 1)))
+    (block-fraction at (+expand k 5) (&expand "oscillator " c ", Bhaskara's bump")
+        (/ (* 16 (block-value at (+expand k 4)) (- 1 (block-value at (+expand k 4))))
+           (- 5 (* 4 (block-value at (+expand k 4)) (- 1 (block-value at (+expand k 4)))))))
+    (fraction-jack at (+expand k 6) (&expand "oscillator " c) jack
+        (+ (block-value at (+expand k 2))
+           (* (- (block-value at (+expand k 3)) (block-value at (+expand k 2)))
+              (choose (block-value at (+expand k 1))
+                  (* (block-value at (+expand k 5)) (block-value at (+expand k 5)))
+                  (- 1 (abs (- (* 2 (block-value at (+expand k 4))) 1)))
+                  (block-value at (+expand k 4))
+                  (if (< (block-value at (+expand k 4)) 0.5) 0 1))))))
 
 ; ---- harmony: the chords in turn, and three quantizers ------------------------------------
 ; A table of four chords, each eight tones as MIDI note numbers, lowest first, and a name; the
@@ -523,65 +523,65 @@
 ; end its eighth. Its block is twenty-one rows; its table is B10:I13, its names A10:A13.
 
 (defmacro (harmony (tab) (block) (chord-jack) (tone-jacks) (note-jacks) (chords) (bars-a-chord 4) (chords-in-use 4) (transpose 0) (bar-in 0) (voltages-in (0 0 0)))
-  "the chords and the quantizers, their pieces by name: the tab; the block; the chord's jack, the eight tones' jacks and the three quantizers' notes' jacks; four knobs, each its label on the panel; the three voltages in; and the chords, four, each a name and eight tones"
-  (panel tab "Harmony" "The chords in turn, and three quantizers that put a voltage onto the chord in play.")
-  (knob-line tab 4 "bars a chord" bars-a-chord "1 to 64")
-  (knob-line tab 5 "chords in use" chords-in-use "1 to 4: the table's rows from the first")
-  (knob-line tab 6 "transpose" transpose "-24 to 24 semitones")
-  (knob-line tab 7 "bar in" bar-in "a trigger: a bar at each 1")
-  (channel-heads tab 9 2 "chord, its tones" 8)
-  (each-index (line (label notes) chords 10)
-    (begin
-      (cell tab (&expand "A" line) label)
-      (style tab (&expand "A" line) 4)
-      (each-index (c note notes 2)
-        (cell tab (address-expand line c) note))
-      (row tab line (*expand rack-zoom 20) shown)))
-  (style tab "B10:I13" 4)
-  (channel-heads tab 15 2 "quantizer" 3)
-  (cell tab "A16" "voltage in") (style tab "A16" 1) (row tab 16 (*expand rack-zoom 20) shown)
-  (each-index (c voltage voltages-in 2)
-    (knob tab (address-expand 16 c) voltage))
-  (cell tab "E16" "0 to 1: 0 is the chord's first tone, 1 its eighth") (style tab "E16" 5)
-  (cell tab "A18" "jacks") (style tab "A18" 9) (row tab 18 (*expand rack-zoom 20) shown)
-  (cell tab "B18" (&expand chord-jack)) (style tab "B18" 7)
-  (cell tab "C18" "the chord in play, 1 to 4") (style tab "C18" 5)
-  (cell tab "A19" "") (style tab "A19" 8) (row tab 19 (*expand rack-zoom 20) shown)
-  (each-index (c tone tone-jacks 2)
-    (begin
-      (cell tab (address-expand 19 c) (&expand tone))
-      (style tab (address-expand 19 c) 7)))
-  (cell tab "J19" "its eight tones") (style tab "J19" 5)
-  (cell tab "A20" "") (style tab "A20" 8) (row tab 20 (*expand rack-zoom 20) shown)
-  (each-index (c note note-jacks 2)
-    (begin
-      (cell tab (address-expand 20 c) (&expand note))
-      (style tab (address-expand 20 c) 7)))
-  (cell tab "E20" "each quantizer's note") (style tab "E20" 5)
-  (column tab "A" (*expand rack-zoom 22) shown 8)
-  (widths tab 2 9 (*expand rack-zoom 7) 8)
-  (column tab "J" (*expand rack-zoom 30) shown 8)
-  (block-title block 0 "Harmony")
-  (block-whole block 1 "bars a chord" (ref tab "B4") 1 64 4)
-  (block-whole block 2 "chords in use" (ref tab "B5") 1 4 4)
-  (block-whole block 3 "transpose" (ref tab "B6") -24 24 0)
-  (block-trigger block 4 "bar in" (ref tab "B7"))
-  (block-row block 5 "bars into the chord"
-    (if (the-start) 1 (if (= (block-value block 4) 1) (if (>= (block-last block 5) (block-value block 1)) 1 (+ (block-last block 5) 1)) (block-last block 5))))
-  (block-jack block 6 "the chord in play" chord-jack
-    (if (the-start) 1 (if (and (= (block-value block 4) 1) (= (block-value block 5) 1)) (if (>= (block-last block 6) (block-value block 2)) 1 (+ (block-last block 6) 1)) (block-last block 6))))
-  (each-index (t tone tone-jacks 1)
-    (block-jack block (+expand 6 t) (&expand "tone " t) tone
-      (held-within (+ (tone-at tab (block-value block 6) t) (block-value block 3)) 0 127)))
-  (each-index (q voltage voltages-in 1)
-    (block-knob block (+expand 14 q) (&expand "quantizer " q ", voltage in") (ref tab (address-expand 16 (+expand q 1))) 0 1 0))
-  (each-index (q note note-jacks 1)
-    (block-jack block (+expand 17 q) (&expand "quantizer " q) note
-      (index (ref "Patch" (&expand "$B$" (+expand block 7) ":$B$" (+expand block 14))) (+ 1 (min 7 (int (* (block-value block (+expand 14 q)) 8))))))))
+    "the chords and the quantizers, their pieces by name: the tab; the block; the chord's jack, the eight tones' jacks and the three quantizers' notes' jacks; four knobs, each its label on the panel; the three voltages in; and the chords, four, each a name and eight tones"
+    (panel tab "Harmony" "The chords in turn, and three quantizers that put a voltage onto the chord in play.")
+    (knob-line tab 4 "bars a chord" bars-a-chord "1 to 64")
+    (knob-line tab 5 "chords in use" chords-in-use "1 to 4: the table's rows from the first")
+    (knob-line tab 6 "transpose" transpose "-24 to 24 semitones")
+    (knob-line tab 7 "bar in" bar-in "a trigger: a bar at each 1")
+    (channel-heads tab 9 2 "chord, its tones" 8)
+    (each-index (line (label notes) chords 10)
+        (begin
+            (cell tab (&expand "A" line) label)
+            (style tab (&expand "A" line) 4)
+            (each-index (c note notes 2)
+                (cell tab (address-expand line c) note))
+            (row tab line (*expand rack-zoom 20) shown)))
+    (style tab "B10:I13" 4)
+    (channel-heads tab 15 2 "quantizer" 3)
+    (cell tab "A16" "voltage in") (style tab "A16" 1) (row tab 16 (*expand rack-zoom 20) shown)
+    (each-index (c voltage voltages-in 2)
+        (knob tab (address-expand 16 c) voltage))
+    (cell tab "E16" "0 to 1: 0 is the chord's first tone, 1 its eighth") (style tab "E16" 5)
+    (cell tab "A18" "jacks") (style tab "A18" 9) (row tab 18 (*expand rack-zoom 20) shown)
+    (cell tab "B18" (&expand chord-jack)) (style tab "B18" 7)
+    (cell tab "C18" "the chord in play, 1 to 4") (style tab "C18" 5)
+    (cell tab "A19" "") (style tab "A19" 8) (row tab 19 (*expand rack-zoom 20) shown)
+    (each-index (c tone tone-jacks 2)
+        (begin
+            (cell tab (address-expand 19 c) (&expand tone))
+            (style tab (address-expand 19 c) 7)))
+    (cell tab "J19" "its eight tones") (style tab "J19" 5)
+    (cell tab "A20" "") (style tab "A20" 8) (row tab 20 (*expand rack-zoom 20) shown)
+    (each-index (c note note-jacks 2)
+        (begin
+            (cell tab (address-expand 20 c) (&expand note))
+            (style tab (address-expand 20 c) 7)))
+    (cell tab "E20" "each quantizer's note") (style tab "E20" 5)
+    (column tab "A" (*expand rack-zoom 22) shown 8)
+    (widths tab 2 9 (*expand rack-zoom 7) 8)
+    (column tab "J" (*expand rack-zoom 30) shown 8)
+    (block-title block 0 "Harmony")
+    (block-whole block 1 "bars a chord" (ref tab "B4") 1 64 4)
+    (block-whole block 2 "chords in use" (ref tab "B5") 1 4 4)
+    (block-whole block 3 "transpose" (ref tab "B6") -24 24 0)
+    (block-trigger block 4 "bar in" (ref tab "B7"))
+    (block-row block 5 "bars into the chord"
+        (if (the-start) 1 (if (= (block-value block 4) 1) (if (>= (block-last block 5) (block-value block 1)) 1 (+ (block-last block 5) 1)) (block-last block 5))))
+    (block-jack block 6 "the chord in play" chord-jack
+        (if (the-start) 1 (if (and (= (block-value block 4) 1) (= (block-value block 5) 1)) (if (>= (block-last block 6) (block-value block 2)) 1 (+ (block-last block 6) 1)) (block-last block 6))))
+    (each-index (t tone tone-jacks 1)
+        (block-jack block (+expand 6 t) (&expand "tone " t) tone
+            (held-within (+ (tone-at tab (block-value block 6) t) (block-value block 3)) 0 127)))
+    (each-index (q voltage voltages-in 1)
+        (block-knob block (+expand 14 q) (&expand "quantizer " q ", voltage in") (ref tab (address-expand 16 (+expand q 1))) 0 1 0))
+    (each-index (q note note-jacks 1)
+        (block-jack block (+expand 17 q) (&expand "quantizer " q) note
+            (index (ref "Patch" (&expand "$B$" (+expand block 7) ":$B$" (+expand block 14))) (+ 1 (min 7 (int (* (block-value block (+expand 14 q)) 8))))))))
 
 (defmacro (tone-at tab chord t)
-  "a tone of the chord in play, a number the table holds, or 60"
-  (number-or (table-entry tab "$B$10:$I$13" chord t) 60))
+    "a tone of the chord in play, a number the table holds, or 60"
+    (number-or (table-entry tab "$B$10:$I$13" chord t) 60))
 
 ; ---- four envelopes -----------------------------------------------------------------------
 ; Each envelope rises when its trigger is 1 or more than a half, from where it stands to 1
@@ -590,50 +590,50 @@
 ; twenty-five rows, six a channel after its title.
 
 (defmacro (envelopes (tab) (block) (jacks) (channels))
-  "four envelopes, their pieces by name: their tab; their block; four jacks; and four channels, each its trigger, its attack and its decay in seconds"
-  (panel tab "Envelopes" "Four envelopes, each rising at its trigger and falling away after.")
-  (channel-heads tab 4 2 "envelope" 4)
-  (channel-label tab 5 "trigger" "a trigger: rises at each 1" 5)
-  (channel-label tab 6 "attack, seconds" "0 to 30" 5)
-  (channel-label tab 7 "decay, seconds" "0 to 60" 5)
-  (each-index (c (trigger attack decay) channels 2)
-    (begin
-      (knob tab (address-expand 5 c) trigger)
-      (knob tab (address-expand 6 c) attack)
-      (knob tab (address-expand 7 c) decay)))
-  (jacks-line tab 9 jacks)
-  (column tab "A" (*expand rack-zoom 22) shown 8)
-  (widths tab 2 5 (*expand rack-zoom 11) 8)
-  (column tab "F" (*expand rack-zoom 36) shown 8)
-  (block-title block 0 "Envelopes")
-  (each-index (c jack jacks 1)
-    (envelope-rows tab block (+expand 1 (*expand 6 (-expand c 1))) (column-letters-expand (+expand c 1)) c jack)))
+    "four envelopes, their pieces by name: their tab; their block; four jacks; and four channels, each its trigger, its attack and its decay in seconds"
+    (panel tab "Envelopes" "Four envelopes, each rising at its trigger and falling away after.")
+    (channel-heads tab 4 2 "envelope" 4)
+    (channel-label tab 5 "trigger" "a trigger: rises at each 1" 5)
+    (channel-label tab 6 "attack, seconds" "0 to 30" 5)
+    (channel-label tab 7 "decay, seconds" "0 to 60" 5)
+    (each-index (c (trigger attack decay) channels 2)
+        (begin
+            (knob tab (address-expand 5 c) trigger)
+            (knob tab (address-expand 6 c) attack)
+            (knob tab (address-expand 7 c) decay)))
+    (jacks-line tab 9 jacks)
+    (column tab "A" (*expand rack-zoom 22) shown 8)
+    (widths tab 2 5 (*expand rack-zoom 11) 8)
+    (column tab "F" (*expand rack-zoom 36) shown 8)
+    (block-title block 0 "Envelopes")
+    (each-index (c jack jacks 1)
+        (envelope-rows tab block (+expand 1 (*expand 6 (-expand c 1))) (column-letters-expand (+expand c 1)) c jack)))
 
 (defmacro (envelope-rows tab at k letter c jack)
-  "one envelope's six rows of a block from its row k, its knobs in its tab's column"
-  (block-trigger at k (&expand "envelope " c ", trigger") (ref tab (&expand letter "5")))
-  (block-row at (+expand k 1) (&expand "envelope " c ", attack in frames")
-    (if (isnumber (ref tab (&expand letter "6")))
-        (max 1 (int (+ (* (held-within (ref tab (&expand letter "6")) 0 30) 60) 0.5)))
-        1))
-  (block-row at (+expand k 2) (&expand "envelope " c ", decay in frames")
-    (if (isnumber (ref tab (&expand letter "7")))
-        (max 1 (int (+ (* (held-within (ref tab (&expand letter "7")) 0 60) 60) 0.5)))
-        60))
-  (block-row at (+expand k 3) (&expand "envelope " c ", frames since its trigger")
-    (if (>= (block-value at k) 0.5)
-        0
-        (if (the-start) 1000000000 (min 1000000000 (+ (block-last at (+expand k 3)) 1)))))
-  (block-fraction at (+expand k 4) (&expand "envelope " c ", its ramp down")
-    (if (< (block-value at (+expand k 3)) (block-value at (+expand k 1)))
-        1
-        (max 0 (- 1 (/ (- (block-value at (+expand k 3)) (block-value at (+expand k 1))) (block-value at (+expand k 2)))))))
-  (fraction-jack at (+expand k 5) (&expand "envelope " c) jack
-    (if (< (block-value at (+expand k 3)) (block-value at (+expand k 1)))
-        (+ (if (the-start) 0 (block-last at (+expand k 5)))
-           (/ (- 1 (if (the-start) 0 (block-last at (+expand k 5))))
-              (- (block-value at (+expand k 1)) (block-value at (+expand k 3)))))
-        (* (block-value at (+expand k 4)) (block-value at (+expand k 4))))))
+    "one envelope's six rows of a block from its row k, its knobs in its tab's column"
+    (block-trigger at k (&expand "envelope " c ", trigger") (ref tab (&expand letter "5")))
+    (block-row at (+expand k 1) (&expand "envelope " c ", attack in frames")
+        (if (isnumber (ref tab (&expand letter "6")))
+            (max 1 (int (+ (* (held-within (ref tab (&expand letter "6")) 0 30) 60) 0.5)))
+            1))
+    (block-row at (+expand k 2) (&expand "envelope " c ", decay in frames")
+        (if (isnumber (ref tab (&expand letter "7")))
+            (max 1 (int (+ (* (held-within (ref tab (&expand letter "7")) 0 60) 60) 0.5)))
+            60))
+    (block-row at (+expand k 3) (&expand "envelope " c ", frames since its trigger")
+        (if (>= (block-value at k) 0.5)
+            0
+            (if (the-start) 1000000000 (min 1000000000 (+ (block-last at (+expand k 3)) 1)))))
+    (block-fraction at (+expand k 4) (&expand "envelope " c ", its ramp down")
+        (if (< (block-value at (+expand k 3)) (block-value at (+expand k 1)))
+            1
+            (max 0 (- 1 (/ (- (block-value at (+expand k 3)) (block-value at (+expand k 1))) (block-value at (+expand k 2)))))))
+    (fraction-jack at (+expand k 5) (&expand "envelope " c) jack
+        (if (< (block-value at (+expand k 3)) (block-value at (+expand k 1)))
+            (+ (if (the-start) 0 (block-last at (+expand k 5)))
+               (/ (- 1 (if (the-start) 0 (block-last at (+expand k 5))))
+                  (- (block-value at (+expand k 1)) (block-value at (+expand k 3)))))
+            (* (block-value at (+expand k 4)) (block-value at (+expand k 4))))))
 
 ; ---- the voices ---------------------------------------------------------------------------
 ; The four voices the speakers play, the Audio sheet's four rows (docs/SPEC.md section 3.6):
@@ -642,64 +642,64 @@
 ; Its block is twenty-two rows, five a voice after its title and the master.
 
 (defmacro (voices (tab) (block) (jacks) (channels) (master 0.8))
-  "the four voices, their pieces by name: their tab; their block; four jacks, each the note a voice sounds as it glides; the master level; and four channels, each its wave, its pitch, its level and its glide"
-  (panel tab "Voices" "The four voices the speakers play: each a wave at a pitch and a level, and its glide between notes.")
-  (channel-heads tab 4 2 "voice" 4)
-  (channel-label tab 5 "wave" "sine, triangle, sawtooth or square" 5)
-  (channel-label tab 6 "pitch" "a MIDI note, 0 to 127: 60 is middle C" 5)
-  (channel-label tab 7 "level" "0 to 1" 5)
-  (channel-label tab 8 "glide" "semitones a frame, 0 for a jump" 5)
-  (each-index (c (wave pitch level glide) channels 2)
-    (begin
-      (word-knob tab (address-expand 5 c) wave)
-      (knob tab (address-expand 6 c) pitch)
-      (knob tab (address-expand 7 c) level)
-      (knob tab (address-expand 8 c) glide)))
-  (cell tab "A10" "master") (style tab "A10" 1)
-  (knob tab "B10" master)
-  (cell tab "F10" "0 to 1: every voice's level multiplied by it") (style tab "F10" 5)
-  (row tab 10 (*expand rack-zoom 20) shown)
-  (jacks-line tab 12 jacks)
-  (column tab "A" (*expand rack-zoom 22) shown 8)
-  (widths tab 2 5 (*expand rack-zoom 11) 8)
-  (column tab "F" (*expand rack-zoom 36) shown 8)
-  (block-title block 0 "Voices")
-  (block-knob block 1 "master" (ref tab "B10") 0 1 0.8)
-  (each-index (c jack jacks 1)
-    (voice-rows tab block (+expand 2 (*expand 5 (-expand c 1))) (column-letters-expand (+expand c 1)) c jack))
-  (audio)
-  (each-index (c jack jacks 1)
-    (voice-audio block (+expand 2 (*expand 5 (-expand c 1))) (+expand c 1))))
+    "the four voices, their pieces by name: their tab; their block; four jacks, each the note a voice sounds as it glides; the master level; and four channels, each its wave, its pitch, its level and its glide"
+    (panel tab "Voices" "The four voices the speakers play: each a wave at a pitch and a level, and its glide between notes.")
+    (channel-heads tab 4 2 "voice" 4)
+    (channel-label tab 5 "wave" "sine, triangle, sawtooth or square" 5)
+    (channel-label tab 6 "pitch" "a MIDI note, 0 to 127: 60 is middle C" 5)
+    (channel-label tab 7 "level" "0 to 1" 5)
+    (channel-label tab 8 "glide" "semitones a frame, 0 for a jump" 5)
+    (each-index (c (wave pitch level glide) channels 2)
+        (begin
+            (word-knob tab (address-expand 5 c) wave)
+            (knob tab (address-expand 6 c) pitch)
+            (knob tab (address-expand 7 c) level)
+            (knob tab (address-expand 8 c) glide)))
+    (cell tab "A10" "master") (style tab "A10" 1)
+    (knob tab "B10" master)
+    (cell tab "F10" "0 to 1: every voice's level multiplied by it") (style tab "F10" 5)
+    (row tab 10 (*expand rack-zoom 20) shown)
+    (jacks-line tab 12 jacks)
+    (column tab "A" (*expand rack-zoom 22) shown 8)
+    (widths tab 2 5 (*expand rack-zoom 11) 8)
+    (column tab "F" (*expand rack-zoom 36) shown 8)
+    (block-title block 0 "Voices")
+    (block-knob block 1 "master" (ref tab "B10") 0 1 0.8)
+    (each-index (c jack jacks 1)
+        (voice-rows tab block (+expand 2 (*expand 5 (-expand c 1))) (column-letters-expand (+expand c 1)) c jack))
+    (audio)
+    (each-index (c jack jacks 1)
+        (voice-audio block (+expand 2 (*expand 5 (-expand c 1))) (+expand c 1))))
 
 (defmacro (voice-rows tab at k letter c jack)
-  "one voice's five rows of a block from its row k, its knobs in its tab's column"
-  (block-row at k (&expand "voice " c ", its wave")
-    (if (or (= (ref tab (&expand letter "5")) "sine")
-            (= (ref tab (&expand letter "5")) "triangle")
-            (= (ref tab (&expand letter "5")) "sawtooth")
-            (= (ref tab (&expand letter "5")) "square"))
-        (ref tab (&expand letter "5"))
-        "sine"))
-  (block-knob at (+expand k 1) (&expand "voice " c ", its pitch") (ref tab (&expand letter "6")) 0 127 60)
-  (block-knob at (+expand k 2) (&expand "voice " c ", its glide") (ref tab (&expand letter "8")) 0 12 0)
-  (fraction-jack at (+expand k 3) (&expand "voice " c ", the note it sounds") jack
-    (if (the-start)
-        (block-value at (+expand k 1))
-        (if (<= (block-value at (+expand k 2)) 0)
+    "one voice's five rows of a block from its row k, its knobs in its tab's column"
+    (block-row at k (&expand "voice " c ", its wave")
+        (if (or (= (ref tab (&expand letter "5")) "sine")
+                (= (ref tab (&expand letter "5")) "triangle")
+                (= (ref tab (&expand letter "5")) "sawtooth")
+                (= (ref tab (&expand letter "5")) "square"))
+            (ref tab (&expand letter "5"))
+            "sine"))
+    (block-knob at (+expand k 1) (&expand "voice " c ", its pitch") (ref tab (&expand letter "6")) 0 127 60)
+    (block-knob at (+expand k 2) (&expand "voice " c ", its glide") (ref tab (&expand letter "8")) 0 12 0)
+    (fraction-jack at (+expand k 3) (&expand "voice " c ", the note it sounds") jack
+        (if (the-start)
             (block-value at (+expand k 1))
-            (+ (block-last at (+expand k 3))
-               (held-within (- (block-value at (+expand k 1)) (block-last at (+expand k 3)))
-                            (- 0 (block-value at (+expand k 2)))
-                            (block-value at (+expand k 2)))))))
-  (block-fraction at (+expand k 4) (&expand "voice " c ", its level under the master")
-    (* (number-typed (ref tab (&expand letter "7")) 0 1 0)
-       (block-value at 1))))
+            (if (<= (block-value at (+expand k 2)) 0)
+                (block-value at (+expand k 1))
+                (+ (block-last at (+expand k 3))
+                   (held-within (- (block-value at (+expand k 1)) (block-last at (+expand k 3)))
+                                (- 0 (block-value at (+expand k 2)))
+                                (block-value at (+expand k 2)))))))
+    (block-fraction at (+expand k 4) (&expand "voice " c ", its level under the master")
+        (* (number-typed (ref tab (&expand letter "7")) 0 1 0)
+           (block-value at 1))))
 
 (defmacro (voice-audio at k line)
-  "a voice's row of the Audio sheet: its wave, the note it sounds and its level, each its block's"
-  (rule "Audio" (&expand "B" line) (block-value at k))
-  (rule "Audio" (&expand "C" line) (block-value at (+expand k 3)))
-  (rule "Audio" (&expand "D" line) (block-value at (+expand k 4))))
+    "a voice's row of the Audio sheet: its wave, the note it sounds and its level, each its block's"
+    (rule "Audio" (&expand "B" line) (block-value at k))
+    (rule "Audio" (&expand "C" line) (block-value at (+expand k 3)))
+    (rule "Audio" (&expand "D" line) (block-value at (+expand k 4))))
 
 ; ---- scenes: the form ----------------------------------------------------------------------
 ; The piece's form: a table of sections, each a row, its name, its length in bars and where it
@@ -714,88 +714,88 @@
 ; rows; its table is A9:F16.
 
 (defmacro (scenes (tab) (block) (scene-jack) (macro-jacks) (macro-heads) (sections) (bar-in 0) (sections-in-use 1) (glide-seconds 20))
-  "the form, its pieces by name: its tab; its block; the section's jack; four macros' jacks and their heads on the panel; its three knobs, bar in, sections in use and the glide's seconds; and its sections, each a name, its bars and four marks"
-  (panel tab "Scenes" "The form: the sections in turn, each its length in bars and where it takes the four macros, gliding there.")
-  (knob-line tab 4 "bar in" bar-in "a trigger: a bar at each 1")
-  (knob-line tab 5 "sections in use" sections-in-use "1 to 8: the table's rows from the first")
-  (knob-line tab 6 "glide, seconds" glide-seconds "0 to 600: how long each change takes")
-  (cell tab "A8" "section") (style tab "A8" 9)
-  (cell tab "B8" "bars") (style tab "B8" 6)
-  (each-index (c head macro-heads 3)
-    (begin
-      (cell tab (address-expand 8 c) head)
-      (style tab (address-expand 8 c) 6)))
-  (row tab 8 (*expand rack-zoom 20) shown)
-  (each-index (line (name bars a b c d) sections 9)
-    (begin
-      (cell tab (&expand "A" line) name)
-      (cell tab (&expand "B" line) bars)
-      (cell tab (&expand "C" line) a)
-      (cell tab (&expand "D" line) b)
-      (cell tab (&expand "E" line) c)
-      (cell tab (&expand "F" line) d)))
-  (style tab "A9:F16" 4)
-  (heights tab 9 16 (*expand rack-zoom 20))
-  (cell tab "G9" "a section a row: its bars, its marks 0 to 1") (style tab "G9" 5)
-  (cell tab "A18" "jacks") (style tab "A18" 9) (row tab 18 (*expand rack-zoom 20) shown)
-  (cell tab "B18" (&expand scene-jack)) (style tab "B18" 7)
-  (each-index (c jack macro-jacks 3)
-    (begin
-      (cell tab (address-expand 18 c) (&expand jack))
-      (style tab (address-expand 18 c) 7)))
-  (cell tab "G18" "the section in play, then each macro, 0 to 1") (style tab "G18" 5)
-  (column tab "A" (*expand rack-zoom 22) shown 8)
-  (widths tab 2 6 (*expand rack-zoom 14) 8)
-  (column tab "G" (*expand rack-zoom 40) shown 8)
-  (block-title block 0 "Scenes")
-  (block-trigger block 1 "bar in" (ref tab "B4"))
-  (block-whole block 2 "sections in use" (ref tab "B5") 1 8 1)
-  (block-row block 3 "the glide in frames"
-    (if (isnumber (ref tab "B6"))
-        (int (+ (* (held-within (ref tab "B6") 0 600) 60) 0.5))
-        1200))
-  (block-row block 4 "bars into the section"
-    (if (the-start)
-        1
-        (if (= (block-value block 1) 1)
-            (if (>= (block-last block 4) (section-bars tab (block-last block 6))) 1 (+ (block-last block 4) 1))
-            (block-last block 4))))
-  (block-row block 5 "a turn"
-    (if (the-start) 0 (if (and (= (block-value block 1) 1) (= (block-value block 4) 1)) 1 0)))
-  (block-jack block 6 "the section in play" scene-jack
-    (if (the-start)
-        1
-        (if (= (block-value block 5) 1)
-            (if (>= (block-last block 6) (block-value block 2)) 1 (+ (block-last block 6) 1))
-            (block-last block 6))))
-  (block-fraction block 7 "the glide, its part done"
-    (if (the-start)
-        1
-        (if (<= (block-value block 3) 0)
+    "the form, its pieces by name: its tab; its block; the section's jack; four macros' jacks and their heads on the panel; its three knobs, bar in, sections in use and the glide's seconds; and its sections, each a name, its bars and four marks"
+    (panel tab "Scenes" "The form: the sections in turn, each its length in bars and where it takes the four macros, gliding there.")
+    (knob-line tab 4 "bar in" bar-in "a trigger: a bar at each 1")
+    (knob-line tab 5 "sections in use" sections-in-use "1 to 8: the table's rows from the first")
+    (knob-line tab 6 "glide, seconds" glide-seconds "0 to 600: how long each change takes")
+    (cell tab "A8" "section") (style tab "A8" 9)
+    (cell tab "B8" "bars") (style tab "B8" 6)
+    (each-index (c head macro-heads 3)
+        (begin
+            (cell tab (address-expand 8 c) head)
+            (style tab (address-expand 8 c) 6)))
+    (row tab 8 (*expand rack-zoom 20) shown)
+    (each-index (line (name bars a b c d) sections 9)
+        (begin
+            (cell tab (&expand "A" line) name)
+            (cell tab (&expand "B" line) bars)
+            (cell tab (&expand "C" line) a)
+            (cell tab (&expand "D" line) b)
+            (cell tab (&expand "E" line) c)
+            (cell tab (&expand "F" line) d)))
+    (style tab "A9:F16" 4)
+    (heights tab 9 16 (*expand rack-zoom 20))
+    (cell tab "G9" "a section a row: its bars, its marks 0 to 1") (style tab "G9" 5)
+    (cell tab "A18" "jacks") (style tab "A18" 9) (row tab 18 (*expand rack-zoom 20) shown)
+    (cell tab "B18" (&expand scene-jack)) (style tab "B18" 7)
+    (each-index (c jack macro-jacks 3)
+        (begin
+            (cell tab (address-expand 18 c) (&expand jack))
+            (style tab (address-expand 18 c) 7)))
+    (cell tab "G18" "the section in play, then each macro, 0 to 1") (style tab "G18" 5)
+    (column tab "A" (*expand rack-zoom 22) shown 8)
+    (widths tab 2 6 (*expand rack-zoom 14) 8)
+    (column tab "G" (*expand rack-zoom 40) shown 8)
+    (block-title block 0 "Scenes")
+    (block-trigger block 1 "bar in" (ref tab "B4"))
+    (block-whole block 2 "sections in use" (ref tab "B5") 1 8 1)
+    (block-row block 3 "the glide in frames"
+        (if (isnumber (ref tab "B6"))
+            (int (+ (* (held-within (ref tab "B6") 0 600) 60) 0.5))
+            1200))
+    (block-row block 4 "bars into the section"
+        (if (the-start)
             1
-            (if (= (block-value block 5) 1) 0 (min 1 (+ (block-last block 7) (/ 1 (block-value block 3))))))))
-  (block-fraction block 8 "the glide, eased"
-    (* (block-value block 7) (block-value block 7) (- 3 (* 2 (block-value block 7)))))
-  (each-index (k jack macro-jacks 1)
-    (scene-rows tab block k jack)))
+            (if (= (block-value block 1) 1)
+                (if (>= (block-last block 4) (section-bars tab (block-last block 6))) 1 (+ (block-last block 4) 1))
+                (block-last block 4))))
+    (block-row block 5 "a turn"
+        (if (the-start) 0 (if (and (= (block-value block 1) 1) (= (block-value block 4) 1)) 1 0)))
+    (block-jack block 6 "the section in play" scene-jack
+        (if (the-start)
+            1
+            (if (= (block-value block 5) 1)
+                (if (>= (block-last block 6) (block-value block 2)) 1 (+ (block-last block 6) 1))
+                (block-last block 6))))
+    (block-fraction block 7 "the glide, its part done"
+        (if (the-start)
+            1
+            (if (<= (block-value block 3) 0)
+                1
+                (if (= (block-value block 5) 1) 0 (min 1 (+ (block-last block 7) (/ 1 (block-value block 3))))))))
+    (block-fraction block 8 "the glide, eased"
+        (* (block-value block 7) (block-value block 7) (- 3 (* 2 (block-value block 7)))))
+    (each-index (k jack macro-jacks 1)
+        (scene-rows tab block k jack)))
 
 (defmacro (scene-rows tab at k jack)
-  "macro k's two rows: where it glides from, its value at the last turn, and the macro itself, from there to the mark of the section in play"
-  (block-fraction at (+expand 8 k) (&expand "macro " k ", from")
-    (if (the-start)
-        (scene-mark tab 1 k)
-        (if (= (block-value at 5) 1) (block-last at (+expand 12 k)) (block-last at (+expand 8 k)))))
-  (fraction-jack at (+expand 12 k) (&expand "macro " k) jack
-    (+ (block-value at (+expand 8 k))
-       (* (- (scene-mark tab (block-value at 6) k) (block-value at (+expand 8 k))) (block-value at 8)))))
+    "macro k's two rows: where it glides from, its value at the last turn, and the macro itself, from there to the mark of the section in play"
+    (block-fraction at (+expand 8 k) (&expand "macro " k ", from")
+        (if (the-start)
+            (scene-mark tab 1 k)
+            (if (= (block-value at 5) 1) (block-last at (+expand 12 k)) (block-last at (+expand 8 k)))))
+    (fraction-jack at (+expand 12 k) (&expand "macro " k) jack
+        (+ (block-value at (+expand 8 k))
+           (* (- (scene-mark tab (block-value at 6) k) (block-value at (+expand 8 k))) (block-value at 8)))))
 
 (defmacro (section-bars tab n)
-  "a section's length, a whole number of bars held from 1 to 256, or 8"
-  (whole-typed (table-entry tab "$B$9:$B$16" n 1) 1 256 8))
+    "a section's length, a whole number of bars held from 1 to 256, or 8"
+    (whole-typed (table-entry tab "$B$9:$B$16" n 1) 1 256 8))
 
 (defmacro (scene-mark tab n k)
-  "a section's mark for macro k, held from 0 to 1, or the middle, 0.5"
-  (number-typed (table-entry tab "$C$9:$F$16" n k) 0 1 0.5))
+    "a section's mark for macro k, held from 0 to 1, or the middle, 0.5"
+    (number-typed (table-entry tab "$C$9:$F$16" n k) 0 1 0.5))
 
 ; ---- the graph: the Web Audio graph's own nodes, and the cables between them ---------------
 ; Version 12's two sheets (docs/SPEC.md section 3.13): the Nodes sheet, a node a row, its name,
@@ -814,10 +814,10 @@
 ; keeps the headers' look.
 
 (defmacro (graph-heads)
-  "the two sheets' headers, the kit's, each in the rack's look of a section's name"
-  (graph)
-  (style "Nodes" "A1:H1" 9)
-  (style "Cables" "A1:C1" 9))
+    "the two sheets' headers, the kit's, each in the rack's look of a section's name"
+    (graph)
+    (style "Nodes" "A1:H1" 9)
+    (style "Cables" "A1:C1" 9))
 
 ; ---- the filters: one a voice -------------------------------------------------------------
 ; Four filters, a voice's each: its mode, the graph's own word, lowpass, highpass, bandpass or
@@ -827,45 +827,45 @@
 ; block is thirteen rows, three a channel after its title.
 
 (defmacro (filters (tab) (block) (nodes-from) (cables-from) (channels))
-  "four filters, their pieces by name: their tab; their block; the first of their rows of the Nodes sheet and of the Cables sheet; and four channels, each its node's name, its mode, its cutoff and its resonance"
-  (panel tab "Filters" "Four filters, a voice's each: its mode, its cutoff as a note, and its resonance.")
-  (channel-heads tab 4 2 "filter" 4)
-  (channel-label tab 5 "mode" "lowpass, highpass, bandpass or notch" 5)
-  (channel-label tab 6 "cutoff" "a note, 0 to 135: 60 is middle C, 135 open" 5)
-  (channel-label tab 7 "resonance" "0 to 20 decibels at the cutoff" 5)
-  (cell tab "A9" "nodes") (style tab "A9" 9) (row tab 9 (*expand rack-zoom 20) shown)
-  (cell tab "F9" "the names the Cables sheet reads") (style tab "F9" 5)
-  (column tab "A" (*expand rack-zoom 22) shown 8)
-  (widths tab 2 5 (*expand rack-zoom 11) 8)
-  (column tab "F" (*expand rack-zoom 36) shown 8)
-  (block-title block 0 "Filters")
-  (each-index (c (name mode cutoff resonance) channels 2)
-    (filter-channel tab block nodes-from cables-from c name mode cutoff resonance)))
+    "four filters, their pieces by name: their tab; their block; the first of their rows of the Nodes sheet and of the Cables sheet; and four channels, each its node's name, its mode, its cutoff and its resonance"
+    (panel tab "Filters" "Four filters, a voice's each: its mode, its cutoff as a note, and its resonance.")
+    (channel-heads tab 4 2 "filter" 4)
+    (channel-label tab 5 "mode" "lowpass, highpass, bandpass or notch" 5)
+    (channel-label tab 6 "cutoff" "a note, 0 to 135: 60 is middle C, 135 open" 5)
+    (channel-label tab 7 "resonance" "0 to 20 decibels at the cutoff" 5)
+    (cell tab "A9" "nodes") (style tab "A9" 9) (row tab 9 (*expand rack-zoom 20) shown)
+    (cell tab "F9" "the names the Cables sheet reads") (style tab "F9" 5)
+    (column tab "A" (*expand rack-zoom 22) shown 8)
+    (widths tab 2 5 (*expand rack-zoom 11) 8)
+    (column tab "F" (*expand rack-zoom 36) shown 8)
+    (block-title block 0 "Filters")
+    (each-index (c (name mode cutoff resonance) channels 2)
+        (filter-channel tab block nodes-from cables-from c name mode cutoff resonance)))
 
 (defmacro (filter-channel tab at node-row cable-row c name mode cutoff resonance)
-  "one filter in its tab's column c, from B: its three knobs and its node's name under them, its block's rows, its node and its voice's cable"
-  (word-knob tab (address-expand 5 c) mode)
-  (knob tab (address-expand 6 c) cutoff)
-  (knob tab (address-expand 7 c) resonance)
-  (cell tab (address-expand 9 c) name)
-  (style tab (address-expand 9 c) 7)
-  (filter-rows tab at (+expand 1 (*expand 3 (-expand c 2))) (column-letters-expand c) (-expand c 1) name
-    (+expand node-row (-expand c 2)) (+expand cable-row (-expand c 2))))
+    "one filter in its tab's column c, from B: its three knobs and its node's name under them, its block's rows, its node and its voice's cable"
+    (word-knob tab (address-expand 5 c) mode)
+    (knob tab (address-expand 6 c) cutoff)
+    (knob tab (address-expand 7 c) resonance)
+    (cell tab (address-expand 9 c) name)
+    (style tab (address-expand 9 c) 7)
+    (filter-rows tab at (+expand 1 (*expand 3 (-expand c 2))) (column-letters-expand c) (-expand c 1) name
+        (+expand node-row (-expand c 2)) (+expand cable-row (-expand c 2))))
 
 (defmacro (filter-rows tab at k letter v name node-row cable-row)
-  "one filter's three rows of a block from its row k, its knobs in its tab's column; its node, and a cable into it from voice v"
-  (block-row at k (&expand "filter " v ", its mode")
-    (priority
-      ((= (ref tab (&expand letter "5")) "highpass") "highpass")
-      ((= (ref tab (&expand letter "5")) "bandpass") "bandpass")
-      ((= (ref tab (&expand letter "5")) "notch") "notch")
-      (else "lowpass")))
-  (block-knob at (+expand k 1) (&expand "filter " v ", its cutoff") (ref tab (&expand letter "6")) 0 135 135)
-  (block-knob at (+expand k 2) (&expand "filter " v ", its resonance") (ref tab (&expand letter "7")) 0 20 0)
-  (graph-node node-row name (block-value at k))
-  (graph-setting node-row "frequency" (block-value at (+expand k 1)))
-  (graph-setting node-row "q" (block-value at (+expand k 2)))
-  (graph-cable cable-row v name))
+    "one filter's three rows of a block from its row k, its knobs in its tab's column; its node, and a cable into it from voice v"
+    (block-row at k (&expand "filter " v ", its mode")
+        (priority
+            ((= (ref tab (&expand letter "5")) "highpass") "highpass")
+            ((= (ref tab (&expand letter "5")) "bandpass") "bandpass")
+            ((= (ref tab (&expand letter "5")) "notch") "notch")
+            (else "lowpass")))
+    (block-knob at (+expand k 1) (&expand "filter " v ", its cutoff") (ref tab (&expand letter "6")) 0 135 135)
+    (block-knob at (+expand k 2) (&expand "filter " v ", its resonance") (ref tab (&expand letter "7")) 0 20 0)
+    (graph-node node-row name (block-value at k))
+    (graph-setting node-row "frequency" (block-value at (+expand k 1)))
+    (graph-setting node-row "q" (block-value at (+expand k 2)))
+    (graph-cable cable-row v name))
 
 ; ---- the mixer: where each voice goes -----------------------------------------------------
 ; Four channels, a voice's each, taking the node its caller names, the voice's filter: a pan from
@@ -874,45 +874,45 @@
 ; channel after its title.
 
 (defmacro (mixer (tab) (block) (nodes-from) (cables-from) (echo-node) (space-node) (channels))
-  "the mixer, its pieces by name: its tab; its block; the first of its rows of the Nodes sheet and of the Cables sheet; the echo's node and the space's, where its sends go in; and four channels, each the node it takes, its pan's name, its pan, its dry level and its two sends"
-  (panel tab "Mixer" "Four channels, a voice's each: where it sits from left to right, and how much of it goes dry, into the echo and into the space.")
-  (channel-heads tab 4 2 "voice" 4)
-  (channel-label tab 5 "pan" "-1, the left, to 1, the right" 5)
-  (channel-label tab 6 "dry" "0 to 1: its level into the speakers" 5)
-  (channel-label tab 7 "echo" "0 to 1: its send into the echo" 5)
-  (channel-label tab 8 "space" "0 to 1: its send into the space" 5)
-  (cell tab "A10" "nodes") (style tab "A10" 9) (row tab 10 (*expand rack-zoom 20) shown)
-  (cell tab "F10" "the names the Cables sheet reads") (style tab "F10" 5)
-  (column tab "A" (*expand rack-zoom 22) shown 8)
-  (widths tab 2 5 (*expand rack-zoom 11) 8)
-  (column tab "F" (*expand rack-zoom 36) shown 8)
-  (block-title block 0 "Mixer")
-  (each-index (c (input name pan dry echo-send space-send) channels 2)
-    (mixer-channel tab block nodes-from cables-from echo-node space-node c input name pan dry echo-send space-send)))
+    "the mixer, its pieces by name: its tab; its block; the first of its rows of the Nodes sheet and of the Cables sheet; the echo's node and the space's, where its sends go in; and four channels, each the node it takes, its pan's name, its pan, its dry level and its two sends"
+    (panel tab "Mixer" "Four channels, a voice's each: where it sits from left to right, and how much of it goes dry, into the echo and into the space.")
+    (channel-heads tab 4 2 "voice" 4)
+    (channel-label tab 5 "pan" "-1, the left, to 1, the right" 5)
+    (channel-label tab 6 "dry" "0 to 1: its level into the speakers" 5)
+    (channel-label tab 7 "echo" "0 to 1: its send into the echo" 5)
+    (channel-label tab 8 "space" "0 to 1: its send into the space" 5)
+    (cell tab "A10" "nodes") (style tab "A10" 9) (row tab 10 (*expand rack-zoom 20) shown)
+    (cell tab "F10" "the names the Cables sheet reads") (style tab "F10" 5)
+    (column tab "A" (*expand rack-zoom 22) shown 8)
+    (widths tab 2 5 (*expand rack-zoom 11) 8)
+    (column tab "F" (*expand rack-zoom 36) shown 8)
+    (block-title block 0 "Mixer")
+    (each-index (c (input name pan dry echo-send space-send) channels 2)
+        (mixer-channel tab block nodes-from cables-from echo-node space-node c input name pan dry echo-send space-send)))
 
 (defmacro (mixer-channel tab at node-row cable-row echo space c input name pan dry echo-send space-send)
-  "one channel in its tab's column c, from B: its four knobs and its pan's name under them, its block's rows, its node and its cables"
-  (knob tab (address-expand 5 c) pan)
-  (knob tab (address-expand 6 c) dry)
-  (knob tab (address-expand 7 c) echo-send)
-  (knob tab (address-expand 8 c) space-send)
-  (cell tab (address-expand 10 c) name)
-  (style tab (address-expand 10 c) 7)
-  (mixer-rows tab at (+expand 1 (*expand 4 (-expand c 2))) (column-letters-expand c) (-expand c 1) input name echo space
-    (+expand node-row (-expand c 2)) (+expand cable-row (*expand 4 (-expand c 2)))))
+    "one channel in its tab's column c, from B: its four knobs and its pan's name under them, its block's rows, its node and its cables"
+    (knob tab (address-expand 5 c) pan)
+    (knob tab (address-expand 6 c) dry)
+    (knob tab (address-expand 7 c) echo-send)
+    (knob tab (address-expand 8 c) space-send)
+    (cell tab (address-expand 10 c) name)
+    (style tab (address-expand 10 c) 7)
+    (mixer-rows tab at (+expand 1 (*expand 4 (-expand c 2))) (column-letters-expand c) (-expand c 1) input name echo space
+        (+expand node-row (-expand c 2)) (+expand cable-row (*expand 4 (-expand c 2)))))
 
 (defmacro (mixer-rows tab at k letter v input name echo space node-row cable-row)
-  "one channel's four rows of a block from its row k: its pan, its dry level and its two sends; its pan's node, and its four cables, from its input into its pan, and from its pan to the speakers, the echo and the space"
-  (block-knob at k (&expand "voice " v ", its pan") (ref tab (&expand letter "5")) -1 1 0)
-  (block-knob at (+expand k 1) (&expand "voice " v ", dry") (ref tab (&expand letter "6")) 0 1 1)
-  (block-knob at (+expand k 2) (&expand "voice " v ", into the echo") (ref tab (&expand letter "7")) 0 1 0)
-  (block-knob at (+expand k 3) (&expand "voice " v ", into the space") (ref tab (&expand letter "8")) 0 1 0)
-  (graph-node node-row name "pan")
-  (graph-setting node-row "pan" (block-value at k))
-  (graph-cable cable-row input name)
-  (graph-cable-at (+expand cable-row 1) name "out" (block-value at (+expand k 1)))
-  (graph-cable-at (+expand cable-row 2) name echo (block-value at (+expand k 2)))
-  (graph-cable-at (+expand cable-row 3) name space (block-value at (+expand k 3))))
+    "one channel's four rows of a block from its row k: its pan, its dry level and its two sends; its pan's node, and its four cables, from its input into its pan, and from its pan to the speakers, the echo and the space"
+    (block-knob at k (&expand "voice " v ", its pan") (ref tab (&expand letter "5")) -1 1 0)
+    (block-knob at (+expand k 1) (&expand "voice " v ", dry") (ref tab (&expand letter "6")) 0 1 1)
+    (block-knob at (+expand k 2) (&expand "voice " v ", into the echo") (ref tab (&expand letter "7")) 0 1 0)
+    (block-knob at (+expand k 3) (&expand "voice " v ", into the space") (ref tab (&expand letter "8")) 0 1 0)
+    (graph-node node-row name "pan")
+    (graph-setting node-row "pan" (block-value at k))
+    (graph-cable cable-row input name)
+    (graph-cable-at (+expand cable-row 1) name "out" (block-value at (+expand k 1)))
+    (graph-cable-at (+expand cable-row 2) name echo (block-value at (+expand k 2)))
+    (graph-cable-at (+expand cable-row 3) name space (block-value at (+expand k 3))))
 
 ; ---- the echo: answers from side to side ---------------------------------------------------
 ; A delay that answers from side to side: what is sent into its node goes into the left side's
@@ -922,44 +922,44 @@
 ; cables, from the rows its caller names; its block is seven rows.
 
 (defmacro (echo (tab) (block) (nodes-from) (cables-from) (node) (time 0.45) (feedback 0.45) (tone 88) (level 0.5) (width 0.7))
-  "the echo, its pieces by name: its tab; its block; the first of its rows of the Nodes sheet and of the Cables sheet; its node's name, where a send goes in; and its five knobs, the time, the feedback, the tone, the level and the width"
-  (panel tab "Echo" "Answers from side to side: what is sent into the echo comes back after its time, again and again, darker each time.")
-  (knob-line tab 4 "time" time "0.02 to 2 seconds between answers")
-  (knob-line tab 5 "feedback" feedback "0 to 0.9: how much of each answer comes back")
-  (knob-line tab 6 "tone" tone "a note, 0 to 135: each answer darker above it")
-  (knob-line tab 7 "level" level "0 to 1: the answers' level into the speakers")
-  (knob-line tab 8 "width" width "0 to 1: how far apart the two sides sit")
-  (cell tab "A10" "node") (style tab "A10" 9) (row tab 10 (*expand rack-zoom 20) shown)
-  (cell tab "B10" node) (style tab "B10" 7)
-  (cell tab "C10" "a send's node: a cable into it is heard in the echo") (style tab "C10" 5)
-  (panel-columns tab 22 10 3 58)
-  (block-title block 0 "Echo")
-  (block-knob block 1 "time" (ref tab "B4") 0.02 2 0.45)
-  (block-knob block 2 "feedback" (ref tab "B5") 0 0.9 0.45)
-  (block-knob block 3 "tone" (ref tab "B6") 0 135 88)
-  (block-knob block 4 "level" (ref tab "B7") 0 1 0.5)
-  (block-knob block 5 "width" (ref tab "B8") 0 1 0.7)
-  (block-fraction block 6 "the left side's pan" (- 0 (block-value block 5)))
-  (graph-node nodes-from node "gain")
-  (graph-node (+expand nodes-from 1) (&expand node " left") "delay")
-  (graph-setting (+expand nodes-from 1) "time" (block-value block 1))
-  (graph-node (+expand nodes-from 2) (&expand node " right") "delay")
-  (graph-setting (+expand nodes-from 2) "time" (block-value block 1))
-  (graph-node (+expand nodes-from 3) (&expand node " tone") "lowpass")
-  (graph-setting (+expand nodes-from 3) "frequency" (block-value block 3))
-  (graph-setting (+expand nodes-from 3) "q" -6)
-  (graph-node (+expand nodes-from 4) (&expand node " out left") "pan")
-  (graph-setting (+expand nodes-from 4) "pan" (block-value block 6))
-  (graph-node (+expand nodes-from 5) (&expand node " out right") "pan")
-  (graph-setting (+expand nodes-from 5) "pan" (block-value block 5))
-  (graph-cable cables-from node (&expand node " left"))
-  (graph-cable (+expand cables-from 1) (&expand node " left") (&expand node " right"))
-  (graph-cable (+expand cables-from 2) (&expand node " right") (&expand node " tone"))
-  (graph-cable-at (+expand cables-from 3) (&expand node " tone") (&expand node " left") (block-value block 2))
-  (graph-cable (+expand cables-from 4) (&expand node " left") (&expand node " out left"))
-  (graph-cable (+expand cables-from 5) (&expand node " right") (&expand node " out right"))
-  (graph-cable-at (+expand cables-from 6) (&expand node " out left") "out" (block-value block 4))
-  (graph-cable-at (+expand cables-from 7) (&expand node " out right") "out" (block-value block 4)))
+    "the echo, its pieces by name: its tab; its block; the first of its rows of the Nodes sheet and of the Cables sheet; its node's name, where a send goes in; and its five knobs, the time, the feedback, the tone, the level and the width"
+    (panel tab "Echo" "Answers from side to side: what is sent into the echo comes back after its time, again and again, darker each time.")
+    (knob-line tab 4 "time" time "0.02 to 2 seconds between answers")
+    (knob-line tab 5 "feedback" feedback "0 to 0.9: how much of each answer comes back")
+    (knob-line tab 6 "tone" tone "a note, 0 to 135: each answer darker above it")
+    (knob-line tab 7 "level" level "0 to 1: the answers' level into the speakers")
+    (knob-line tab 8 "width" width "0 to 1: how far apart the two sides sit")
+    (cell tab "A10" "node") (style tab "A10" 9) (row tab 10 (*expand rack-zoom 20) shown)
+    (cell tab "B10" node) (style tab "B10" 7)
+    (cell tab "C10" "a send's node: a cable into it is heard in the echo") (style tab "C10" 5)
+    (panel-columns tab 22 10 3 58)
+    (block-title block 0 "Echo")
+    (block-knob block 1 "time" (ref tab "B4") 0.02 2 0.45)
+    (block-knob block 2 "feedback" (ref tab "B5") 0 0.9 0.45)
+    (block-knob block 3 "tone" (ref tab "B6") 0 135 88)
+    (block-knob block 4 "level" (ref tab "B7") 0 1 0.5)
+    (block-knob block 5 "width" (ref tab "B8") 0 1 0.7)
+    (block-fraction block 6 "the left side's pan" (- 0 (block-value block 5)))
+    (graph-node nodes-from node "gain")
+    (graph-node (+expand nodes-from 1) (&expand node " left") "delay")
+    (graph-setting (+expand nodes-from 1) "time" (block-value block 1))
+    (graph-node (+expand nodes-from 2) (&expand node " right") "delay")
+    (graph-setting (+expand nodes-from 2) "time" (block-value block 1))
+    (graph-node (+expand nodes-from 3) (&expand node " tone") "lowpass")
+    (graph-setting (+expand nodes-from 3) "frequency" (block-value block 3))
+    (graph-setting (+expand nodes-from 3) "q" -6)
+    (graph-node (+expand nodes-from 4) (&expand node " out left") "pan")
+    (graph-setting (+expand nodes-from 4) "pan" (block-value block 6))
+    (graph-node (+expand nodes-from 5) (&expand node " out right") "pan")
+    (graph-setting (+expand nodes-from 5) "pan" (block-value block 5))
+    (graph-cable cables-from node (&expand node " left"))
+    (graph-cable (+expand cables-from 1) (&expand node " left") (&expand node " right"))
+    (graph-cable (+expand cables-from 2) (&expand node " right") (&expand node " tone"))
+    (graph-cable-at (+expand cables-from 3) (&expand node " tone") (&expand node " left") (block-value block 2))
+    (graph-cable (+expand cables-from 4) (&expand node " left") (&expand node " out left"))
+    (graph-cable (+expand cables-from 5) (&expand node " right") (&expand node " out right"))
+    (graph-cable-at (+expand cables-from 6) (&expand node " out left") "out" (block-value block 4))
+    (graph-cable-at (+expand cables-from 7) (&expand node " out right") "out" (block-value block 4)))
 
 ; ---- the space: a room of delays -----------------------------------------------------------
 ; A room made of the graph's own nodes, as Schroeder made one in 1962: what is sent into its node
@@ -973,62 +973,62 @@
 ; under. Twenty-one nodes and thirty-six cables; its block is thirteen rows.
 
 (defmacro (space (tab) (block) (nodes-from) (cables-from) (node) (size 1.5) (decay 0.9) (damping 100) (level 0.5) (width 0.8))
-  "the space, its pieces by name: its tab; its block; the first of its rows of the Nodes sheet and of the Cables sheet; its node's name, where a send goes in; and its five knobs, the size, the decay, the damping, the level and the width"
-  (panel tab "Space" "A room of six delays that ring and fade: what is sent into the space lingers as a hall's walls answer.")
-  (knob-line tab 4 "size" size "0.25 to 2: the room's size, its six delays' times")
-  (knob-line tab 5 "decay" decay "0 to 0.97: how long it rings")
-  (knob-line tab 6 "damping" damping "a note, 0 to 135: the ringing darker above it")
-  (knob-line tab 7 "level" level "0 to 1: the room's level into the speakers")
-  (knob-line tab 8 "width" width "0 to 1: how far apart its two sides sit")
-  (cell tab "A10" "node") (style tab "A10" 9) (row tab 10 (*expand rack-zoom 20) shown)
-  (cell tab "B10" node) (style tab "B10" 7)
-  (cell tab "C10" "a send's node: a cable into it is heard in the space") (style tab "C10" 5)
-  (panel-columns tab 22 10 3 58)
-  (block-title block 0 "Space")
-  (block-knob block 1 "size" (ref tab "B4") 0.25 2 1.5)
-  (block-knob block 2 "decay" (ref tab "B5") 0 0.97 0.9)
-  (block-knob block 3 "damping" (ref tab "B6") 0 135 100)
-  (block-knob block 4 "level" (ref tab "B7") 0 1 0.5)
-  (block-knob block 5 "width" (ref tab "B8") 0 1 0.8)
-  (block-fraction block 6 "the left side's pan" (- 0 (block-value block 5)))
-  (graph-node nodes-from node "gain")
-  (space-comb block 7 nodes-from cables-from node 1 0.0297 "left")
-  (space-comb block 8 nodes-from cables-from node 2 0.0371 "right")
-  (space-comb block 9 nodes-from cables-from node 3 0.0411 "left")
-  (space-comb block 10 nodes-from cables-from node 4 0.0437 "right")
-  (space-comb block 11 nodes-from cables-from node 5 0.0473 "left")
-  (space-comb block 12 nodes-from cables-from node 6 0.0531 "right")
-  (space-smear block (+expand nodes-from 13) (+expand cables-from 24) node "left" 0.0126 6)
-  (space-smear block (+expand nodes-from 17) (+expand cables-from 29) node "right" 0.01 5)
-  (graph-cable-at (+expand cables-from 34) (&expand node " out left") "out" (block-value block 4))
-  (graph-cable-at (+expand cables-from 35) (&expand node " out right") "out" (block-value block 4)))
+    "the space, its pieces by name: its tab; its block; the first of its rows of the Nodes sheet and of the Cables sheet; its node's name, where a send goes in; and its five knobs, the size, the decay, the damping, the level and the width"
+    (panel tab "Space" "A room of six delays that ring and fade: what is sent into the space lingers as a hall's walls answer.")
+    (knob-line tab 4 "size" size "0.25 to 2: the room's size, its six delays' times")
+    (knob-line tab 5 "decay" decay "0 to 0.97: how long it rings")
+    (knob-line tab 6 "damping" damping "a note, 0 to 135: the ringing darker above it")
+    (knob-line tab 7 "level" level "0 to 1: the room's level into the speakers")
+    (knob-line tab 8 "width" width "0 to 1: how far apart its two sides sit")
+    (cell tab "A10" "node") (style tab "A10" 9) (row tab 10 (*expand rack-zoom 20) shown)
+    (cell tab "B10" node) (style tab "B10" 7)
+    (cell tab "C10" "a send's node: a cable into it is heard in the space") (style tab "C10" 5)
+    (panel-columns tab 22 10 3 58)
+    (block-title block 0 "Space")
+    (block-knob block 1 "size" (ref tab "B4") 0.25 2 1.5)
+    (block-knob block 2 "decay" (ref tab "B5") 0 0.97 0.9)
+    (block-knob block 3 "damping" (ref tab "B6") 0 135 100)
+    (block-knob block 4 "level" (ref tab "B7") 0 1 0.5)
+    (block-knob block 5 "width" (ref tab "B8") 0 1 0.8)
+    (block-fraction block 6 "the left side's pan" (- 0 (block-value block 5)))
+    (graph-node nodes-from node "gain")
+    (space-comb block 7 nodes-from cables-from node 1 0.0297 "left")
+    (space-comb block 8 nodes-from cables-from node 2 0.0371 "right")
+    (space-comb block 9 nodes-from cables-from node 3 0.0411 "left")
+    (space-comb block 10 nodes-from cables-from node 4 0.0437 "right")
+    (space-comb block 11 nodes-from cables-from node 5 0.0473 "left")
+    (space-comb block 12 nodes-from cables-from node 6 0.0531 "right")
+    (space-smear block (+expand nodes-from 13) (+expand cables-from 24) node "left" 0.0126 6)
+    (space-smear block (+expand nodes-from 17) (+expand cables-from 29) node "right" 0.01 5)
+    (graph-cable-at (+expand cables-from 34) (&expand node " out left") "out" (block-value block 4))
+    (graph-cable-at (+expand cables-from 35) (&expand node " out right") "out" (block-value block 4)))
 
 (defmacro (space-comb at k node-row cable-row name n seconds side)
-  "the space's comb n, its time in its block's row k: a delay and its lowpass, nodes 2n-1 and 2n after the space's own, and its four cables, 4n-4 to 4n-1 after the space's first: in from the space, through the lowpass and back at the decay, and out to its side"
-  (block-fraction at k (&expand "delay " n ", its time") (* seconds (block-value at 1)))
-  (graph-node (+expand node-row (-expand (*expand 2 n) 1)) (&expand name " delay " n) "delay")
-  (graph-setting (+expand node-row (-expand (*expand 2 n) 1)) "time" (block-value at k))
-  (graph-node (+expand node-row (*expand 2 n)) (&expand name " damping " n) "lowpass")
-  (graph-setting (+expand node-row (*expand 2 n)) "frequency" (block-value at 3))
-  (graph-setting (+expand node-row (*expand 2 n)) "q" -6)
-  (graph-cable-at (+expand cable-row (*expand 4 (-expand n 1))) name (&expand name " delay " n) 0.25)
-  (graph-cable (+expand cable-row (+expand (*expand 4 (-expand n 1)) 1)) (&expand name " delay " n) (&expand name " damping " n))
-  (graph-cable-at (+expand cable-row (+expand (*expand 4 (-expand n 1)) 2)) (&expand name " damping " n) (&expand name " delay " n) (block-value at 2))
-  (graph-cable (+expand cable-row (+expand (*expand 4 (-expand n 1)) 3)) (&expand name " delay " n) (&expand name " smear " side)))
+    "the space's comb n, its time in its block's row k: a delay and its lowpass, nodes 2n-1 and 2n after the space's own, and its four cables, 4n-4 to 4n-1 after the space's first: in from the space, through the lowpass and back at the decay, and out to its side"
+    (block-fraction at k (&expand "delay " n ", its time") (* seconds (block-value at 1)))
+    (graph-node (+expand node-row (-expand (*expand 2 n) 1)) (&expand name " delay " n) "delay")
+    (graph-setting (+expand node-row (-expand (*expand 2 n) 1)) "time" (block-value at k))
+    (graph-node (+expand node-row (*expand 2 n)) (&expand name " damping " n) "lowpass")
+    (graph-setting (+expand node-row (*expand 2 n)) "frequency" (block-value at 3))
+    (graph-setting (+expand node-row (*expand 2 n)) "q" -6)
+    (graph-cable-at (+expand cable-row (*expand 4 (-expand n 1))) name (&expand name " delay " n) 0.25)
+    (graph-cable (+expand cable-row (+expand (*expand 4 (-expand n 1)) 1)) (&expand name " delay " n) (&expand name " damping " n))
+    (graph-cable-at (+expand cable-row (+expand (*expand 4 (-expand n 1)) 2)) (&expand name " damping " n) (&expand name " delay " n) (block-value at 2))
+    (graph-cable (+expand cable-row (+expand (*expand 4 (-expand n 1)) 3)) (&expand name " delay " n) (&expand name " smear " side)))
 
 (defmacro (space-smear at node-row cable-row name side seconds pan-row)
-  "a side of the space: its allpass, Schroeder's, a sum, its delay and its out, the sum fed back at 0.6 and passed on at -0.6, three nodes and four cables; then its pan, out by the width at its block's row pan-row, and the cable into it"
-  (graph-node node-row (&expand name " smear " side) "gain")
-  (graph-node (+expand node-row 1) (&expand name " smear " side " delay") "delay")
-  (graph-setting (+expand node-row 1) "time" seconds)
-  (graph-node (+expand node-row 2) (&expand name " smeared " side) "gain")
-  (graph-cable cable-row (&expand name " smear " side) (&expand name " smear " side " delay"))
-  (graph-cable-at (+expand cable-row 1) (&expand name " smear " side " delay") (&expand name " smear " side) 0.6)
-  (graph-cable-at (+expand cable-row 2) (&expand name " smear " side) (&expand name " smeared " side) -0.6)
-  (graph-cable (+expand cable-row 3) (&expand name " smear " side " delay") (&expand name " smeared " side))
-  (graph-cable (+expand cable-row 4) (&expand name " smeared " side) (&expand name " out " side))
-  (graph-node (+expand node-row 3) (&expand name " out " side) "pan")
-  (graph-setting (+expand node-row 3) "pan" (block-value at pan-row)))
+    "a side of the space: its allpass, Schroeder's, a sum, its delay and its out, the sum fed back at 0.6 and passed on at -0.6, three nodes and four cables; then its pan, out by the width at its block's row pan-row, and the cable into it"
+    (graph-node node-row (&expand name " smear " side) "gain")
+    (graph-node (+expand node-row 1) (&expand name " smear " side " delay") "delay")
+    (graph-setting (+expand node-row 1) "time" seconds)
+    (graph-node (+expand node-row 2) (&expand name " smeared " side) "gain")
+    (graph-cable cable-row (&expand name " smear " side) (&expand name " smear " side " delay"))
+    (graph-cable-at (+expand cable-row 1) (&expand name " smear " side " delay") (&expand name " smear " side) 0.6)
+    (graph-cable-at (+expand cable-row 2) (&expand name " smear " side) (&expand name " smeared " side) -0.6)
+    (graph-cable (+expand cable-row 3) (&expand name " smear " side " delay") (&expand name " smeared " side))
+    (graph-cable (+expand cable-row 4) (&expand name " smeared " side) (&expand name " out " side))
+    (graph-node (+expand node-row 3) (&expand name " out " side) "pan")
+    (graph-setting (+expand node-row 3) "pan" (block-value at pan-row)))
 
 ; ---- the MIDI port: a keyboard in, and instruments out --------------------------------------
 ; Version 14's two sheets (docs/SPEC.md section 3.14): the MidiIn sheet, a lane a row, what the
@@ -1040,15 +1040,15 @@
 ; person presses MIDI on, and the browser asks them first.
 
 (defmacro (midi-heads)
-  "the two sheets' headers, the kit's, each in the rack's look of a section's name"
-  (midi-in-heads)
-  (midi-out-heads)
-  (style "MidiIn" "A1:D1" 9)
-  (style "MidiOut" "A1:D1" 9))
+    "the two sheets' headers, the kit's, each in the rack's look of a section's name"
+    (midi-in-heads)
+    (midi-out-heads)
+    (style "MidiIn" "A1:D1" 9)
+    (style "MidiOut" "A1:D1" 9))
 
 (defmacro (heard-at line)
-  "what the port wrote in a lane of the MidiIn sheet, its value's cell, anchored: MidiIn!$D$2 for the lane in row 2"
-  (ref "MidiIn" (&expand "$D$" line)))
+    "what the port wrote in a lane of the MidiIn sheet, its value's cell, anchored: MidiIn!$D$2 for the lane in row 2"
+    (ref "MidiIn" (&expand "$D$" line)))
 
 ; ---- the keyboard: keys and knobs in --------------------------------------------------------
 ; A MIDI keyboard as a module of jacks. The key last pressed, and how far it stands from the
@@ -1061,73 +1061,73 @@
 ; note, the bend and the four controllers. Its block is eighteen rows.
 
 (defmacro (keyboard (tab) (block) (lanes-from) (key-jack) (offset-jack) (velocity-jack) (gate-jack) (trigger-jack) (bend-jack) (knob-1-jack) (knob-2-jack) (knob-3-jack) (knob-4-jack) (channel 0) (middle-key 60) (bend-range 2) (controller-1 1) (controller-2 74) (controller-3 71) (controller-4 7))
-  "the keyboard, its pieces by name: its tab; its block; the first of its seven rows of the MidiIn sheet; its ten jacks, the key's, its distance's, how hard, the gate's, the trigger's, the bend's and the four knobs'; and its seven knobs, the channel, the middle key, the bend's range and the four controllers"
-  (panel tab "Keyboard" "A MIDI keyboard, heard once MIDI is on: the key last pressed, how hard, its wheel, and four of its knobs.")
-  (knob-line tab 4 "channel" channel "0 for every channel, or 1 to 16")
-  (knob-line tab 5 "middle key" middle-key "a MIDI note, 0 to 127: the key that plays the patch as written")
-  (knob-line tab 6 "bend range" bend-range "0 to 24 semitones at the wheel's end")
-  (knob-line tab 7 "controller 1" controller-1 "a controller's number, 0 to 127: 1 is the wheel")
-  (knob-line tab 8 "controller 2" controller-2 "0 to 127")
-  (knob-line tab 9 "controller 3" controller-3 "0 to 127")
-  (knob-line tab 10 "controller 4" controller-4 "0 to 127")
-  (cell tab "A12" "jacks") (style tab "A12" 9) (row tab 12 (*expand rack-zoom 20) shown)
-  (labels tab "B13"
-    (&expand key-jack) (&expand offset-jack) (&expand velocity-jack) (&expand gate-jack) (&expand trigger-jack) (&expand bend-jack)
-    (&expand knob-1-jack) (&expand knob-2-jack) (&expand knob-3-jack) (&expand knob-4-jack))
-  (style tab "B13:B22" 12)
-  (labels tab "C13"
-    "the key last pressed, a MIDI note: the middle key until one is"
-    "how far that key stands from the middle key, in semitones"
-    "how hard the key is held, 0 to 1, and 0 once it is let go"
-    "1 while a key is held, else 0"
-    "1 at the frame a key is struck, else 0"
-    "the bend wheel, in semitones"
-    "controller 1, 0 to 1"
-    "controller 2, 0 to 1"
-    "controller 3, 0 to 1"
-    "controller 4, 0 to 1")
-  (style tab "C13:C22" 5)
-  (panel-columns tab 22 14 3 58)
-  (block-title block 0 "Keyboard")
-  (block-whole block 1 "channel, 0 for every one" (ref tab "B4") 0 16 0)
-  (block-whole block 2 "middle key" (ref tab "B5") 0 127 60)
-  (block-knob block 3 "bend range" (ref tab "B6") 0 24 2)
-  (block-jack block 4 "the key last pressed" key-jack
-    (whole-typed (heard-at lanes-from) 0 127 (block-value block 2)))
-  (block-jack block 5 "its distance from the middle key" offset-jack
-    (- (block-value block 4) (block-value block 2)))
-  (fraction-jack block 6 "how hard it is held" velocity-jack
-    (/ (number-typed (heard-at (+expand lanes-from 1)) 0 127 0) 127))
-  (block-jack block 7 "a key held" gate-jack
-    (if (> (block-value block 6) 0) 1 0))
-  (block-jack block 8 "a key struck" trigger-jack
-    (if (the-start)
-        0
-        (if (and (= (block-value block 7) 1)
-                 (or (= (block-last block 7) 0)
-                     (<> (block-value block 4) (block-last block 4))))
-            1
-            0)))
-  (fraction-jack block 9 "the bend, semitones" bend-jack
-    (* (/ (number-typed (heard-at (+expand lanes-from 2)) -8192 8191 0) 8192) (block-value block 3)))
-  (keyboard-knob tab block lanes-from 1 knob-1-jack 1)
-  (keyboard-knob tab block lanes-from 2 knob-2-jack 74)
-  (keyboard-knob tab block lanes-from 3 knob-3-jack 71)
-  (keyboard-knob tab block lanes-from 4 knob-4-jack 7)
-  (midi-in lanes-from "key" (keyboard-channel block) "")
-  (midi-in (+expand lanes-from 1) "note" (keyboard-channel block) "")
-  (midi-in (+expand lanes-from 2) "bend" (keyboard-channel block) ""))
+    "the keyboard, its pieces by name: its tab; its block; the first of its seven rows of the MidiIn sheet; its ten jacks, the key's, its distance's, how hard, the gate's, the trigger's, the bend's and the four knobs'; and its seven knobs, the channel, the middle key, the bend's range and the four controllers"
+    (panel tab "Keyboard" "A MIDI keyboard, heard once MIDI is on: the key last pressed, how hard, its wheel, and four of its knobs.")
+    (knob-line tab 4 "channel" channel "0 for every channel, or 1 to 16")
+    (knob-line tab 5 "middle key" middle-key "a MIDI note, 0 to 127: the key that plays the patch as written")
+    (knob-line tab 6 "bend range" bend-range "0 to 24 semitones at the wheel's end")
+    (knob-line tab 7 "controller 1" controller-1 "a controller's number, 0 to 127: 1 is the wheel")
+    (knob-line tab 8 "controller 2" controller-2 "0 to 127")
+    (knob-line tab 9 "controller 3" controller-3 "0 to 127")
+    (knob-line tab 10 "controller 4" controller-4 "0 to 127")
+    (cell tab "A12" "jacks") (style tab "A12" 9) (row tab 12 (*expand rack-zoom 20) shown)
+    (labels tab "B13"
+        (&expand key-jack) (&expand offset-jack) (&expand velocity-jack) (&expand gate-jack) (&expand trigger-jack) (&expand bend-jack)
+        (&expand knob-1-jack) (&expand knob-2-jack) (&expand knob-3-jack) (&expand knob-4-jack))
+    (style tab "B13:B22" 12)
+    (labels tab "C13"
+        "the key last pressed, a MIDI note: the middle key until one is"
+        "how far that key stands from the middle key, in semitones"
+        "how hard the key is held, 0 to 1, and 0 once it is let go"
+        "1 while a key is held, else 0"
+        "1 at the frame a key is struck, else 0"
+        "the bend wheel, in semitones"
+        "controller 1, 0 to 1"
+        "controller 2, 0 to 1"
+        "controller 3, 0 to 1"
+        "controller 4, 0 to 1")
+    (style tab "C13:C22" 5)
+    (panel-columns tab 22 14 3 58)
+    (block-title block 0 "Keyboard")
+    (block-whole block 1 "channel, 0 for every one" (ref tab "B4") 0 16 0)
+    (block-whole block 2 "middle key" (ref tab "B5") 0 127 60)
+    (block-knob block 3 "bend range" (ref tab "B6") 0 24 2)
+    (block-jack block 4 "the key last pressed" key-jack
+        (whole-typed (heard-at lanes-from) 0 127 (block-value block 2)))
+    (block-jack block 5 "its distance from the middle key" offset-jack
+        (- (block-value block 4) (block-value block 2)))
+    (fraction-jack block 6 "how hard it is held" velocity-jack
+        (/ (number-typed (heard-at (+expand lanes-from 1)) 0 127 0) 127))
+    (block-jack block 7 "a key held" gate-jack
+        (if (> (block-value block 6) 0) 1 0))
+    (block-jack block 8 "a key struck" trigger-jack
+        (if (the-start)
+            0
+            (if (and (= (block-value block 7) 1)
+                     (or (= (block-last block 7) 0)
+                         (<> (block-value block 4) (block-last block 4))))
+                1
+                0)))
+    (fraction-jack block 9 "the bend, semitones" bend-jack
+        (* (/ (number-typed (heard-at (+expand lanes-from 2)) -8192 8191 0) 8192) (block-value block 3)))
+    (keyboard-knob tab block lanes-from 1 knob-1-jack 1)
+    (keyboard-knob tab block lanes-from 2 knob-2-jack 74)
+    (keyboard-knob tab block lanes-from 3 knob-3-jack 71)
+    (keyboard-knob tab block lanes-from 4 knob-4-jack 7)
+    (midi-in lanes-from "key" (keyboard-channel block) "")
+    (midi-in (+expand lanes-from 1) "note" (keyboard-channel block) "")
+    (midi-in (+expand lanes-from 2) "bend" (keyboard-channel block) ""))
 
 (defmacro (keyboard-channel at)
-  "the channel a keyboard's lanes hear: its block's, or the empty text, which is every channel, where that is 0"
-  (if (= (block-value at 1) 0) "" (block-value at 1)))
+    "the channel a keyboard's lanes hear: its block's, or the empty text, which is every channel, where that is 0"
+    (if (= (block-value at 1) 0) "" (block-value at 1)))
 
 (defmacro (keyboard-knob tab at lanes-from n jack usual)
-  "the keyboard's knob n: its controller's number as the block reads it, the usual one where its cell holds no number; its jack, the controller's value from 0 to 1; and its lane of the MidiIn sheet"
-  (block-whole at (+expand 9 n) (&expand "controller " n) (ref tab (&expand "B" (+expand 6 n))) 0 127 usual)
-  (fraction-jack at (+expand 13 n) (&expand "knob " n) jack
-    (/ (number-typed (heard-at (+expand lanes-from (+expand 2 n))) 0 127 0) 127))
-  (midi-in (+expand lanes-from (+expand 2 n)) "control" (keyboard-channel at) (block-value at (+expand 9 n))))
+    "the keyboard's knob n: its controller's number as the block reads it, the usual one where its cell holds no number; its jack, the controller's value from 0 to 1; and its lane of the MidiIn sheet"
+    (block-whole at (+expand 9 n) (&expand "controller " n) (ref tab (&expand "B" (+expand 6 n))) 0 127 usual)
+    (fraction-jack at (+expand 13 n) (&expand "knob " n) jack
+        (/ (number-typed (heard-at (+expand lanes-from (+expand 2 n))) 0 127 0) 127))
+    (midi-in (+expand lanes-from (+expand 2 n)) "control" (keyboard-channel at) (block-value at (+expand 9 n))))
 
 ; ---- the instruments: notes and a controller out -------------------------------------------
 ; Four instruments played out of the MIDI port, a channel of the wire each: a synthesizer, or a
@@ -1143,77 +1143,77 @@
 ; note's and its controller's. Its block is forty-five rows, eleven a channel after its title.
 
 (defmacro (instruments (tab) (block) (lanes-from) (channels))
-  "four instruments out of the MIDI port, their pieces by name: their tab; their block; the first of their eight rows of the MidiOut sheet; and four channels, each its MIDI channel, its pitch, its gate, its hold in seconds, its velocity, its controller's number and that controller's level"
-  (panel tab "Instruments" "Four instruments played out of the MIDI port once MIDI is on: a note at each gate, and a controller.")
-  (channel-heads tab 4 2 "instrument" 4)
-  (channel-label tab 5 "channel" "1 to 16: the MIDI channel it plays on" 5)
-  (channel-label tab 6 "pitch" "a MIDI note, 0 to 127: 60 is middle C" 5)
-  (channel-label tab 7 "gate" "a note while it is 1, and at each trigger" 5)
-  (channel-label tab 8 "hold, seconds" "0 to 60: the least a note lasts" 5)
-  (channel-label tab 9 "velocity" "0 to 1: how hard a note is struck" 5)
-  (channel-label tab 10 "controller" "its number, 0 to 127: 1 is the wheel" 5)
-  (channel-label tab 11 "level" "0 to 1, sent as that controller; empty sends none" 5)
-  (column tab "A" (*expand rack-zoom 22) shown 8)
-  (widths tab 2 5 (*expand rack-zoom 11) 8)
-  (column tab "F" (*expand rack-zoom 44) shown 8)
-  (block-title block 0 "Instruments")
-  (each-index (c (its-channel pitch gate hold velocity controller level) channels 2)
-    (instrument-channel tab block lanes-from c its-channel pitch gate hold velocity controller level)))
+    "four instruments out of the MIDI port, their pieces by name: their tab; their block; the first of their eight rows of the MidiOut sheet; and four channels, each its MIDI channel, its pitch, its gate, its hold in seconds, its velocity, its controller's number and that controller's level"
+    (panel tab "Instruments" "Four instruments played out of the MIDI port once MIDI is on: a note at each gate, and a controller.")
+    (channel-heads tab 4 2 "instrument" 4)
+    (channel-label tab 5 "channel" "1 to 16: the MIDI channel it plays on" 5)
+    (channel-label tab 6 "pitch" "a MIDI note, 0 to 127: 60 is middle C" 5)
+    (channel-label tab 7 "gate" "a note while it is 1, and at each trigger" 5)
+    (channel-label tab 8 "hold, seconds" "0 to 60: the least a note lasts" 5)
+    (channel-label tab 9 "velocity" "0 to 1: how hard a note is struck" 5)
+    (channel-label tab 10 "controller" "its number, 0 to 127: 1 is the wheel" 5)
+    (channel-label tab 11 "level" "0 to 1, sent as that controller; empty sends none" 5)
+    (column tab "A" (*expand rack-zoom 22) shown 8)
+    (widths tab 2 5 (*expand rack-zoom 11) 8)
+    (column tab "F" (*expand rack-zoom 44) shown 8)
+    (block-title block 0 "Instruments")
+    (each-index (c (its-channel pitch gate hold velocity controller level) channels 2)
+        (instrument-channel tab block lanes-from c its-channel pitch gate hold velocity controller level)))
 
 (defmacro (instrument-channel tab at lane-row c its-channel pitch gate hold velocity controller level)
-  "one instrument in its tab's column c, from B: its seven knobs, its block's rows and its two lanes"
-  (knob tab (address-expand 5 c) its-channel)
-  (knob tab (address-expand 6 c) pitch)
-  (knob tab (address-expand 7 c) gate)
-  (knob tab (address-expand 8 c) hold)
-  (knob tab (address-expand 9 c) velocity)
-  (knob tab (address-expand 10 c) controller)
-  (knob tab (address-expand 11 c) level)
-  (instrument-rows tab at (+expand 1 (*expand 11 (-expand c 2))) (column-letters-expand c) (-expand c 1)
-    (+expand lane-row (*expand 2 (-expand c 2)))))
+    "one instrument in its tab's column c, from B: its seven knobs, its block's rows and its two lanes"
+    (knob tab (address-expand 5 c) its-channel)
+    (knob tab (address-expand 6 c) pitch)
+    (knob tab (address-expand 7 c) gate)
+    (knob tab (address-expand 8 c) hold)
+    (knob tab (address-expand 9 c) velocity)
+    (knob tab (address-expand 10 c) controller)
+    (knob tab (address-expand 11 c) level)
+    (instrument-rows tab at (+expand 1 (*expand 11 (-expand c 2))) (column-letters-expand c) (-expand c 1)
+        (+expand lane-row (*expand 2 (-expand c 2)))))
 
 (defmacro (instrument-rows tab at k letter v lane)
-  "one instrument's eleven rows of a block from its row k, its knobs in its tab's column; and its two lanes of the MidiOut sheet, its note's and then its controller's"
-  (block-whole at k (&expand "instrument " v ", its channel") (ref tab (&expand letter "5")) 1 16 v)
-  (block-knob at (+expand k 1) (&expand "instrument " v ", its pitch") (ref tab (&expand letter "6")) 0 127 60)
-  (block-trigger at (+expand k 2) (&expand "instrument " v ", its gate") (ref tab (&expand letter "7")))
-  (block-row at (+expand k 3) (&expand "instrument " v ", its hold in frames")
-    (if (isnumber (ref tab (&expand letter "8")))
-        (max 2 (int (+ (* (held-within (ref tab (&expand letter "8")) 0 60) 60) 0.5)))
-        30))
-  (block-knob at (+expand k 4) (&expand "instrument " v ", its velocity") (ref tab (&expand letter "9")) 0 1 0.8)
-  (block-whole at (+expand k 5) (&expand "instrument " v ", its controller") (ref tab (&expand letter "10")) 0 127 1)
-  (block-row at (+expand k 6) (&expand "instrument " v ", its gate opens")
-    (if (and (>= (block-value at (+expand k 2)) 0.5)
-             (or (the-start) (< (block-last at (+expand k 2)) 0.5)))
-        1
-        0))
-  (block-row at (+expand k 7) (&expand "instrument " v ", frames left to hold")
-    (if (= (block-value at (+expand k 6)) 1)
-        (block-value at (+expand k 3))
-        (if (the-start) 0 (max 0 (- (block-last at (+expand k 7)) 1)))))
-  (block-row at (+expand k 8) (&expand "instrument " v ", its key")
-    (if (or (the-start) (>= (block-value at (+expand k 2)) 0.5))
-        (int (+ (block-value at (+expand k 1)) 0.5))
-        (block-last at (+expand k 8))))
-  (block-row at (+expand k 9) (&expand "instrument " v ", its note, how hard, 0 for none")
-    (if (and (= (block-value at (+expand k 6)) 1)
-             (not (the-start))
-             (> (block-last at (+expand k 9)) 0))
-        0
-        (if (or (>= (block-value at (+expand k 2)) 0.5)
-                (> (block-value at (+expand k 7)) 0))
-            (max 1 (int (+ (* (block-value at (+expand k 4)) 127) 0.5)))
-            0)))
-  (block-row at (+expand k 10) (&expand "instrument " v ", its controller's value, -1 for none")
-    (if (isnumber (ref tab (&expand letter "11")))
-        (int (+ (* (held-within (ref tab (&expand letter "11")) 0 1) 127) 0.5))
-        -1))
-  (midi-out lane "note"
-    (block-value at k)
-    (block-value at (+expand k 8))
-    (block-value at (+expand k 9)))
-  (midi-out (+expand lane 1) "control"
-    (block-value at k)
-    (block-value at (+expand k 5))
-    (if (< (block-value at (+expand k 10)) 0) "" (block-value at (+expand k 10)))))
+    "one instrument's eleven rows of a block from its row k, its knobs in its tab's column; and its two lanes of the MidiOut sheet, its note's and then its controller's"
+    (block-whole at k (&expand "instrument " v ", its channel") (ref tab (&expand letter "5")) 1 16 v)
+    (block-knob at (+expand k 1) (&expand "instrument " v ", its pitch") (ref tab (&expand letter "6")) 0 127 60)
+    (block-trigger at (+expand k 2) (&expand "instrument " v ", its gate") (ref tab (&expand letter "7")))
+    (block-row at (+expand k 3) (&expand "instrument " v ", its hold in frames")
+        (if (isnumber (ref tab (&expand letter "8")))
+            (max 2 (int (+ (* (held-within (ref tab (&expand letter "8")) 0 60) 60) 0.5)))
+            30))
+    (block-knob at (+expand k 4) (&expand "instrument " v ", its velocity") (ref tab (&expand letter "9")) 0 1 0.8)
+    (block-whole at (+expand k 5) (&expand "instrument " v ", its controller") (ref tab (&expand letter "10")) 0 127 1)
+    (block-row at (+expand k 6) (&expand "instrument " v ", its gate opens")
+        (if (and (>= (block-value at (+expand k 2)) 0.5)
+                 (or (the-start) (< (block-last at (+expand k 2)) 0.5)))
+            1
+            0))
+    (block-row at (+expand k 7) (&expand "instrument " v ", frames left to hold")
+        (if (= (block-value at (+expand k 6)) 1)
+            (block-value at (+expand k 3))
+            (if (the-start) 0 (max 0 (- (block-last at (+expand k 7)) 1)))))
+    (block-row at (+expand k 8) (&expand "instrument " v ", its key")
+        (if (or (the-start) (>= (block-value at (+expand k 2)) 0.5))
+            (int (+ (block-value at (+expand k 1)) 0.5))
+            (block-last at (+expand k 8))))
+    (block-row at (+expand k 9) (&expand "instrument " v ", its note, how hard, 0 for none")
+        (if (and (= (block-value at (+expand k 6)) 1)
+                 (not (the-start))
+                 (> (block-last at (+expand k 9)) 0))
+            0
+            (if (or (>= (block-value at (+expand k 2)) 0.5)
+                    (> (block-value at (+expand k 7)) 0))
+                (max 1 (int (+ (* (block-value at (+expand k 4)) 127) 0.5)))
+                0)))
+    (block-row at (+expand k 10) (&expand "instrument " v ", its controller's value, -1 for none")
+        (if (isnumber (ref tab (&expand letter "11")))
+            (int (+ (* (held-within (ref tab (&expand letter "11")) 0 1) 127) 0.5))
+            -1))
+    (midi-out lane "note"
+        (block-value at k)
+        (block-value at (+expand k 8))
+        (block-value at (+expand k 9)))
+    (midi-out (+expand lane 1) "control"
+        (block-value at k)
+        (block-value at (+expand k 5))
+        (if (< (block-value at (+expand k 10)) 0) "" (block-value at (+expand k 10)))))

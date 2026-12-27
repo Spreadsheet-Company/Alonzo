@@ -21,14 +21,14 @@
 ; left click as a value (docs/SPEC.md section 3.9). The seed is the host's, chosen at the load.
 
 (cartridge "inputcard"
-  (spec 3)                          ; the version of docs/SPEC.md this cartridge is written to
-  (title "Input card")              ; what the host shows
-  (rate 30)                         ; frames a second; a person may write another into Clock!B2
-  (screen plane 40 24)              ; the window: 40 cells wide and 24 high, placed by the Camera
-  (seed host)                       ; the dice: the host chooses the seed at the load
-  (author "Spreadsheet Company")    ; who wrote it
-  (license "0BSD")                  ; the header's twin
-  (notes "The input card: every cell the host writes before a step, drawn. Press the arrows, Z, X, A, S, Enter and Space for player 1, and I, K, J, L, U, O, Y, P, 9 and 0 for player 2; click, and turn the wheel to pan the card. A lamp is white while its button is held, and moves to another color with each press."))
+    (spec 3)                        ; the version of docs/SPEC.md this cartridge is written to
+    (title "Input card")            ; what the host shows
+    (rate 30)                       ; frames a second; a person may write another into Clock!B2
+    (screen plane 40 24)            ; the window: 40 cells wide and 24 high, placed by the Camera
+    (seed host)                     ; the dice: the host chooses the seed at the load
+    (author "Spreadsheet Company")  ; who wrote it
+    (license "0BSD")                ; the header's twin
+    (notes "The input card: every cell the host writes before a step, drawn. Press the arrows, Z, X, A, S, Enter and Space for player 1, and I, K, J, L, U, O, Y, P, 9 and 0 for player 2; click, and turn the wheel to pan the card. A lamp is white while its button is held, and moves to another color with each press."))
 
 ; The library whose macros this source calls: sheets; cga-palette, default-keys and keys;
 ; button-labels, labels and headers; on and rules, each naming a sheet once over a run of
@@ -46,108 +46,108 @@
 ; ---- the Keys sheet: two players of four (docs/SPEC.md section 3.4) -----------------------
 (default-keys)                      ; the labels, and player 1: docs/SPEC.md section 3.4's defaults, TIC-80's
 (keys "C"                           ; player 2: a cluster under the right hand
-  "KeyI"                            ; up
-  "KeyK"                            ; down
-  "KeyJ"                            ; left
-  "KeyL"                            ; right
-  "KeyU"                            ; a
-  "KeyO"                            ; b
-  "KeyY"                            ; x
-  "KeyP"                            ; y
-  "Digit9"                          ; start
-  "Digit0")                         ; select
+    "KeyI"                          ; up
+    "KeyK"                          ; down
+    "KeyJ"                          ; left
+    "KeyL"                          ; right
+    "KeyU"                          ; a
+    "KeyO"                          ; b
+    "KeyY"                          ; x
+    "KeyP"                          ; y
+    "Digit9"                        ; start
+    "Digit0")                       ; select
 
 ; ---- the Camera: the wheel pans the window over the Screen's 48 columns --------------
 (on "Camera"                                ; the sheet every row below writes
-  (cell "A1" "row")                         ; a label
-  (cell "B1" 1)                             ; the window's top row
-  (cell "A2" "column")                      ; a label
-  (rule "B2" (+ 1 (mod Tally!B16 9)))       ; the window's left column, from the wheel's notches
-  (value "B2" 1))                           ; its value until the first step, a save's spelling, so frame 0 is drawn at column 1
+    (cell "A1" "row")                       ; a label
+    (cell "B1" 1)                           ; the window's top row
+    (cell "A2" "column")                    ; a label
+    (rule "B2" (+ 1 (mod Tally!B16 9)))     ; the window's left column, from the wheel's notches
+    (value "B2" 1))                         ; its value until the first step, a save's spelling, so frame 0 is drawn at column 1
 
 ; ---- the Tally: what the Input sheet held, counted, row for row --------------------
 (button-labels "Tally")
 (labels "Tally" "A11"               ; the labels below the buttons', one a row of the Input sheet
-  "pointer column"
-  "pointer row"
-  "left clicks"
-  "right clicks"
-  "middle clicks"
-  "wheel"
-  "keys"
-  "last code"
-  "dice"
-  "clicked at")
+    "pointer column"
+    "pointer row"
+    "left clicks"
+    "right clicks"
+    "middle clicks"
+    "wheel"
+    "keys"
+    "last code"
+    "dice"
+    "clicked at")
 (on "Tally"                         ; the counts beside them
-  ; A press is counted through the library's edge, the rising edge as a test, inside its
-  ; count: since KIT.5 a verb's piece is an expression, and an expression macro stands in
-  ; it; a verb's call, a row, still does not, and a cell of its own would move this
-  ; card's bytes, which its replay names (common.vla's header).
-  (count                            ; the presses of every button of every player:
-    "B1:E10"                        ;   a cell a button, as the Input sheet lays them out
-    (if (edge Input!B1) 1 0))       ;   one in the frame it goes down, its rising edge
-  (hold                             ; the pointer's last cell on the Screen:
-    "B11:B12"                       ;   its column and its row
-    (> Input!B11 0)                 ;   while it is on the canvas,
-    Input!B11)                      ;   where it is; kept while it is off
-  (count                            ; the clicks of each mouse button:
-    "B13:B15"                       ;   left, right and middle
-    (if (edge Input!B13) 1 0))      ;   counted the same way
-  (count                            ; the wheel's notches, summed:
-    "B16"                           ;   the cell
-    Input!B16)                      ;   the notches turned this frame
-  (count                            ; the frames a key went down in:
-    "B17"                           ;   the cell
-    (if (<> Input!B18 "") 1 0))     ;   one when a key's code was written this frame
-  (hold                             ; the last key's code:
-    "B18"                           ;   the cell
-    (<> Input!B18 "")               ;   when a key went down,
-    Input!B18)                      ;   its code; kept otherwise
-  (dice                             ; the dice: Park and Miller's step from the seed, 1 to 2147483646
-    "B19"))                         ;   the cell
+    ; A press is counted through the library's edge, the rising edge as a test, inside its
+    ; count: since KIT.5 a verb's piece is an expression, and an expression macro stands in
+    ; it; a verb's call, a row, still does not, and a cell of its own would move this
+    ; card's bytes, which its replay names (common.vla's header).
+    (count                          ; the presses of every button of every player:
+        "B1:E10"                    ;   a cell a button, as the Input sheet lays them out
+        (if (edge Input!B1) 1 0))   ;   one in the frame it goes down, its rising edge
+    (hold                           ; the pointer's last cell on the Screen:
+        "B11:B12"                   ;   its column and its row
+        (> Input!B11 0)             ;   while it is on the canvas,
+        Input!B11)                  ;   where it is; kept while it is off
+    (count                          ; the clicks of each mouse button:
+        "B13:B15"                   ;   left, right and middle
+        (if (edge Input!B13) 1 0))  ;   counted the same way
+    (count                          ; the wheel's notches, summed:
+        "B16"                       ;   the cell
+        Input!B16)                  ;   the notches turned this frame
+    (count                          ; the frames a key went down in:
+        "B17"                       ;   the cell
+        (if (<> Input!B18 "") 1 0)) ;   one when a key's code was written this frame
+    (hold                           ; the last key's code:
+        "B18"                       ;   the cell
+        (<> Input!B18 "")           ;   when a key went down,
+        Input!B18)                  ;   its code; kept otherwise
+    (dice                           ; the dice: Park and Miller's step from the seed, 1 to 2147483646
+        "B19"))                     ;   the cell
 ; the frame of the last left click, written as a value by the Write row below
 (cell "Tally" "B20" 0)
 
 ; ---- the Write sheet: a left click's frame into Tally!B20 (docs/SPEC.md section 3.9) ----
 (headers "Write" "A1"               ; the header:
-  "sheet"                           ;   the sheet a value goes to,
-  "address"                         ;   its cell,
-  "value")                          ;   and the value
+    "sheet"                         ;   the sheet a value goes to,
+    "address"                       ;   its cell,
+    "value")                        ;   and the value
 (on "Write"                         ; the sheet the row below writes
-  (put "A2"                         ; the one write, a left click's frame into the Tally, from A2:
-    (sheet "Tally")
-    (when (edge Input!B13))         ; a left click's rising edge, and in no other frame
-    (address "B20")                 ; B20, the address as a text
-    (value Clock!B1)))              ; the frame it came in
+    (put "A2"                       ; the one write, a left click's frame into the Tally, from A2:
+        (sheet "Tally")
+        (when (edge Input!B13))     ; a left click's rising edge, and in no other frame
+        (address "B20")             ; B20, the address as a text
+        (value Clock!B1)))          ; the frame it came in
 
 ; ---- the Panel: the lamps, the layer under the cursor ------------------------------
 ; The lamps sit in columns I to AM, which the window shows wherever the wheel pans it;
 ; row 1 is a ruler over all 48 columns, ticked every eighth, so that the pan is seen.
 (rules "Panel"                      ; the sheet every entry below writes
-  ; the ruler, row 1
-  ("A1:AV1" (if (= (mod (column) 8) 1) 7 8))
-  ; the buttons: players 1 to 4 in columns I to L, up to select in rows 3 to 12
-  ("I3:L12" (if (= Input!B1 1) 15 (+ 1 (mod Tally!B1 7))))
-  ; the mouse's three buttons while held, and their clicks, counted
-  ("N3:N5" (if (= Input!B13 1) 12 8))
-  ("O3:O5" (+ 1 (mod Tally!B13 7)))
-  ; a key went down this frame, and the keys, counted
-  ("N7" (if (<> Input!$B$18 "") 14 0))
-  ("O7" (+ 1 (mod Tally!$B$17 7)))
-  ; where the wheel has panned the window, one lamp of nine
-  ("I14:Q14" (if (= (- (column) 8) Camera!$B$2) 14 8))
-  ; the rate, a lamp for every five frames a second
-  ("I18:AF18" (if (<= (- (column) 8) (/ Clock!$B$2 5)) 9 0))
-  ; the frame, the seed and the dice, bit 0 in column I
-  ("I20:X20" (if (= (mod (int (/ Clock!$B$1 (^ 2 (- (column) 9)))) 2) 1) 11 1))
-  ("I22:AM22" (if (= (mod (int (/ Clock!$B$3 (^ 2 (- (column) 9)))) 2) 1) 13 5))
-  ("I23:AM23" (if (= (mod (int (/ Tally!$B$19 (^ 2 (- (column) 9)))) 2) 1) 10 2)))
+    ; the ruler, row 1
+    ("A1:AV1" (if (= (mod (column) 8) 1) 7 8))
+    ; the buttons: players 1 to 4 in columns I to L, up to select in rows 3 to 12
+    ("I3:L12" (if (= Input!B1 1) 15 (+ 1 (mod Tally!B1 7))))
+    ; the mouse's three buttons while held, and their clicks, counted
+    ("N3:N5" (if (= Input!B13 1) 12 8))
+    ("O3:O5" (+ 1 (mod Tally!B13 7)))
+    ; a key went down this frame, and the keys, counted
+    ("N7" (if (<> Input!$B$18 "") 14 0))
+    ("O7" (+ 1 (mod Tally!$B$17 7)))
+    ; where the wheel has panned the window, one lamp of nine
+    ("I14:Q14" (if (= (- (column) 8) Camera!$B$2) 14 8))
+    ; the rate, a lamp for every five frames a second
+    ("I18:AF18" (if (<= (- (column) 8) (/ Clock!$B$2 5)) 9 0))
+    ; the frame, the seed and the dice, bit 0 in column I
+    ("I20:X20" (if (= (mod (int (/ Clock!$B$1 (^ 2 (- (column) 9)))) 2) 1) 11 1))
+    ("I22:AM22" (if (= (mod (int (/ Clock!$B$3 (^ 2 (- (column) 9)))) 2) 1) 13 5))
+    ("I23:AM23" (if (= (mod (int (/ Tally!$B$19 (^ 2 (- (column) 9)))) 2) 1) 10 2)))
 
 ; ---- the Screen: the cursor over the Panel ------------------------------------------
 ; One formula over the Screen's 48 columns and 24 rows: the cell under the pointer is
 ; white, or red, green or blue while the left, right or middle button is held; every
 ; other cell is the Panel's.
 (rule "Screen" "A1:AV24"
-  (if (and (= (row) Input!$B$12) (= (column) Input!$B$11))       ; the cell under the pointer:
-      (if (= Input!$B$13 1) 12 (if (= Input!$B$14 1) 10 (if (= Input!$B$15 1) 9 15)))   ;   red, green or blue by the button held, else white
-      Panel!A1))                                                 ; every other cell the Panel's
+    (if (and (= (row) Input!$B$12) (= (column) Input!$B$11))     ; the cell under the pointer:
+        (if (= Input!$B$13 1) 12 (if (= Input!$B$14 1) 10 (if (= Input!$B$15 1) 9 15)))   ;   red, green or blue by the button held, else white
+        Panel!A1))                                               ; every other cell the Panel's

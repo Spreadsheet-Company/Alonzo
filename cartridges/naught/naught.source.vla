@@ -54,19 +54,19 @@
 ; premium.
 
 (cartridge "naught"
-  (spec 6)                          ; the version of docs/SPEC.md this cartridge is written to: (settle K), (bound ...), (game ...), (read ...) and (work ...)
-  (title "Naught: Vel et Aut")      ; what the host shows: the gates' own words
-  (rate 0)                          ; an act, an edit or a press, steps the bench; nothing else does
-  (screen grid 80 50)               ; no Screen: the host shows the Lesson, the first visible sheet
-  (seed 1)                          ; nothing on the bench is drawn from it
-  (settle 65536)                    ; an act's settle, at most 65,536 steps: at full rate, one
-  (bound "Lesson" "I NON" "II ET" "III VEL" "IV AUT" "V ELIGE" "VI DISTRIBUE" "VII SEMIS" "VIII SUMMA" "IX QUATTUOR" "X MORA" "XI TENE" "XII MEMORIA" "XIII NUMERA" "XIV RATIO" "XV MACHINA" "ROM" "Bench")  ; the lesson, the levels and the bench, each drawn to its extent and no further
-  (read "Lesson")                   ; the lesson, read-only: no key or row of a person's writes it
-  (work "ROM" "Bench")              ; the program and the bench, a person's to work: every key typed there is a cell's
-  (game "I NON" "II ET" "III VEL" "IV AUT" "V ELIGE" "VI DISTRIBUE" "VII SEMIS" "VIII SUMMA" "IX QUATTUOR" "X MORA" "XI TENE" "XII MEMORIA" "XIII NUMERA" "XIV RATIO" "XV MACHINA")  ; the levels: their keys are the game's, T, N, P, R, Space, 1, 0, C and G
-  (author "Spreadsheet Company")    ; who wrote it
-  (license "0BSD")                  ; the header's twin: copy this file to start a bench of your own
-  (notes "Naught: Vel et Aut, a bench of logic gates in Latin: NON, ET, VEL, AUT, NON-ET and NEC. A 16-bit ripple adder from A1 and an 8 by 8 multiplier from I1, every gate a formula of the cells it reads, every 1 in lavender. Select a switch and type 1 or 0, then Enter, (cell \"Bench\" \"A3\" 1), and every gate it reaches computes; the Lesson says the rest."))
+    (spec 6)                        ; the version of docs/SPEC.md this cartridge is written to: (settle K), (bound ...), (game ...), (read ...) and (work ...)
+    (title "Naught: Vel et Aut")    ; what the host shows: the gates' own words
+    (rate 0)                        ; an act, an edit or a press, steps the bench; nothing else does
+    (screen grid 80 50)             ; no Screen: the host shows the Lesson, the first visible sheet
+    (seed 1)                        ; nothing on the bench is drawn from it
+    (settle 65536)                  ; an act's settle, at most 65,536 steps: at full rate, one
+    (bound "Lesson" "I NON" "II ET" "III VEL" "IV AUT" "V ELIGE" "VI DISTRIBUE" "VII SEMIS" "VIII SUMMA" "IX QUATTUOR" "X MORA" "XI TENE" "XII MEMORIA" "XIII NUMERA" "XIV RATIO" "XV MACHINA" "ROM" "Bench")  ; the lesson, the levels and the bench, each drawn to its extent and no further
+    (read "Lesson")                 ; the lesson, read-only: no key or row of a person's writes it
+    (work "ROM" "Bench")            ; the program and the bench, a person's to work: every key typed there is a cell's
+    (game "I NON" "II ET" "III VEL" "IV AUT" "V ELIGE" "VI DISTRIBUE" "VII SEMIS" "VIII SUMMA" "IX QUATTUOR" "X MORA" "XI TENE" "XII MEMORIA" "XIII NUMERA" "XIV RATIO" "XV MACHINA")  ; the levels: their keys are the game's, T, N, P, R, Space, 1, 0, C and G
+    (author "Spreadsheet Company")  ; who wrote it
+    (license "0BSD")                ; the header's twin: copy this file to start a bench of your own
+    (notes "Naught: Vel et Aut, a bench of logic gates in Latin: NON, ET, VEL, AUT, NON-ET and NEC. A 16-bit ripple adder from A1 and an 8 by 8 multiplier from I1, every gate a formula of the cells it reads, every 1 in lavender. Select a switch and type 1 or 0, then Enter, (cell \"Bench\" \"A3\" 1), and every gate it reaches computes; the Lesson says the rest."))
 
 ; ---- the gates, each a cell or a fill of one formula -----------------------------------
 ; A gate is written by its Latin name, its cell or its range, then each of its inputs as
@@ -79,33 +79,33 @@
 ; build the bench from this source with the lesson, the levels and the include cut out.
 
 (defmacro (non at x)
-  "NON, not: 1 less its input"
-  (formula "Bench" at (formula-expand (- 1 (symbol x)))))
+    "NON, not: 1 less its input"
+    (formula "Bench" at (formula-expand (- 1 (symbol x)))))
 
 (defmacro (et at x y)
-  "ET, and: the product of its two inputs"
-  (formula "Bench" at (formula-expand (* (symbol x) (symbol y)))))
+    "ET, and: the product of its two inputs"
+    (formula "Bench" at (formula-expand (* (symbol x) (symbol y)))))
 
 (defmacro (vel at x y)
-  "VEL, or: the greater of its two inputs"
-  (formula "Bench" at (formula-expand (max (symbol x) (symbol y)))))
+    "VEL, or: the greater of its two inputs"
+    (formula "Bench" at (formula-expand (max (symbol x) (symbol y)))))
 
 (defmacro (aut at x y)
-  "AUT, either but not both: the parity of its inputs' sum"
-  (formula "Bench" at (formula-expand (mod (+ (symbol x) (symbol y)) 2))))
+    "AUT, either but not both: the parity of its inputs' sum"
+    (formula "Bench" at (formula-expand (mod (+ (symbol x) (symbol y)) 2))))
 
 (defmacro (non-et at x y)
-  "NON-ET, not both, Sheffer's stroke: 1 less the product of its inputs"
-  (formula "Bench" at (formula-expand (- 1 (* (symbol x) (symbol y))))))
+    "NON-ET, not both, Sheffer's stroke: 1 less the product of its inputs"
+    (formula "Bench" at (formula-expand (- 1 (* (symbol x) (symbol y))))))
 
 (defmacro (nec at x y)
-  "NEC, neither, Peirce's arrow: 1 less the greater of its inputs"
-  (formula "Bench" at (formula-expand (- 1 (max (symbol x) (symbol y))))))
+    "NEC, neither, Peirce's arrow: 1 less the greater of its inputs"
+    (formula "Bench" at (formula-expand (- 1 (max (symbol x) (symbol y))))))
 
 ; A command's test, named once for the levels and the Lab.
 (defmacro (a-command word)
-  "the command named by the word, run at this frame: Input!$B$20=\"word\""
-  (= Input!$B$20 word))
+    "the command named by the word, run at this frame: Input!$B$20=\"word\""
+    (= Input!$B$20 word))
 
 ; ---- the lesson beside the bench: the floors build their benches without it ----
 ; What the game teaches, on a sheet of its own, the first a load shows, bound to its extent and read-only: a line a row
@@ -163,188 +163,188 @@
 (format 2 "A080E0" general nowrap)  ; a lamp lit, the lamps' lavender
 
 (defmacro (level-sheet sheet names)
-  "a level's sheet: its columns, B as wide as its switches' names, a 1 lit in the gates' lavender and a lamp lit in the lamps'"
-  (column sheet "A" 4 shown none)
-  (column sheet "B" names shown none)
-  (column sheet "C" 4 shown none)
-  (column sheet "D" 4 shown none)
-  (column sheet "E" 4 shown none)
-  (column sheet "F" 4 shown none)
-  (column sheet "G" 4 shown none)
-  (column sheet "H" 4 shown none)
-  (column sheet "I" 4 shown none)
-  (column sheet "J" 4 shown none)
-  (column sheet "K" 6 shown none)
-  (column sheet "L" 5 shown none)
-  (column sheet "M" 4 shown none)
-  (column sheet "N" 128 shown none)
-  (look sheet 1 1)
-  (look sheet "●" 2))
+    "a level's sheet: its columns, B as wide as its switches' names, a 1 lit in the gates' lavender and a lamp lit in the lamps'"
+    (column sheet "A" 4 shown none)
+    (column sheet "B" names shown none)
+    (column sheet "C" 4 shown none)
+    (column sheet "D" 4 shown none)
+    (column sheet "E" 4 shown none)
+    (column sheet "F" 4 shown none)
+    (column sheet "G" 4 shown none)
+    (column sheet "H" 4 shown none)
+    (column sheet "I" 4 shown none)
+    (column sheet "J" 4 shown none)
+    (column sheet "K" 6 shown none)
+    (column sheet "L" 5 shown none)
+    (column sheet "M" 4 shown none)
+    (column sheet "N" 128 shown none)
+    (look sheet 1 1)
+    (look sheet "●" 2))
 
 (defmacro (level-heads sheet title)
-  "a level's title in A1, over the empty row to its right, and its columns' heads in row 2"
-  (cell sheet "A1" title)
-  (cell sheet "A2" "in")
-  (cell sheet "C2" "the room")
-  (cell sheet "J2" "out")
-  (cell sheet "L2" "lamp")
-  (cell sheet "M2" "due"))
+    "a level's title in A1, over the empty row to its right, and its columns' heads in row 2"
+    (cell sheet "A1" title)
+    (cell sheet "A2" "in")
+    (cell sheet "C2" "the room")
+    (cell sheet "J2" "out")
+    (cell sheet "L2" "lamp")
+    (cell sheet "M2" "due"))
 
 ; ---- a switch, a flip-flop and a word line, each its own last value ----
 
 (defmacro (on-this-level word sheet)
-  "the command named by the word, run at this frame on the sheet"
-  (and (a-command word) (= Input!$B$19 sheet)))
+    "the command named by the word, run at this frame on the sheet"
+    (and (a-command word) (= Input!$B$19 sheet)))
 
 (defmacro (on-this-switch sheet)
-  "an act of this frame standing on this cell of the sheet's column A"
-  (and (= Input!$B$19 sheet) (= Input!$B$11 1) (= Input!$B$12 (row))))
+    "an act of this frame standing on this cell of the sheet's column A"
+    (and (= Input!$B$19 sheet) (= Input!$B$11 1) (= Input!$B$12 (row))))
 
 (defmacro (of-level column lab-row)
-  "a level's cell of a column of the Lab: its testing column at row 11 is Lab!$N$11"
-  (ref "Lab" (&expand "$" column "$" lab-row)))
+    "a level's cell of a column of the Lab: its testing column at row 11 is Lab!$N$11"
+    (ref "Lab" (&expand "$" column "$" lab-row)))
 
 (defmacro (test-bit i)
-  "bit i of the input's number, i from 1: what switch i takes while T runs its level"
-  (mod (int (/ Lab!$B$6 (choose i 1 2 4 8 16 32 64 128 256 512 1024))) 2))
+    "bit i of the input's number, i from 1: what switch i takes while T runs its level"
+    (mod (int (/ Lab!$B$6 (choose i 1 2 4 8 16 32 64 128 256 512 1024))) 2))
 
 (defmacro (test-hash r)
-  "the hash of the switch of row r and the input's number, the bench's stimulus at column A"
-  (mod (+ (* r 40503) 9973 (* Lab!$B$6 65519)) 65521))
+    "the hash of the switch of row r and the input's number, the bench's stimulus at column A"
+    (mod (+ (* r 40503) 9973 (* Lab!$B$6 65519)) 65521))
 
 (defmacro (test-draw r)
-  "a bit drawn by lot for the switch of row r at the input's number: the bench's stimulus at column A"
-  (mod (int (/ (mod (* (test-hash r) (test-hash r)) 65521) 256)) 2))
+    "a bit drawn by lot for the switch of row r at the input's number: the bench's stimulus at column A"
+    (mod (int (/ (mod (* (test-hash r) (test-hash r)) 65521) 256)) 2))
 
 (defmacro (by-hand own)
-  "a switch at a person's act on it, own its last value: 1, 0, or toggled by Space or a click, else as it was"
-  (priority
-    ((a-command "one") 1)
-    ((a-command "zero") 0)
-    ((or (a-command "toggle") (= Input!$B$13 1)) (- 1 own))
-    (else own)))
+    "a switch at a person's act on it, own its last value: 1, 0, or toggled by Space or a click, else as it was"
+    (priority
+        ((a-command "one") 1)
+        ((a-command "zero") 0)
+        ((or (a-command "toggle") (= Input!$B$13 1)) (- 1 own))
+        (else own)))
 
 (defmacro (level-switches sheet lab-row range)
-  "a level's switches, each its own last value: 0 at R on its level; while T runs its level, the bit of the input's number
-   that the switch's row names; and otherwise Space, 1, 0 or a click on it. lab-row, the level's row of the Lab"
-  (rule sheet range
-    (priority
-      ((on-this-level "reset" sheet) 0)
-      ((= (of-level "N" lab-row) 1) (test-bit (- (row) 2)))
-      ((on-this-switch sheet) (by-hand (its-last sheet range)))
-      (else (its-last sheet range)))))
+    "a level's switches, each its own last value: 0 at R on its level; while T runs its level, the bit of the input's number
+     that the switch's row names; and otherwise Space, 1, 0 or a click on it. lab-row, the level's row of the Lab"
+    (rule sheet range
+        (priority
+            ((on-this-level "reset" sheet) 0)
+            ((= (of-level "N" lab-row) 1) (test-bit (- (row) 2)))
+            ((on-this-switch sheet) (by-hand (its-last sheet range)))
+            (else (its-last sheet range)))))
 
 (defmacro (level-flip-flops sheet lab-row range next the-bit)
-  "a level's flip-flops: a switch that also takes next, its row of J as J stood, at a tick; 0 at R and at G on its level,
-   so that a run begins from nothing; and the-bit while T runs it, the state a test proves J at. J holding no number gives
-   0, so that a tick carries no error around the loop"
-  (rule sheet range
-    (priority
-      ((or (on-this-level "reset" sheet) (on-this-level "run" sheet)) 0)
-      ((= (of-level "N" lab-row) 1) the-bit)
-      ((= (of-level "I" lab-row) 1) (iferror (n (its-last sheet next)) 0))
-      ((on-this-switch sheet) (by-hand (its-last sheet range)))
-      (else (its-last sheet range)))))
+    "a level's flip-flops: a switch that also takes next, its row of J as J stood, at a tick; 0 at R and at G on its level,
+     so that a run begins from nothing; and the-bit while T runs it, the state a test proves J at. J holding no number gives
+     0, so that a tick carries no error around the loop"
+    (rule sheet range
+        (priority
+            ((or (on-this-level "reset" sheet) (on-this-level "run" sheet)) 0)
+            ((= (of-level "N" lab-row) 1) the-bit)
+            ((= (of-level "I" lab-row) 1) (iferror (n (its-last sheet next)) 0))
+            ((on-this-switch sheet) (by-hand (its-last sheet range)))
+            (else (its-last sheet range)))))
 
 (defmacro (level-word sheet lab-row range)
-  "XV's word: the bits of the ROM's line its counter names, Lab!$E$8, low bit first; the input's bits while T runs it; and,
-   after a test that failed, as they stood until the clock moves or R, so that the board stands on the input that failed"
-  (rule sheet range
-    (priority
-      ((= (of-level "N" lab-row) 1) (test-bit (- (row) 2)))
-      ((and (= (of-level "B" lab-row) 2) (= (of-level "I" lab-row) 0)) (its-last sheet range))
-      (else (mod (int (/ Lab!$E$8 (choose (- (row) 2) 1 2 4 8 16 32 64))) 2)))))
+    "XV's word: the bits of the ROM's line its counter names, Lab!$E$8, low bit first; the input's bits while T runs it; and,
+     after a test that failed, as they stood until the clock moves or R, so that the board stands on the input that failed"
+    (rule sheet range
+        (priority
+            ((= (of-level "N" lab-row) 1) (test-bit (- (row) 2)))
+            ((and (= (of-level "B" lab-row) 2) (= (of-level "I" lab-row) 0)) (its-last sheet range))
+            (else (mod (int (/ Lab!$E$8 (choose (- (row) 2) 1 2 4 8 16 32 64))) 2)))))
 
 (defmacro (level-lamps sheet range)
-  "a level's lamps, a dot lit in the lamps' lavender while the output to its left is 1, a ring otherwise, and a question
-   mark while it holds an error, which is neither"
-  (rule sheet range (iferror (if (= J3 1) "●" "○") "?")))
+    "a level's lamps, a dot lit in the lamps' lavender while the output to its left is 1, a ring otherwise, and a question
+     mark while it holds an error, which is neither"
+    (rule sheet range (iferror (if (= J3 1) "●" "○") "?")))
 
 ; ---- a level's words ----
 
 (defmacro (level-reckoning sheet lab-row budget least)
-  "a level's reckoning in N8: its gates, how many stand outside the set it gives and the first of them, its budget and
-   the least known, and its last test's stars. lab-row, the level's row of the Lab"
-  (rule sheet "N8"
-    (& "Gates " (ref "Lab" (&expand "E" lab-row))
-       (if (> (ref "Lab" (&expand "Q" lab-row)) 0)
-           (& ", " (ref "Lab" (&expand "Q" lab-row)) " outside the set given, the first at " (ref "Lab" (&expand "R" lab-row)))
-           "")
-       (&expand "; the budget " budget ", the least known " least ": ") (ref "Lab" (&expand "H" lab-row)))))
+    "a level's reckoning in N8: its gates, how many stand outside the set it gives and the first of them, its budget and
+     the least known, and its last test's stars. lab-row, the level's row of the Lab"
+    (rule sheet "N8"
+        (& "Gates " (ref "Lab" (&expand "E" lab-row))
+           (if (> (ref "Lab" (&expand "Q" lab-row)) 0)
+               (& ", " (ref "Lab" (&expand "Q" lab-row)) " outside the set given, the first at " (ref "Lab" (&expand "R" lab-row)))
+               "")
+           (&expand "; the budget " budget ", the least known " least ": ") (ref "Lab" (&expand "H" lab-row)))))
 
 (defmacro (proven inputs)
-  "the verdict of a test that tried every input"
-  (&expand "Quod erat demonstrandum: every one of its " inputs " inputs passes."))
+    "the verdict of a test that tried every input"
+    (&expand "Quod erat demonstrandum: every one of its " inputs " inputs passes."))
 
 (defmacro (error-kind lab-row)
-  "the kind of the room's first error, its place among the language's eight: ERROR.TYPE's 1 to 7, and 8 for its 14"
-  (min (ref "Lab" (&expand "X" lab-row)) 8))
+    "the kind of the room's first error, its place among the language's eight: ERROR.TYPE's 1 to 7, and 8 for its 14"
+    (min (ref "Lab" (&expand "X" lab-row)) 8))
 
 (defmacro (error-spelled lab-row)
-  "the room's first error as Excel spells it"
-  (choose (error-kind lab-row) "#NULL!" "#DIV/0!" "#VALUE!" "#REF!" "#NAME?" "#NUM!" "#N/A" "#CALC!"))
+    "the room's first error as Excel spells it"
+    (choose (error-kind lab-row) "#NULL!" "#DIV/0!" "#VALUE!" "#REF!" "#NAME?" "#NUM!" "#N/A" "#CALC!"))
 
 (defmacro (error-cause lab-row)
-  "what makes the room's first error, in the cell or in a cell it reads"
-  (choose (error-kind lab-row)
-    "meets two ranges that do not cross."
-    "divides by zero."
-    "takes a text for a number, and an emptied cell holds one."
-    "names a cell that is not there."
-    "names what the language does not know."
-    "makes a number too large for a cell."
-    "finds no value."
-    "calculates no answer."))
+    "what makes the room's first error, in the cell or in a cell it reads"
+    (choose (error-kind lab-row)
+        "meets two ranges that do not cross."
+        "divides by zero."
+        "takes a text for a number, and an emptied cell holds one."
+        "names a cell that is not there."
+        "names what the language does not know."
+        "makes a number too large for a cell."
+        "finds no value."
+        "calculates no answer."))
 
 (defmacro (an-error-at lab-row)
-  "the room's first cell holding an error, named with its kind and what makes it"
-  (& (ref "Lab" (&expand "S" lab-row))
-     " holds "
-     (error-spelled lab-row)
-     ": it or a cell it reads "
-     (error-cause lab-row)))
+    "the room's first cell holding an error, named with its kind and what makes it"
+    (& (ref "Lab" (&expand "S" lab-row))
+       " holds "
+       (error-spelled lab-row)
+       ": it or a cell it reads "
+       (error-cause lab-row)))
 
 (defmacro (why-it-stopped lab-row)
-  "what the board shows where a test stopped: an error's cell, a switch written over that did not follow the test, or a lamp"
-  (priority
-    ((<> (ref "Lab" (&expand "S" lab-row)) "") (an-error-at lab-row))
-    ((= (ref "Lab" (&expand "L" lab-row)) 0) "a switch written over does not follow the test. Load restores it, and empties every level.")
-    (else "a lamp differs from its due.")))
+    "what the board shows where a test stopped: an error's cell, a switch written over that did not follow the test, or a lamp"
+    (priority
+        ((<> (ref "Lab" (&expand "S" lab-row)) "") (an-error-at lab-row))
+        ((= (ref "Lab" (&expand "L" lab-row)) 0) "a switch written over does not follow the test. Load restores it, and empties every level.")
+        (else "a lamp differs from its due.")))
 
 (defmacro (level-verdict sheet lab-row inputs passed)
-  "a level's test's verdict in N9: counting the inputs while T runs, where it stopped and why, the room's first cell that
-   holds an error, and passed, the words of a pass"
-  (rule sheet "N9"
-    (priority
-      ((= (ref "Lab" (&expand "N" lab-row)) 1) (& "Calculemus: input " (+ Lab!$B$6 1) (&expand " of " inputs)))
-      ((= (ref "Lab" (&expand "B" lab-row)) 2)
-       (& "The test stops at input " (+ (ref "Lab" (&expand "C" lab-row)) 1) (&expand " of " inputs ", standing on the board: ") (why-it-stopped lab-row)))
-      ((<> (ref "Lab" (&expand "S" lab-row)) "") (& (an-error-at lab-row) " Ex nihilo nihil fit."))
-      ((= (ref "Lab" (&expand "B" lab-row)) 1) passed)
-      (else "T tests every input, an input a frame. Calculemus!"))))
+    "a level's test's verdict in N9: counting the inputs while T runs, where it stopped and why, the room's first cell that
+     holds an error, and passed, the words of a pass"
+    (rule sheet "N9"
+        (priority
+            ((= (ref "Lab" (&expand "N" lab-row)) 1) (& "Calculemus: input " (+ Lab!$B$6 1) (&expand " of " inputs)))
+            ((= (ref "Lab" (&expand "B" lab-row)) 2)
+             (& "The test stops at input " (+ (ref "Lab" (&expand "C" lab-row)) 1) (&expand " of " inputs ", standing on the board: ") (why-it-stopped lab-row)))
+            ((<> (ref "Lab" (&expand "S" lab-row)) "") (& (an-error-at lab-row) " Ex nihilo nihil fit."))
+            ((= (ref "Lab" (&expand "B" lab-row)) 1) passed)
+            (else "T tests every input, an input a frame. Calculemus!"))))
 
 (defmacro (level-keys sheet at)
-  "the keys of a level, said where it has room; and below its verdict, in N10, what a write over the cartridge's own cells
-   costs (decision 23): a formula enters by the load or a person's write, and R writes values"
-  (cell sheet at "Space toggles the switch the selection stands on, 1 and 0 set it, a click toggles it; in the room 1 and 0 write themselves; T tests, R resets, N and P move.")
-  (cell sheet "N10" "A switch or a lamp written over is lost until Load, which loads every level afresh: R writes values, never a formula."))
+    "the keys of a level, said where it has room; and below its verdict, in N10, what a write over the cartridge's own cells
+     costs (decision 23): a formula enters by the load or a person's write, and R writes values"
+    (cell sheet at "Space toggles the switch the selection stands on, 1 and 0 set it, a click toggles it; in the room 1 and 0 write themselves; T tests, R resets, N and P move.")
+    (cell sheet "N10" "A switch or a lamp written over is lost until Load, which loads every level afresh: R writes values, never a formula."))
 
 (defmacro (clock-keys)
-  "what a clocked level says of its clock before a run"
-  "C ticks the clock once. G clears the flip-flops and runs the clock until they stand still.")
+    "what a clocked level says of its clock before a run"
+    "C ticks the clock once. G clears the flip-flops and runs the clock until they stand still.")
 
 (defmacro (level-clock sheet lab-row holding limit)
-  "a clocked level's clock in N11: its keys; the tick a run stands at; where a run came to rest; or, after limit ticks that
-   each moved a flip-flop, that it never rests. holding, how many flip-flops hold how many states' first words, and limit
-   those states: a machine that has moved at limit ticks has stood in some state twice (decision 37). A level's run alone
-   speaks: Lab!$E$2 names the level last run"
-  (rule sheet "N11"
-    (priority
-      ((<> Lab!$E$2 (-expand lab-row 10)) (clock-keys))
-      ((= Lab!$E$3 1) (& "Currit, it runs: tick " Lab!$E$4))
-      ((= Lab!$E$9 1) (& "Stat, it stands: its last move at tick " (- Lab!$E$4 1) "."))
-      ((= Lab!$E$9 2) (&expand "In aeternum: " limit " ticks, no rest. " holding " " limit " states, so one came twice: it never halts. A short tape answers Turing."))
-      (else (clock-keys)))))
+    "a clocked level's clock in N11: its keys; the tick a run stands at; where a run came to rest; or, after limit ticks that
+     each moved a flip-flop, that it never rests. holding, how many flip-flops hold how many states' first words, and limit
+     those states: a machine that has moved at limit ticks has stood in some state twice (decision 37). A level's run alone
+     speaks: Lab!$E$2 names the level last run"
+    (rule sheet "N11"
+        (priority
+            ((<> Lab!$E$2 (-expand lab-row 10)) (clock-keys))
+            ((= Lab!$E$3 1) (& "Currit, it runs: tick " Lab!$E$4))
+            ((= Lab!$E$9 1) (& "Stat, it stands: its last move at tick " (- Lab!$E$4 1) "."))
+            ((= Lab!$E$9 2) (&expand "In aeternum: " limit " ticks, no rest. " holding " " limit " states, so one came twice: it never halts. A short tape answers Turing."))
+            (else (clock-keys)))))
 
 ; ---- I NON: not, from NON-ET alone ----
 (sheet "I NON" visible)
@@ -355,12 +355,12 @@
 (level-lamps "I NON" "L3")
 (rules "I NON" ("M3" Lab!B51))
 (cells "I NON"
-  ("N1" "NON, not: the lamp lit where a is 0, and dark where a is 1.")
-  ("N2" "Given NON-ET alone, not both, =1-x*y. Write y in J3, with any gates before it in the room, C to I.")
-  ("N3" "A gate's two inputs may be one cell read twice.")
-  ("N4" "NON-ET alone builds every gate: Peirce found it about 1880 and never published it, and Sheffer did, in 1913.")
-  ("N5" "Tertium non datur: a lamp is lit or it is dark, and there is no third.")
-  ("N6" "Ockham's razor, in words found in none of Ockham's extant works: entities are not to be multiplied beyond necessity."))
+    ("N1" "NON, not: the lamp lit where a is 0, and dark where a is 1.")
+    ("N2" "Given NON-ET alone, not both, =1-x*y. Write y in J3, with any gates before it in the room, C to I.")
+    ("N3" "A gate's two inputs may be one cell read twice.")
+    ("N4" "NON-ET alone builds every gate: Peirce found it about 1880 and never published it, and Sheffer did, in 1913.")
+    ("N5" "Tertium non datur: a lamp is lit or it is dark, and there is no third.")
+    ("N6" "Ockham's razor, in words found in none of Ockham's extant works: entities are not to be multiplied beyond necessity."))
 (level-keys "I NON" "N7")
 (level-reckoning "I NON" 11 2 1)
 (level-verdict "I NON" 11 2 (proven 2))
@@ -374,9 +374,9 @@
 (level-lamps "II ET" "L3")
 (rules "II ET" ("M3" Lab!C51))
 (cells "II ET"
-  ("N1" "ET, and: the lamp lit where a and b are both 1.")
-  ("N2" "Given NON-ET, =1-x*y, and NON, proven at I, =1-x. Write y in J3.")
-  ("N3" "De Morgan, 1847: not both is the one not or the other not, NON-ET(a,b) = VEL(NON a, NON b). Turn it around."))
+    ("N1" "ET, and: the lamp lit where a and b are both 1.")
+    ("N2" "Given NON-ET, =1-x*y, and NON, proven at I, =1-x. Write y in J3.")
+    ("N3" "De Morgan, 1847: not both is the one not or the other not, NON-ET(a,b) = VEL(NON a, NON b). Turn it around."))
 (level-keys "II ET" "N7")
 (level-reckoning "II ET" 12 3 2)
 (level-verdict "II ET" 12 4 (proven 4))
@@ -390,10 +390,10 @@
 (level-lamps "III VEL" "L3")
 (rules "III VEL" ("M3" Lab!D51))
 (cells "III VEL"
-  ("N1" "VEL, or: the lamp lit where a or b is 1, or both.")
-  ("N2" "Given NON-ET, =1-x*y; NON, =1-x; and ET, proven at II, =x*y. Write y in J3.")
-  ("N3" "Chrysippus's dog, at a fork of three roads, sniffs two, finds no scent, and takes the third unsniffed.")
-  ("N4" "It reasoned in VEL: this road or that or the other, not this, not that, so the other."))
+    ("N1" "VEL, or: the lamp lit where a or b is 1, or both.")
+    ("N2" "Given NON-ET, =1-x*y; NON, =1-x; and ET, proven at II, =x*y. Write y in J3.")
+    ("N3" "Chrysippus's dog, at a fork of three roads, sniffs two, finds no scent, and takes the third unsniffed.")
+    ("N4" "It reasoned in VEL: this road or that or the other, not this, not that, so the other."))
 (level-keys "III VEL" "N7")
 (level-reckoning "III VEL" 13 4 3)
 (level-verdict "III VEL" 13 4 (proven 4))
@@ -407,10 +407,10 @@
 (level-lamps "IV AUT" "L3")
 (rules "IV AUT" ("M3" Lab!E51))
 (cells "IV AUT"
-  ("N1" "AUT, either but not both: the lamp lit where exactly one of a and b is 1.")
-  ("N2" "Given NON-ET, NON, ET, and VEL, proven at III, =MAX(x,y). Write y in J3.")
-  ("N3" "Latin is said to keep two ors, vel the inclusive and aut the exclusive; the Stanford Encyclopedia called that a myth in 2016.")
-  ("N4" "Aut has inclusive uses too. Here it is exclusive anyway, and VEL and NON-ET together nearly say it."))
+    ("N1" "AUT, either but not both: the lamp lit where exactly one of a and b is 1.")
+    ("N2" "Given NON-ET, NON, ET, and VEL, proven at III, =MAX(x,y). Write y in J3.")
+    ("N3" "Latin is said to keep two ors, vel the inclusive and aut the exclusive; the Stanford Encyclopedia called that a myth in 2016.")
+    ("N4" "Aut has inclusive uses too. Here it is exclusive anyway, and VEL and NON-ET together nearly say it."))
 (level-keys "IV AUT" "N7")
 (level-reckoning "IV AUT" 14 5 3)
 (level-verdict "IV AUT" 14 4 (proven 4))
@@ -424,9 +424,9 @@
 (level-lamps "V ELIGE" "L3")
 (rules "V ELIGE" ("M3" Lab!F51))
 (cells "V ELIGE"
-  ("N1" "ELIGE, choose: y is a where s is 0, and b where s is 1.")
-  ("N2" "Given every gate proven, NON, ET, VEL and AUT, beside NON-ET. Write y in J3.")
-  ("N3" "A choice made by a wire: s decides which input the lamp follows, and nothing else."))
+    ("N1" "ELIGE, choose: y is a where s is 0, and b where s is 1.")
+    ("N2" "Given every gate proven, NON, ET, VEL and AUT, beside NON-ET. Write y in J3.")
+    ("N3" "A choice made by a wire: s decides which input the lamp follows, and nothing else."))
 (level-keys "V ELIGE" "N7")
 (level-reckoning "V ELIGE" 15 5 3)
 (level-verdict "V ELIGE" 15 8 (proven 8))
@@ -440,9 +440,9 @@
 (level-lamps "VI DISTRIBUE" "L3:L4")
 (rules "VI DISTRIBUE" ("M3:M4" Lab!G51))
 (cells "VI DISTRIBUE"
-  ("N1" "DISTRIBUE, send: x goes to J3 where s is 0, and to J4 where s is 1, the other output 0.")
-  ("N2" "Given every gate proven. Write J3 and J4.")
-  ("N3" "The wire chooses again: where, now, and not which."))
+    ("N1" "DISTRIBUE, send: x goes to J3 where s is 0, and to J4 where s is 1, the other output 0.")
+    ("N2" "Given every gate proven. Write J3 and J4.")
+    ("N3" "The wire chooses again: where, now, and not which."))
 (level-keys "VI DISTRIBUE" "N7")
 (level-reckoning "VI DISTRIBUE" 16 4 2)
 (level-verdict "VI DISTRIBUE" 16 4 (proven 4))
@@ -456,9 +456,9 @@
 (level-lamps "VII SEMIS" "L3:L4")
 (rules "VII SEMIS" ("M3:M4" Lab!H51))
 (cells "VII SEMIS"
-  ("N1" "SEMIS, the half: a + b in two bits, the sum in J3 and the carry in J4; 1 + 1 is the sum 0 and the carry 1.")
-  ("N2" "Given every gate proven.")
-  ("N3" "Calculemus, said Leibniz: let us calculate, and a dispute is settled. Here a sum is two gates."))
+    ("N1" "SEMIS, the half: a + b in two bits, the sum in J3 and the carry in J4; 1 + 1 is the sum 0 and the carry 1.")
+    ("N2" "Given every gate proven.")
+    ("N3" "Calculemus, said Leibniz: let us calculate, and a dispute is settled. Here a sum is two gates."))
 (level-keys "VII SEMIS" "N7")
 (level-reckoning "VII SEMIS" 17 3 2)
 (level-verdict "VII SEMIS" 17 4 (proven 4))
@@ -472,9 +472,9 @@
 (level-lamps "VIII SUMMA" "L3:L4")
 (rules "VIII SUMMA" ("M3:M4" Lab!I51))
 (cells "VIII SUMMA"
-  ("N1" "SUMMA, the whole sum: a + b + c in two bits, the sum in J3 and the carry in J4, c the carry coming in.")
-  ("N2" "Given every gate proven, and the half adder's idea.")
-  ("N3" "Calculemus: two halves and an or make a whole, and the carry moves on."))
+    ("N1" "SUMMA, the whole sum: a + b + c in two bits, the sum in J3 and the carry in J4, c the carry coming in.")
+    ("N2" "Given every gate proven, and the half adder's idea.")
+    ("N3" "Calculemus: two halves and an or make a whole, and the carry moves on."))
 (level-keys "VIII SUMMA" "N7")
 (level-reckoning "VIII SUMMA" 18 6 5)
 (level-verdict "VIII SUMMA" 18 8 (proven 8))
@@ -484,16 +484,16 @@
 (level-sheet "IX QUATTUOR" 3)
 (level-heads "IX QUATTUOR" "IX QUATTUOR: four bits, a ripple adder")
 (cells "IX QUATTUOR"
-  ("B3" "a0") ("B4" "a1") ("B5" "a2") ("B6" "a3") ("B7" "b0") ("B8" "b1") ("B9" "b2") ("B10" "b3") ("B11" "c")
-  ("K3" "s0") ("K4" "s1") ("K5" "s2") ("K6" "s3") ("K7" "carry"))
+    ("B3" "a0") ("B4" "a1") ("B5" "a2") ("B6" "a3") ("B7" "b0") ("B8" "b1") ("B9" "b2") ("B10" "b3") ("B11" "c")
+    ("K3" "s0") ("K4" "s1") ("K5" "s2") ("K6" "s3") ("K7" "carry"))
 (level-switches "IX QUATTUOR" 19 "A3:A11")
 (level-lamps "IX QUATTUOR" "L3:L7")
 (rules "IX QUATTUOR" ("M3:M7" Lab!J51))
 (cells "IX QUATTUOR"
-  ("N1" "QUATTUOR, four: a in A3:A6, plus b in A7:A10, plus the carry c in A11, low bit first; the sum in J3:J6, its carry in J7.")
-  ("N2" "Given every gate proven, and the whole sum's idea four times over.")
-  ("N3" "The carry ripples from bit to bit: 15 + 1 runs it through all four. T tries all 512 inputs, an input a frame.")
-  ("N4" "The Liar: a gate that reads itself says this sentence is false, and the language refuses its write, naming its cells."))
+    ("N1" "QUATTUOR, four: a in A3:A6, plus b in A7:A10, plus the carry c in A11, low bit first; the sum in J3:J6, its carry in J7.")
+    ("N2" "Given every gate proven, and the whole sum's idea four times over.")
+    ("N3" "The carry ripples from bit to bit: 15 + 1 runs it through all four. T tries all 512 inputs, an input a frame.")
+    ("N4" "The Liar: a gate that reads itself says this sentence is false, and the language refuses its write, naming its cells."))
 (level-keys "IX QUATTUOR" "N7")
 (level-reckoning "IX QUATTUOR" 19 21 20)
 (level-verdict "IX QUATTUOR" 19 512 (proven 512))
@@ -509,10 +509,10 @@
 (level-lamps "X MORA" "L3")
 (rules "X MORA" ("M3" Lab!K51))
 (cells "X MORA"
-  ("N1" "MORA, delay: A4 is a flip-flop. It holds q, and at a tick takes J3 as J3 stood. Write J3 so that q follows d a tick late.")
-  ("N2" "Given every gate proven, and ELIGE, proven at V, =IF(s,b,a). C ticks the clock: a tick is a frame, reading the frame before.")
-  ("N3" "T tests J3 at every d and every q: right for one tick from every state is right at every tick, by induction.")
-  ("N4" "Sine mora, the Romans said, without delay. Here the delay is the point: a tick is the language's twin, Lustre's pre."))
+    ("N1" "MORA, delay: A4 is a flip-flop. It holds q, and at a tick takes J3 as J3 stood. Write J3 so that q follows d a tick late.")
+    ("N2" "Given every gate proven, and ELIGE, proven at V, =IF(s,b,a). C ticks the clock: a tick is a frame, reading the frame before.")
+    ("N3" "T tests J3 at every d and every q: right for one tick from every state is right at every tick, by induction.")
+    ("N4" "Sine mora, the Romans said, without delay. Here the delay is the point: a tick is the language's twin, Lustre's pre."))
 (level-keys "X MORA" "N7")
 (level-reckoning "X MORA" 20 2 1)
 (level-verdict "X MORA" 20 4 (proven 4))
@@ -529,9 +529,9 @@
 (level-lamps "XI TENE" "L3")
 (rules "XI TENE" ("M3" Lab!L51))
 (cells "XI TENE"
-  ("N1" "TENE, hold: with load at 1, q' is d; with load at 0, q' is q, and q keeps its bit for as long as it likes.")
-  ("N2" "Given every gate proven and ELIGE. A gate reads the flip-flop as it reads a switch: the loop runs through the clock, never around it.")
-  ("N3" "Rem tene, verba sequentur, said Cato: hold the matter and the words will follow. Hold the bit, and the memory will."))
+    ("N1" "TENE, hold: with load at 1, q' is d; with load at 0, q' is q, and q keeps its bit for as long as it likes.")
+    ("N2" "Given every gate proven and ELIGE. A gate reads the flip-flop as it reads a switch: the loop runs through the clock, never around it.")
+    ("N3" "Rem tene, verba sequentur, said Cato: hold the matter and the words will follow. Hold the bit, and the memory will."))
 (level-keys "XI TENE" "N7")
 (level-reckoning "XI TENE" 21 3 1)
 (level-verdict "XI TENE" 21 8 (proven 8))
@@ -548,9 +548,9 @@
 (level-lamps "XII MEMORIA" "L3:L6")
 (rules "XII MEMORIA" ("M3:M6" Lab!M51))
 (cells "XII MEMORIA"
-  ("N1" "MEMORIA, memory: four flip-flops, a register: with load at 1, q' is d; with load at 0, q' is q. J3:J6, low bit first.")
-  ("N2" "Four of XI. Ctrl+K writes a formula over a range: (formula \"XII MEMORIA\" \"J3:J6\" \"=IF($A$3,A4,A8)\") fills all four.")
-  ("N3" "Cicero called memory the treasury of all things (De Oratore I.18). Here the treasury is four bits, with a lid."))
+    ("N1" "MEMORIA, memory: four flip-flops, a register: with load at 1, q' is d; with load at 0, q' is q. J3:J6, low bit first.")
+    ("N2" "Four of XI. Ctrl+K writes a formula over a range: (formula \"XII MEMORIA\" \"J3:J6\" \"=IF($A$3,A4,A8)\") fills all four.")
+    ("N3" "Cicero called memory the treasury of all things (De Oratore I.18). Here the treasury is four bits, with a lid."))
 (level-keys "XII MEMORIA" "N7")
 (level-reckoning "XII MEMORIA" 22 6 4)
 (level-verdict "XII MEMORIA" 22 512 (proven 512))
@@ -567,10 +567,10 @@
 (level-lamps "XIII NUMERA" "L3:L6")
 (rules "XIII NUMERA" ("M3:M6" Lab!N51))
 (cells "XIII NUMERA"
-  ("N1" "NUMERA, count: q' is q + inc, in four bits, and 0 at reset whatever else stands. J3:J6, low bit first; 15 + 1 is 0.")
-  ("N2" "Given every gate proven and ELIGE. A half adder a bit, the carry rippling, and a 0 chosen at reset: =IF(A3,0,x).")
-  ("N3" "With reset at 0 and inc at 1, press G: a counter has no rest, and N11 says what becomes of a machine that never stands still.")
-  ("N4" "Numera stellas, si potes: count the stars, if you can (Genesis 15:5, the Vulgate). This one counts to fifteen and begins again."))
+    ("N1" "NUMERA, count: q' is q + inc, in four bits, and 0 at reset whatever else stands. J3:J6, low bit first; 15 + 1 is 0.")
+    ("N2" "Given every gate proven and ELIGE. A half adder a bit, the carry rippling, and a 0 chosen at reset: =IF(A3,0,x).")
+    ("N3" "With reset at 0 and inc at 1, press G: a counter has no rest, and N11 says what becomes of a machine that never stands still.")
+    ("N4" "Numera stellas, si potes: count the stars, if you can (Genesis 15:5, the Vulgate). This one counts to fifteen and begins again."))
 (level-keys "XIII NUMERA" "N7")
 (level-reckoning "XIII NUMERA" 23 13 11)
 (level-verdict "XIII NUMERA" 23 64 (proven 64))
@@ -586,9 +586,9 @@
 (level-lamps "XIV RATIO" "L3:L7")
 (rules "XIV RATIO" ("M3:M7" Lab!O51))
 (cells "XIV RATIO"
-  ("N1" "RATIO, the reckoning: y in J3:J6 by op1 op0: 00 a ET b, 01 a VEL b, 10 a AUT b, 11 a + b, bit by bit, low bit first.")
-  ("N2" "J7, the carry out of the sum, and 0 under every other op. Given every gate proven and ELIGE; no clock, and all 1,024 inputs.")
-  ("N3" "Ratio is reckoning and reason in one Latin word, and Leibniz's calculus ratiocinator hoped to make them one thing."))
+    ("N1" "RATIO, the reckoning: y in J3:J6 by op1 op0: 00 a ET b, 01 a VEL b, 10 a AUT b, 11 a + b, bit by bit, low bit first.")
+    ("N2" "J7, the carry out of the sum, and 0 under every other op. Given every gate proven and ELIGE; no clock, and all 1,024 inputs.")
+    ("N3" "Ratio is reckoning and reason in one Latin word, and Leibniz's calculus ratiocinator hoped to make them one thing."))
 (level-keys "XIV RATIO" "N7")
 (level-reckoning "XIV RATIO" 24 38 31)
 (level-verdict "XIV RATIO" 24 1024 (proven 1024))
@@ -605,12 +605,12 @@
 (level-lamps "XV MACHINA" "L3:L14")
 (rules "XV MACHINA" ("M3:M14" Lab!P51))
 (cells "XV MACHINA"
-  ("N1" "MACHINA, the machine: A3:A9 is the ROM's line at p, op then n. The flip-flops are A, p and B; J3:J6, J7:J10 and J11:J14 their next.")
-  ("N2" "0 LDI, A takes n. 1 ADD, A takes A + n in four bits. 2 SWP, A and B trade. 3 JNZ, p takes n where A is not 0.")
-  ("N3" "Every word but a jump takes p to p + 1, and 15 + 1 is 0. From 4 on, HLT: nothing moves, and the machine stands still.")
-  ("N4" "T: every word at every A, p and B drawn by lot: 2,048 inputs of 524,288. Given every gate proven and ELIGE.")
-  ("N5" "G clears the flip-flops and runs the sheet ROM: its 3 x 5 by repeated addition stands at 15 in A10:A13. Then write your own.")
-  ("N6" "Nec deus intersit, Horace advised (Ars Poetica 191): let no god step in. A machine needs none: it has a clock."))
+    ("N1" "MACHINA, the machine: A3:A9 is the ROM's line at p, op then n. The flip-flops are A, p and B; J3:J6, J7:J10 and J11:J14 their next.")
+    ("N2" "0 LDI, A takes n. 1 ADD, A takes A + n in four bits. 2 SWP, A and B trade. 3 JNZ, p takes n where A is not 0.")
+    ("N3" "Every word but a jump takes p to p + 1, and 15 + 1 is 0. From 4 on, HLT: nothing moves, and the machine stands still.")
+    ("N4" "T: every word at every A, p and B drawn by lot: 2,048 inputs of 524,288. Given every gate proven and ELIGE.")
+    ("N5" "G clears the flip-flops and runs the sheet ROM: its 3 x 5 by repeated addition stands at 15 in A10:A13. Then write your own.")
+    ("N6" "Nec deus intersit, Horace advised (Ars Poetica 191): let no god step in. A machine needs none: it has a clock."))
 (level-keys "XV MACHINA" "N7")
 (level-reckoning "XV MACHINA" 25 60 46)
 (level-verdict "XV MACHINA" 25 2048 "Probatum: all 2,048 pass, every word at every A. Testing, said Dijkstra, shows the presence of bugs, never their absence.")
@@ -621,12 +621,12 @@
 ; number is its op plus 8 times its n, the seven bits of XV's A3:A9. An empty line, or a word none of the five, is HLT
 ; (decision 41).
 (defmacro (rom-op line)
-  "a line's op: its first three letters' place among the five words, from 0, and HLT, 4, for any other"
-  (iferror (- (match (upper (left line 3)) $F$2:$F$6 0) 1) 4))
+    "a line's op: its first three letters' place among the five words, from 0, and HLT, 4, for any other"
+    (iferror (- (match (upper (left line 3)) $F$2:$F$6 0) 1) 4))
 
 (defmacro (rom-n line)
-  "a line's number: what follows its word, in four bits, and 0 for none"
-  (iferror (mod (int (+ 0 (mid line 5 9))) 16) 0))
+    "a line's number: what follows its word, in four bits, and 0 for none"
+    (iferror (mod (int (+ 0 (mid line 5 9))) 16) 0))
 
 (sheet "ROM" visible)
 (column "ROM" "A" 5 shown none)
@@ -639,20 +639,20 @@
 (headers "ROM" "A1" "line" "the program" "word" "p" "says" "the words")
 (labels "ROM" "F2" "LDI" "ADD" "SWP" "JNZ" "HLT")
 (labels "ROM" "G2"
-  "LDI n: A takes n."
-  "ADD n: A takes A + n, in four bits, so ADD 15 takes 1 from it."
-  "SWP: A and B trade."
-  "JNZ n: the next line is line n where A is not 0."
-  "HLT: nothing moves, and the machine stands still. An empty line is HLT, and so is a word none of these.")
+    "LDI n: A takes n."
+    "ADD n: A takes A + n, in four bits, so ADD 15 takes 1 from it."
+    "SWP: A and B trade."
+    "JNZ n: the next line is line n where A is not 0."
+    "HLT: nothing moves, and the machine stands still. An empty line is HLT, and so is a word none of these.")
 (cells "ROM"
-  ("G8" "Type a line in B, a word and its number: ADD 5. G on XV MACHINA clears A, B and p and runs from line 0.")
-  ("G9" "This one: 3 x 5 by repeated addition, B counting down and A summing. 15 stands in A at its HLT, seventeen ticks on."))
+    ("G8" "Type a line in B, a word and its number: ADD 5. G on XV MACHINA clears A, B and p and runs from line 0.")
+    ("G9" "This one: 3 x 5 by repeated addition, B counting down and A summing. 15 stands in A at its HLT, seventeen ticks on."))
 (labels "ROM" "B2" "LDI 3" "SWP" "ADD 5" "SWP" "ADD 15" "JNZ 1" "SWP" "HLT")
 (rules "ROM"
-  ("A2:A17" (- (row) 2))
-  ("C2:C17" (+ (rom-op B2) (* 8 (rom-n B2))))
-  ("D2:D17" (if (= A2 Lab!$E$7) "◄" ""))
-  ("E2:E17" (if (or (= B2 "") (not (iserror (match (upper (left B2 3)) $F$2:$F$6 0)))) "" "no such word: HLT")))
+    ("A2:A17" (- (row) 2))
+    ("C2:C17" (+ (rom-op B2) (* 8 (rom-n B2))))
+    ("D2:D17" (if (= A2 Lab!$E$7) "◄" ""))
+    ("E2:E17" (if (or (= B2 "") (not (iserror (match (upper (left B2 3)) $F$2:$F$6 0)))) "" "no such word: HLT")))
 
 ; ---- the Lab: the level N and P show, the test, the clock, and each level's reckoning ----
 ; B1 the level the act stands on, 1 to 15, or 0 off the levels; B2 the level N and P move to, from the level shown, and
@@ -671,58 +671,58 @@
 (labels "Lab" "G1" "typed")
 
 (defmacro (a-gate-at-the-act)
-  "the kind of the cell an act stands on, on the Gates sheet, whose blocks stand 20 rows a level from row 3 and its columns
-   from C: above 0 where a person's formula stands there"
-  (index (ref "Gates" "$M$3:$T$301") (- (+ (* 20 (- B1 1)) Input!$B$12) 2) (- Input!$B$11 2)))
+    "the kind of the cell an act stands on, on the Gates sheet, whose blocks stand 20 rows a level from row 3 and its columns
+     from C: above 0 where a person's formula stands there"
+    (index (ref "Gates" "$M$3:$T$301") (- (+ (* 20 (- B1 1)) Input!$B$12) 2) (- Input!$B$11 2)))
 
 (defmacro (a-digit-on-the-room)
-  "whether this frame's act is 1 or 0 on a cell of its level's room that holds no gate: the Write sheet's row writes it, a
-   frame on. A derived write cannot replace a formula, and neither does this (decision 47)"
-  (priority
-    ((not (or (a-command "one") (a-command "zero"))) 0)
-    ((= B1 0) 0)
-    ((not (within Input!$B$11 3 10)) 0)
-    ((not (within Input!$B$12 3 (index $W$11:$W$25 (max 1 B1)))) 0)
-    ((> (a-gate-at-the-act) 0) 0)
-    (else 1)))
+    "whether this frame's act is 1 or 0 on a cell of its level's room that holds no gate: the Write sheet's row writes it, a
+     frame on. A derived write cannot replace a formula, and neither does this (decision 47)"
+    (priority
+        ((not (or (a-command "one") (a-command "zero"))) 0)
+        ((= B1 0) 0)
+        ((not (within Input!$B$11 3 10)) 0)
+        ((not (within Input!$B$12 3 (index $W$11:$W$25 (max 1 B1)))) 0)
+        ((> (a-gate-at-the-act) 0) 0)
+        (else 1)))
 
 (rules "Lab"
-  ("B1" (iferror (match Input!$B$19 $A$11:$A$25 0) 0))
-  ("B2" (priority
-          ((and (a-command "next") (> B1 0)) (min 15 (+ B1 1)))
-          ((and (a-command "previous") (> B1 0)) (max 1 (- B1 1)))
-          (else (max 1 Lab.last!B2))))
-  ("B3" (if (or (a-command "next") (a-command "previous")) (index $A$11:$A$25 B2) ""))
-  ("B4" (if (a-command "test") B1 Lab.last!B4))
-  ("B5" (priority
-          ((a-command "test") (if (> B1 0) 1 0))
-          ((a-command "reset") 0)
-          ((= Lab.last!B5 1) (if (and (= Lab.last!B8 1) (< Lab.last!B6 (- Lab.last!B7 1))) 1 0))
-          (else 0)))
-  ("B6" (if (a-command "test") 0 (if (and (= Lab.last!B5 1) (= B5 1)) (+ Lab.last!B6 1) Lab.last!B6)))
-  ("B7" (index $M$11:$M$25 (max 1 B4)))
-  ("B8" (index $D$11:$D$25 (max 1 B4)))
-  ("E1" (if (a-command "tick") B1 (if (= E3 1) E2 0)))
-  ("E2" (if (a-command "run") B1 Lab.last!E2))
-  ("E3" (priority
-          ((a-command "run") (if (> (index $V$11:$V$25 (max 1 B1)) 0) 1 0))
-          ((<> Lab.last!E3 1) 0)
-          ((>= Lab.last!E4 Lab.last!E6) 0)
-          ((and (> Lab.last!E4 0) (= Lab.last!E5 0)) 0)
-          (else 1)))
-  ("E4" (priority
-          ((a-command "run") 0)
-          ((= E3 1) (+ Lab.last!E4 1))
-          (else Lab.last!E4)))
-  ("E5" (iferror (index $J$11:$J$25 (max 1 E2)) 0))
-  ("E6" (index $V$11:$V$25 (max 1 E2)))
-  ("E7" (+ (ref "XV MACHINA" "A14") (* 2 (ref "XV MACHINA" "A15")) (* 4 (ref "XV MACHINA" "A16")) (* 8 (ref "XV MACHINA" "A17"))))
-  ("E8" (iferror (index ROM!$C$2:$C$17 (+ E7 1)) 4))
-  ("E9" (priority
-          ((or (a-command "run") (a-command "reset")) 0)
-          ((and (= Lab.last!E3 1) (= E3 0)) (if (> Lab.last!E5 0) 2 1))
-          (else Lab.last!E9)))
-  ("H1" (a-digit-on-the-room)))
+    ("B1" (iferror (match Input!$B$19 $A$11:$A$25 0) 0))
+    ("B2" (priority
+              ((and (a-command "next") (> B1 0)) (min 15 (+ B1 1)))
+              ((and (a-command "previous") (> B1 0)) (max 1 (- B1 1)))
+              (else (max 1 Lab.last!B2))))
+    ("B3" (if (or (a-command "next") (a-command "previous")) (index $A$11:$A$25 B2) ""))
+    ("B4" (if (a-command "test") B1 Lab.last!B4))
+    ("B5" (priority
+              ((a-command "test") (if (> B1 0) 1 0))
+              ((a-command "reset") 0)
+              ((= Lab.last!B5 1) (if (and (= Lab.last!B8 1) (< Lab.last!B6 (- Lab.last!B7 1))) 1 0))
+              (else 0)))
+    ("B6" (if (a-command "test") 0 (if (and (= Lab.last!B5 1) (= B5 1)) (+ Lab.last!B6 1) Lab.last!B6)))
+    ("B7" (index $M$11:$M$25 (max 1 B4)))
+    ("B8" (index $D$11:$D$25 (max 1 B4)))
+    ("E1" (if (a-command "tick") B1 (if (= E3 1) E2 0)))
+    ("E2" (if (a-command "run") B1 Lab.last!E2))
+    ("E3" (priority
+              ((a-command "run") (if (> (index $V$11:$V$25 (max 1 B1)) 0) 1 0))
+              ((<> Lab.last!E3 1) 0)
+              ((>= Lab.last!E4 Lab.last!E6) 0)
+              ((and (> Lab.last!E4 0) (= Lab.last!E5 0)) 0)
+              (else 1)))
+    ("E4" (priority
+              ((a-command "run") 0)
+              ((= E3 1) (+ Lab.last!E4 1))
+              (else Lab.last!E4)))
+    ("E5" (iferror (index $J$11:$J$25 (max 1 E2)) 0))
+    ("E6" (index $V$11:$V$25 (max 1 E2)))
+    ("E7" (+ (ref "XV MACHINA" "A14") (* 2 (ref "XV MACHINA" "A15")) (* 4 (ref "XV MACHINA" "A16")) (* 8 (ref "XV MACHINA" "A17"))))
+    ("E8" (iferror (index ROM!$C$2:$C$17 (+ E7 1)) 4))
+    ("E9" (priority
+              ((or (a-command "run") (a-command "reset")) 0)
+              ((and (= Lab.last!E3 1) (= E3 0)) (if (> Lab.last!E5 0) 2 1))
+              (else Lab.last!E9)))
+    ("H1" (a-digit-on-the-room)))
 ; Rows 11 to 25, a level a row: B the last test's result, 0 none, 1 passed and 2 failed, R on the level forgetting it; C
 ; the input it stopped at; D whether every output is due now, an error never; E its gates, every formula of its room; F
 ; its budget and G the least known; H its stars, its last test's; I whether its clock ticks this frame and J its
@@ -734,67 +734,67 @@
 ; its room's last row; and X the kind of the error S names, ERROR.TYPE's number, 0 where S names none.
 (labels "Lab" "A11" "I NON" "II ET" "III VEL" "IV AUT" "V ELIGE" "VI DISTRIBUE" "VII SEMIS" "VIII SUMMA" "IX QUATTUOR" "X MORA" "XI TENE" "XII MEMORIA" "XIII NUMERA" "XIV RATIO" "XV MACHINA")
 (headers "Lab" "B10" "result" "stopped at" "due" "gates" "budget" "least" "stars" "ticks" "moved" "held" "held tested" "inputs" "testing" "sum"
-  "gate inputs" "outside" "first outside" "first error" "gates tested" "outside tested" "states" "last row" "error kind")
+    "gate inputs" "outside" "first outside" "first error" "gates tested" "outside tested" "states" "last row" "error kind")
 
 (defmacro (at-test-end r k column now)
-  "a level's cell of column in row r of the Lab, taking now as the level's test ends and otherwise as it was, so that what
-   it holds is the last test's own: a gate written or emptied after it moves none until T or R"
-  (rule "Lab" (&expand column r)
-    (if (or (<> Lab.last!$B$4 k) (<> $B$4 k)) (ref "Lab.last" (&expand column r))
-      (if (and (= Lab.last!$B$5 1) (= $B$5 0)) now (ref "Lab.last" (&expand column r))))))
+    "a level's cell of column in row r of the Lab, taking now as the level's test ends and otherwise as it was, so that what
+     it holds is the last test's own: a gate written or emptied after it moves none until T or R"
+    (rule "Lab" (&expand column r)
+        (if (or (<> Lab.last!$B$4 k) (<> $B$4 k)) (ref "Lab.last" (&expand column r))
+            (if (and (= Lab.last!$B$5 1) (= $B$5 0)) now (ref "Lab.last" (&expand column r))))))
 
 (defmacro (lab-level r k budget least inputs)
-  "a level's row of the Lab, r its row and k its number: its result, the input its test stopped at, its budget, its least known, the
-   inputs its test runs through, its gates and those outside the set and whether its switches held when its test last
-   ended, its stars, and whether its test runs. A result, its input and its gates change only while the level is under
-   test, so a test's stars are its own: a gate written or emptied after it moves none until T or R"
-  (rule "Lab" (&expand "B" r)
-    (priority
-      ((and (a-command "reset") (= $B$1 k)) 0)                                                   ; R on the level forgets its test;
-      ((or (<> Lab.last!$B$4 k) (<> $B$4 k)) (ref "Lab.last" (&expand "B" r)))                    ; another level under test: as it was;
-      ((and (= Lab.last!$B$5 1) (= $B$5 0)) (if (= Lab.last!$B$8 1) 1 2))                         ; the test just ended: passed, or failed,
-      (else (ref "Lab.last" (&expand "B" r)))))                                                    ; else as it was
-  (at-test-end r k "C" Lab.last!$B$6)
-  (cell "Lab" (&expand "F" r) budget)
-  (cell "Lab" (&expand "G" r) least)
-  (cell "Lab" (&expand "M" r) inputs)
-  (at-test-end r k "T" (symbol "E" r))
-  (at-test-end r k "U" (symbol "Q" r))
-  (at-test-end r k "L" (ref "Lab.last" (&expand "K" r)))
-  (rule "Lab" (&expand "H" r)                                                                      ; a gate outside: one star
-    (priority
-      ((<> (symbol "B" r) 1) "☆☆☆")
-      ((> (symbol "U" r) 0) "★☆☆")
-      ((<= (symbol "T" r) (symbol "G" r)) "★★★")
-      ((<= (symbol "T" r) (symbol "F" r)) "★★☆")
-      (else "★☆☆")))
-  (rule "Lab" (&expand "N" r) (if (= $B$4 k) $B$5 0)))
+    "a level's row of the Lab, r its row and k its number: its result, the input its test stopped at, its budget, its least known, the
+     inputs its test runs through, its gates and those outside the set and whether its switches held when its test last
+     ended, its stars, and whether its test runs. A result, its input and its gates change only while the level is under
+     test, so a test's stars are its own: a gate written or emptied after it moves none until T or R"
+    (rule "Lab" (&expand "B" r)
+        (priority
+            ((and (a-command "reset") (= $B$1 k)) 0)                                             ; R on the level forgets its test;
+            ((or (<> Lab.last!$B$4 k) (<> $B$4 k)) (ref "Lab.last" (&expand "B" r)))              ; another level under test: as it was;
+            ((and (= Lab.last!$B$5 1) (= $B$5 0)) (if (= Lab.last!$B$8 1) 1 2))                   ; the test just ended: passed, or failed,
+            (else (ref "Lab.last" (&expand "B" r)))))                                              ; else as it was
+    (at-test-end r k "C" Lab.last!$B$6)
+    (cell "Lab" (&expand "F" r) budget)
+    (cell "Lab" (&expand "G" r) least)
+    (cell "Lab" (&expand "M" r) inputs)
+    (at-test-end r k "T" (symbol "E" r))
+    (at-test-end r k "U" (symbol "Q" r))
+    (at-test-end r k "L" (ref "Lab.last" (&expand "K" r)))
+    (rule "Lab" (&expand "H" r)                                                                    ; a gate outside: one star
+        (priority
+            ((<> (symbol "B" r) 1) "☆☆☆")
+            ((> (symbol "U" r) 0) "★☆☆")
+            ((<= (symbol "T" r) (symbol "G" r)) "★★★")
+            ((<= (symbol "T" r) (symbol "F" r)) "★★☆")
+            (else "★☆☆")))
+    (rule "Lab" (&expand "N" r) (if (= $B$4 k) $B$5 0)))
 
 (defmacro (lab-clock sheet r k flip-flops limit)
-  "a clocked level's clock on its row of the Lab: whether it ticks this frame, its flip-flops moved at this frame, each
-   against its twin, and the states they can hold"
-  (rule "Lab" (&expand "I" r) (if (= $E$1 k) 1 0))
-  (rule "Lab" (&expand "J" r) (iferror (sumproduct (- (- (<> (ref sheet flip-flops) (ref (&expand sheet ".last") flip-flops))))) 0))
-  (cell "Lab" (&expand "V" r) limit))
+    "a clocked level's clock on its row of the Lab: whether it ticks this frame, its flip-flops moved at this frame, each
+     against its twin, and the states they can hold"
+    (rule "Lab" (&expand "I" r) (if (= $E$1 k) 1 0))
+    (rule "Lab" (&expand "J" r) (iferror (sumproduct (- (- (<> (ref sheet flip-flops) (ref (&expand sheet ".last") flip-flops))))) 0))
+    (cell "Lab" (&expand "V" r) limit))
 
 (defmacro (lab-inputs sheet r range first the-bit)
-  "a level's inputs as its test reads them, down its column of the Lab from row 31: while T runs the level, the-bit, which
-   its switches take; and otherwise its switches as they stand, from first. A switch a person wrote over stands still
-   (decision 23), so the due under test is the specification at the input, never at a switch that does not move"
-  (rule "Lab" range
-    (if (= (symbol "$N$" r) 1) the-bit (ref sheet first))))
+    "a level's inputs as its test reads them, down its column of the Lab from row 31: while T runs the level, the-bit, which
+     its switches take; and otherwise its switches as they stand, from first. A switch a person wrote over stands still
+     (decision 23), so the due under test is the specification at the input, never at a switch that does not move"
+    (rule "Lab" range
+        (if (= (symbol "$N$" r) 1) the-bit (ref sheet first))))
 
 (defmacro (lab-reckons sheet r switches tested)
-  "whether a level's switches, a range of its sheet, stand at its inputs as its test reads them, tested: a switch written
-   over never does while the test runs (decision 42)"
-  (rule "Lab" (&expand "K" r)
-    (iferror (if (= (sumproduct (- (- (<> (ref sheet switches) (symbol tested))))) 0) 1 0) 0)))
+    "whether a level's switches, a range of its sheet, stand at its inputs as its test reads them, tested: a switch written
+     over never does while the test runs (decision 42)"
+    (rule "Lab" (&expand "K" r)
+        (iferror (if (= (sumproduct (- (- (<> (ref sheet switches) (symbol tested))))) 0) 1 0) 0)))
 
 (defmacro (lab-due sheet r outputs owed)
-  "whether every output of a level, a range of its sheet, is its due, and every switch where its test wants it; an output
-   holding an error never is: the test stops there, and the verdict names the error's cell"
-  (rule "Lab" (&expand "D" r)
-    (iferror (if (and (= (symbol "K" r) 1) (= (sumproduct (- (- (<> (ref sheet outputs) (symbol owed))))) 0)) 1 0) 0)))
+    "whether every output of a level, a range of its sheet, is its due, and every switch where its test wants it; an output
+     holding an error never is: the test stops there, and the verdict names the error's cell"
+    (rule "Lab" (&expand "D" r)
+        (iferror (if (and (= (symbol "K" r) 1) (= (sumproduct (- (- (<> (ref sheet outputs) (symbol owed))))) 0)) 1 0) 0)))
 
 (lab-level 11 1 2 1 2)
 (lab-level 12 2 3 2 4)
@@ -855,51 +855,51 @@
 (labels "Lab" "A51" "due 0" "due 1" "due 2" "due 3" "due 4" "due 5" "due 6" "due 7" "due 8" "due 9" "due 10" "due 11")
 
 (defmacro (a-bit-of number i)
-  "bit i of a number, i from 1, of at most four"
-  (mod (int (/ number (choose i 1 2 4 8))) 2))
+    "bit i of a number, i from 1, of at most four"
+    (mod (int (/ number (choose i 1 2 4 8))) 2))
 
 (rules "Lab"
-  ("B51" (- 1 B31))
-  ("C51" (* C31 C32))
-  ("D51" (max D31 D32))
-  ("E51" (mod (+ E31 E32) 2))
-  ("F51" (if (= F33 1) F32 F31))
-  ("G51" (* G31 (- 1 G32)))
-  ("G52" (* G31 G32))
-  ("H51" (mod (+ H31 H32) 2))
-  ("H52" (int (/ (+ H31 H32) 2)))
-  ("I51" (mod (+ I31 I32 I33) 2))
-  ("I52" (int (/ (+ I31 I32 I33) 2)))
-  ("O19" (+ J31 (* 2 J32) (* 4 J33) (* 8 J34) J35 (* 2 J36) (* 4 J37) (* 8 J38) J39))
-  ("J51" (mod O19 2))
-  ("J52" (mod (int (/ O19 2)) 2))
-  ("J53" (mod (int (/ O19 4)) 2))
-  ("J54" (mod (int (/ O19 8)) 2))
-  ("J55" (int (/ O19 16)))
-  ("K51" K31)
-  ("L51" (if (= L31 1) L32 L33))
-  ("M51:M54" (if (= $M$31 1) M32 M36))
-  ("O23" (+ N32 N33 (* 2 N34) (* 4 N35) (* 8 N36)))
-  ("N51:N54" (if (= $N$31 1) 0 (a-bit-of $O$23 (- (row) 50))))
-  ("O24" (+ O31 (* 2 O32) (* 4 O33) (* 8 O34) O35 (* 2 O36) (* 4 O37) (* 8 O38)))
-  ("O51:O54" (choose (+ $O$39 (* 2 $O$40) 1) (* O31 O35) (max O31 O35) (mod (+ O31 O35) 2) (a-bit-of $O$24 (- (row) 50))))
-  ("O55" (if (and (= O39 1) (= O40 1)) (int (/ O24 16)) 0)))
+    ("B51" (- 1 B31))
+    ("C51" (* C31 C32))
+    ("D51" (max D31 D32))
+    ("E51" (mod (+ E31 E32) 2))
+    ("F51" (if (= F33 1) F32 F31))
+    ("G51" (* G31 (- 1 G32)))
+    ("G52" (* G31 G32))
+    ("H51" (mod (+ H31 H32) 2))
+    ("H52" (int (/ (+ H31 H32) 2)))
+    ("I51" (mod (+ I31 I32 I33) 2))
+    ("I52" (int (/ (+ I31 I32 I33) 2)))
+    ("O19" (+ J31 (* 2 J32) (* 4 J33) (* 8 J34) J35 (* 2 J36) (* 4 J37) (* 8 J38) J39))
+    ("J51" (mod O19 2))
+    ("J52" (mod (int (/ O19 2)) 2))
+    ("J53" (mod (int (/ O19 4)) 2))
+    ("J54" (mod (int (/ O19 8)) 2))
+    ("J55" (int (/ O19 16)))
+    ("K51" K31)
+    ("L51" (if (= L31 1) L32 L33))
+    ("M51:M54" (if (= $M$31 1) M32 M36))
+    ("O23" (+ N32 N33 (* 2 N34) (* 4 N35) (* 8 N36)))
+    ("N51:N54" (if (= $N$31 1) 0 (a-bit-of $O$23 (- (row) 50))))
+    ("O24" (+ O31 (* 2 O32) (* 4 O33) (* 8 O34) O35 (* 2 O36) (* 4 O37) (* 8 O38)))
+    ("O51:O54" (choose (+ $O$39 (* 2 $O$40) 1) (* O31 O35) (max O31 O35) (mod (+ O31 O35) 2) (a-bit-of $O$24 (- (row) 50))))
+    ("O55" (if (and (= O39 1) (= O40 1)) (int (/ O24 16)) 0)))
 ; Rows 64 to 72, XV's workings, each a number: its op, its n, its A, its p and its B; its A next, its p + 1, its p next and
 ; its B next; and rows 51 to 62 the bits of its A, its p and its B next, four of each.
 (labels "Lab" "A64" "op" "n" "A" "p" "B" "A next" "p + 1" "p next" "B next")
 (rules "Lab"
-  ("P64" (+ P31 (* 2 P32) (* 4 P33)))
-  ("P65" (+ P34 (* 2 P35) (* 4 P36) (* 8 P37)))
-  ("P66" (+ P38 (* 2 P39) (* 4 P40) (* 8 P41)))
-  ("P67" (+ P42 (* 2 P43) (* 4 P44) (* 8 P45)))
-  ("P68" (+ P46 (* 2 P47) (* 4 P48) (* 8 P49)))
-  ("P69" (choose (+ P64 1) P65 (mod (+ P66 P65) 16) P68 P66 P66 P66 P66 P66))
-  ("P70" (mod (+ P67 1) 16))
-  ("P71" (choose (+ P64 1) P70 P70 P70 (if (<> P66 0) P65 P70) P67 P67 P67 P67))
-  ("P72" (if (= P64 2) P66 P68))
-  ("P51:P54" (a-bit-of $P$69 (- (row) 50)))
-  ("P55:P58" (a-bit-of $P$71 (- (row) 54)))
-  ("P59:P62" (a-bit-of $P$72 (- (row) 58))))
+    ("P64" (+ P31 (* 2 P32) (* 4 P33)))
+    ("P65" (+ P34 (* 2 P35) (* 4 P36) (* 8 P37)))
+    ("P66" (+ P38 (* 2 P39) (* 4 P40) (* 8 P41)))
+    ("P67" (+ P42 (* 2 P43) (* 4 P44) (* 8 P45)))
+    ("P68" (+ P46 (* 2 P47) (* 4 P48) (* 8 P49)))
+    ("P69" (choose (+ P64 1) P65 (mod (+ P66 P65) 16) P68 P66 P66 P66 P66 P66))
+    ("P70" (mod (+ P67 1) 16))
+    ("P71" (choose (+ P64 1) P70 P70 P70 (if (<> P66 0) P65 P70) P67 P67 P67 P67))
+    ("P72" (if (= P64 2) P66 P68))
+    ("P51:P54" (a-bit-of $P$69 (- (row) 50)))
+    ("P55:P58" (a-bit-of $P$71 (- (row) 54)))
+    ("P59:P62" (a-bit-of $P$72 (- (row) 58))))
 (lab-due "I NON" 11 "J3" "B51")
 (lab-due "II ET" 12 "J3" "C51")
 (lab-due "III VEL" 13 "J3" "D51")
@@ -923,111 +923,111 @@
 ; of its room, 0 or 1. Any other formula is outside the set, as a gate the level does not give yet is. A block a level, 20
 ; rows apart from row 3: the texts in C to J, and the kinds ten columns to their right.
 (defmacro (among-inputs x ops)
-  "an input a level's gate may read: its text, between bars, among the level's inputs, ops"
-  (not (iserror (find (& "|" x "|") ops))))
+    "an input a level's gate may read: its text, between bars, among the level's inputs, ops"
+    (not (iserror (find (& "|" x "|") ops))))
 
 (defmacro (shape-wire f ops)
-  "=x"
-  (among-inputs (mid f 2 99) ops))
+    "=x"
+    (among-inputs (mid f 2 99) ops))
 
 (defmacro (shape-non-et f ops)
-  "=1-x*y"
-  (and (= (left f 3) "=1-") (iferror (and (among-inputs (mid f 4 (- (find "*" f) 4)) ops) (among-inputs (mid f (+ (find "*" f) 1) 99) ops)) false)))
+    "=1-x*y"
+    (and (= (left f 3) "=1-") (iferror (and (among-inputs (mid f 4 (- (find "*" f) 4)) ops) (among-inputs (mid f (+ (find "*" f) 1) 99) ops)) false)))
 
 (defmacro (shape-non f ops)
-  "=1-x"
-  (and (= (left f 3) "=1-") (among-inputs (mid f 4 99) ops)))
+    "=1-x"
+    (and (= (left f 3) "=1-") (among-inputs (mid f 4 99) ops)))
 
 (defmacro (shape-et f ops)
-  "=x*y"
-  (iferror (and (among-inputs (mid f 2 (- (find "*" f) 2)) ops) (among-inputs (mid f (+ (find "*" f) 1) 99) ops)) false))
+    "=x*y"
+    (iferror (and (among-inputs (mid f 2 (- (find "*" f) 2)) ops) (among-inputs (mid f (+ (find "*" f) 1) 99) ops)) false))
 
 (defmacro (shape-vel f ops)
-  "=MAX(x,y)"
-  (and (= (left f 5) "=MAX(") (= (right f 1) ")") (iferror (and (among-inputs (mid f 6 (- (find "," f) 6)) ops) (among-inputs (mid f (+ (find "," f) 1) (- (len f) (find "," f) 1)) ops)) false)))
+    "=MAX(x,y)"
+    (and (= (left f 5) "=MAX(") (= (right f 1) ")") (iferror (and (among-inputs (mid f 6 (- (find "," f) 6)) ops) (among-inputs (mid f (+ (find "," f) 1) (- (len f) (find "," f) 1)) ops)) false)))
 
 (defmacro (shape-aut f ops)
-  "=MOD(x+y,2)"
-  (and (= (left f 5) "=MOD(") (= (right f 3) ",2)") (iferror (and (among-inputs (mid f 6 (- (find "+" f) 6)) ops) (among-inputs (mid f (+ (find "+" f) 1) (- (len f) (find "+" f) 3)) ops)) false)))
+    "=MOD(x+y,2)"
+    (and (= (left f 5) "=MOD(") (= (right f 3) ",2)") (iferror (and (among-inputs (mid f 6 (- (find "+" f) 6)) ops) (among-inputs (mid f (+ (find "+" f) 1) (- (len f) (find "+" f) 3)) ops)) false)))
 
 (defmacro (second-comma f)
-  "where a text's second comma stands"
-  (find "," f (+ (find "," f) 1)))
+    "where a text's second comma stands"
+    (find "," f (+ (find "," f) 1)))
 
 (defmacro (shape-elige f ops)
-  "=IF(s,b,a): its three inputs by its two commas"
-  (and (= (left f 4) "=IF(") (= (right f 1) ")")
-    (iferror (and (among-inputs (mid f 5 (- (find "," f) 5)) ops)
-                  (among-inputs (mid f (+ (find "," f) 1) (- (second-comma f) (find "," f) 1)) ops)
-                  (among-inputs (mid f (+ (second-comma f) 1) (- (len f) (second-comma f) 1)) ops))
-             false)))
+    "=IF(s,b,a): its three inputs by its two commas"
+    (and (= (left f 4) "=IF(") (= (right f 1) ")")
+        (iferror (and (among-inputs (mid f 5 (- (find "," f) 5)) ops)
+                      (among-inputs (mid f (+ (find "," f) 1) (- (second-comma f) (find "," f) 1)) ops)
+                      (among-inputs (mid f (+ (second-comma f) 1) (- (len f) (second-comma f) 1)) ops))
+                 false)))
 
 (defmacro (gate-kind f ops)
-  "a cell's kind by its formula's text f, spaces and $ gone and upper-cased, ops the level's inputs between bars: 0 no
-   formula; 1 a wire; 2 NON-ET; 3 NON; 4 ET; 5 VEL; 6 AUT; 7 ELIGE; and 9 any other formula. A shape's inputs found by its
-   marks, so an input holding any other mark is no input"
-  (priority
-    ((= f "") 0)
-    ((shape-wire f ops) 1)
-    ((shape-non-et f ops) 2)
-    ((shape-non f ops) 3)
-    ((shape-et f ops) 4)
-    ((shape-vel f ops) 5)
-    ((shape-aut f ops) 6)
-    ((shape-elige f ops) 7)
-    (else 9)))
+    "a cell's kind by its formula's text f, spaces and $ gone and upper-cased, ops the level's inputs between bars: 0 no
+     formula; 1 a wire; 2 NON-ET; 3 NON; 4 ET; 5 VEL; 6 AUT; 7 ELIGE; and 9 any other formula. A shape's inputs found by its
+     marks, so an input holding any other mark is no input"
+    (priority
+        ((= f "") 0)
+        ((shape-wire f ops) 1)
+        ((shape-non-et f ops) 2)
+        ((shape-non f ops) 3)
+        ((shape-et f ops) 4)
+        ((shape-vel f ops) 5)
+        ((shape-aut f ops) 6)
+        ((shape-elige f ops) 7)
+        (else 9)))
 
 (defmacro (room-address i)
-  "the address of a room's cell by its place i in the room read row by row from C3, eight cells a row"
-  (address (+ 3 (int (/ (- i 1) 8))) (+ 3 (mod (- i 1) 8)) 4))
+    "the address of a room's cell by its place i in the room read row by row from C3, eight cells a row"
+    (address (+ 3 (int (/ (- i 1) 8))) (+ 3 (mod (- i 1) 8)) 4))
 
 (defmacro (room-read sheet rows)
-  "a level's room as one column, read row by row from C3, rows of it from 3"
-  (tocol (ref sheet (&expand "C3:J" (+expand rows 2)))))
+    "a level's room as one column, read row by row from C3, rows of it from 3"
+    (tocol (ref sheet (&expand "C3:J" (+expand rows 2)))))
 
 (defmacro (first-error-place sheet rows)
-  "the place of the room's first cell holding an error, read row by row, or #N/A where none does"
-  (match true (iserror (room-read sheet rows)) 0))
+    "the place of the room's first cell holding an error, read row by row, or #N/A where none does"
+    (match true (iserror (room-read sheet rows)) 0))
 
 (defmacro (gates-block sheet r top rows)
-  "a level's block of the Gates sheet, from row top: each room cell's text, and ten columns to its right its kind. rows, its
-   room's rows from 3; r, its row of the Lab, whose P holds the inputs a gate may read"
-  (rule "Gates" (&expand "C" top ":J" (+expand top (-expand rows 1)))
-    (iferror (upper (substitute (substitute (formulatext (ref sheet "C3")) " " "") "$" "")) ""))
-  (rule "Gates" (&expand "M" top ":T" (+expand top (-expand rows 1)))
-    (gate-kind (symbol "C" top) (symbol "Lab!$P$" r))))
+    "a level's block of the Gates sheet, from row top: each room cell's text, and ten columns to its right its kind. rows, its
+     room's rows from 3; r, its row of the Lab, whose P holds the inputs a gate may read"
+    (rule "Gates" (&expand "C" top ":J" (+expand top (-expand rows 1)))
+        (iferror (upper (substitute (substitute (formulatext (ref sheet "C3")) " " "") "$" "")) ""))
+    (rule "Gates" (&expand "M" top ":T" (+expand top (-expand rows 1)))
+        (gate-kind (symbol "C" top) (symbol "Lab!$P$" r))))
 
 (defmacro (lab-gates sheet r top rows gives)
-  "a level's gates read from their formulas: its block of the Gates sheet; and on its row r of the Lab, its gates, every
-   formula of its room (E), its gates outside the set it gives, kinds past gives (Q), the first of them (R), the room's
-   first cell holding an error (S) and its kind (X), 0 where none does: ERROR.TYPE of #N/A is a kind, so X asks S first.
-   rows, its room's rows from 3"
-  (gates-block sheet r top rows)
-  (cell "Lab" (&expand "W" r) (+expand rows 2))
-  (rule "Lab" (&expand "E" r) (sumproduct (- (- (isformula (ref sheet (&expand "C3:J" (+expand rows 2))))))))
-  (rule "Lab" (&expand "Q" r) (countif (ref "Gates" (&expand "M" top ":T" (+expand top (-expand rows 1)))) (&expand ">" gives)))
-  (rule "Lab" (&expand "R" r)
-    (iferror (room-address (match true (> (tocol (ref "Gates" (&expand "M" top ":T" (+expand top (-expand rows 1))))) gives) 0)) ""))
-  (rule "Lab" (&expand "S" r)
-    (iferror (room-address (first-error-place sheet rows)) ""))
-  (rule "Lab" (&expand "X" r)
-    (if (= (ref "Lab" (&expand "S" r)) "")
-        0
-        (error.type (index (room-read sheet rows) (first-error-place sheet rows))))))
+    "a level's gates read from their formulas: its block of the Gates sheet; and on its row r of the Lab, its gates, every
+     formula of its room (E), its gates outside the set it gives, kinds past gives (Q), the first of them (R), the room's
+     first cell holding an error (S) and its kind (X), 0 where none does: ERROR.TYPE of #N/A is a kind, so X asks S first.
+     rows, its room's rows from 3"
+    (gates-block sheet r top rows)
+    (cell "Lab" (&expand "W" r) (+expand rows 2))
+    (rule "Lab" (&expand "E" r) (sumproduct (- (- (isformula (ref sheet (&expand "C3:J" (+expand rows 2))))))))
+    (rule "Lab" (&expand "Q" r) (countif (ref "Gates" (&expand "M" top ":T" (+expand top (-expand rows 1)))) (&expand ">" gives)))
+    (rule "Lab" (&expand "R" r)
+        (iferror (room-address (match true (> (tocol (ref "Gates" (&expand "M" top ":T" (+expand top (-expand rows 1))))) gives) 0)) ""))
+    (rule "Lab" (&expand "S" r)
+        (iferror (room-address (first-error-place sheet rows)) ""))
+    (rule "Lab" (&expand "X" r)
+        (if (= (ref "Lab" (&expand "S" r)) "")
+            0
+            (error.type (index (room-read sheet rows) (first-error-place sheet rows))))))
 
 (defmacro (lab-gate-inputs r rows switches)
-  "the inputs a level's gate may read, between bars, on its row r of the Lab (P): its switches and flip-flops, the cells of
-   its room, rows of them from 3, 0 and 1"
-  (rule "Lab" (&expand "P" r)
-    (& "|" (textjoin "|" true (address (sequence switches 1 3) 1 4) (address (sequence rows 1 3) (sequence 1 8 3) 4) "0" "1") "|")))
+    "the inputs a level's gate may read, between bars, on its row r of the Lab (P): its switches and flip-flops, the cells of
+     its room, rows of them from 3, 0 and 1"
+    (rule "Lab" (&expand "P" r)
+        (& "|" (textjoin "|" true (address (sequence switches 1 3) 1 4) (address (sequence rows 1 3) (sequence 1 8 3) 4) "0" "1") "|")))
 
 (sheet "Gates" hidden)
 (cells "Gates"
-  ("C1" "each room cell's formula, spaces and $ gone and upper-cased")
-  ("M1" "its kind: 0 none, 1 a wire, 2 NON-ET, 3 NON, 4 ET, 5 VEL, 6 AUT, 7 ELIGE, 9 outside the set")
-  ("A3" "I NON") ("A23" "II ET") ("A43" "III VEL") ("A63" "IV AUT") ("A83" "V ELIGE") ("A103" "VI DISTRIBUE")
-  ("A123" "VII SEMIS") ("A143" "VIII SUMMA") ("A163" "IX QUATTUOR") ("A183" "X MORA") ("A203" "XI TENE")
-  ("A223" "XII MEMORIA") ("A243" "XIII NUMERA") ("A263" "XIV RATIO") ("A283" "XV MACHINA"))
+    ("C1" "each room cell's formula, spaces and $ gone and upper-cased")
+    ("M1" "its kind: 0 none, 1 a wire, 2 NON-ET, 3 NON, 4 ET, 5 VEL, 6 AUT, 7 ELIGE, 9 outside the set")
+    ("A3" "I NON") ("A23" "II ET") ("A43" "III VEL") ("A63" "IV AUT") ("A83" "V ELIGE") ("A103" "VI DISTRIBUE")
+    ("A123" "VII SEMIS") ("A143" "VIII SUMMA") ("A163" "IX QUATTUOR") ("A183" "X MORA") ("A203" "XI TENE")
+    ("A223" "XII MEMORIA") ("A243" "XIII NUMERA") ("A263" "XIV RATIO") ("A283" "XV MACHINA"))
 (lab-gates "I NON" 11 3 8 2)
 (lab-gate-inputs 11 8 1)
 (lab-gates "II ET" 12 23 8 3)
@@ -1069,23 +1069,23 @@
 (sheet "Write" hidden)
 (headers "Write" "A1" "sheet" "address" "value")
 (rules "Write"
-  ("A2" (if (= Lab!$H$1 1) Input!$B$19 ""))
-  ("B2" (if (= Lab!$H$1 1) (& (mid "CDEFGHIJ" (- Input!$B$11 2) 1) Input!$B$12) ""))
-  ("C2" (if (a-command "one") 1 0)))
+    ("A2" (if (= Lab!$H$1 1) Input!$B$19 ""))
+    ("B2" (if (= Lab!$H$1 1) (& (mid "CDEFGHIJ" (- Input!$B$11 2) 1) Input!$B$12) ""))
+    ("C2" (if (a-command "one") 1 0)))
 
 ; ---- the commands (docs/SPEC.md section 3.10): each holds always, and the manifest's (game ...) holds them on the levels ----
 (sheet "Commands" hidden)
 (headers "Commands" "A1" "name" "words" "holds" "key")
 (cells "Commands"
-  ("A2" "test")     ("B2" "test the level shown: every input, an input a frame, stopping at the first that fails") ("D2" "KeyT")
-  ("A3" "next")     ("B3" "show the next level")                                                                   ("D3" "KeyN")
-  ("A4" "previous") ("B4" "show the previous level")                                                               ("D4" "KeyP")
-  ("A5" "reset")    ("B5" "set the level's switches to 0, and forget its test")                                    ("D5" "KeyR")
-  ("A6" "toggle")   ("B6" "toggle the switch the selection stands on")                                             ("D6" "Space")
-  ("A7" "one")      ("B7" "set the switch the selection stands on to 1, or write 1 on a cell of the room with no gate") ("D7" "Digit1")
-  ("A8" "zero")     ("B8" "set the switch the selection stands on to 0, or write 0 on a cell of the room with no gate") ("D8" "Digit0")
-  ("A9" "tick")     ("B9" "tick the clock of the level shown once: each flip-flop takes its next state")           ("D9" "KeyC")
-  ("A10" "run")     ("B10" "clear the level's flip-flops and run its clock until they stand still")                ("D10" "KeyG"))
+    ("A2" "test")     ("B2" "test the level shown: every input, an input a frame, stopping at the first that fails") ("D2" "KeyT")
+    ("A3" "next")     ("B3" "show the next level")                                                                   ("D3" "KeyN")
+    ("A4" "previous") ("B4" "show the previous level")                                                               ("D4" "KeyP")
+    ("A5" "reset")    ("B5" "set the level's switches to 0, and forget its test")                                    ("D5" "KeyR")
+    ("A6" "toggle")   ("B6" "toggle the switch the selection stands on")                                             ("D6" "Space")
+    ("A7" "one")      ("B7" "set the switch the selection stands on to 1, or write 1 on a cell of the room with no gate") ("D7" "Digit1")
+    ("A8" "zero")     ("B8" "set the switch the selection stands on to 0, or write 0 on a cell of the room with no gate") ("D8" "Digit0")
+    ("A9" "tick")     ("B9" "tick the clock of the level shown once: each flip-flop takes its next state")           ("D9" "KeyC")
+    ("A10" "run")     ("B10" "clear the level's flip-flops and run its clock until they stand still")                ("D10" "KeyG"))
 ; ---- the levels' end ----
 
 ; ---- the sheet, and its look --------------------------------------------------------------

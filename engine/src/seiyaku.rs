@@ -555,12 +555,12 @@ pub fn book_lines(book: &[(Board, u8)]) -> Vec<String> {
     for (n, (p, g)) in book.iter().enumerate() {
         let givens = p.iter().filter(|&&v| v > 0).count();
         lines.push(format!(
-            "  \"{}\" ; {}, grade {g}, {givens} givens",
+            "    \"{}\" ; {}, grade {g}, {givens} givens",
             spell(p),
             n + 1
         ));
     }
-    lines.push("  )".to_string());
+    lines.push("    )".to_string());
     lines
 }
 
