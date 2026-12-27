@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds four hundred and ninety mutant pages through tools/build_web.ps1 and runs
+-Control builds five hundred and eighteen mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -1020,7 +1020,15 @@ $continueFloors = @{ built = 17; compared = 10; frames = 20; hand = 20; twin = 2
 # the three said in the editor's buffers, the buffers with the find bar said as the editor and a place beside them
 # said beside them, and Tab and Shift+Tab pressed again while held where Ctrl+/ is pressed once, a person's (once)
 # and (repeat) over each (text 2); and a keymap kept before the text's keys gaining the three, once (offered 9).
-$keysFloors = @{ defaults = 1; refused = 23; places = 80; steps = 4; lines = 5; kept = 5; spelled = 6; said = 21; sheets = 14; last = 9; game = 5; offered = 9; text = 2 }
+# 2026-12-27, IDE.1's fifth slice: the page's own keymap thirty-eight bindings, the sheets' four keys the editor's
+# own in the editor, the next buffer and the one before. A binding written for a place goes before one written for
+# anywhere and is no second binding of its key, so a text that binds Ctrl+Enter for anywhere beside the page's own
+# in its boxes is refused no longer (refused 22) and is applied, each box's own pressed in its box and run
+# everywhere else; seven more keys held to their commands, the four in a buffer and the find bar and on the Screen,
+# the drawer's sheets, the edit row and the page (places 88); and a keymap kept before the four gaining them, once,
+# though it has known their commands since the editor was the page's, a key a person gave a command of their own
+# left theirs (offered 10).
+$keysFloors = @{ defaults = 1; refused = 22; places = 88; steps = 4; lines = 5; kept = 5; spelled = 6; said = 21; sheets = 14; last = 9; game = 5; offered = 10; text = 2 }
 # 2026-10-20, CART.9's second slice: the palette case's cell edits, needing no module: 12 rows a cell opens, typed or
 # opened, each with its caret; 6 of where the palette opens, fixed or floating; 7 of a cell's edit in the palette, its
 # prompt and caret, Enter, Tab, Shift+Enter and Shift+Tab each moving the selection once, a refused row, Escape and a
@@ -1095,7 +1103,7 @@ $drawerFloors = @{ contained = 1; buttons = 31; summaries = 2; boxes = 9; presse
 # words that stand nowhere, by an edit, by the find bar shut and by a text the page writes, each at once, lit again by a
 # find, whatever their capitals, and beside a place the count steps over).
 $editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; places = 13; spans = 7; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; rest = 9; went = 3; stood = 2; across = 1; said = 2; caret = 3;
-                       touched = 7; enters = 10; indents = 10; outdents = 9; comments = 16; trims = 5; lexed = 24; pairs = 21; parens = 18; tracked = 16; typing = 18; textKeys = 7; pairLit = 8 }
+                       touched = 7; stops = 10; enters = 25; indents = 14; outdents = 10; backs = 12; comments = 16; trims = 5; lexed = 24; lexHeld = 39; pairs = 21; parens = 35; tracked = 16; typing = 24; textKeys = 8; pairLit = 8; barKeys = 9 }
 # 2026-12-26, the owner's word at IDE.1's third slice's hand test: a text the page writes into a buffer leaves its
 # caret at its start, the line its view shows, and the keys' at its end (caret 3: the list's carets, the source's
 # and the cartridge's at 0 with the caret drawn there and the view at the top once the source has the keys, and of
@@ -1116,6 +1124,23 @@ $editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found =
 # and the edit the least change, so that a pair on its line still stands (textKeys 7); and the pair lit, the
 # parenthesis beside the caret and its pair, one that pairs with none apart, nothing for a comment's, for a
 # selection or once the keys are let go (pairLit 8).
+# 2026-12-27, IDE.1's fifth slice, the fourth's five Found items and the owner's notes at its hand test, each needing
+# no module. A stop is the text's own, two where more of its lines step by two than by four and four otherwise, an
+# empty text's, a tie's and a text read past its first characters among them (stops 10). Enter inside a list begins
+# its line where the list puts it: a stop inside the parenthesis of a list a word heads, under the element that
+# begins the line before, after the parenthesis of a list that holds nothing, under the first element of a list of
+# data, and the line's own indent in a text's quotes, a comment's line a line of its list (enters 25). Tab and
+# Shift+Tab by the text's stop (indents 14, outdents 10); Backspace among the spaces a line begins with back to the
+# stop before, and the browser's own over one space, after a character, over a tab and over a selection (backs 12).
+# The reader's rule and the page's on one table, a text a row with its tokens written out, which the page's walk
+# must write and which the crate's test, engine/src/lexed.rs, holds the language's reader to (lexHeld 39). A text's
+# quote typed with its pair, round a selection, stepped over where the page wrote it and never after a backslash,
+# and Backspace between two taking both (parens 35). A buffer driven: Enter inside a list, a quote typed and stepped
+# over, with a character between, Backspace between two, a quote after a backslash written before the page's and
+# the next stepping over it, Backspace over eight spaces twice in one step of the history, and in a text of many
+# blocks by the stop of its first lines (typing 24); Tab over the lines of a text
+# that steps by two (textKeys 8). And the find bar's own keys, Escape from its box and its buttons alike and Enter
+# from its box alone (barKeys 9).
 # 2026-12-23, IDE.1's second slice: a fifth card of its own, built 15, whose apply takes a row away, said at once with
 # its cell to empty, the cell standing to the beat and given back at the frame after it (taken 1).
 $editorFloors = @{ built = 15; frames = 20; hand = 20; twin = 20; waited = 2; landed = 2; now = 1; letGo = 1; paused = 1; number = 1; stray = 1; unvalued = 1; taken = 1; atZero = 1; rateFell = 1; unnamed = 1 }
@@ -1481,6 +1506,12 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # each needing no module, take it to four hundred and ninety (237 applicable without). The three commands' words moved
 # an older mutant's: UB, a library not found by the word buffer before its name, answered "buffer mod" with nothing
 # first and answers it with the command comment, whose words hold those letters in their order.
+# 2026-12-27, IDE.1's fifth slice, the fourth's five Found items and the owner's notes at its hand test: VN to WO,
+# the editor case's but WH to WK and WM, the keys case's, and WN, the midi case's, in the host, each needing no
+# module, take it to five hundred and eighteen (265 applicable without). Nine older mutants moved with their lines:
+# UH and UI, Enter's two; UL, UN and UO, the stop's, no longer a constant; US, a comment's line; UY, the step over a
+# pair's second character; TZ, the keymap's count; and MD, a kept keymap's offer. WM and WN hold the Oxford comma
+# before the last of a list of three, the page's lists and the host's.
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -3222,7 +3253,7 @@ if ($Control) {
             @{ L = 'mc'; Name = 'a save with its twins'; Module = $true; Case = 'save'; Anchor = '      if (/\.last$/.test(s) && named[s.slice(0, -5)]) continue;   // a twin, filled at the load with its sheet''s values'; With = '      // the twins kept, by the control'
                Want = 'case save.*the save at frame \d+ (did not load|opens at frame|played on is not the run)' },
             # MD (ENGINE.5's hand test), the keys case's, the page's: a kept keymap offered nothing of the commands new since
-            @{ L = 'md'; Name = 'a kept keymap offered nothing'; File = 'template'; Case = 'keys'; Anchor = '      if (known && known.indexOf(b.command) >= 0) return;'; With = '      return;'
+            @{ L = 'md'; Name = 'a kept keymap offered nothing'; File = 'template'; Case = 'keys'; Anchor = '      if (known && known.indexOf(word) >= 0) return;'; With = '      return;'
                Want = 'case keys.*a keymap kept before Save and Open is offered \[\]' },
             # 2026-12-26: the keep case's twelve mutants, ME to MT here and PH and PI below, each run it over the game it
             # is judged by and no other (keep:<names>): ME Naught's, the settling cartridge's, and the rest none, each
@@ -3717,7 +3748,7 @@ if ($Control) {
             @{ L = 'ty'; Name = 'a sheet''s name alone taken after a command''s'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '        if (typeof d[i] === ''string'') { if (!takes(cmd)) { problems.push(at + cmd + '' takes nothing after its name''); return; } b.arg = d[i]; continue; }'; With = '        if (typeof d[i] === ''string'') { if (cmd !== ''sheet'') { problems.push(at + cmd + '' takes nothing after its name''); return; } b.arg = d[i]; continue; }   // a sheet''s name alone taken after a command''s, by the control'
                Want = 'case keys.*keys: a keymap binding a buffer by its name was refused: line \d+: buffer takes nothing after its name' },
             @{ L = 'tz'; Name = 'Alt+F11 bound to nothing'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    ''(bind "Alt+F11" editor)'','; With = '    ''; Alt+F11 bound to nothing, by the control'','
-               Want = 'case keys.*keys: the page.s own keymap reads 33 binding\(s\), where 34 bindings' },
+               Want = 'case keys.*keys: the page.s own keymap reads 37 binding\(s\), where 38 bindings' },
             @{ L = 'ua'; Name = 'a pane narrower than the least taking the line'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    if (!(right - left >= PANE_LINE_LEAST)) return null;'; With = '    // a pane narrower than the least takes the line, by the control'
                Want = 'case palette.*palette: beside a pane a pixel narrower than the least the line docks at \{"left":400,"width":319,"bottom":0\}, where null is due' },
             @{ L = 'ub'; Name = 'a library not found by the word buffer before its name'; Module = $false; File = 'template'; Case = 'palette'; Anchor = 'l.kind === ''sheet'' || l.kind === ''buffer'' ? matchScore(q, (l.kind + '' '' + l.label).toLowerCase()) : 0);'; With = 'l.kind === ''sheet'' ? matchScore(q, (l.kind + '' '' + l.label).toLowerCase()) : 0);   // a library not found by the word buffer before its name, by the control'
@@ -3741,21 +3772,21 @@ if ($Control) {
             # edit, an undo and a redo and let go as the caret leaves them; VD and VE, a key's edit; VF, the pair lit;
             # VM, the pair read while the box writes its blocks, the first drive's find. The keymap: VG, Tab in the
             # find bar; VH, the buffers' words; VI, Tab held.
-            @{ L = 'uh'; Name = 'Enter keeping no indent'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    return { at: at, len: e - at, text: ''\n'' + text.slice(a, k) };'; With = '    return { at: at, len: e - at, text: ''\n'' };   // Enter keeping no indent, by the control'
+            @{ L = 'uh'; Name = 'Enter keeping no indent'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    return { at: s, len: e - s, text: ''\n'' + indentAt(text, s, stop || stopOf(text)) };'; With = '    return { at: s, len: e - s, text: ''\n'' };   // Enter keeping no indent, by the control'
                Want = 'case editor.*editor: Enter in .* is due: the indent of its line kept' },
-            @{ L = 'ui'; Name = 'the spaces before a caret left on the line above'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    var at = k === s ? a : s;'; With = '    var at = s;   // the spaces before a caret left on the line above, by the control'
+            @{ L = 'ui'; Name = 'the spaces before a caret left on the line above'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (k === s) return { at: a, len: e - a, text: ''\n'' + text.slice(a, k) };'; With = '    // the spaces before a caret left on the line above, by the control'
                Want = 'case editor.*editor: Enter in .* is due: spaces alone before the caret go down with the line' },
             @{ L = 'uj'; Name = 'a buffer no box of code'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    b.box.code = true;   // a text of VLA: Enter''s indent and a parenthesis''s pair (IDE.1''s fourth slice)'; With = '    // a buffer no box of code, by the control'
                Want = 'case editor.*editor: Enter at the end of an indented line in a buffer, .* leaves .* where the page writes' },
             @{ L = 'uk'; Name = 'every box a box of code'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    this.code = false; this.pairs = [];'; With = '    this.code = true; this.pairs = [];   // every box a box of code, by the control'
                Want = 'case editor.*editor: a box that is no buffer, at .* is left .* by Enter' },
-            @{ L = 'ul'; Name = 'Tab at a caret a whole stop wherever it stands'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (s === e) { var n = ED_TAB - (s - lineStartAt(text, s)) % ED_TAB; return'; With = '    if (s === e) { var n = ED_TAB; return'
-               Want = 'case editor.*editor: Tab in .* is due: a caret a character in, one space to the stop' },
+            @{ L = 'ul'; Name = 'Tab at a caret a whole stop wherever it stands'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (s === e) { var n = stop - (s - lineStartAt(text, s)) % stop; return'; With = '    if (s === e) { var n = stop; return'
+               Want = 'case editor.*editor: Tab in .* is due: a caret a character in, the spaces to the stop' },
             @{ L = 'um'; Name = 'an empty line indented'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (!line) return line;'; With = '      // an empty line indented, by the control'
                Want = 'case editor.*editor: Tab in .* is due: each line touched a stop on, an empty line left empty' },
-            @{ L = 'un'; Name = 'a selection from a line''s start moved in by an indent'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (from < s) s2 += ED_TAB;'; With = '      if (from <= s) s2 += ED_TAB;   // a selection from a line''s start moved in, by the control'
+            @{ L = 'un'; Name = 'a selection from a line''s start moved in by an indent'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (from < s) s2 += stop;'; With = '      if (from <= s) s2 += stop;   // a selection from a line''s start moved in, by the control'
                Want = 'case editor.*editor: Tab in .* is due: whole lines, the line the selection only reaches left' },
-            @{ L = 'uo'; Name = 'Shift+Tab taking every space a line begins with'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (line.charCodeAt(0) === 9) n = 1; else while (n < ED_TAB && line.charCodeAt(n) === 32) n++;'; With = '      if (line.charCodeAt(0) === 9) n = 1; else while (line.charCodeAt(n) === 32) n++;   // every space a line begins with taken, by the control'
+            @{ L = 'uo'; Name = 'Shift+Tab taking every space a line begins with'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (line.charCodeAt(0) === 9) n = 1; else while (n < stop && line.charCodeAt(n) === 32) n++;'; With = '      if (line.charCodeAt(0) === 9) n = 1; else while (line.charCodeAt(n) === 32) n++;   // every space a line begins with taken, by the control'
                Want = 'case editor.*editor: Shift\+Tab in .* is due: a stop taken, the caret with its character' },
             @{ L = 'up'; Name = 'the last line alone deciding whether Ctrl+/ makes code'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (line.charAt(k) !== ED_LEADER) all = false;'; With = '      all = line.charAt(k) === ED_LEADER;   // the last line alone deciding, by the control'
                Want = 'case editor.*editor: Ctrl\+/ in .* is due: code above a comment commented, the comment again' },
@@ -3763,7 +3794,7 @@ if ($Control) {
                Want = 'case editor.*editor: Ctrl\+/ in .* is due: the leaders in one column, the least indent, an empty line left' },
             @{ L = 'ur'; Name = 'the space after a leader left when a comment is made code'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '        var n = line.charAt(k + 1) === '' '' ? 2 : 1, q = from + k;'; With = '        var n = 1, q = from + k;   // the space after a leader left, by the control'
                Want = 'case editor.*editor: Ctrl\+/ in .* is due: a comment made code, the leader and its space taken' },
-            @{ L = 'us'; Name = 'a ; that begins no comment'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      else if (c === 59) { j = text.indexOf(''\n'', i); if (j < 0) j = n; if (visit(''comment'', i, j, true)) return; i = j; }'; With = '      else if (c === 59) { i++; }   // a ; that begins no comment, by the control'
+            @{ L = 'us'; Name = 'a ; that begins no comment'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      else if (c === 59) { for (j = i; j < n && text.charCodeAt(j) !== 10 && text.charCodeAt(j) !== 13; j++) { /* to its line''s end */ } if (visit(''comment'', i, j, true)) return; i = j; }'; With = '      else if (c === 59) { i++; }   // a ; that begins no comment, by the control'
                Want = 'case editor.*editor: a character typed at 3 of .* is read as code, where comment is due: the place after a comment.s leader' },
             @{ L = 'ut'; Name = 'a backslash that keeps no quote'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '        for (j = i + 1; j < n; j++) { c = text.charCodeAt(j); if (c === 92) j++; else if (c === 34) break; }'; With = '        for (j = i + 1; j < n; j++) { c = text.charCodeAt(j); if (c === 34) break; }   // a backslash that keeps no quote, by the control'
                Want = 'case editor.*editor: a character typed at 5 of .* is read as code, where string is due: a quote after a backslash, the text.s own' },
@@ -3775,7 +3806,7 @@ if ($Control) {
                Want = 'case editor.*editor: a \( in a comment, written alone: \( in' },
             @{ L = 'ux'; Name = 'a ( written with its ) before a word'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if ((next === '''' || next === ''\n'' || next === '' '' || next === '')'') && lexAt(text, s) === ''code'') return'; With = '      if (lexAt(text, s) === ''code'') return'
                Want = 'case editor.*editor: a \( before a word, written alone: \( in' },
-            @{ L = 'uy'; Name = 'a ) stepped over whatever pair it closes'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (key === '')'' && pairs[i][1] === s) return { over: s };'; With = '      if (key === '')'' && text.charAt(s) === '')'') return { over: s };   // a ) stepped over whatever pair it closes, by the control'
+            @{ L = 'uy'; Name = 'a ) stepped over whatever pair it closes'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if ((key === '')'' || key === ''"'') && pairs[i][1] === s && text.charAt(s) === key) return { over: s };'; With = '      if ((key === '')'' || key === ''"'') && text.charAt(s) === key) return { over: s };   // a ) stepped over whatever pair it closes, by the control'
                Want = 'case editor.*editor: a \) before the \) of another pair, written: \) in' },
             @{ L = 'uz'; Name = 'the page''s pairs left where they stood after an edit'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (this.pairs.length) this.pairs = pairsAfter(this.pairs, at, removed.length, inserted.length);'; With = '    // the page''s pairs left where they stood after an edit, by the control'
                Want = 'case editor.*editor: a character typed between a pair of the page.s leaves .*, Backspace after it is the browser.s and a \) typed then leaves' },
@@ -3804,7 +3835,63 @@ if ($Control) {
             @{ L = 'vl'; Name = 'the page''s pairs left where they stood by a redo'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (this.pairs.length) this.pairs = pairsAfter(this.pairs, u.at, u.removed.length, u.inserted.length);'; With = '    // the page''s pairs left where they stood by a redo, by the control'
                Want = 'case editor.*editor: a character typed inside a pair of the page.s, undone and done again, leaves' },
             @{ L = 'vm'; Name = 'the pair read as the box writes its blocks, the caret away'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (typed) { this.paired(); this.draw(); return; }'; With = '    this.paired(); if (typed) { this.draw(); return; }   // the pair read as the box writes its blocks, by the control'
-               Want = 'case editor.*editor: Enter typed between a \( and the \) the page wrote for it leaves' }
+               Want = 'case editor.*editor: Enter typed between a \( and the \) the page wrote for it leaves' },
+            @{ L = 'vn'; Name = 'Enter under no element of its list'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (list.under >= 0) return padTo(text, list.under);'; With = '    // Enter under no element of its list, by the control'
+               Want = 'case editor.*editor: Enter in .* is due: under the element that begins the line before, wherever it stands' },
+            @{ L = 'vo'; Name = 'a list that holds nothing indented as one a word heads'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (list.first < 0) return padTo(text, list.open + 1);'; With = '    if (list.first < 0) return padTo(text, list.open) + edSpaces(stop);   // a list that holds nothing indented as one a word heads, by the control'
+               Want = 'case editor.*editor: Enter in .* is due: in a list that holds nothing yet, after its parenthesis' },
+            @{ L = 'vp'; Name = 'a list of data indented as one a word heads'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (list.head !== ''word'') return padTo(text, list.first);'; With = '    // a list of data indented as one a word heads, by the control'
+               Want = 'case editor.*editor: Enter in .* is due: a list of data, under its first element' },
+            @{ L = 'vq'; Name = 'a line begun in a text''s quotes indented by its list'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    var list = text.length <= ED_PAIR_MOST && lexAt(text, at) !== ''string'' ? listAt(text, at) : null;'; With = '    var list = text.length <= ED_PAIR_MOST ? listAt(text, at) : null;   // a line begun in a text''s quotes indented by its list, by the control'
+               Want = 'case editor.*editor: Enter in .* is due: in a text.s quotes, the indent of its own line' },
+            @{ L = 'vr'; Name = 'a comment on a line of its own no line of its list'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '        if (beginsLine(text, a)) list.under = a;'; With = '        if (kind !== ''comment'' && beginsLine(text, a)) list.under = a;   // a comment on a line of its own no line of its list, by the control'
+               Want = 'case editor.*editor: Enter in .* is due: under a comment on a line of its own' },
+            @{ L = 'vs'; Name = 'the stop four whatever a text steps by'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    return two > four ? 2 : ED_STOP;'; With = '    return ED_STOP;   // the stop four whatever a text steps by, by the control'
+               Want = 'case editor.*editor: the stop of .*, lines that step by two, is 4, where 2 is due' },
+            @{ L = 'vt'; Name = 'a text that says nothing stepping by two'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    return two > four ? 2 : ED_STOP;'; With = '    return two >= four ? 2 : ED_STOP;   // a text that says nothing stepping by two, by the control'
+               Want = 'case editor.*editor: the stop of .., an empty text, is 2, where 4 is due' },
+            @{ L = 'vu'; Name = 'Backspace taking every space before the caret'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    var n = (s - a - 1) % (stop || stopOf(text)) + 1;'; With = '    var n = s - a;   // Backspace taking every space before the caret, by the control'
+               Want = 'case editor.*editor: Backspace in .* is due: back to the stop before, two spaces of six' },
+            @{ L = 'vv'; Name = 'Backspace back to a stop over whatever stands before the caret'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    for (var k = a; k < s; k++) if (text.charCodeAt(k) !== 32) return null;'; With = '    // Backspace back to a stop over whatever stands before the caret, by the control'
+               Want = 'case editor.*editor: Backspace in .* is due: spaces after a character, the browser.s' },
+            @{ L = 'vw'; Name = 'Backspace in a buffer''s indent left to the browser'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (this.code && paren === ''Backspace'' && this.sel[0] === this.sel[1]) {'; With = '    if (false) {   // Backspace in a buffer''s indent left to the browser, by the control'
+               Want = 'case editor.*editor: Backspace after eight spaces at a line.s start leaves .*, left to the browser and again' },
+            @{ L = 'vx'; Name = 'every box''s Backspace the page''s'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (this.code && paren === ''Backspace'' && this.sel[0] === this.sel[1]) {'; With = '    if (paren === ''Backspace'' && this.sel[0] === this.sel[1]) {   // every box''s Backspace the page''s, by the control'
+               Want = 'case editor.*editor: Backspace after eight spaces .* and in a box that is no buffer the page.s, where' },
+            @{ L = 'vy'; Name = 'the stop read from the caret''s block'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '        var back = backEdit(block, bp[1], bp[1], stopOf(this.head(ED_STOP_READ)));'; With = '        var back = backEdit(block, bp[1], bp[1], stopOf(block));   // the stop read from the caret''s block, by the control'
+               Want = 'case editor.*editor: Backspace after the four spaces of the last of 401 lines' },
+            @{ L = 'vz'; Name = 'Backspace''s edit placed by its block''s own count'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '        if (back) { ev.preventDefault(); this.splice(this.start(bp[0]) + back.at, back.len, '''', t); return; }'; With = '        if (back) { ev.preventDefault(); this.splice(back.at, back.len, '''', t); return; }   // Backspace''s edit placed by its block''s own count, by the control'
+               Want = 'case editor.*editor: Backspace after the four spaces of the last of 401 lines' },
+            @{ L = 'wa'; Name = 'a quote after a backslash stepped over'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (slashes % 2) return null;   // a quote after a backslash is the text''s own'; With = '      // a quote after a backslash stepped over, by the control'
+               Want = 'case editor.*editor: a quote after a backslash, the text.s own, written: . in' },
+            @{ L = 'wb'; Name = 'a quote written with its pair before a word'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (span.kind === ''code'') return after === '''' || after === ''\n'' || after === '' '' || after === '')'' ? { at: s, len: 0, text: ''""'', sel: [s + 1, s + 1], pair: [s, s + 1] } : null;'; With = '      if (span.kind === ''code'') return { at: s, len: 0, text: ''""'', sel: [s + 1, s + 1], pair: [s, s + 1] };   // a quote written with its pair before a word, by the control'
+               Want = 'case editor.*editor: a quote before a word, written alone: . in' },
+            @{ L = 'wc'; Name = 'a quote written round a selection that holds a quote'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (e > s) return span.kind === ''code'' && !/["\\\n]/.test(text.slice(s, e)) ? '; With = '      if (e > s) return span.kind === ''code'' ? '
+               Want = 'case editor.*editor: a quote over a selection that holds a quote, the browser.s: . in' },
+            @{ L = 'wd'; Name = 'a quote written round a selection in a comment'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (e > s) return span.kind === ''code'' && !/["\\\n]/.test(text.slice(s, e)) ? '; With = '      if (e > s) return !/["\\\n]/.test(text.slice(s, e)) ? '
+               Want = 'case editor.*editor: a quote over a selection in a comment, the browser.s: . in' },
+            @{ L = 'we'; Name = 'a quote typed in a buffer left to the browser'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    var paren = t === ''insertText'' && (data === ''('' || data === '')'' || data === ''"'') ? data : t === ''deleteContentBackward'' ? ''Backspace'' : '''';'; With = '    var paren = t === ''insertText'' && (data === ''('' || data === '')'') ? data : t === ''deleteContentBackward'' ? ''Backspace'' : '''';   // a quote typed in a buffer left to the browser, by the control'
+               Want = 'case editor.*editor: a quote typed at .\(a \|. leaves .*, left to the browser, and a quote typed after it' },
+            @{ L = 'wf'; Name = 'Enter on a button of the find bar finding again'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '  function findBarKey(key, shift, inBox) { return key === ''Escape'' ? ''close'' : key === ''Enter'' && inBox ? (shift ? ''previous'' : ''next'') : ''''; }'; With = '  function findBarKey(key, shift, inBox) { return key === ''Escape'' ? ''close'' : key === ''Enter'' ? (shift ? ''previous'' : ''next'') : ''''; }   // Enter on a button of the find bar finding again, by the control'
+               Want = 'case editor.*editor: Enter on a button, the button.s own press of the find bar answers .next., where' },
+            @{ L = 'wg'; Name = 'Escape shutting the find bar from its box alone'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '  function findBarKey(key, shift, inBox) { return key === ''Escape'' ? ''close'' : key === ''Enter'' && inBox ? (shift ? ''previous'' : ''next'') : ''''; }'; With = '  function findBarKey(key, shift, inBox) { return key === ''Escape'' && inBox ? ''close'' : key === ''Enter'' && inBox ? (shift ? ''previous'' : ''next'') : ''''; }   // Escape shutting the find bar from its box alone, by the control'
+               Want = 'case editor.*editor: Escape on a button of the find bar answers .., where .close. is due' },
+            @{ L = 'wh'; Name = 'Ctrl+Enter for a place and for anywhere refused as two of one key'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '      if (!bi.sheets && !bi.places !== !bj.places) continue;   // a place''s binding and one for anywhere: the place''s goes first'; With = '      if (!bi.sheets && !bi.places !== !bj.places && bi.keys.text !== ''Ctrl+Enter'') continue;   // Ctrl+Enter for a place and for anywhere refused as two of one key, by the control'
+               Want = 'case keys.*keys: Ctrl\+Enter bound for anywhere beside the page.s own in its boxes was refused: .*both bind Ctrl\+Enter' },
+            @{ L = 'wi'; Name = 'a place''s binding found in its line''s turn'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    for (i = 0; i < map.bindings.length; i++) { b = map.bindings[i]; if (!b.sheets && b.places && holdsIn(b, place, shown) && keyMatches(b.keys, ev)) return b; }'; With = '    for (i = 0; i < map.bindings.length; i++) { b = map.bindings[i]; if (!b.sheets && holdsIn(b, place, shown) && keyMatches(b.keys, ev)) return b; }   // a place''s binding found in its line''s turn, by the control'
+               Want = 'case keys.*keys: \{.*PageDown.*\} in the place source presses next-sheet, where next-buffer is due' },
+            @{ L = 'wj'; Name = 'a later key known by its command alone'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '  function offerWord(b) { var w = b.command + '':'' + b.keys.text; return KEYMAP_LATER[w] ? w : b.command; }'; With = '  function offerWord(b) { return b.command; }   // a later key known by its command alone, by the control'
+               Want = 'case keys.*keys: a keymap kept before the editor took the sheets. keys is offered \[\], then' },
+            @{ L = 'wk'; Name = 'a later key offered over a key a person gave a command of their own'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '        if (kept.bindings.some(function (x) { return x.keys.text === b.keys.text && !def.bindings.some('; With = '        if (kept.bindings.some(function (x) { return x.keys.text === b.keys.text && x.command === b.command && !def.bindings.some('
+               Want = 'case keys.*once it has been offered them, \[.\(bind .{1,2}Ctrl\+Alt\+PageDown.{1,2} next-buffer editor\)' },
+            @{ L = 'wl'; Name = 'a comment running through a carriage return'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      else if (c === 59) { for (j = i; j < n && text.charCodeAt(j) !== 10 && text.charCodeAt(j) !== 13; j++)'; With = '      else if (c === 59) { for (j = i; j < n && text.charCodeAt(j) !== 10; j++)'
+               Want = 'case editor.*editor: the tokens of .*, a comment ended by a carriage return alone, are walked as' },
+            @{ L = 'wm'; Name = 'the page''s lists of three with no comma before the last'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '  function andList(items, word) { word = word || ''and''; return items.length < 3 ? items.join('' '' + word + '' '') : items.slice(0, -1).join('', '') + '', '' + word + '' '' + items[items.length - 1]; }'; With = '  function andList(items, word) { word = word || ''and''; return items.length < 3 ? items.join('' '' + word + '' '') : items.slice(0, -1).join('', '') + '' '' + word + '' '' + items[items.length - 1]; }   // no comma before a list''s last, by the control'
+               Want = 'case keys.*keys: the drawer.s note says the game.s keys .the arrows, Z, X, A, S, Enter and Space are player 1.s' },
+            @{ L = 'wn'; Name = 'the host''s lists of three with no comma before the last'; Module = $false; File = 'host'; Case = 'midi'; Anchor = '  function wordsJoined(list, last) { return list.length < 3 ? list.join('' '' + last + '' '') : list.slice(0, -1).join('', '') + '', '' + last + '' '' + list[list.length - 1]; }'; With = '  function wordsJoined(list, last) { return list.length < 3 ? list.join('' '' + last + '' '') : list.slice(0, -1).join('', '') + '' '' + last + '' '' + list[list.length - 1]; }   // no comma before a list''s last, by the control'
+               Want = 'case midi.*midi, both: the host says .*sends to .{1,2}Rack.{1,2}, .{1,2}Second.{1,2} and .{1,2}Third' },
+            @{ L = 'wo'; Name = 'a character typed before one like it read as typed after it'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (from >= this.start(b) && from - this.start(b) < p) p = from - this.start(b);'; With = '      // a character typed before one like it read as typed after it, by the control'
+               Want = 'case editor.*editor: a quote typed after a backslash, before the quote the page wrote, leaves' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]
@@ -3880,7 +3967,7 @@ if ($Control) {
                Want = 'case continue.*continue, the lines, frame 2: the line taken away left Knob!A5 ' },
             @{ L = 'sk'; Name = 'the looks compared with the cartridge last given'; Anchor = 'compareCartridges(this._given(), next, dec.decode(this.cartBytes))'; With = 'compareCartridges(this._given(), next)'
                Want = 'case continue.*continue, the lines, frame 4: the press of the source with the line again answered ' },
-            @{ L = 'sl'; Name = 'the cells emptied missing from the words'; Anchor = '    if (b.emptied) out += (out ? '' and '' : '''') + thousands(b.emptied)'; With = '    if (b.emptied && !b) out += (out ? '' and '' : '''') + thousands(b.emptied)'
+            @{ L = 'sl'; Name = 'the cells emptied missing from the words'; Anchor = '    if (b.emptied) out += (out ? '', and '' : '''') + thousands(b.emptied)'; With = '    if (b.emptied && !b) out += (out ? '', and '' : '''') + thousands(b.emptied)'
                Want = 'case continue.*continue frame 19: the rebuilt source without Screen!A3 counted 3 continue\(s\) applied and said ' },
             @{ L = 'sn'; Name = 'a range''s runs each band its own'; Anchor = '          if (run) run.bottom = bottom;'; With = '          if (run && !run) run.bottom = bottom;'
                Want = 'case continue.*continue: a column of a range no longer written compares to ' },
@@ -4046,7 +4133,7 @@ if ($Control) {
             @{ L = 'de'; Name = 'the last key unsaid'; Anchor = "    else if (screen && readsKey) out.push('shadows a key the game reads on the Screen');"; With = '    // the last key unsaid, by the control'
                Want = 'case keys.*keys: beside a game that reads the last key, the list says of 3 ""' },
             @{ L = 'df'; Name = 'the input card''s keys said of every game'; Anchor = "    var said = players.length ? players.join('; ') : hasKeys ? 'the game binds no key now' : readsKey ? '' : 'this cartridge binds no key';"
-               With = "    var said = 'the arrows, Z, X, A, S, Enter and Space are player 1\'s';"
+               With = "    var said = 'the arrows, Z, X, A, S, Enter, and Space are player 1\'s';"
                Want = 'case keys.*keys: the drawer''s note says the game''s keys' }
         )
         $keysNotes = New-Object System.Collections.Generic.List[string]
@@ -4736,7 +4823,7 @@ if ($Control) {
         $saidOfAll = ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
         Write-Output $saidOfAll
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'four hundred and ninety' } else { 'two hundred and thirty-seven applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'five hundred and eighteen' } else { 'two hundred and sixty-five applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'

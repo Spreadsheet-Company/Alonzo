@@ -169,7 +169,7 @@ visibility; and a row that is no cell or formula row, a format, a name
 added or a look changed over cells that hold something. A line taken away
 is applied (`IDE.1`'s second slice): the cells its rows wrote, and no
 rebuilt row writes, are emptied in the same write, as Delete empties them,
-and the sentence says so, `6 value rows, 6 cells written and 6 cells
+and the sentence says so, `6 value rows, 6 cells written, and 6 cells
 emptied`. A look goes or comes with its cells and waits for a Load, since
 no write carries one: the dress of a line taken away stays on its empty
 cells, a line added wears the sheet's own until then, and a name the source
@@ -457,21 +457,28 @@ call; a tab for each library the sources include, `common.vla` and
 `modular.vla` here; Cartridge, what the pass writes from the source and a
 load takes; Replay; and Keys. Each keeps its caret, its scroll and its
 history while another shows, the lines are numbered beside the text, and
-Alt+PageDown and Alt+PageUp walk the tabs. A text the page writes into a
+Alt+PageDown and Alt+PageUp walk the tabs, as the sheets' own keys do,
+Ctrl+Alt+PageDown and Ctrl+Alt+PageUp, while the keys are in the editor
+(`IDE.1`'s fifth slice). A text the page writes into a
 buffer, a cartridge's at a load, leaves the buffer's caret at the start of
 its first line, and the Keys buffer's at its end, where a line of a
 person's own goes; a caret a person placed stays where it was (`IDE.1`'s
 third slice's hand test). Alt+F11, from anywhere on the
 page, gives the editor the keys, the drawer opened where it was shut, and
 from the editor gives them back to the game (`IDE.1`'s third slice). In a
-buffer Enter keeps the indent of its line; Tab indents the lines the
-selection touches by two spaces, or writes spaces to the next stop at a
-caret, and Shift+Tab takes two spaces back; Ctrl+/ makes those lines
-comments, and code again where each is one already; and a parenthesis is
-typed with its pair, the caret between them, and lit with it while the
-caret stands beside it. The three keys are the keymap's, `indent`,
-`outdent` and `comment`, bound in the editor's buffers; Tab stays in the
-text, so the key out of it is Alt+F11 (`IDE.1`'s fourth slice). Press
+buffer Enter begins the new line where its list has it, under the line
+before it in that list, or a stop inside the list's parenthesis where the
+list has only begun. A stop is the text's own: two spaces where its lines
+step by two, as every source here does, and four otherwise. Tab indents the
+lines the selection touches by a stop, or writes spaces to the next stop at
+a caret; Shift+Tab takes a stop back, and so does Backspace among the
+spaces a line begins with; Ctrl+/ makes those lines comments, and code
+again where each is one already; and a parenthesis or a quote is typed with
+its pair, the caret between the two, the parenthesis lit with its pair,
+white on midnight plum, while the caret stands beside it. The three keys
+are the keymap's, `indent`, `outdent`, and `comment`, bound in the editor's
+buffers; Tab stays in the text, so the key out of it is Alt+F11 (`IDE.1`'s
+fourth and fifth slices). Press
 Build to run the pass in
 the page, the function `cargo run --release --example expand` runs, to the
 same bytes: it puts the cartridge it built in the Cartridge buffer and loads
@@ -567,7 +574,10 @@ on the page shuts it. A cartridge picked from the list
 `pick` opens gives the game the keys once it loads. Ctrl+Alt+PageDown and
 Ctrl+Alt+PageUp, Excel for the web's keys, move between the sheets in a
 window and in full screen, and Ctrl+PageDown and Ctrl+PageUp, Excel's own, in
-full screen, a window's browser keeping them for its tabs. Where the browser
+full screen, a window's browser keeping them for its tabs. While the keys are
+in the editor the same keys show the next buffer and the one before, a
+binding written for a place going before one written for anywhere (`IDE.1`'s
+fifth slice). Where the browser
 has Keyboard Lock, Chrome, Edge and Opera, the page holds Escape in a full
 screen it asked for: Escape closes the palette, a first Escape otherwise
 drops a hint from the top, and a second within three seconds leaves full

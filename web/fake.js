@@ -251,7 +251,7 @@
     var m, out = {};
     m = /\(spec\s+([^\s()]+)\s*\)/.exec(bare);
     if (!m) return bad('has no (spec ...) directive');
-    if (m[1] !== '1' && m[1] !== '2' && m[1] !== '3' && m[1] !== '4' && m[1] !== '5' && m[1] !== '6') return { refusal: { id: 'cart-spec-unsupported', text: 'the cartridge is written to (spec ' + m[1] + '); this engine reads 1, 2, 3, 4, 5 and 6' } };
+    if (m[1] !== '1' && m[1] !== '2' && m[1] !== '3' && m[1] !== '4' && m[1] !== '5' && m[1] !== '6') return { refusal: { id: 'cart-spec-unsupported', text: 'the cartridge is written to (spec ' + m[1] + '); this engine reads 1, 2, 3, 4, 5, and 6' } };
     out.spec = +m[1];
     m = /\(title\s+"((?:[^"\\]|\\.)*)"\s*\)/.exec(bare);
     if (!m) return bad('has no (title "...") directive');
@@ -544,12 +544,12 @@
         var m = ROW.exec(t), ln = i + 1;
         if (!m) {
           if (/^\((cell|formula|derived)\b/.test(t)) later('grid-row-malformed', 'the row ' + t + ' is not (kind "sheet" "address" value)', ln);
-          else later('grid-row-unknown', 'the row ' + t + ' is not a cell, formula or derived row', ln);
+          else later('grid-row-unknown', 'the row ' + t + ' is not a cell, formula, or derived row', ln);
           continue;
         }
         var kind = m[1], name = unquote(m[2]), where = unquote(m[3]), R = parseRange(where), val = parseValue(m[4]);
         if (!R) { later('grid-row-malformed', 'the address "' + where + '" is not a cell or a range', ln); continue; }
-        if (!val.ok) { later('grid-row-malformed', 'the value ' + m[4] + ' is not a number, a text, true or false', ln); continue; }
+        if (!val.ok) { later('grid-row-malformed', 'the value ' + m[4] + ' is not a number, a text, true, or false', ln); continue; }
         if (kind === 'formula' && (typeof val.v !== 'string' || val.v.charAt(0) !== '=')) { later('grid-row-malformed', 'a formula row holds a text that begins with =', ln); continue; }
         var sk = sheetKey(name), target = name + '!' + where;
         if (!sk) { later('grid-sheet-unknown', 'the grid holds no sheet ' + name + '; it holds ' + sheetList() + ', and a write makes no sheet', ln); continue; }
@@ -617,7 +617,7 @@
       var pj = input(projPtr, projLen, 'the projection', outLen); if (pj.rec) return pj.rec;
       var sh = input(sheetPtr, sheetLen, 'the sheet', outLen); if (sh.rec) return sh.rec;
       var wn = input(winPtr, winLen, 'the window', outLen); if (wn.rec) return wn.rec;
-      if (pj.text !== 'plane' && pj.text !== 'grid' && pj.text !== 'values' && pj.text !== 'changes') return refuse('view-projection-unknown', 'the projection ' + pj.text + '; this version has plane, grid, values and changes', 0, outLen);
+      if (pj.text !== 'plane' && pj.text !== 'grid' && pj.text !== 'values' && pj.text !== 'changes') return refuse('view-projection-unknown', 'the projection ' + pj.text + '; this version has plane, grid, values, and changes', 0, outLen);
       var sk = sheetKey(sh.text);
       if (!sk) return refuse('view-sheet-unknown', 'the grid holds no sheet ' + sh.text + '; it holds ' + sheetList(), 0, outLen);
       var R = wn.text === '' ? (c.extent(sk.key, sk.twin) || parseRange('A1')) : parseRange(wn.text);

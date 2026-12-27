@@ -404,10 +404,10 @@
     var k = { mod: '', alt: false, shift: false, kind: '', value: '' };
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i].toLowerCase(), m = p === 'ctrl' ? 'either' : p === 'control' ? 'control' : (p === 'cmd' || p === 'meta' || p === 'command') ? 'meta' : '';
-      if (m) { if (k.mod) return { error: 'two of Ctrl, Control and Cmd' }; k.mod = m; }
+      if (m) { if (k.mod) return { error: 'two of Ctrl, Control, and Cmd' }; k.mod = m; }
       else if (p === 'alt' || p === 'option') k.alt = true;
       else if (p === 'shift') k.shift = true;
-      else return { error: 'no modifier named ' + parts[i] + ': the modifiers are Ctrl, Control, Cmd, Alt and Shift' };
+      else return { error: 'no modifier named ' + parts[i] + ': the modifiers are Ctrl, Control, Cmd, Alt, and Shift' };
     }
     return k;
   }
@@ -1018,7 +1018,7 @@
     if (b.formulas) parts.push(b.formulas + ' formula row' + (b.formulas === 1 ? '' : 's'));
     if (b.values) parts.push(b.values + ' value row' + (b.values === 1 ? '' : 's'));
     if (parts.length) out = parts.join(' and ') + ', ' + thousands(b.cells) + ' cell' + (b.cells === 1 ? '' : 's') + (done ? ' written' : ' to write');
-    if (b.emptied) out += (out ? ' and ' : '') + thousands(b.emptied) + ' cell' + (b.emptied === 1 ? '' : 's') + (done ? ' emptied' : ' to empty');
+    if (b.emptied) out += (out ? ', and ' : '') + thousands(b.emptied) + ' cell' + (b.emptied === 1 ? '' : 's') + (done ? ' emptied' : ' to empty');
     return out;
   }
   // What a continue leaves for a load, in words (IDE.1's second slice), or the empty text: the looks, a style's, a
@@ -2550,7 +2550,7 @@
     for (i = 0; i < order.length; i++) {
       var r = order[i], name = cells['A' + r], words = cells['B' + r], h = cells['C' + r], key = cells['D' + r];
       if (name === undefined || name === null || name === '') continue;   // no command, or a formula with no value yet
-      if (typeof name !== 'string' || !COMMAND_NAME.test(name)) { note('A' + r, 'Commands!A' + r + ' holds ' + shownValue(name) + ', which is no command\'s name: a command is named in lowercase letters, digits and hyphens, so the row is no command (docs/SPEC.md section 3.10).'); continue; }
+      if (typeof name !== 'string' || !COMMAND_NAME.test(name)) { note('A' + r, 'Commands!A' + r + ' holds ' + shownValue(name) + ', which is no command\'s name: a command is named in lowercase letters, digits, and hyphens, so the row is no command (docs/SPEC.md section 3.10).'); continue; }
       if (byName[name]) { note('A' + r, 'Commands!A' + r + ' names ' + name + ', as A' + byName[name].row + ' does, so the row is no command (docs/SPEC.md section 3.10).'); continue; }
       var holds = holdsOf(h);
       if (holds === null) { note('C' + r, 'Commands!C' + r + ' holds ' + shownValue(h) + ', which is no truth value, so the ' + commandWords(name) + ' holds not (docs/SPEC.md section 3.10).'); holds = false; }
@@ -2685,7 +2685,7 @@
       var r = rows[i], sheet = cells['A' + r], addr = cells['B' + r], val = cells['C' + r];
       if (typeof addr !== 'string' || addr === '') continue;
       if (typeof sheet !== 'string' || sheet === '' || val === undefined || val === null || typeof val === 'object') {
-        this._sayOnce('write-' + r, 'frame ' + this.frame + ': Write!A' + r + ':C' + r + ' is not a sheet, an address and a value; no write.', true);
+        this._sayOnce('write-' + r, 'frame ' + this.frame + ': Write!A' + r + ':C' + r + ' is not a sheet, an address, and a value; no write.', true);
         continue;
       }
       list.push({ text: '(derived ' + quote(sheet) + ' ' + quote(addr) + ' ' + spell(val) + ')', where: sheet + '!' + addr });
@@ -2761,7 +2761,7 @@
     bad[i + ' volume'] = undefined;
     if (vol === 0) return { gain: 0 };
     var wave = typeof row.wave === 'string' ? row.wave.toLowerCase() : null;
-    if (WAVES.indexOf(wave) < 0) return this._voiceBad(i, 'wave', 'B' + r, row.wave, WAVES.slice(0, 3).join(', ') + ' or ' + WAVES[3]);
+    if (WAVES.indexOf(wave) < 0) return this._voiceBad(i, 'wave', 'B' + r, row.wave, wordsJoined(WAVES, 'or'));
     bad[i + ' wave'] = undefined;
     var note = row.note;
     if (typeof note !== 'number' || !(note >= 0 && note <= MAX_NOTE)) return this._voiceBad(i, 'note', 'C' + r, note, 'a number from 0 to ' + MAX_NOTE);
@@ -2906,7 +2906,7 @@
       seen[key] = r;
       self._graphGood('Nodes!A' + r);
       var k = typeof kind === 'string' ? kind.toLowerCase() : null;
-      if (KINDS.indexOf(k) < 0) { self._graphBad('Nodes!B' + r, kind, ', node ' + shownValue(name) + '\'s kind, not ' + KINDS.slice(0, -1).join(', ') + ' or ' + KINDS[KINDS.length - 1] + '; the row is no node'); return; }
+      if (KINDS.indexOf(k) < 0) { self._graphBad('Nodes!B' + r, kind, ', node ' + shownValue(name) + '\'s kind, not ' + wordsJoined(KINDS, 'or') + '; the row is no node'); return; }
       self._graphGood('Nodes!B' + r);
       var ps = NODE_PARAMS[paramsOf(k)], values = {};
       for (var p = 0; p < ps.length; p++) {
@@ -3121,7 +3121,7 @@
   }
   // A number's nearest whole number where that lies from lo to hi, else null; and words joined by commas and a last word.
   function nearIn(v, lo, hi) { if (typeof v !== 'number') return null; var n = Math.round(v) + 0; return n >= lo && n <= hi ? n : null; }
-  function wordsJoined(list, last) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' ' + last + ' ' + list[list.length - 1]; }
+  function wordsJoined(list, last) { return list.length < 3 ? list.join(' ' + last + ' ') : list.slice(0, -1).join(', ') + ', ' + last + ' ' + list[list.length - 1]; }
   function portName(p) { return '"' + (p && p.name ? p.name : 'a port with no name') + '"'; }
   // A message heard: a channel voice message into its channel's memory and into the first, every channel as one. The
   // system's messages, the clock among them, and a key's own pressure are not read in this version.
@@ -3465,7 +3465,7 @@
   Host.prototype.edit = function (row) {
     var t = String(row || '').trim(), forms = VP().readForms(t);
     var head = forms.length === 1 && Array.isArray(forms[0]) ? sym(forms[0][0]) : null;
-    if (head !== 'cell' && head !== 'formula' && head !== 'empty') { this._answerRefused('An edit is one cell, formula or empty row, as (cell "Palette" "B1" "#FF8800") or (empty "Work" "A1:B2"); ' + (t || 'an empty line') + ' is not one.'); return false; }
+    if (head !== 'cell' && head !== 'formula' && head !== 'empty') { this._answerRefused('An edit is one cell, formula, or empty row, as (cell "Palette" "B1" "#FF8800") or (empty "Work" "A1:B2"); ' + (t || 'an empty line') + ' is not one.'); return false; }
     if (!this.handle) { this._answerRefused('No cartridge is loaded to edit.'); return false; }
     if (this.look) { this.c.lookRefused++; this._answerRefused('The edit ' + t + ' was not written: ' + this._lookingWhy()); return false; }   // a look back (ENGINE.30)
     var into = str(forms[0][1]);
@@ -3874,7 +3874,7 @@
     var cells = unread.map(function (w) { return w.sheet + '!' + w.address; });
     return (unread.length === 1 ? 'the watch on ' + cells[0] + ' reads' : 'the watches on ' + seriesWords(cells, 'and') + ' read') + ' nothing, as the cartridge loaded has no sheet named ' + seriesWords(sheets, 'or');
   };
-  function seriesWords(list, word) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' ' + word + ' ' + list[list.length - 1]; }
+  function seriesWords(list, word) { return wordsJoined(list, word); }
   // A frame's end: each watch read, those that hold said, the command's let go, and the run paused at a rate or a replay.
   Host.prototype._watchFrame = function (n) {
     var held = [], i;
@@ -4826,7 +4826,7 @@
         if (head === 'derived') return { error: 'The replay holds a derived row, ' + spellForm(row) + ', in frame ' + n + ': the host\'s derived writes are re-derived as a replay plays and never logged (docs/SPEC.md section 7.6).' };
         // since ENGINE.30's first slice an empty row too, KERNEL.46's: Delete, a paste's empty field, a cut's source and an undo
         // giving a cell back to no value
-        if (head !== 'cell' && head !== 'formula' && head !== 'empty') return { error: 'The replay holds ' + spellForm(row).slice(0, 60) + ' in frame ' + n + ', and a frame holds cell, formula and empty rows.' };
+        if (head !== 'cell' && head !== 'formula' && head !== 'empty') return { error: 'The replay holds ' + spellForm(row).slice(0, 60) + ' in frame ' + n + ', and a frame holds cell, formula, and empty rows.' };
         (rp.frames[n] = rp.frames[n] || []).push(spellForm(row));
       }
     }

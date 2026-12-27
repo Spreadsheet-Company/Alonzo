@@ -131,6 +131,14 @@ mod sha256;
 #[cfg(test)]
 mod ladder;
 
+/// The reader's tokens and the page's, held to one table (`IDE.1`'s fifth
+/// slice): the page's editor walks a text's tokens by its own writing of the
+/// language's rule, and this reads the table the page holds that walk to,
+/// from the page's own file, and requires `vla-lang`'s reader to read each
+/// row so. Compiled for the tests alone.
+#[cfg(test)]
+mod lexed;
+
 /// The repository's `cartridges/` beside the crate, read at run time by the
 /// tests that need it, each standing down by name where a package has none
 /// (`REPO.4`), compiled for the tests alone.

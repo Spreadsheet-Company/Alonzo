@@ -86,7 +86,7 @@ impl Kind {
 
     fn said(self) -> &'static str {
         match self {
-            Kind::Name => "a name, a lowercase letter and then letters, digits and underscores",
+            Kind::Name => "a name, a lowercase letter and then letters, digits, and underscores",
             Kind::Word => "a word, with no space in it",
             Kind::Text => "a text in double quotes",
             Kind::Whole => "a whole number",
@@ -229,7 +229,7 @@ fn hole(inside: &str) -> Result<Part, String> {
             }
             None => {
                 return Err(format!(
-                    "holds the hole {{{inside}}}, which names the kind {word:?}: a hole's kinds are name, word, text, whole, rest and note"
+                    "holds the hole {{{inside}}}, which names the kind {word:?}: a hole's kinds are name, word, text, whole, rest, and note"
                 ))
             }
         }
@@ -787,7 +787,7 @@ fn take(
                     (Some('\\'), _) => {
                         return Err(miss(
                             i + 1,
-                            "a backslash, a quote or n after a text's backslash, the escapes this reader knows",
+                            "a backslash, a quote, or n after a text's backslash, the escapes this reader knows",
                         ))
                     }
                     (Some(c), _) => {
@@ -1010,7 +1010,7 @@ pub fn read(format: &Format, text: &str) -> Result<Read, Unread> {
             return Err(Unread {
                 line: at,
                 what: format!(
-                    "line {at} is no line the Format sheet says, no comment and not empty. The nearest is the {} sheet's, {}, which reads it to its column {} and wants {} there",
+                    "line {at} is no line the Format sheet says, no comment, and not empty. The nearest is the {} sheet's, {}, which reads it to its column {} and wants {} there",
                     template.sheet,
                     template.text,
                     m.at + 1,
@@ -1493,12 +1493,12 @@ mod tests {
         let refused = read(&format, "response(a, b).\n").expect_err("a bare second argument");
         assert_eq!(
             refused.what,
-            "line 1 is no line the Format sheet says, no comment and not empty. The nearest is the Responses sheet's, response({A:name}, {B:text}).{C:note@49}, which reads it to its column 13 and wants a text in double quotes there"
+            "line 1 is no line the Format sheet says, no comment, and not empty. The nearest is the Responses sheet's, response({A:name}, {B:text}).{C:note@49}, which reads it to its column 13 and wants a text in double quotes there"
         );
         let refused = read(&format, "response(a, \"b\\t\").\n").expect_err("an escape");
         assert!(
             refused.what.ends_with(
-                "reads it to its column 16 and wants a backslash, a quote or n after a text's backslash, the escapes this reader knows there"
+                "reads it to its column 16 and wants a backslash, a quote, or n after a text's backslash, the escapes this reader knows there"
             ),
             "{}",
             refused.what
@@ -1581,7 +1581,7 @@ mod tests {
             (
                 1,
                 &["Hello", "Hello."][..],
-                "Responses!A3 holds \"Hello\", which is not a name, a lowercase letter and then letters, digits and underscores",
+                "Responses!A3 holds \"Hello\", which is not a name, a lowercase letter and then letters, digits, and underscores",
             ),
             (
                 1,

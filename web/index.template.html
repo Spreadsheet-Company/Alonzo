@@ -295,8 +295,11 @@
   .ed-said.refused { color: #a2262b; }
   ::highlight(ed-found) { background-color: #2e2645; color: #fff; }
   ::highlight(ed-found-rest) { background-color: #a080e0; color: #fff; }
-  ::highlight(ed-pair) { background-color: #c4b1ee; color: #1d1d1b; }
+  ::highlight(ed-pair) { background-color: #2e2645; color: #fff; }
   ::highlight(ed-pair-none) { background-color: #a2262b; color: #fff; }
+  /* A text selected, anywhere on the page: white on the midnight plum, the place found's own colors, where a browser
+     draws its own blue (the owner's word, 2026-12-26). */
+  ::selection { background-color: #2e2645; color: #fff; }
 </style>
 </head>
 <body>
@@ -358,12 +361,12 @@
       <div id="eng-grid" class="grid sheets" aria-label="a sheet of the grid, live"></div>
       <details id="eng-texts">
         <summary>The editor and its texts</summary>
-        <p>The editor at the drawer's head shows one text at a time, a buffer a tab: the source, each library the sources include, the cartridge, the replay and the keys. Each keeps its caret, its scroll and its own history while another shows; Ctrl+Z undoes in a buffer and Ctrl+Y or Ctrl+Shift+Z redoes. The lines are numbered at the left. In a buffer Enter keeps the indent of its line; Tab indents the lines the selection touches by two spaces, or writes spaces to the next stop at a caret, and Shift+Tab takes two spaces back; Ctrl+/ makes those lines comments, and code again where each of them is one already; and a parenthesis is typed with its pair, the caret between them, and the pair of the one the caret stands beside is lit. Tab stays in the text, so the key out of it is Alt+F11. Ctrl+F, from anywhere on the page, finds in the buffer shown: Enter the next place and Shift+Enter the one before, F3 and Shift+F3 from the text, a colon and a number, <code>:212</code>, going to that line, and Escape back to the text. Alt+PageDown and Alt+PageUp show the next buffer and the one before. Alt+F11, from anywhere on the page, gives the editor the keys, and from the editor gives them back to the game. While the drawer is open the palette opens as a line at its foot, under the editor, and lists each library by its file's name: Ctrl+K, a few letters of the name and Enter show it; a keymap that fixes the palette at the top or the bottom keeps it there. A refusal that names a line marks it, its tab too, and F8 goes there. Cmd is Ctrl on a Mac, and every key here is the keymap's, yours to move.</p>
+        <p>The editor at the drawer's head shows one text at a time, a buffer a tab: the source, each library the sources include, the cartridge, the replay, and the keys. Each keeps its caret, its scroll, and its own history while another shows; Ctrl+Z undoes in a buffer and Ctrl+Y or Ctrl+Shift+Z redoes. The lines are numbered at the left. In a buffer Enter begins the new line where its list puts it: under the line before it in that list, or a stop inside the list's parenthesis where the list has only begun. A stop is the text's own: two spaces where its lines step by two, and four otherwise. Tab indents the lines the selection touches by a stop, or writes spaces to the next stop at a caret; Shift+Tab takes a stop back, and so does Backspace among the spaces a line begins with. Ctrl+/ makes those lines comments, and code again where each of them is one already. A parenthesis and a quote are each typed with their pair, the caret between the two, and the pair of the parenthesis the caret stands beside is lit. Tab stays in the text, so the key out of it is Alt+F11. Ctrl+F, from anywhere on the page, finds in the buffer shown: Enter the next place and Shift+Enter the one before, F3 and Shift+F3 from the text, a colon and a number, <code>:212</code>, going to that line, and Escape, from the find bar's box or its buttons, back to the text. Ctrl+Alt+PageDown and Ctrl+Alt+PageUp show the next tab and the one before where the keys are: a sheet's from the grid, and a buffer's from the editor, where Alt+PageDown and Alt+PageUp do the same. In full screen Ctrl+PageDown and Ctrl+PageUp do it too. Alt+F11, from anywhere on the page, gives the editor the keys, and from the editor gives them back to the game. While the drawer is open the palette opens as a line at its foot, under the editor, and lists each library by its file's name: Ctrl+K, a few letters of the name and Enter show it; a keymap that fixes the palette at the top or the bottom keeps it there. A refusal that names a line marks it, its tab too, and F8 goes there. Cmd is Ctrl on a Mac, and every key here is the keymap's, yours to move.</p>
         <p>The source is what a person writes: the cartridge's manifest, then its rows written short by template macros, a palette one call and a pattern one picture, a string a row of it, from the libraries the source includes. Apply (Ctrl+Enter in the source or a library) builds it by the pass in the page, the module's <code>alonzo_expand</code>, the function <code>cargo run --release --example expand</code> runs, to the same bytes, and applies the cartridge it writes to the game that runs, edit and continue: the rows it changed are written as a person's edit, the frame number and every other cell kept, and the replay records them. Where the cartridge names a beat, the Clock's fourth row (docs/SPEC.md section 3.5), an apply made while it runs waits for it and is written at the frame after, a patch's change at the top of a bar; Apply now (Ctrl+Shift+Enter) waits for nothing. What a write cannot carry, a line of the manifest, a sheet added or removed, a look, or a row removed, is named, and Load starts the cartridge from frame 0. Build (Ctrl+Alt+Enter) runs the pass alone and puts the cartridge it writes in the Cartridge buffer, to be read before Load loads it: the pass loads nothing, and a cartridge running goes on running (docs/SPEC.md section 7.8). The fake module holds no pass, and says so.</p>
         <p>The cartridge is the file the host loads, picked in the bar or pasted into its buffer. Paste another, edit this one, or build it again from its source, and press Load (Ctrl+Enter in its buffer): change <code>(rate 30)</code> to <code>(rate 0)</code> and the loop has no tick, one step for each edit. Apply the cartridge (Ctrl+Shift+Enter there) applies the buffer as it stands to the game that runs. The engine's module reads it whole, the manifest and every row, and the language computes each cell; the fake module, when no engine is built in, reads the manifest alone and draws its declared tiles whatever the rows say.</p>
         <p>The libraries are template macros, the author's and never the engine's: change one, or write one of your own in a source, and apply or build again. The pass is handed every library the page holds, as edited here.</p>
-        <p>A replay is every write a run made between its steps: a header naming the cartridge by the SHA-256 of its text and the seed, then each frame as one form holding its rows, <code>(frame 12 (cell "Input" "B5" 1))</code>, the Input sheet's cells that changed and each person's edit that landed; the host's derived writes are never logged, a replay re-deriving them (docs/SPEC.md section 7.6). Paste one into its buffer and press Play the replay (Ctrl+Enter there): the host loads the cartridge again with the replay's seed and plays its frames at the cartridge's rate, a person's edits waiting until it ends, and pauses at its last frame; Run then carries on with the live inputs. Copy the replay puts what the host has recorded since the last load on the clipboard and in the buffer, a replay played among it, so a replay played and copied is the replay played. The input card's and the sound card's own replays are the loop oracle's runs of them: play the sound card's with the sound on and hear the run again, its ticks, the knob turned to a word that is no wave and back, and a stretch at a third of the speed. Kairos's is the owner's two games: the major prize won, the minor refused on the way, then a fall at the last level. Superposition's is the owner's session at its hand test: eighteen acts in one world by the pointer and the commands, a box sealed, two decays observed and a cascade of 288 sites among them, each act's settle played as the engine stepped it. Brickwork's is the owner's one game: level 81 in eleven minutes from 376 bricks laid, a slide each way, bricks to the bottom, cuts into the Clipboard and swaps back, a pause, and its top-out at the last.</p>
-        <p>Every act of the page is a command, run from the palette by its name (Ctrl+K, Cmd+K on a Mac, or Ctrl+Shift+`), and the keys that press one besides are the keymap, the Keys buffer, a text to read and change: a binding a line, and commands of your own, a name of your choosing and the steps it runs in order, a command of the page, a sheet or a row of VLA. Apply the keys (Ctrl+Enter there) applies the buffer whole, or refuses it whole and says which line and why; applied, it is kept in this browser, and every page of the house opened in it reads it as it loads. Back to the defaults puts the page's own keymap in the buffer; Record a key writes the next key pressed into it at the caret, as the keymap spells it.</p>
+        <p>A replay is every write a run made between its steps: a header naming the cartridge by the SHA-256 of its text and the seed, then each frame as one form holding its rows, <code>(frame 12 (cell "Input" "B5" 1))</code>, the Input sheet's cells that changed and each person's edit that landed; the host's derived writes are never logged, a replay re-deriving them (docs/SPEC.md section 7.6). Paste one into its buffer and press Play the replay (Ctrl+Enter there): the host loads the cartridge again with the replay's seed and plays its frames at the cartridge's rate, a person's edits waiting until it ends, and pauses at its last frame; Run then carries on with the live inputs. Copy the replay puts what the host has recorded since the last load on the clipboard and in the buffer, a replay played among it, so a replay played and copied is the replay played. The input card's and the sound card's own replays are the loop oracle's runs of them: play the sound card's with the sound on and hear the run again, its ticks, the knob turned to a word that is no wave and back, and a stretch at a third of the speed. Kairos's is the owner's two games: the major prize won, the minor refused on the way, then a fall at the last level. Superposition's is the owner's session at its hand test: eighteen acts in one world by the pointer and the commands, a box sealed, two decays observed, and a cascade of 288 sites among them, each act's settle played as the engine stepped it. Brickwork's is the owner's one game: level 81 in eleven minutes from 376 bricks laid, a slide each way, bricks to the bottom, cuts into the Clipboard and swaps back, a pause, and its top-out at the last.</p>
+        <p>Every act of the page is a command, run from the palette by its name (Ctrl+K, Cmd+K on a Mac, or Ctrl+Shift+`), and the keys that press one besides are the keymap, the Keys buffer, a text to read and change: a binding a line, and commands of your own, a name of your choosing and the steps it runs in order, a command of the page, a sheet, or a row of VLA. Apply the keys (Ctrl+Enter there) applies the buffer whole, or refuses it whole and says which line and why; applied, it is kept in this browser, and every page of the house opened in it reads it as it loads. Back to the defaults puts the page's own keymap in the buffer; Record a key writes the next key pressed into it at the caret, as the keymap spells it.</p>
       </details>
       <details id="eng-keys-box">
         <summary>Every command and its keys</summary>
@@ -371,13 +374,13 @@
       </details>
       <p id="module-line" class="note"></p>
       <p id="player-about" class="note"></p>
-      <p class="note">The bench is this page opened with a mode: <code>?loop=1</code> the host loop's oracle, <code>?oracle=1</code> the render oracle, <code>?viewport=1</code> the viewport over the fixtures, <code>?frames=1</code> the frame floors, <code>?blit=1</code> the blit's and <code>?bench=1</code> the renderer's floors, the last two run in fullscreen.</p>
+      <p class="note">The bench is this page opened with a mode: <code>?loop=1</code> the host loop's oracle, <code>?oracle=1</code> the render oracle, <code>?viewport=1</code> the viewport over the fixtures, <code>?frames=1</code> the frame floors, <code>?blit=1</code> the blit's, and <code>?bench=1</code> the renderer's floors, the last two run in fullscreen.</p>
     </aside>
   </div>
 </div>
 <header>
   <h1>Alonzo: <em>the bench</em></h1>
-  <p class="lede">The engine page's bench, each a mode of the one page the checks open: <code>?loop=1</code> the host loop's oracle, <code>?oracle=1</code> the render oracle, <code>?viewport=1</code> the viewport over the fixtures, <code>?frames=1</code>, <code>?blit=1</code> and <code>?bench=1</code> the floors' instruments. Opened plainly, the page is the player. Nothing on this page leaves it: it reads nothing from the network and writes nothing anywhere but a person's keys, kept in the browser at their own Apply the keys, the files a person saves, at their own Save, and a person's unsaved work, kept in the browser until they save or discard it, by default where the page is hosted and from a file at their own Turn on Autosave.</p>
+  <p class="lede">The engine page's bench, each a mode of the one page the checks open: <code>?loop=1</code> the host loop's oracle, <code>?oracle=1</code> the render oracle, <code>?viewport=1</code> the viewport over the fixtures, <code>?frames=1</code>, <code>?blit=1</code>, and <code>?bench=1</code> the floors' instruments. Opened plainly, the page is the player. Nothing on this page leaves it: it reads nothing from the network and writes nothing anywhere but a person's keys, kept in the browser at their own Apply the keys, the files a person saves, at their own Save, and a person's unsaved work, kept in the browser until they save or discard it, by default where the page is hosted and from a file at their own Turn on Autosave.</p>
   <p id="about" class="about"></p>
 </header>
 <main>
@@ -424,7 +427,7 @@
       <li><b>sheet</b> rows are the tabs; a hidden or very-hidden sheet shows under the tabs' toggle. A tab without a record asks the host for one: here, the fixture of the same program if there is one.</li>
       <li><b>window</b> is the record's scope, the scroll's extent, never less than a screen; <b>extent</b> is the sheet's used rectangle; <b>gridlines</b> on or off.</li>
       <li><b>column</b> rows give widths in characters, the file's own unit, turned into pixels by ECMA-376's rule (72 is 504 px, 60 is 420 px; a column without a row is 64 px, Excel's default); a hidden column is skipped; a column's format fills its empty cells.</li>
-      <li><b>format</b> rows give a fill, general, text or a code of Excel's, wrap or nowrap, and since ENGINE.28 the groups after the wrap: a font's weight, slant, size and color, an alignment and a border. A <b>look</b> draws every cell holding its value with what its format says, the cell's own format for the rest. <b>cell</b> rows show their value as the reader spells it, numbers right, text left, TRUE and FALSE and errors centered; <b>formula</b> rows show the formula's text, in green, until the value row lands (KERNEL.7). A nowrap text spills into empty neighbors to the right; a number never does, and a number too wide for its column draws #s across it, as Excel fills a cell under a fixed number format (ENGINE.14).</li>
+      <li><b>format</b> rows give a fill, general, text, or a code of Excel's, wrap or nowrap, and since ENGINE.28 the groups after the wrap: a font's weight, slant, size, and color, an alignment, and a border. A <b>look</b> draws every cell holding its value with what its format says, the cell's own format for the rest. <b>cell</b> rows show their value as the reader spells it, numbers right, text left, TRUE and FALSE and errors centered; <b>formula</b> rows show the formula's text, in green, until the value row lands (KERNEL.7). A nowrap text spills into empty neighbors to the right; a number never does, and a number too wide for its column draws #s across it, as Excel fills a cell under a fixed number format (ENGINE.14).</li>
       <li><b>style</b> and <b>sentence</b> rows ride on their cell: the sentence's row is in the selection's line below the grid, and in the <code>select</code> event the first game's chrome reads.</li>
     </ul>
   </details>
@@ -692,7 +695,7 @@
     { name: 'redo', words: 'put back the edit last taken back', repeats: true },
     { name: 'watch', words: 'watch the selected cell: the run pauses at the frame it next changes, a debugger\'s watchpoint; at rate 0 that frame is said' },
     { name: 'unwatch', words: 'forget the watches watch set; a (watch ...) line of the keymap stands' },
-    { name: 'scrubber', words: 'the scrubber given the keys: the frames played, a look back at each, the run paused and Run returning to the present' },
+    { name: 'scrubber', words: 'the scrubber given the keys: the frames played, a look back at each, the run paused, and Run returning to the present' },
     { name: 'step-back', words: 'a look back a frame, the run paused; Run returns to the present' },
     { name: 'step-forward', words: 'a look a frame forward from the frame a look back shows, toward the present' },
     { name: 'to-watch', words: 'from the frame a look back shows, the frames played on to the first a watch holds' },
@@ -723,12 +726,12 @@
     { name: 'find-next', words: 'find the next place of the find bar\'s words, or of the selection\'s', repeats: true },
     { name: 'find-previous', words: 'find the place before of the find bar\'s words, or of the selection\'s', repeats: true },
     { name: 'to-refusal', words: 'go to the line the last refusal names, its buffer shown' },
-    { name: 'indent', words: 'indent the lines the selection touches in the editor\'s buffer shown, two spaces each; at a caret, write spaces to the next stop', repeats: true },
-    { name: 'outdent', words: 'take two spaces of indent from the lines the selection touches in the editor\'s buffer shown, or from the caret\'s line', repeats: true },
+    { name: 'indent', words: 'indent the lines the selection touches in the editor\'s buffer shown, a stop each, the text\'s own two spaces or four; at a caret, write spaces to the next stop', repeats: true },
+    { name: 'outdent', words: 'take a stop of indent from the lines the selection touches in the editor\'s buffer shown, or from the caret\'s line', repeats: true },
     { name: 'comment', words: 'make the lines the selection touches in the editor\'s buffer shown comments, or the caret\'s line; where each is one already, make them code again' },
-    { name: 'palette-floating', words: 'let the palette float, away from the cell the selection stands on: the keymap\'s (palette ...) line taken out, applied and kept in this browser' },
-    { name: 'palette-top', words: 'fix the palette at the top: (palette "top") written into the keymap, applied and kept in this browser' },
-    { name: 'palette-bottom', words: 'fix the palette at the bottom: (palette "bottom") written into the keymap, applied and kept in this browser' }
+    { name: 'palette-floating', words: 'let the palette float, away from the cell the selection stands on: the keymap\'s (palette ...) line taken out, applied, and kept in this browser' },
+    { name: 'palette-top', words: 'fix the palette at the top: (palette "top") written into the keymap, applied, and kept in this browser' },
+    { name: 'palette-bottom', words: 'fix the palette at the bottom: (palette "bottom") written into the keymap, applied, and kept in this browser' }
   ];
   // The page's own keymap, the keys' box's first text. The palette on Ctrl+K, which Cmd+K presses on a Mac, the web's
   // key for a command palette, and on Ctrl+Shift+`, Frazaro's CLI key, the Control key alone since a Mac keeps Cmd+` for
@@ -747,26 +750,32 @@
   // slice Alt+F11, the key a spreadsheet's own editor opens on, gives the editor the keys from anywhere and gives them
   // back to the game from the editor, a function key, so that it holds in a box too. And since its fourth slice the
   // text's keys, Tab, Shift+Tab and Ctrl+/, in the editor's buffers and not in its find bar, whose Tab stays the
-  // browser's walk: each a bare key or a character's, so each names its places, the one word buffers.
+  // browser's walk: each a bare key or a character's, so each names its places, the one word buffers. And since its
+  // fifth slice the sheets' own keys, Ctrl+Alt+PageDown and Ctrl+Alt+PageUp in a window and Ctrl+PageDown and
+  // Ctrl+PageUp in full screen, show the next buffer and the one before in the editor, a binding written for a
+  // place going before one written for anywhere (the owner's word, 2026-12-26: the tabs that switch are those of
+  // the pane that has the keys).
   var KEYMAP_DEFAULTS = [
     '; The page\'s keys (ENGINE.23), yours to change and apply: a binding a line, (bind "keys" command [argument]',
     '; [place ...]), and a command of your own, (command "name" "its words" step ...), run from the palette by its name',
     '; or bound to a key, its steps run in order: a command of the page, (run) or (sheet "Portfolio"), one of yours,',
     '; or a row of VLA written as a person\'s edit, (write (cell "Screen" "A1" 1)). A key: Ctrl (Cmd on a Mac too),',
-    '; Control (that key alone), Cmd, Alt and Shift, joined by +, then a letter, a digit, a named key (Enter, Escape,',
-    '; Tab, PageDown, F2, Space) or a key by its place in brackets ([Backquote], the key under Escape). A place: anywhere,',
+    '; Control (that key alone), Cmd, Alt, and Shift, joined by +, then a letter, a digit, a named key (Enter, Escape,',
+    '; Tab, PageDown, F2, Space), or a key by its place in brackets ([Backquote], the key under Escape). A place: anywhere,',
     '; the default, every place but a box, and a box too for a key held with Ctrl or Cmd; screen; viewer; a box, edit,',
-    '; source, library, cartridge, replay, keys or find, the editor\'s buffers and its find bar; editor, each of those',
+    '; source, library, cartridge, replay, keys, or find, the editor\'s buffers and its find bar; editor, each of those',
     '; but edit; or buffers, the editor\'s five without its find bar. And a sheet, (on "Portfolio"): the Screen or the',
     '; drawer\'s sheets while that sheet shows, before a binding of the same key on none. And (repeat) or (once): whether',
     '; the key held runs its command again at each repeat, over the command\'s own word. The palette keeps a key, the',
     '; way to every command. A game\'s own command is its cartridge\'s name and its own, (bind "B" buffet.buy-1): it',
     '; holds while that cartridge is loaded and the command holds, its key passing on otherwise (ENGINE.25). And where',
-    '; the palette opens, (palette "floating"), away from the cell the selection stands on, or (palette "top") or',
-    '; (palette "bottom"), the line the commands palette-floating, palette-top and palette-bottom write and apply;',
+    '; the palette opens, (palette "floating"), away from the cell the selection stands on, (palette "top"), or',
+    '; (palette "bottom"), the line the commands palette-floating, palette-top, and palette-bottom write and apply;',
     '; a key typed on a cell opens it holding that cell\'s row (CART.9), on a sheet the cartridge lets a person write,',
     '; and on a game\'s sheet = alone does, its other keys the game\'s or refused. A buffer of the editor is shown',
     '; by its name or its tab\'s, as a sheet is by its own: (bind "Alt+2" buffer "common.vla" screen editor).',
+    '; A binding written for a place goes before one written for anywhere: Ctrl+Alt+PageDown shows the next buffer',
+    '; in the editor and the next sheet everywhere else, and Ctrl+PageDown does the same in full screen.',
     '(bind "Ctrl+K" palette)',
     '(bind "Control+Shift+[Backquote]" palette)',
     '(bind "Ctrl+Alt+PageDown" next-sheet)',
@@ -796,6 +805,10 @@
     '(bind "Shift+F3" find-previous editor)',
     '(bind "Alt+PageDown" next-buffer editor)',
     '(bind "Alt+PageUp" previous-buffer editor)',
+    '(bind "Ctrl+Alt+PageDown" next-buffer editor)',
+    '(bind "Ctrl+Alt+PageUp" previous-buffer editor)',
+    '(bind "Ctrl+PageDown" next-buffer editor)',
+    '(bind "Ctrl+PageUp" previous-buffer editor)',
     '(bind "F8" to-refusal editor)',
     '(bind "Alt+F11" editor)',
     '(bind "Tab" indent buffers)',
@@ -870,7 +883,9 @@
   // first, then a game's, what this browser and the cartridge loaded brought, then the page's own.
   function commandRank(c) { return c.custom ? 0 : c.game ? 1 : 2; }
   // The binding a key event presses in a place showing a sheet, or null; an input method's composing is its own. A binding
-  // on the sheet shown goes before one on none, so that a sheet's own key is its own there and the other's elsewhere. A
+  // on the sheet shown goes before one on none, so that a sheet's own key is its own there and the other's elsewhere; and
+  // of those on none, one written for the place goes before one written for anywhere (IDE.1's fifth slice), so that a
+  // key is the editor's own in the editor and the page's elsewhere. A
   // binding of a game's command (ENGINE.25) holds only while live(name) says the command is, its cartridge loaded and the
   // command holding now; otherwise its key passes on, to a binding after it, the game or the viewport.
   function keymapFind(map, ev, place, shown, live) {
@@ -878,7 +893,8 @@
     var i, b;
     map = { bindings: map.bindings.filter(function (x) { return !x.game || (!!live && live(x.command)); }) };   // a game's command, while it is live
     for (i = 0; i < map.bindings.length; i++) { b = map.bindings[i]; if (b.sheets && holdsIn(b, place, shown) && keyMatches(b.keys, ev)) return b; }
-    for (i = 0; i < map.bindings.length; i++) { b = map.bindings[i]; if (!b.sheets && holdsIn(b, place, shown) && keyMatches(b.keys, ev)) return b; }
+    for (i = 0; i < map.bindings.length; i++) { b = map.bindings[i]; if (!b.sheets && b.places && holdsIn(b, place, shown) && keyMatches(b.keys, ev)) return b; }
+    for (i = 0; i < map.bindings.length; i++) { b = map.bindings[i]; if (!b.sheets && !b.places && holdsIn(b, place, shown) && keyMatches(b.keys, ev)) return b; }
     return null;
   }
   // A datum the reader read printed back as VLA, a row of a person's command written as their edit.
@@ -899,7 +915,7 @@
       if (c === '"') { for (i++; i < s.length && s.charAt(i) !== '"'; i++) { if (s.charAt(i) === '\\') i++; else if (s.charAt(i) === '\n') line++; } if (i >= s.length) return { error: 'line ' + line + ': a string that never closes' }; continue; }
       if (c === '(') { if (depth === 0) { start = i; startLine = line; } depth++; continue; }
       if (c === ')') { if (depth === 0) return { error: 'line ' + line + ': a ) that closes nothing' }; depth--; if (depth === 0) out.push({ line: startLine, text: s.slice(start, i + 1) }); continue; }
-      if (depth === 0 && !/\s/.test(c)) return { error: 'line ' + line + ': words outside a form, where a keymap holds bind, command, palette and watch lines' };
+      if (depth === 0 && !/\s/.test(c)) return { error: 'line ' + line + ': words outside a form, where a keymap holds bind, command, palette, and watch lines' };
     }
     if (depth > 0) return { error: 'line ' + startLine + ': a form that never closes' };
     return { forms: out };
@@ -935,7 +951,7 @@
     forms.forEach(function (f) {
       if (head(f.d) !== 'command') return;
       var d = f.d, name = d[1], at = 'line ' + f.line + ': ';
-      if (typeof name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(name)) { problems.push(at + 'a command of your own is named by a string of letters, digits and hyphens: (command "p" ...)'); return; }
+      if (typeof name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(name)) { problems.push(at + 'a command of your own is named by a string of letters, digits, and hyphens: (command "p" ...)'); return; }
       if (builtin[name.toLowerCase()]) { problems.push(at + name + ' names a command of the page; a command of your own takes a name of its own'); return; }
       if (customs[name.toLowerCase()]) { problems.push(at + 'the ' + HOST.commandWords(name) + ' is written twice'); return; }
       var words = typeof d[2] === 'string' ? d[2] : null, steps = d.slice(words === null ? 2 : 3);
@@ -950,7 +966,7 @@
         if (!c.rawSteps.length) { problems.push(at + 'the ' + HOST.commandWords(c.name) + ' has no step'); return; }
         c.rawSteps.forEach(function (s) {
           var sh = head(s);
-          if (!sh) { problems.push(at + 'a step of ' + c.name + ' is no form: a step is (run), (sheet "Portfolio") or (write (cell "Screen" "A1" 1))'); return; }
+          if (!sh) { problems.push(at + 'a step of ' + c.name + ' is no form: a step is (run), (sheet "Portfolio"), or (write (cell "Screen" "A1" 1))'); return; }
           if (sh === 'write' && Array.isArray(s[1])) { c.steps.push({ name: 'write', row: printForm(s[1]) }); return; }
           if (!known(sh)) { if (lenient) notes.push(at + c.name + ' runs ' + sh + ', which this page has no command of: set aside'); else problems.push(at + 'a step of ' + c.name + ' names no command: ' + sh); return; }
           if (takes(sh)) { if (typeof s[1] !== 'string') problems.push(at + 'the step (' + sh + ') of ' + c.name + ' needs a ' + takes(sh) + '\'s name'); else c.steps.push({ name: sh, arg: s[1] }); return; }
@@ -962,7 +978,7 @@
       }
       // where the palette opens (CART.9's second slice): (palette "floating"), the default, "top" or "bottom"
       if (h === 'palette') {
-        if (d.length !== 2 || !/^(floating|top|bottom)$/.test(typeof d[1] === 'string' ? d[1] : '')) { problems.push(at + 'the palette opens floating, at the top or at the bottom: (palette "floating"), (palette "top") or (palette "bottom")'); return; }
+        if (d.length !== 2 || !/^(floating|top|bottom)$/.test(typeof d[1] === 'string' ? d[1] : '')) { problems.push(at + 'the palette opens floating, at the top, or at the bottom: (palette "floating"), (palette "top"), or (palette "bottom")'); return; }
         if (place !== null) { problems.push(at + 'where the palette opens is written twice'); return; }
         place = d[1];
         return;
@@ -974,12 +990,12 @@
         if (typeof ws !== 'string' || !ws.trim()) { problems.push(at + 'a watch names its sheet and its cell in quotes: (watch "State" "B1" 4)'); return; }
         if (!wq || wq.rows || wq.columns || wq.top !== wq.bottom || wq.left !== wq.right || wq.bottom > 1048576 || wq.right > 16384) { problems.push(at + 'a watch is one cell, written as A1 is written: (watch "' + ws + '" "B1" 4)'); return; }
         var wcell = VP.colName(wq.left) + wq.top, value;
-        if (d.length > 4) { problems.push(at + 'a watch holds a sheet, a cell and at most one value: (watch "' + ws + '" "' + wcell + '" 4)'); return; }
+        if (d.length > 4) { problems.push(at + 'a watch holds a sheet, a cell, and at most one value: (watch "' + ws + '" "' + wcell + '" 4)'); return; }
         if (d.length === 4) {
           if (typeof wv === 'string') value = wv;
           else if (wv && wv.num !== undefined && isFinite(+wv.num)) value = +wv.num;
           else if (wv && (wv.sym === 'true' || wv.sym === 'false')) value = wv.sym === 'true';
-          else { problems.push(at + 'a watch\'s value is a number, a text in quotes, true or false: (watch "' + ws + '" "' + wcell + '" 4)'); return; }
+          else { problems.push(at + 'a watch\'s value is a number, a text in quotes, true, or false: (watch "' + ws + '" "' + wcell + '" 4)'); return; }
         }
         var wkey = ws.toLowerCase() + '!' + wcell + (value === undefined ? '' : ' ' + typeof value + ' ' + String(value));
         if (watchKeys[wkey]) { problems.push(at + 'the watch on ' + ws + '!' + wcell + (value === undefined ? '' : ' for ' + printForm(wv)) + ' is written twice'); return; }
@@ -987,7 +1003,7 @@
         watches.push({ sheet: ws.trim(), address: wcell, value: value, line: f.line });
         return;
       }
-      if (h !== 'bind') { problems.push(at + (h ? 'no form named ' + h : 'no form') + ': a keymap holds bind, command, palette and watch lines'); return; }
+      if (h !== 'bind') { problems.push(at + (h ? 'no form named ' + h : 'no form') + ': a keymap holds bind, command, palette, and watch lines'); return; }
       if (typeof d[1] !== 'string') { problems.push(at + 'a binding begins with its keys in quotes: (bind "Ctrl+K" palette)'); return; }
       var k = parseKeys(d[1]);
       if (k.error) { problems.push(at + '"' + d[1] + '": ' + k.error); return; }
@@ -1027,11 +1043,13 @@
       bindings.push(b);
     });
     // a key bound twice where both hold: two bindings on no sheet that share a place, or two on a sheet that share a place
-    // and a sheet; a binding on a sheet goes before one on none there, and is no second binding of its key
+    // and a sheet; a binding on a sheet goes before one on none there, and is no second binding of its key, and neither
+    // is one written for a place beside one written for anywhere, which it goes before there (IDE.1's fifth slice)
     function placesOf(b) { if (b.sheets) return b.places ? Object.keys(b.places) : ['screen', 'viewer']; if (b.places) return Object.keys(b.places); var all = ['page', 'screen', 'viewer']; if (holdsIn(b, 'box')) all = all.concat(Object.keys(BOX_PLACES)); return all; }
     for (i = 0; i < bindings.length; i++) for (var j = i + 1; j < bindings.length; j++) {
       var bi = bindings[i], bj = bindings[j];
       if (bi.keys.text !== bj.keys.text || !bi.sheets !== !bj.sheets) continue;
+      if (!bi.sheets && !bi.places !== !bj.places) continue;   // a place's binding and one for anywhere: the place's goes first
       if (bi.game && bj.game && bi.cart !== bj.cart) continue;   // two games' commands, never loaded at once (ENGINE.25)
       var pi = placesOf(bi), pj = placesOf(bj), both = pi.filter(function (p) { return pj.indexOf(p) >= 0; });
       var shared = bi.sheets ? Object.keys(bi.sheets).filter(function (s) { return bj.sheets[s]; }) : null;
@@ -1073,7 +1091,7 @@
     (map ? map.bindings : []).forEach(function (b) {
       if (b.command !== name || (arg !== undefined && b.arg !== arg)) return;
       var said = notes ? notes(b) : '', on = b.sheets ? Object.keys(b.sheets).map(function (s) { return b.sheets[s]; }) : null;
-      out.push(b.keys.text + (b.places ? ' ' + placeWords(b.places) : '') + (on ? ' while ' + (on.length > 1 ? on.slice(0, -1).join(', ') + ' or ' + on[on.length - 1] : on[0]) + ' shows' : '') +
+      out.push(b.keys.text + (b.places ? ' ' + placeWords(b.places) : '') + (on ? ' while ' + andList(on, 'or') + ' shows' : '') +
         (b.repeat === true ? ', repeating while held' : b.repeat === false ? ', once while held' : '') +
         (b.arg && arg === undefined ? ' (' + b.arg + ')' : '') + (said ? ' [' + said + ']' : ''));
     });
@@ -1160,7 +1178,7 @@
     var m = /^(?:Key|Digit)(.+)$/.exec(last) || /^Arrow(.+)$/.exec(last), words = m ? m[1] : ((m = /^Numpad(.+)$/.exec(last)) ? 'pad ' + m[1] : last);
     return parts.concat([words]).join('+');
   }
-  function andList(items) { return items.length > 1 ? items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1] : items.join(''); }
+  function andList(items, word) { word = word || 'and'; return items.length < 3 ? items.join(' ' + word + ' ') : items.slice(0, -1).join(', ') + ', ' + word + ' ' + items[items.length - 1]; }
   // Since ENGINE.25 the keys of the game's commands holding now are said after its buttons': commands, [{ code, name }].
   function gameKeysWords(km, hasKeys, readsKey, commands) {
     var players = [], p, b;
@@ -1226,12 +1244,24 @@
   // held no Save and no Open, and Ctrl+S and Ctrl+O went to the browser): each default binding of a command the page had
   // not offered that keymap, known (none known, every command), which the kept keymap binds to no key, and whose keys it
   // holds for nothing, as the defaults spell it.
+  // And since IDE.1's fifth slice a default line that gives a command the page already had another key (KEYMAP_LATER):
+  // a kept keymap knows the command, so the line is known by a word of its own, the command's name, a colon and the
+  // key, and offered once where the keymap holds that key as the page's own keymap does, for the page's other
+  // command of it or for nothing; a key a person gave a command of their choosing is left theirs.
+  var KEYMAP_LATER = { 'next-buffer:Ctrl+Alt+PageDown': 1, 'previous-buffer:Ctrl+Alt+PageUp': 1, 'next-buffer:Ctrl+PageDown': 1, 'previous-buffer:Ctrl+PageUp': 1 };
+  function offerWord(b) { var w = b.command + ':' + b.keys.text; return KEYMAP_LATER[w] ? w : b.command; }
+  // every word a keymap kept now has been offered: the commands' names and the later lines' words
+  function offeredWords(commands) { return commands.map(function (c) { return c.name; }).concat(Object.keys(KEYMAP_LATER)); }
   function offeredLines(kept, known, defaults, commands) {
     var def = readKeymap(defaults, commands), lines = String(defaults).split('\n'), out = [];
     if (!def.ok || !kept || !kept.ok) return out;
     def.bindings.forEach(function (b) {
-      if (known && known.indexOf(b.command) >= 0) return;
-      if (kept.bindings.some(function (x) { return x.command === b.command || x.keys.text === b.keys.text; })) return;
+      var word = offerWord(b);
+      if (known && known.indexOf(word) >= 0) return;
+      if (word !== b.command) {
+        // a later line: the key held as the page holds it, by the page's other command of it or by none
+        if (kept.bindings.some(function (x) { return x.keys.text === b.keys.text && !def.bindings.some(function (d) { return d !== b && d.command === x.command && d.keys.text === x.keys.text; }); })) return;
+      } else if (kept.bindings.some(function (x) { return x.command === b.command || x.keys.text === b.keys.text; })) return;
       out.push(lines[b.line - 1]);
     });
     return out;
@@ -1870,7 +1900,7 @@
     // parenthesis is typed with its pair; pairs: the pairs the page wrote that still stand, [open, close] each,
     // moved at every edit, an undo's and a redo's among them, and let go as the caret leaves them
     this.code = false; this.pairs = [];
-    this.native = -1; this.nativeSel = null; this.own = false; this.pointing = false;
+    this.native = -1; this.nativeSel = null; this.nativeAt = -1; this.own = false; this.pointing = false;
     el.textContent = '';
     el.appendChild(boxBlock(''));
     Object.defineProperty(el, 'value', { configurable: true, get: function () { return box.text(); }, set: function (v) { box.put(v); } });
@@ -1905,6 +1935,12 @@
     document.addEventListener('selectionchange', function () { box.note(); });
   }
   TextBox.prototype.text = function () { return this.texts.join('\n'); };
+  // the text's first characters, most of them or a block's more: what a text's stop is read from (stopOf)
+  TextBox.prototype.head = function (most) {
+    var out = this.texts[0];
+    for (var b = 1; b < this.texts.length && out.length < most; b++) out += '\n' + this.texts[b];
+    return out;
+  };
   // where block b's text begins in the text
   TextBox.prototype.start = function (b) { var s = 0; for (var k = 0; k < b; k++) s += this.texts[k].length + 1; return s; };
   // the block an offset of the text falls in and the offset in it, the end of a block before the next one's start
@@ -2079,13 +2115,14 @@
     var t = ev.inputType || '';
     if (t === 'historyUndo' || t === 'historyRedo') { ev.preventDefault(); if (t === 'historyUndo') this.undo(); else this.redo(); return; }
     this.note();
-    if (ev.isComposing || /Composition/.test(t)) { this.native = this.blockOf(window.getSelection().focusNode); this.nativeSel = this.sel.slice(); return; }
+    if (ev.isComposing || /Composition/.test(t)) { this.native = this.blockOf(window.getSelection().focusNode); this.nativeSel = this.sel.slice(); this.nativeAt = -1; return; }
     var span = this.targetOf(ev), data = boxData(ev);
     // a box of code (IDE.1's fourth slice): a parenthesis typed with its pair, one the page wrote stepped over, and
-    // Backspace between an empty pair of the page's taking both (pairEdit); a ) or a Backspace asks only while a pair
-    // of the page's stands, so that a plain key costs no reading of the text
-    var paren = t === 'insertText' && (data === '(' || data === ')') ? data : t === 'deleteContentBackward' ? 'Backspace' : '';
-    if (this.code && paren && (paren === '(' || this.pairs.length)) {
+    // Backspace between an empty pair of the page's taking both (pairEdit), and since its fifth a text's quote as a
+    // parenthesis is; a ) or a Backspace asks only while a pair of the page's stands, so that a plain key costs no
+    // reading of the text
+    var paren = t === 'insertText' && (data === '(' || data === ')' || data === '"') ? data : t === 'deleteContentBackward' ? 'Backspace' : '';
+    if (this.code && paren && (paren === '(' || paren === '"' || this.pairs.length)) {
       var whole = this.text(), act = whole.length <= ED_PAIR_MOST ? pairEdit(whole, this.sel[0], this.sel[1], paren, this.pairs) : null;
       if (act) {
         ev.preventDefault();
@@ -2093,6 +2130,16 @@
         this.splice(act.at, act.len, act.text, t, act.sel);
         if (act.pair) this.pairs.push(act.pair);
         return;
+      }
+    }
+    // Backspace in a line's indent takes it back to the stop before (backEdit; IDE.1's fifth slice), read from the
+    // caret's block alone, a block beginning a line, and the stop from the text's first characters, so that a plain
+    // Backspace still costs no reading of the text
+    if (this.code && paren === 'Backspace' && this.sel[0] === this.sel[1]) {
+      var bp = this.locate(this.sel[0]), block = this.texts[bp[0]];
+      if (bp[1] > 1 && block.charCodeAt(bp[1] - 1) === 32 && block.charCodeAt(bp[1] - 2) === 32) {
+        var back = backEdit(block, bp[1], bp[1], stopOf(this.head(ED_STOP_READ)));
+        if (back) { ev.preventDefault(); this.splice(this.start(bp[0]) + back.at, back.len, '', t); return; }
       }
     }
     // the page's: a line break; a text carrying one, pasted, dropped, yanked or replaced; and any edit reaching across a
@@ -2106,14 +2153,14 @@
       this.splice(span[0], span[1] - span[0], text, t);
       return;
     }
-    // the browser's own, inside one block, read back at its input
-    this.native = this.locate(span[0])[0]; this.nativeSel = this.sel.slice();
+    // the browser's own, inside one block, read back at its input, with where the browser says it begins
+    this.native = this.locate(span[0])[0]; this.nativeSel = this.sel.slice(); this.nativeAt = span[0];
   };
   // A browser's edit read back: the block it changed, the change the common head and tail leave, recorded; and the block
   // written again where the edit left it other than the page writes it. A box whose blocks the edit broke is read whole.
   TextBox.prototype.settle = function (kind) {
-    var el = this.el, kids = el.childNodes, b = this.native, before = this.nativeSel || this.sel.slice();
-    this.native = -1; this.nativeSel = null;
+    var el = this.el, kids = el.childNodes, b = this.native, before = this.nativeSel || this.sel.slice(), from = this.nativeAt;
+    this.native = -1; this.nativeSel = null; this.nativeAt = -1;
     var whole = kids.length !== this.texts.length;
     for (var k = 0; !whole && k < kids.length; k++) if (kids[k].nodeName !== 'DIV') whole = true;
     // an input no beforeinput named, a composition's end among them: the block the caret stands in
@@ -2123,6 +2170,10 @@
     if (read !== old) {
       var p = 0, m = Math.min(read.length, old.length);
       while (p < m && read.charCodeAt(p) === old.charCodeAt(p)) p++;
+      // the edit begins no later than where the browser said it would (beforeInput): a character typed before one
+      // like it is read as typed there and never after it, so that a quote typed before the quote the page wrote
+      // leaves the page's the one that closes (IDE.1's fifth slice)
+      if (from >= this.start(b) && from - this.start(b) < p) p = from - this.start(b);
       var q = 0;
       while (q < m - p && read.charCodeAt(read.length - 1 - q) === old.charCodeAt(old.length - 1 - q)) q++;
       this.texts[b] = read;
@@ -2315,6 +2366,10 @@
     if (r.at === undefined) return 'line ' + thousands(r.line);
     return (r.n ? thousands(r.n) + ' of ' : '') + thousands(r.of) + (r.of >= ED_FIND_MOST ? ' or more' : '') + (r.n ? '' : ' found');
   }
+  // The find bar's own keys (IDE.1's fifth slice): Escape, from its box and from its buttons alike, shuts it and gives
+  // the text the keys again; Enter in its box finds the next place and Shift+Enter the one before, and on a button
+  // is the button's own press. '' for a key that is none of the bar's.
+  function findBarKey(key, shift, inBox) { return key === 'Escape' ? 'close' : key === 'Enter' && inBox ? (shift ? 'previous' : 'next') : ''; }
   // The line a refusal's words name first, "line 12: ..." or "lines 31 and 32 ..." as a keymap's problems say theirs, or
   // 0 for none.
   function lineNamed(text) { var m = /\blines? (\d+)\b/.exec(String(text || '')); return m ? +m[1] : 0; }
@@ -2346,14 +2401,36 @@
     return at;
   }
   // ---- the text's keys (IDE.1's fourth slice; docs/SPEC.md section 7.8) ----
-  // What a plain box lacks at the keys for a text of VLA. Enter keeps its line's indent. Tab and Shift+Tab move the
-  // lines a selection touches a stop, ED_TAB spaces, the sources' own unit, and no tab character is ever written.
-  // Ctrl+/ makes those lines comments and takes the leader away again. And a parenthesis is typed with its pair and
-  // shown with it. Each is an edit of the page's own and one step of the box's history (TextBox.splice). The three with
-  // keys are commands, indent, outdent and comment, bound in the editor's buffers and a person's to move; Enter and the
-  // pair are typing, the box's own (TextBox.beforeInput, a box of code alone). Every rule here is pure: a text, a
-  // selection's two offsets, and the edit they make, { at, len, text, sel }, or null where nothing changes.
-  var ED_TAB = 2, ED_LEADER = ';', ED_PAIR_MOST = 2000000;
+  // What a plain box lacks at the keys for a text of VLA. Enter indents its new line as the list it stands in is
+  // written (its fifth slice; its line's indent before). Tab and Shift+Tab move the lines a selection touches a stop,
+  // and Backspace in a line's indent takes it back to the stop before: the stop is the text's own (stopOf), two spaces
+  // or four, and no tab character is ever written. Ctrl+/ makes those lines comments and takes the leader away again.
+  // And a parenthesis and a text's quote are typed with their pair, a parenthesis shown with it. Each is an edit of the
+  // page's own and one step of the box's history (TextBox.splice). The three with keys are commands, indent, outdent
+  // and comment, bound in the editor's buffers and a person's to move; Enter, Backspace and the pairs are typing, the
+  // box's own (TextBox.beforeInput, a box of code alone). Every rule here is pure: a text, a selection's two offsets,
+  // and the edit they make, { at, len, text, sel }, or null where nothing changes; stop, where a rule takes one, the
+  // stop to move by, the text's own where none is given.
+  var ED_STOP = 4, ED_STOP_READ = 200000, ED_LEADER = ';', ED_PAIR_MOST = 2000000;
+  // A text's stop, how far Tab moves a line of it: two spaces where more of its lines stand two deeper than the line
+  // before them than stand four deeper, and ED_STOP, four, otherwise, a text that says nothing among them (the
+  // owner's word for four, 2026-12-26; every cartridge's source and both libraries step by two, 85 lines in 100 of
+  // those that go deeper, measured that day, and a key that stepped by four would fight them). Read from the text's
+  // first ED_STOP_READ characters, lines that hold anything, by their spaces.
+  function stopOf(text) {
+    var n = Math.min(text.length, ED_STOP_READ), at = 0, before = -1, two = 0, four = 0;
+    while (at < n) {
+      var end = text.indexOf('\n', at), k = at;
+      if (end < 0 || end > n) end = n;
+      while (k < end && text.charCodeAt(k) === 32) k++;
+      if (k < end) {
+        if (before >= 0 && k - at - before === 2) two++; else if (before >= 0 && k - at - before === 4) four++;
+        before = k - at;
+      }
+      at = end + 1;
+    }
+    return two > four ? 2 : ED_STOP;
+  }
   function edSpaces(n) { return new Array(n + 1).join(' '); }
   // where the line an offset stands on begins
   function lineStartAt(text, at) { return at > 0 ? text.lastIndexOf('\n', at - 1) + 1 : 0; }
@@ -2366,40 +2443,97 @@
     var end = e > s && text.charCodeAt(e - 1) === 10 ? e - 1 : e, z = text.indexOf('\n', end);
     return [lineStartAt(text, s), z < 0 ? text.length : z];
   }
-  // Enter: a line feed and the indent of the line the selection begins on, as far as the selection's start. Where
-  // spaces alone stand before it on that line they go down with what follows, and the line above is left empty, so
-  // that Enter leaves no line of spaces behind it.
-  function enterEdit(text, s, e) {
+  // spaces as wide as what stands before a place on its line, that line's own spaces and tabs kept as they are
+  function padTo(text, at) { return text.slice(lineStartAt(text, at), at).replace(/[^ \t]/g, ' '); }
+  // whether spaces and tabs alone stand before a place on its line
+  function beginsLine(text, at) {
+    for (var k = at - 1; k >= 0; k--) { var c = text.charCodeAt(k); if (c === 10) return true; if (c !== 32 && c !== 9) return false; }
+    return true;
+  }
+  // The list a place of a text stands in, as the reader reads the text: { open, first, head, under }, open the
+  // offset of the nearest ( before the place that no ) has closed; first where its first element begins, a word, a
+  // text or a list, and head that element's kind, 'word', 'string' or 'open', -1 and '' in a list that holds none
+  // before the place; and under where the last of its elements before the place that begins a line begins, a
+  // comment on a line of its own among them, which stands where the list's lines do, or -1. Null at the top level.
+  function listAt(text, at) {
+    var stack = [];
+    lexWalk(text, function (kind, a) {
+      if (a >= at) return true;
+      if (kind === 'close') { stack.pop(); return false; }
+      var list = stack.length ? stack[stack.length - 1] : null;
+      if (list) {
+        if (kind !== 'comment' && list.first < 0) { list.first = a; list.head = kind; }
+        if (beginsLine(text, a)) list.under = a;
+      }
+      if (kind === 'open') stack.push({ open: a, first: -1, head: '', under: -1 });
+      return false;
+    }, true);
+    return stack.length ? stack[stack.length - 1] : null;
+  }
+  // The indent of a line begun at a place of the code, the list's (IDE.1's fifth slice; the owner's word, 2026-12-26,
+  // for the five things the fourth found). In the list the place stands in: under the last of its elements that
+  // begins a line; else, in a list that holds nothing yet, after its parenthesis; else under its first element where
+  // that is a text or a list, a list of data; else a stop inside its parenthesis, a body under its head. The rule
+  // was measured on the 4,195 lines of the cartridges' sources and the libraries that begin inside a list after a
+  // line that holds anything: it writes 96 in 100 as they stand, where the indent of the line before, the fourth
+  // slice's rule, writes 66. A line begun in a comment is a line of the code, the comment ending with its line. At the top level, in
+  // a text's quotes and in a text past ED_PAIR_MOST characters, the indent of the place's own line, as before.
+  function indentAt(text, at, stop) {
+    var a = lineStartAt(text, at), k = a;
+    while (k < at && (text.charCodeAt(k) === 32 || text.charCodeAt(k) === 9)) k++;
+    var list = text.length <= ED_PAIR_MOST && lexAt(text, at) !== 'string' ? listAt(text, at) : null;
+    if (!list) return text.slice(a, k);
+    if (list.under >= 0) return padTo(text, list.under);
+    if (list.first < 0) return padTo(text, list.open + 1);
+    if (list.head !== 'word') return padTo(text, list.first);
+    return padTo(text, list.open) + edSpaces(stop);
+  }
+  // Enter: a line feed and the indent of the line it begins (indentAt), read at the selection's start. Where spaces
+  // alone stand before it on its line they go down with what follows, and the line above is left empty, so that
+  // Enter leaves no line of spaces behind it.
+  function enterEdit(text, s, e, stop) {
     var a = lineStartAt(text, s), k = a;
     while (k < s && (text.charCodeAt(k) === 32 || text.charCodeAt(k) === 9)) k++;
-    var at = k === s ? a : s;
-    return { at: at, len: e - at, text: '\n' + text.slice(a, k) };
+    if (k === s) return { at: a, len: e - a, text: '\n' + text.slice(a, k) };
+    return { at: s, len: e - s, text: '\n' + indentAt(text, s, stop || stopOf(text)) };
+  }
+  // Backspace where spaces alone stand before a caret on its line, two or more: back to the stop before it, as
+  // Shift+Tab takes one. Null where it would take one space, the browser's own to take, a tab among them or a
+  // selection.
+  function backEdit(text, s, e, stop) {
+    var a = lineStartAt(text, s);
+    if (e > s || s === a) return null;
+    for (var k = a; k < s; k++) if (text.charCodeAt(k) !== 32) return null;
+    var n = (s - a - 1) % (stop || stopOf(text)) + 1;
+    return n < 2 ? null : { at: s - n, len: n, text: '', sel: [s - n, s - n] };
   }
   // Tab. At a caret, spaces to the next stop, counted from its line's start. Over a selection, each line it touches
   // that holds anything gains a stop at its start; the selection stays over the same text, and one that begins at a
   // line's start still begins there, so that whole lines stay whole.
-  function indentEdit(text, s, e) {
-    if (s === e) { var n = ED_TAB - (s - lineStartAt(text, s)) % ED_TAB; return { at: s, len: 0, text: edSpaces(n), sel: [s + n, s + n] }; }
+  function indentEdit(text, s, e, stop) {
+    stop = stop || stopOf(text);
+    if (s === e) { var n = stop - (s - lineStartAt(text, s)) % stop; return { at: s, len: 0, text: edSpaces(n), sel: [s + n, s + n] }; }
     var span = linesTouched(text, s, e), was = text.slice(span[0], span[1]), at = span[0], s2 = s, e2 = e;
     var now = was.split('\n').map(function (line) {
       var from = at;
       at += line.length + 1;
       if (!line) return line;
-      if (from < s) s2 += ED_TAB;
-      if (from < e) e2 += ED_TAB;
-      return edSpaces(ED_TAB) + line;
+      if (from < s) s2 += stop;
+      if (from < e) e2 += stop;
+      return edSpaces(stop) + line;
     }).join('\n');
     return now === was ? null : { at: span[0], len: was.length, text: now, sel: [s2, e2] };
   }
-  // Shift+Tab: each line the selection touches, or the caret's, loses a stop of its indent, as many of ED_TAB spaces
-  // as it begins with, or one tab character where it begins with one. An offset inside what is taken stands where
+  // Shift+Tab: each line the selection touches, or the caret's, loses a stop of its indent, as many of the stop's
+  // spaces as it begins with, or one tab character where it begins with one. An offset inside what is taken stands where
   // that began; one after it moves with its character.
-  function outdentEdit(text, s, e) {
+  function outdentEdit(text, s, e, stop) {
+    stop = stop || stopOf(text);
     var span = linesTouched(text, s, e), was = text.slice(span[0], span[1]), at = span[0], s2 = s, e2 = e;
     var now = was.split('\n').map(function (line) {
       var from = at, n = 0;
       at += line.length + 1;
-      if (line.charCodeAt(0) === 9) n = 1; else while (n < ED_TAB && line.charCodeAt(n) === 32) n++;
+      if (line.charCodeAt(0) === 9) n = 1; else while (n < stop && line.charCodeAt(n) === 32) n++;
       s2 -= Math.max(0, Math.min(n, s - from)); e2 -= Math.max(0, Math.min(n, e - from));
       return line.slice(n);
     }).join('\n');
@@ -2450,15 +2584,19 @@
   // end. A string runs from its quote to the next that no backslash stands before. A raw string opens where a word
   // would begin, at one # or more directly before a quote, and closes at the first quote followed by as many. visit
   // (kind, start, end, closed): 'open' or 'close', a parenthesis at start; 'string' or 'comment' from start to end,
-  // end not included, closed false for a string that runs to the text's end. visit answering true ends the walk.
-  function lexWalk(text, visit) {
-    var n = text.length, i = 0, c, j;
+  // end not included, closed false for a string that runs to the text's end; and, where words is true, 'word', every
+  // other token, which a walk for the parentheses does not ask for. visit answering true ends the walk. The rule is
+  // the reader's written a second time, and since IDE.1's fifth slice the two are held to each other: LEXED, the
+  // oracle's table of texts and their tokens, is read by this walk in the editor case and by the reader itself in
+  // the crate's test (engine/src/lexed.rs).
+  function lexWalk(text, visit, words) {
+    var n = text.length, i = 0, c, j, w;
     while (i < n) {
       c = text.charCodeAt(i);
       if (c === 40) { if (visit('open', i, i + 1, true)) return; i++; }
       else if (c === 41) { if (visit('close', i, i + 1, true)) return; i++; }
       else if (c === 32 || c === 10 || c === 9 || c === 13) i++;
-      else if (c === 59) { j = text.indexOf('\n', i); if (j < 0) j = n; if (visit('comment', i, j, true)) return; i = j; }
+      else if (c === 59) { for (j = i; j < n && text.charCodeAt(j) !== 10 && text.charCodeAt(j) !== 13; j++) { /* to its line's end */ } if (visit('comment', i, j, true)) return; i = j; }
       else if (c === 34) {
         for (j = i + 1; j < n; j++) { c = text.charCodeAt(j); if (c === 92) j++; else if (c === 34) break; }
         if (visit('string', i, j < n ? j + 1 : n, j < n)) return;
@@ -2470,7 +2608,8 @@
           if (visit('string', i, end, q >= 0)) return;
           i = end;
         } else {
-          for (; i < n; i++) { c = text.charCodeAt(i); if (c === 40 || c === 41 || c === 32 || c === 10 || c === 9 || c === 13 || c === 59 || c === 34) break; }
+          for (w = i; i < n; i++) { c = text.charCodeAt(i); if (c === 40 || c === 41 || c === 32 || c === 10 || c === 9 || c === 13 || c === 59 || c === 34) break; }
+          if (words && visit('word', w, i, true)) return;
         }
       }
     }
@@ -2478,15 +2617,17 @@
   // What a character typed at an offset of a text would be part of: 'code', a 'string' or a 'comment'. The place
   // before a string's first quote or a comment's ; is code, the place after a string's last quote is code, and a
   // comment's end is the comment's, where its line goes on.
-  function lexAt(text, at) {
-    var kind = 'code';
+  function lexAt(text, at) { return lexSpanAt(text, at).kind; }
+  // the same, with where the text or the comment it is part of begins: { kind, from }, from -1 in the code
+  function lexSpanAt(text, at) {
+    var span = { kind: 'code', from: -1 };
     lexWalk(text, function (k, a, z, closed) {
       if (a >= at) return true;
-      if (k === 'comment' && at <= z) { kind = 'comment'; return true; }
-      if (k === 'string' && (at < z || !closed)) { kind = 'string'; return true; }
+      if (k === 'comment' && at <= z) { span = { kind: 'comment', from: a }; return true; }
+      if (k === 'string' && (at < z || !closed)) { span = { kind: 'string', from: a }; return true; }
       return false;
     });
-    return kind;
+    return span;
   }
   // The pair of the parenthesis at p of a text, as the language reads it: { at: p, pair }, pair the offset of the one
   // it closes or is closed by, or -1 where it pairs with none; null where p holds no parenthesis of the code, a
@@ -2512,8 +2653,12 @@
   // where a list's head is typed. ( at a caret in the code, before a line's end, a space or a ), is written with its
   // ), the caret between them. ) typed before a ) the page wrote so steps over it, and Backspace between a ( and the
   // ) the page wrote for it takes both: only a pair of the page's that still stands (pairs, [open, close] each), so
-  // that a ) typed before one a person wrote is written, the list it closes being another. Answers the edit, { at,
-  // len, text, sel } and the pair it writes; { over }, the ) stepped over; or null, the browser's own typing.
+  // that a ) typed before one a person wrote is written, the list it closes being another. A text's quote is typed
+  // the same way (IDE.1's fifth slice): in the code, before a line's end, a space or a ), written twice, the caret
+  // between the two; over a selection of the code that holds no quote, backslash or line feed, round it, the caret
+  // after the text it makes; and typed before the quote the page wrote, stepped over, unless a backslash stands
+  // before it in a text that is not raw, where the quote typed is the text's own. Answers the edit, { at, len, text,
+  // sel } and the pair it writes; { over }, the ) or the quote stepped over; or null, the browser's own typing.
   function pairEdit(text, s, e, key, pairs) {
     if (key === '(') {
       if (e > s) return { at: s, len: e - s, text: '(' + text.slice(s, e) + ')', sel: [s + 1, s + 1], pair: [s, e + 1] };
@@ -2521,9 +2666,18 @@
       if ((next === '' || next === '\n' || next === ' ' || next === ')') && lexAt(text, s) === 'code') return { at: s, len: 0, text: '()', sel: [s + 1, s + 1], pair: [s, s + 1] };
       return null;
     }
+    if (key === '"') {
+      var span = lexSpanAt(text, s), after = text.charAt(s);
+      if (e > s) return span.kind === 'code' && !/["\\\n]/.test(text.slice(s, e)) ? { at: s, len: e - s, text: '"' + text.slice(s, e) + '"', sel: [e + 2, e + 2] } : null;
+      if (span.kind === 'code') return after === '' || after === '\n' || after === ' ' || after === ')' ? { at: s, len: 0, text: '""', sel: [s + 1, s + 1], pair: [s, s + 1] } : null;
+      if (span.kind !== 'string') return null;
+      var slashes = 0;
+      while (text.charCodeAt(span.from) !== 35 && text.charCodeAt(s - 1 - slashes) === 92) slashes++;
+      if (slashes % 2) return null;   // a quote after a backslash is the text's own
+    }
     if (e > s) return null;
     for (var i = 0; i < pairs.length; i++) {
-      if (key === ')' && pairs[i][1] === s) return { over: s };
+      if ((key === ')' || key === '"') && pairs[i][1] === s && text.charAt(s) === key) return { over: s };
       if (key === 'Backspace' && pairs[i][0] === s - 1 && pairs[i][1] === s) return { at: s - 1, len: 2, text: '', sel: [s - 1, s - 1] };
     }
     return null;
@@ -2845,7 +2999,7 @@
   Editor.prototype.textKey = function (edit, kind) {
     var b = this.has(this.at) ? this.buffers[this.at] : null;
     if (!b) return false;
-    var sel = b.box.selection(), text = b.box.text(), e = edit(text, sel[0], sel[1]);
+    var sel = b.box.selection(), text = b.box.text(), e = edit(text, sel[0], sel[1], stopOf(text));
     if (!e) return false;
     e = edTrim(text, e);
     b.box.splice(e.at, e.len, e.text, kind, e.sel);
@@ -4180,10 +4334,13 @@
       findRun(dir, false);
     }
     findInput.addEventListener('input', function () { findRun(1, true); });
-    findInput.addEventListener('keydown', function (ev) {
+    // the bar's own keys (findBarKey), heard on the bar, so that Escape leads back to the text from its buttons too
+    findEl.addEventListener('keydown', function (ev) {
       if (ev.isComposing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); findRun(ev.shiftKey ? -1 : 1, false); }
-      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeFind(); }
+      var act = findBarKey(ev.key, ev.shiftKey, ev.target === findInput);
+      if (!act) return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (act === 'close') closeFind(); else findRun(act === 'previous' ? -1 : 1, false);
     });
     document.getElementById('ed-find-next').addEventListener('click', function () { findStep(1); });
     document.getElementById('ed-find-previous').addEventListener('click', function () { findStep(-1); });
@@ -4411,9 +4568,9 @@
       var added = offeredLines(r, store.known(), KEYMAP_DEFAULTS, COMMANDS), gained = '';
       if (added.length) {
         var more = kept.replace(/\s*$/, '\n') + added.join('\n') + '\n', r2 = readKeymap(more, COMMANDS, true);
-        if (r2.ok) { r = r2; store.keep(more, KEYMAP_DEFAULTS); gained = 'The keymap this browser kept gains the page\'s keys for its commands new since: ' + added.join(', ') + '.'; }
+        if (r2.ok) { r = r2; store.keep(more, KEYMAP_DEFAULTS); gained = 'The keymap this browser kept gains the page\'s keys new since it was kept: ' + added.join(', ') + '.'; }
       }
-      store.know(COMMANDS.map(function (c) { return c.name; }));
+      store.know(offeredWords(COMMANDS));
       keymap = r;
       keptSaid = gained;
       if (r.notes.length) keptSaid = (gained ? gained + ' ' : '') + 'The keymap this browser kept is applied, ' + r.notes.length + ' of its lines set aside: ' + r.notes.join('; ') + '.';
@@ -4495,7 +4652,7 @@
       host.setWatches(r.watches);   // its watches standing in the place of the keymap's before (ENGINE.30's second slice)
       var unread = host.unreadWatches();   // a watch whose sheet the cartridge loaded lacks, said with the keys (its hand test)
       var own = keysEl.value === KEYMAP_DEFAULTS, kept = store.keep(keysEl.value, KEYMAP_DEFAULTS), mine = r.order.length;
-      if (kept && !own) store.know(COMMANDS.map(function (c) { return c.name; }));   // the commands this keymap has been offered (ENGINE.5)
+      if (kept && !own) store.know(offeredWords(COMMANDS));   // the commands and the later keys this keymap has been offered (ENGINE.5)
       sayKeys();
       sayKeysLine((typeof lead === 'string' ? lead + '; the keys applied: ' : 'The keys applied: ') + r.bindings.length + ' binding' + (r.bindings.length === 1 ? '' : 's') + (mine ? ' and ' + mine + ' command' + (mine === 1 ? '' : 's') + ' of your own' : '') +
         (own ? ', the page\'s own, no keymap kept in this browser' : kept ? ', kept in this browser' : ', which this browser will not keep, so a reload brings back the page\'s own') + (unread ? '; ' + unread : '') + '.', false);
@@ -4652,7 +4809,7 @@
       if (el === editEl) return 'edit';
       var buffer = editor.nameOf(el);   // a buffer of the editor's, by its place, a library's each the one (IDE.1)
       if (buffer) return bufferOf[buffer].place;
-      if (el === findInput) return 'find';
+      if (findEl.contains(el)) return 'find';   // its box and its buttons
       if (el === planeCv || (host.vp && host.vp.root.contains(el))) return 'screen';
       if (dvp.root.contains(el)) return 'viewer';
       return /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable ? 'box' : 'page';
@@ -9287,7 +9444,7 @@
       }
       k.frames = host.counters().frame;
       var said = host.sentences();
-      [['voice 2\'s wave, Audio!B3, is "saw", not square, triangle, sawtooth or sine; the voice is silent'], ['voice 1\'s volume, Audio!D2, is "loud", not a number from 0 to 1; the voice is silent']].forEach(function (want) {
+      [['voice 2\'s wave, Audio!B3, is "saw", not square, triangle, sawtooth, or sine; the voice is silent'], ['voice 1\'s volume, Audio!D2, is "loud", not a number from 0 to 1; the voice is silent']].forEach(function (want) {
         var hits = said.filter(function (s) { return s.text.indexOf(want[0]) >= 0; });
         if (hits.length !== 1) P.push('over the double, ' + hits.length + ' sentence(s) say ' + JSON.stringify(want[0]) + ', where it is said once');
         else if (hits[0].refusal) P.push('over the double, a notice of a voice is marked a refusal: ' + hits[0].text);
@@ -9368,7 +9525,7 @@
       card.tick(t2);
       while (card.counters().frame < N && guard++ < 4000 && check2.ok) { t2 += 17; clock2.t = (t2 - t0) / 1000; card.tick(t2); }
       if (card.counters().frame < N) P.push('the sound card stopped at frame ' + card.counters().frame + ' of ' + N);
-      var notices = card.sentences().filter(function (s) { return s.text.indexOf('voice 4\'s wave, Audio!B5, is "saw", not square, triangle, sawtooth or sine; the voice is silent') >= 0; });
+      var notices = card.sentences().filter(function (s) { return s.text.indexOf('voice 4\'s wave, Audio!B5, is "saw", not square, triangle, sawtooth, or sine; the voice is silent') >= 0; });
       if (notices.length === 1 && !notices[0].refusal) k.cardNotices = 1;
       else P.push('the sound card: ' + notices.length + ' sentence(s) say voice 4\'s wave "saw" is no wave, where it is said once, a notice');
       var refusals = card.sentences().filter(function (s) { return s.refusal; });
@@ -9602,7 +9759,7 @@
     'frame 60: Cables!A10:B10 is "space" to "tone", a cable that closes a loop through no delay, which the browser silences; the row is no cable.',
     'frame 70: Nodes!A6 is "TONE", a name Nodes!A2 holds already; the row is no node.',
     'frame 70: Nodes!A7 is "out", the speakers\' name; the row is no node.',
-    'frame 70: Nodes!B8 is "distortion", node "fuzz"\'s kind, not lowpass, highpass, bandpass, lowshelf, highshelf, peaking, notch, allpass, delay, gain or pan; the row is no node.',
+    'frame 70: Nodes!B8 is "distortion", node "fuzz"\'s kind, not lowpass, highpass, bandpass, lowshelf, highshelf, peaking, notch, allpass, delay, gain, or pan; the row is no node.',
     'frame 70: Nodes!G9 is 2, node "lvl"\'s level, not a number from -1 to 1; the node takes its own, 1.',
     'frame 70: Cables!A12 is "nowhere", the cable\'s from, not a voice\'s number, 1 to 4, or the name of a node the Nodes sheet makes; the row is no cable.',
     'frame 70: Cables!B13 is 7, the cable\'s to, not out or the name of a node the Nodes sheet makes; the row is no cable.',
@@ -9995,13 +10152,13 @@
   var MIDI_FRAMES = 130;
   // The notices the card's rows are due, each said once at its frame and never again (the host's words, held whole).
   var MIDI_SAID = [
-    'frame 70: MidiOut!A13 is "nte", not note, control, program, pressure or bend; the row is no lane.',
+    'frame 70: MidiOut!A13 is "nte", not note, control, program, pressure, or bend; the row is no lane.',
     'frame 70: MidiOut!B14 is 0, the lane\'s channel, not a whole number from 1 to 16, or empty for channel 1; the row is no lane.',
     'frame 70: MidiOut!C15 is 128, the lane\'s controller, not a number from 0 to 127; the row is no lane.',
     'frame 70: MidiOut!D16 is "loud", the lane\'s value, not a number from 0 to 127; the note is off.',
     'frame 70: MidiOut!D17 is 200, the lane\'s value, not a number from 0 to 127; nothing is sent.',
     'frame 70: MidiOut!D18 is 9000, the lane\'s value, not a number from -8192 to 8191; nothing is sent.',
-    'frame 70: MidiIn!A11 is "knob", not note, key, control, program, pressure or bend; the row is no lane.',
+    'frame 70: MidiIn!A11 is "knob", not note, key, control, program, pressure, or bend; the row is no lane.',
     'frame 70: MidiIn!B12 is 17, the lane\'s channel, not a whole number from 1 to 16, or empty for every channel; the row is no lane.',
     'frame 70: MidiIn!C13 is "x", the lane\'s controller, not a number from 0 to 127; the row is no lane.',
     'frame 70: MidiIn!C14 is 200, the lane\'s key, not a number from 0 to 127, or empty for the key last pressed; the row is no lane.'
@@ -10080,7 +10237,7 @@
     ask('no port', none, 'MIDI on: the browser lists no MIDI port, so nothing is heard and nothing is sent; a port plugged in later is found.');
     ask('inputs alone', ins, 'MIDI on: the page hears "Keys", and the browser lists no MIDI output to send to.');
     ask('outputs alone', outs, 'MIDI on: the page sends to "Rack", and the browser lists no MIDI input to hear.');
-    ask('both', both, 'MIDI on: the page hears "Keys" and "a port with no name" and sends to "Rack", "Second" and "Third".');
+    ask('both', both, 'MIDI on: the page hears "Keys" and "a port with no name" and sends to "Rack", "Second", and "Third".');
     ask('a port pulled out', gone, 'MIDI on: the page sends to "Rack", and the browser lists no MIDI input to hear.');
   }
   // A cartridge with neither sheet, the graph card: MIDI on says so, and the page's button has no sheet to show for.
@@ -10873,7 +11030,7 @@
           if (g2 === 8) {   // a change, a line taken away and a line's looks added at one press, the loop paused
             LH.stop();
             q2 = LH.apply(lineBuilt.D7);
-            var pausedLine = 'frame 7: continue.vla waits for the next frame, which Run brings: 1 value row, 1 cell to write and 2 cells to empty; the loop is paused at 30 frames a second.';
+            var pausedLine = 'frame 7: continue.vla waits for the next frame, which Run brings: 1 value row, 1 cell to write, and 2 cells to empty; the loop is paused at 30 frames a second.';
             if (q2.ok && q2.rows === 1 && q2.emptied === 2 && lastOf(LH) === pausedLine) k.waited++; else P.push(la + ': the press while paused answered ' + JSON.stringify(q2) + ' and said ' + JSON.stringify(lastOf(LH)) + ', where it says what waits for Run, the cells to empty among it');
             LH.start(); LH.tick(lt);
             LT.edit('(empty "Knob" "A5")'); LT.edit('(empty "Knob" "B5")'); LT.edit('(cell "Params" "B1" 9)');
@@ -10896,7 +11053,7 @@
             else P.push(la + ': the line added was said ' + JSON.stringify(lastOf(LH)) + ' with Knob!B6 ' + JSON.stringify(kn.B6) + ', where its cells are written and its looks said not to be drawn until a Load');
           }
           if (g2 === 8) {
-            var both = applied(8) + '1 value row, 1 cell written and 2 cells emptied' + kept + ' 2 formats and 1 name that the new text no longer has remain until you press Load, and 2 formats that it adds will show then.';
+            var both = applied(8) + '1 value row, 1 cell written, and 2 cells emptied' + kept + ' 2 formats and 1 name that the new text no longer has remain until you press Load, and 2 formats that it adds will show then.';
             if (saidWhole(LH, both) && kn.A5 === undefined && kn.B6 === 4) { k.emptied++; k.left++; } else P.push(la + ': the change, the line taken away and the looks added were said ' + JSON.stringify(lastOf(LH)) + ', where each is said');
           }
         }
@@ -11365,7 +11522,7 @@
         var m = readKeymap(KEYMAP_DEFAULTS + x[0] + '\n', COMMANDS);
         if (m.ok && m.place === x[1]) k.placed++; else P.push('palette: the keymap with ' + JSON.stringify(x[0] || 'no palette line') + ' reads ' + (m.ok ? 'the palette ' + m.place : 'refused: ' + m.problems.join('; ')) + ', where ' + x[1] + ' is due');
       });
-      [['(palette "sideways")', 'the palette opens floating, at the top or at the bottom'], ['(palette "top")\n(palette "bottom")', 'where the palette opens is written twice']].forEach(function (x) {
+      [['(palette "sideways")', 'the palette opens floating, at the top, or at the bottom'], ['(palette "top")\n(palette "bottom")', 'where the palette opens is written twice']].forEach(function (x) {
         var m = readKeymap(KEYMAP_DEFAULTS + x[0] + '\n', COMMANDS);
         if (!m.ok && m.problems.some(function (p) { return p.indexOf(x[1]) >= 0; })) k.placed++; else P.push('palette: the keymap with ' + JSON.stringify(x[0]) + ' was ' + (m.ok ? 'read' : 'refused: ' + m.problems.join('; ')) + ', where ' + JSON.stringify(x[1]) + ' refuses it');
       });
@@ -11575,7 +11732,7 @@
   // is an act's step, one whose rate a person writes to 0 while an apply waits, and one that names no beat.
   function caseEditor() {
     var P = [], k = { buffers: 0, markup: 0, gutter: 0, queries: 0, found: 0, counted: 0, places: 0, spans: 0, words: 0, named: 0, shown: 0, numbers: 0, widths: 0, kept: 0, marks: 0, view: 0, finds: 0, lit: 0, rest: 0, went: 0, stood: 0, across: 0, said: 0,
-                      sourced: 0, caret: 0, touched: 0, enters: 0, indents: 0, outdents: 0, comments: 0, trims: 0, lexed: 0, pairs: 0, parens: 0, tracked: 0, typing: 0, textKeys: 0, pairLit: 0,
+                      sourced: 0, caret: 0, touched: 0, stops: 0, enters: 0, indents: 0, outdents: 0, backs: 0, comments: 0, trims: 0, lexed: 0, lexHeld: 0, pairs: 0, parens: 0, tracked: 0, typing: 0, textKeys: 0, pairLit: 0, barKeys: 0,
                       module: 0, built: 0, frames: 0, hand: 0, twin: 0, waited: 0, landed: 0, now: 0, letGo: 0, paused: 0, number: 0, stray: 0, unvalued: 0, taken: 0, atZero: 0, rateFell: 0, unnamed: 0 };
     function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
     // ---- the buffers, and the page's markup held to them ----
@@ -11661,6 +11818,13 @@
       var n = sourceLineOf(x[0], x[1]);
       if (n === x[2]) k.sourced++; else P.push('editor: ' + x[3] + ' is found on line ' + n + ' of the source, where ' + x[2] + ' is due');
     });
+    // the find bar's own keys (IDE.1's fifth slice): Escape from its box and from its buttons alike, Enter from its box alone
+    [['Escape', false, true, 'close', 'Escape in the box'], ['Escape', false, false, 'close', 'Escape on a button'], ['Escape', true, false, 'close', 'Shift+Escape on a button'], ['Enter', false, true, 'next', 'Enter in the box'],
+     ['Enter', true, true, 'previous', 'Shift+Enter in the box'], ['Enter', false, false, '', 'Enter on a button, the button\'s own press'], ['Enter', true, false, '', 'Shift+Enter on a button'], ['a', false, true, '', 'a letter in the box'],
+     ['Tab', false, false, '', 'Tab on a button']].forEach(function (x) {
+      var got = findBarKey(x[0], x[1], x[2]);
+      if (got === x[3]) k.barKeys++; else P.push('editor: ' + x[4] + ' of the find bar answers ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[3]) + ' is due');
+    });
     // ---- the text's keys (IDE.1's fourth slice): the rules, each a text and a selection to the edit they make ----
     // A text marked, | at a caret or < and > round a selection, read into [text, start, end], and a text and a selection
     // marked the same way; a rule's edit made on a marked text and marked again, null where the rule changes nothing.
@@ -11686,19 +11850,43 @@
       var got = linesTouched(x[0], x[1], x[2]);
       if (same(got, x[3])) k.touched++; else P.push('editor: ' + x[4] + ', ' + x[1] + ' to ' + x[2] + ' of ' + JSON.stringify(x[0]) + ', touches ' + JSON.stringify(got) + ', where the lines from ' + x[3][0] + ' to ' + x[3][1] + ' are due');
     });
+    // the stop, a text's own (IDE.1's fifth slice): two where more of its lines step by two than by four, four otherwise
+    [['', 4, 'an empty text'], ['a\nb', 4, 'lines of no indent'], ['a\n  b\n  c\n    d', 2, 'lines that step by two'], ['a\n    b\n        c', 4, 'lines that step by four'], ['a\n  b\nc\n    d', 4, 'as many steps of two as of four'],
+     ['a\n\n  b', 2, 'a step over an empty line'], ['a\n   b', 4, 'a step of three, which says nothing'], ['a\n\tb', 4, 'a tab, which is no step'], ['    a\n  b\n    c', 2, 'a step back, which says nothing, and one of two'],
+     [new Array(ED_STOP_READ / 2 + 2).join('a\n') + '  b\n    c\n      d', 4, 'steps of two past the characters a stop is read from']].forEach(function (x) {
+      var got = stopOf(x[0]);
+      if (got === x[1]) k.stops++; else P.push('editor: the stop of ' + JSON.stringify(x[0].slice(-40)) + ', ' + x[2] + ', is ' + got + ', where ' + x[1] + ' is due');
+    });
     ruleTable(enterEdit, 'Enter', 'enters', [
       ['abc|def', 'abc\n|def', 'a line of no indent broken'], ['  (tab "Filters")|', '  (tab "Filters")\n  |', 'the indent of its line kept'], ['    (a b)| (c)', '    (a b)\n    | (c)', 'the indent kept before what follows'],
       ['  |  foo', '\n  |  foo', 'spaces alone before the caret go down with the line'], ['    |foo', '\n    |foo', 'the caret at the indent\'s end, the line going down whole'], ['a\n    |', 'a\n\n    |', 'a line of spaces left empty above'],
       ['a\n|b', 'a\n\n|b', 'the start of a line'], ['  ab<cd\n   e>f', '  ab\n  |f', 'a selection replaced, by the indent of the line it begins on'], ['\t(a)|', '\t(a)\n\t|', 'an indent of a tab kept as it is'],
-      ['x\n  y|', 'x\n  y\n  |', 'the indent of the caret\'s own line and no other']]);
+      ['x\n  y|', 'x\n  y\n  |', 'the indent of the caret\'s own line and no other'],
+      // inside a list, where the list puts a line (IDE.1's fifth slice)
+      ['(sheet "Patch" (rows 2 9)|', '(sheet "Patch" (rows 2 9)\n    |', 'a list whose head is a word, a stop inside its parenthesis'], ['(a\n  (b c|))', '(a\n  (b c\n    |))', 'a stop inside the nearest parenthesis, the text\'s own two'],
+      ['(a\n  (b)|)', '(a\n  (b)\n  |)', 'under the last element that begins a line'], ['(a b\n   c d|)', '(a b\n   c d\n   |)', 'under the element that begins the line before, wherever it stands'],
+      ['(a (|)', '(a (\n    |)', 'in a list that holds nothing yet, after its parenthesis'], ['((a 1)|)', '((a 1)\n |)', 'a list of data, under its first element'], ['("a" 1|)', '("a" 1\n |)', 'a list whose first element is a text, under it'],
+      ['(a "b|c")', '(a "b\n|c")', 'in a text\'s quotes, the indent of its own line'], ['(a ; note|\n b)', '(a ; note\n    |\n b)', 'in a comment, a line of the code, the list\'s'],
+      ['(a\n  b\n    ; note|', '(a\n  b\n    ; note\n    |', 'under a comment on a line of its own'], ['(a (b\n      c) d|)', '(a (b\n      c) d\n    |)', 'an inner list\'s lines are not the outer\'s'],
+      ['\t(a|)', '\t(a\n\t    |)', 'a tab before the parenthesis kept, the stop in spaces'], ['(a)\n(b|', '(a)\n(b\n    |', 'the list the caret stands in and none closed before it'],
+      ['a) (b|', 'a) (b\n       |', 'a ) that closes nothing left out of the count'], ['(a <b\n c>)', '(a \n    |)', 'a selection replaced, by the list its start stands in']]);
     ruleTable(indentEdit, 'Tab', 'indents', [
-      ['|abc', '  |abc', 'a caret at the start of a line, a stop on'], ['a|bc', 'a |bc', 'a caret a character in, one space to the stop'], ['ab|c', 'ab  |c', 'a caret at a stop, a whole stop on'], ['xy\nabc|', 'xy\nabc |', 'the stop counted from the caret\'s own line'],
-      ['a<b>c', '  a<b>c', 'a selection inside one line, the line indented'], ['a<b\n\ncd\ne>f\ng', '  a<b\n\n  cd\n  e>f\ng', 'each line touched a stop on, an empty line left empty'], ['<ab\ncd\n>ef', '<  ab\n  cd\n>ef', 'whole lines, the line the selection only reaches left'],
-      ['x\n<ab\nc>d', 'x\n<  ab\n  c>d', 'a selection from the start of a line still begins there'], ['a\n<\n\n>b', null, 'empty lines alone change nothing'], ['< >\n', '<   >\n', 'a line of spaces gains its stop']]);
+      ['|abc', '    |abc', 'a caret at the start of a line, a stop on'], ['a|bc', 'a   |bc', 'a caret a character in, the spaces to the stop'], ['abcd|e', 'abcd    |e', 'a caret at a stop, a whole stop on'], ['xy\nabc|', 'xy\nabc |', 'the stop counted from the caret\'s own line'],
+      ['a<b>c', '    a<b>c', 'a selection inside one line, the line indented'], ['a<b\n\ncd\ne>f\ng', '    a<b\n\n    cd\n    e>f\ng', 'each line touched a stop on, an empty line left empty'], ['<ab\ncd\n>ef', '<    ab\n    cd\n>ef', 'whole lines, the line the selection only reaches left'],
+      ['x\n<ab\nc>d', 'x\n<    ab\n    c>d', 'a selection from the start of a line still begins there'], ['a\n<\n\n>b', null, 'empty lines alone change nothing'], ['< >\n', '<     >\n', 'a line of spaces gains its stop'],
+      ['a\n  b\n|c', 'a\n  b\n  |c', 'in a text whose lines step by two, a stop of two'], ['a\n  b\n<c\nd>', 'a\n  b\n<  c\n  d>', 'lines of a text that steps by two, two spaces on'], ['a\n    b\n|c', 'a\n    b\n    |c', 'in a text whose lines step by four, a stop of four'],
+      ['a\n  b\nc\n    d\n|e', 'a\n  b\nc\n    d\n    |e', 'a text that steps by two as often as by four, the stop four']]);
     ruleTable(outdentEdit, 'Shift+Tab', 'outdents', [
-      ['    ab|c', '  ab|c', 'a stop taken, the caret with its character'], [' ab|c', 'ab|c', 'one space where the line has one'], ['ab|c', null, 'a line of no indent changes nothing'], [' | ab', '|ab', 'a caret inside what is taken stands at the start of its line'],
-      ['  |  ab', '|  ab', 'one stop of two taken'], ['\t\tab|', '\tab|', 'one tab character where the line begins with one'], ['  a<b\n c\n\n    d>e\n  f', 'a<b\nc\n\n  d>e\n  f', 'each line touched, by what it has'],
-      ['<  ab\n  cd\n>  ef', '<ab\ncd\n>  ef', 'whole lines, the line the selection only reaches left'], ['<ab\ncd>', null, 'lines of no indent change nothing']]);
+      ['      ab|c', '  ab|c', 'a stop taken, the caret with its character'], [' ab|c', 'ab|c', 'one space where the line has one'], ['ab|c', null, 'a line of no indent changes nothing'], [' | ab', '|ab', 'a caret inside what is taken stands at the start of its line'],
+      ['    |    ab', '|    ab', 'one stop of two taken'], ['\t\tab|', '\tab|', 'one tab character where the line begins with one'], ['  a<b\n c\n\n      d>e\n  f', 'a<b\nc\n\n  d>e\n  f', 'each line touched, by what it has'],
+      ['<  ab\n  cd\n>  ef', '<ab\ncd\n>  ef', 'whole lines, the line the selection only reaches left'], ['<ab\ncd>', null, 'lines of no indent change nothing'], ['a\n  b\n    c|', 'a\n  b\n  c|', 'in a text whose lines step by two, a stop of two taken']]);
+    // Backspace among the spaces a line begins with (IDE.1's fifth slice): back to the stop before, and the browser's own
+    // where that is one space, where anything but spaces stands before the caret, and over a selection
+    ruleTable(backEdit, 'Backspace', 'backs', [
+      ['    |a', '|a', 'a stop of spaces before the caret, taken whole'], ['      |a', '    |a', 'back to the stop before, two spaces of six'], ['     |a', null, 'one space past a stop, the browser\'s to take'],
+      ['  |a', '|a', 'two spaces short of a stop, both taken'], [' |a', null, 'one space, the browser\'s'], ['a  |', null, 'spaces after a character, the browser\'s'], ['\t  |', null, 'a tab among them, the browser\'s'],
+      ['x\n  y\n    |z', 'x\n  y\n  |z', 'in a text whose lines step by two, a stop of two taken'], ['x\n  y\n   |z', null, 'one space past a stop of two, the browser\'s'], ['|a', null, 'the start of a line, the browser\'s'], ['  <  >a', null, 'a selection, the browser\'s'],
+      ['ab\n        |c', 'ab\n    |c', 'the caret\'s own line and no other']]);
     ruleTable(commentEdit, 'Ctrl+/', 'comments', [
       ['(a|b)', '; (a|b)', 'the caret\'s line made a comment'], ['|(ab)', '; |(ab)', 'a caret at the start of its line moves with its character'], ['  (a|b)', '  ; (a|b)', 'the leader after the indent of its line'], ['  ; (a|b)', '  (a|b)', 'a comment made code, the leader and its space taken'],
       [';(a|b)', '(a|b)', 'a leader with no space after it taken alone'], [';| ab', '|ab', 'a caret inside what is taken'], [';; a|b', '; a|b', 'one leader of two taken'],
@@ -11725,6 +11913,72 @@
       var got = lexAt(x[0], x[1]);
       if (got === x[2]) k.lexed++; else P.push('editor: a character typed at ' + x[1] + ' of ' + JSON.stringify(x[0]) + ' is read as ' + got + ', where ' + x[2] + ' is due: ' + x[3]);
     });
+    // The reader's rule and the page's, held to one table (IDE.1's fifth slice; its fourth slice's Found 30). A row is a
+    // text, its tokens as the language's reader reads them, and what the row shows. A token is its kind, the line it
+    // begins on, a colon and where it begins, and for all but a parenthesis a dash and where it ends: ( and ), w a
+    // word, s a text, raw or not, q a text that never closes, u a raw text that never closes, and c a comment, which
+    // the reader tells no one. This case requires the page's walk, lexWalk, to write each row. The crate's test,
+    // engine/src/lexed.rs, reads this table from this file and requires vla-lang's reader to read each row so: its
+    // tokens in order, each on its line, a word's and a text's characters the row's, and each list a word heads at
+    // its parenthesis. So a row is one line of three texts in double quotes, with the escapes \" \\ \n \r \t and no
+    // other, and holds no character past the basic plane, which the page counts as two. A token the language gains
+    // is a row here, and both sides fail until both read it.
+    var LEXED = [
+      ["(a b)", "(1:0 w1:1-2 w1:3-4 )1:4", "a list of two words"],
+      ["(a\n  b)", "(1:0 w1:1-2 w2:5-6 )2:6", "a list over two lines"],
+      ["", "", "an empty text"],
+      ["  \t\n ", "", "spaces, a tab, and a line feed alone"],
+      ["; note", "c1:0-6", "a comment alone"],
+      ["(a ; (b \"c\n d)", "(1:0 w1:1-2 c1:3-10 w2:12-13 )2:13", "a comment that holds a parenthesis and a quote"],
+      ["a;b", "w1:0-1 c1:1-3", "a comment begun where a word ends"],
+      ["\"a\" ; one\n; two\n(b)", "s1:0-3 c1:4-9 c2:10-15 (3:16 w3:17-18 )3:18", "two comments on two lines"],
+      ["; a\rb", "c1:0-3 w1:4-5", "a comment ended by a carriage return alone"],
+      ["(a\r\n b)", "(1:0 w1:1-2 w2:5-6 )2:6", "a line ended by a carriage return and a line feed"],
+      ["(a \"b c\" d)", "(1:0 w1:1-2 s1:3-8 w1:9-10 )1:10", "a text between two words"],
+      ["\"a\\\"b\" c", "s1:0-6 w1:7-8", "a text that holds a quote after a backslash"],
+      ["\"a\\\\\" c", "s1:0-5 w1:6-7", "a text that ends after two backslashes"],
+      ["\"a\\nb\" c", "s1:0-6 w1:7-8", "a backslash before a letter, which is a character"],
+      ["\"a\n b\" c", "s1:0-6 w2:7-8", "a text over two lines"],
+      ["(a \"b", "(1:0 w1:1-2 q1:3-5", "a text that never closes"],
+      ["\"a\\", "q1:0-3", "a text that ends at a backslash"],
+      ["\"\" (\"\")", "s1:0-2 (1:3 s1:4-6 )1:6", "two empty texts"],
+      ["(a \"b;c\" ; d\n e)", "(1:0 w1:1-2 s1:3-8 c1:9-12 w2:14-15 )2:15", "a ; inside a text, and a comment after it"],
+      ["#\"a\"b\"# c", "s1:0-7 w1:8-9", "a raw text that holds a quote"],
+      ["##\"a\"#b\"## c", "s1:0-10 w1:11-12", "a raw text of two #s that holds a quote and a #"],
+      ["#\"abc", "u1:0-5", "a raw text that never closes"],
+      ["##\"a\"# b", "u1:0-8", "a raw text of two #s closed by one, which never closes"],
+      ["#\"a\n b\"# c", "s1:0-8 w2:9-10", "a raw text over two lines"],
+      ["#\"a\\\"# b", "s1:0-6 w1:7-8", "a raw text that ends after a backslash, a character there"],
+      ["#\"a\"# #\"b\"#", "s1:0-5 s1:6-11", "two raw texts"],
+      ["(a #\"(\"# b)", "(1:0 w1:1-2 s1:3-8 w1:9-10 )1:10", "a parenthesis inside a raw text"],
+      ["a#\"b\" c", "w1:0-2 s1:2-5 w1:6-7", "a # inside a word, which opens no raw text"],
+      ["#a (b)", "w1:0-2 (1:3 w1:4-5 )1:5", "a word that begins with #"],
+      ["# \"a\"", "w1:0-1 s1:2-5", "a # alone, a word"],
+      ["(a)(b)", "(1:0 w1:1-2 )1:2 (1:3 w1:4-5 )1:5", "two lists with nothing between them"],
+      ["a\"b\"c", "w1:0-1 s1:1-4 w1:4-5", "a word, a text, and a word with nothing between them"],
+      [")(", ")1:0 (1:1", "a ) and a ( that pair with nothing"],
+      ["(\"a\" 1)", "(1:0 s1:1-4 w1:5-6 )1:6", "a list headed by a text"],
+      ["((a) b)", "(1:0 (1:1 w1:2-3 )1:3 w1:5-6 )1:6", "a list headed by a list"],
+      ["(quote\t(a b))", "(1:0 w1:1-6 (1:7 w1:8-9 w1:10-11 )1:11 )1:12", "a tab between a word and a list"],
+      ["(. obj formula)", "(1:0 w1:1-2 w1:3-6 w1:7-14 )1:14", "a list headed by a dot"],
+      ["(sub \"héllo\" 制約)", "(1:0 w1:1-4 s1:5-12 w1:13-15 )1:15", "letters past ASCII, each one character"],
+      ["(a\n\n  (b ; c\n   \"d\ne\" f))", "(1:0 w1:1-2 (3:6 w3:7-8 c3:9-12 s4:16-21 w5:22-23 )5:23 )5:24", "a line counted through a comment and a text"]
+    ];
+    var lexedOf = function (text) {
+      var out = [];
+      lexWalk(text, function (kind, a, z, closed) {
+        var line = 1;
+        for (var i = 0; i < a; i++) if (text.charCodeAt(i) === 10) line++;
+        if (kind === 'open' || kind === 'close') out.push((kind === 'open' ? '(' : ')') + line + ':' + a);
+        else out.push((kind === 'word' ? 'w' : kind === 'comment' ? 'c' : closed ? 's' : text.charCodeAt(a) === 35 ? 'u' : 'q') + line + ':' + a + '-' + z);
+        return false;
+      }, true);
+      return out.join(' ');
+    };
+    LEXED.forEach(function (x) {
+      var got = lexedOf(x[0]);
+      if (got === x[1]) k.lexHeld++; else P.push('editor: the tokens of ' + JSON.stringify(x[0]) + ', ' + x[2] + ', are walked as ' + JSON.stringify(got) + ', where the reader reads ' + JSON.stringify(x[1]));
+    });
     // a parenthesis's pair, and the parenthesis a caret stands beside
     [['(a (b) c)', 0, { at: 0, pair: 8 }, 'the outer ('], ['(a (b) c)', 8, { at: 8, pair: 0 }, 'the outer )'], ['(a (b) c)', 3, { at: 3, pair: 5 }, 'the inner ('], ['(a (b) c)', 5, { at: 5, pair: 3 }, 'the inner )'], ['(a (b) c)', 1, null, 'a letter'],
      ['(a (b)', 0, { at: 0, pair: -1 }, 'a ( that never closes'], ['a) (b)', 1, { at: 1, pair: -1 }, 'a ) that closes nothing'], ['(a ; (b)\n)', 5, null, 'a ( in a comment'], ['(a ; (b)\n)', 0, { at: 0, pair: 9 }, 'a ( closed past the parentheses of a comment'],
@@ -11738,14 +11992,24 @@
       var got = pairAt(x[0], x[1]);
       if (same(got, x[2])) k.pairs++; else P.push('editor: a caret at ' + x[1] + ' of ' + JSON.stringify(x[0]) + ', ' + x[3] + ', stands beside ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[2]) + ' is due');
     });
-    // a parenthesis typed, or Backspace, beside the pairs the page wrote that still stand
+    // a parenthesis or a text's quote typed, or Backspace, beside the pairs the page wrote that still stand
     [['(a |', '(', [], { at: 3, len: 0, text: '()', sel: [4, 4], pair: [3, 4] }, 'a ( at the end of a line, written with its )'], ['(a | b)', '(', [], { at: 3, len: 0, text: '()', sel: [4, 4], pair: [3, 4] }, 'a ( before a space, written with its )'],
      ['(a |)', '(', [], { at: 3, len: 0, text: '()', sel: [4, 4], pair: [3, 4] }, 'a ( before a ), written with its own'], ['(a |b)', '(', [], null, 'a ( before a word, written alone'], ['(a |(b))', '(', [], null, 'a ( before a (, written alone'], ['(a |"b")', '(', [], null, 'a ( before a quote, written alone'],
      ['; a |', '(', [], null, 'a ( in a comment, written alone'], ['"a | b"', '(', [], null, 'a ( in a text, written alone'], ['|', '(', [], { at: 0, len: 0, text: '()', sel: [1, 1], pair: [0, 1] }, 'a ( in an empty text, written with its )'],
      ['(a <b c> d)', '(', [], { at: 3, len: 3, text: '(b c)', sel: [4, 4], pair: [3, 7] }, 'a ( over a selection, which it wraps'], ['; <b>', '(', [], { at: 2, len: 1, text: '(b)', sel: [3, 3], pair: [2, 4] }, 'a ( over a selection in a comment, which it wraps'],
      ['(a (b|))', ')', [[3, 5]], { over: 5 }, 'a ) before the ) the page wrote, stepped over'], ['(a (b|))', ')', [], null, 'a ) before a ) a person wrote, written'], ['(a (b|))', ')', [[0, 6]], null, 'a ) before the ) of another pair, written'],
      ['(a <b>)', ')', [[0, 4]], null, 'a ) over a selection, written'], ['(a (|))', 'Backspace', [[3, 4]], { at: 3, len: 2, text: '', sel: [3, 3] }, 'Backspace between a ( and the ) the page wrote, both taken'], ['(a (|))', 'Backspace', [], null, 'Backspace between a pair a person wrote, the browser\'s'],
-     ['(a (b|))', 'Backspace', [[3, 5]], null, 'Backspace in a pair that holds a character, the browser\'s']].forEach(function (x) {
+     ['(a (b|))', 'Backspace', [[3, 5]], null, 'Backspace in a pair that holds a character, the browser\'s'],
+     // a text's quote, typed with its pair as a parenthesis is (IDE.1's fifth slice)
+     ['(a |)', '"', [], { at: 3, len: 0, text: '""', sel: [4, 4], pair: [3, 4] }, 'a quote before a ), written with its pair'], ['(a |', '"', [], { at: 3, len: 0, text: '""', sel: [4, 4], pair: [3, 4] }, 'a quote at the end of a line, written with its pair'],
+     ['(a |b)', '"', [], null, 'a quote before a word, written alone'], ['(a <b c>)', '"', [], { at: 3, len: 3, text: '"b c"', sel: [8, 8] }, 'a quote over a selection, written round it, the caret after'],
+     ['(a <b "c">)', '"', [], null, 'a quote over a selection that holds a quote, the browser\'s'], ['(a <b\nc>)', '"', [], null, 'a quote over a selection of two lines, the browser\'s'],
+     ['(a <b\\c>)', '"', [], null, 'a quote over a selection that holds a backslash, the browser\'s'], ['; note <b>', '"', [], null, 'a quote over a selection in a comment, the browser\'s'], ['; note |', '"', [], null, 'a quote in a comment, written alone'],
+     ['(a "b|")', '"', [[3, 5]], { over: 5 }, 'a quote before the quote the page wrote, stepped over'], ['(a "b|")', '"', [], null, 'a quote before a quote a person wrote, written'],
+     ['(a "b\\|")', '"', [[3, 6]], null, 'a quote after a backslash, the text\'s own, written'], ['(a "b\\\\|")', '"', [[3, 7]], { over: 7 }, 'a quote after two backslashes, stepped over'],
+     ['#"a\\|"', '"', [[1, 4]], { over: 4 }, 'a quote after a backslash in a raw text, where it is a character, stepped over'], ['(a "b|")', ')', [[3, 5]], null, 'a ) before the quote the page wrote, written'],
+     ['(a (b|))', '"', [[3, 5]], { at: 5, len: 0, text: '""', sel: [6, 6], pair: [5, 6] }, 'a quote before the ) the page wrote, written with its own pair'],
+     ['(a "|")', 'Backspace', [[3, 4]], { at: 3, len: 2, text: '', sel: [3, 3] }, 'Backspace between the two quotes the page wrote, both taken']].forEach(function (x) {
       var m = unmark(x[0]), got = pairEdit(m[0], m[1], m[2], x[1], x[2]);
       if (same(got, x[3])) k.parens++; else P.push('editor: ' + x[4] + ': ' + x[1] + ' in ' + JSON.stringify(x[0]) + ' beside the pairs ' + JSON.stringify(x[2]) + ' answers ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[3]) + ' is due');
     });
@@ -12076,12 +12340,61 @@
       var w4 = asked(codeEl, 'insertText', ')');
       if (outAt === 8 && !w4) k.typing++;
       else P.push('editor: a ) typed before the ) of a pair the browser\'s own caret left, to ' + outAt + ', and came back to is ' + (w4 ? 'stepped over' : 'the browser\'s') + ', where the pair is let go as the caret leaves it and the ) is the browser\'s to write');
-      // Enter typed inside a pair of the page's keeps it, the box writing its blocks again with the caret away
+      // Enter typed inside a pair of the page's keeps it, the box writing its blocks again with the caret away, its
+      // line begun after the parenthesis of a list that holds nothing yet
       setBox(codeEl, codeBox, '(a |');
       asked(codeEl, 'insertText', '(');
       var e1 = asked(codeEl, 'insertParagraph'), se1 = boxNow(codeBox), e2 = asked(codeEl, 'insertText', ')'), se2 = boxNow(codeBox);
-      if (e1 && se1 === '(a (\n|)' && e2 && se2 === '(a (\n)|') k.typing++;
+      if (e1 && se1 === '(a (\n    |)' && e2 && se2 === '(a (\n    )|') k.typing++;
       else P.push('editor: Enter typed between a ( and the ) the page wrote for it leaves ' + JSON.stringify(se1) + ', and a ) typed then leaves ' + JSON.stringify(se2) + (e2 ? '' : ', left to the browser') + ', where the pair stands through the line feed and its ) is stepped over');
+      // Enter inside a list begins its line where the list puts it, through the box, one step of the history
+      setBox(codeEl, codeBox, '(sheet "Patch" (rows 2 9)|');
+      var el1 = asked(codeEl, 'insertParagraph'), sel1 = boxNow(codeBox);
+      if (el1 && sel1 === '(sheet "Patch" (rows 2 9)\n    |' && codeBox.undos.length === 1) k.typing++;
+      else P.push('editor: Enter inside a list in a buffer leaves ' + JSON.stringify(sel1) + ' in ' + codeBox.undos.length + ' step(s) of its history, where its line begins a stop inside the list\'s parenthesis, in one');
+      // a quote typed with its pair, the caret between the two, and the quote typed then stepping over the one the page
+      // wrote; with a character typed between them too; and Backspace between two just written taking both
+      setBox(codeEl, codeBox, '(a |');
+      var q1 = asked(codeEl, 'insertText', '"'), sq1 = boxNow(codeBox), q2 = asked(codeEl, 'insertText', '"'), sq2 = boxNow(codeBox);
+      if (q1 && sq1 === '(a "|"' && q2 && sq2 === '(a ""|' && codeBox.undos.length === 1) k.typing++;
+      else P.push('editor: a quote typed at "(a |" leaves ' + JSON.stringify(sq1) + (q1 ? '' : ', left to the browser') + ', and a quote typed after it ' + JSON.stringify(sq2) + (q2 ? '' : ', left to the browser') + ', where the quote is written with its pair and the second steps over it');
+      setBox(codeEl, codeBox, '(a |');
+      asked(codeEl, 'insertText', '"');
+      var qb = browserTypes(codeEl, 'b'), sq3 = boxNow(codeBox), q3 = asked(codeEl, 'insertText', '"'), sq4 = boxNow(codeBox);
+      setBox(codeEl, codeBox, '(a |');
+      asked(codeEl, 'insertText', '"');
+      var q4 = asked(codeEl, 'deleteContentBackward'), sq5 = boxNow(codeBox);
+      if (!qb && sq3 === '(a "b|"' && q3 && sq4 === '(a "b"|' && q4 && sq5 === '(a |') k.typing++;
+      else P.push('editor: a character typed between the two quotes the page wrote leaves ' + JSON.stringify(sq3) + ', a quote typed then ' + JSON.stringify(sq4) + (q3 ? '' : ', left to the browser') + ', and Backspace between two just written ' + JSON.stringify(sq5) + (q4 ? '' : ', left to the browser') + ', where the quote steps over the page\'s and Backspace takes both');
+      // a quote typed after a backslash is the text's own, written by the browser before the quote the page wrote and
+      // read as written there, so that the page's still closes the text and the next quote steps over it
+      setBox(codeEl, codeBox, '(a |');
+      asked(codeEl, 'insertText', '"');
+      browserTypes(codeEl, 'a'); browserTypes(codeEl, '\\');
+      var q5 = browserTypes(codeEl, '"'), sq6 = boxNow(codeBox), q6 = asked(codeEl, 'insertText', '"'), sq7 = boxNow(codeBox);
+      if (!q5 && sq6 === '(a "a\\"|"' && q6 && sq7 === '(a "a\\""|') k.typing++;
+      else P.push('editor: a quote typed after a backslash, before the quote the page wrote, leaves ' + JSON.stringify(sq6) + (q5 ? ', the page\'s own edit' : '') + ', and the quote typed after it ' + JSON.stringify(sq7) + (q6 ? '' : ', left to the browser') + ', where the first is the text\'s own, written, and the second steps over the page\'s');
+      // Backspace among the spaces a line begins with goes back to the stop before, the two one step of the history; one
+      // space past a stop is the browser's to take, and so is every Backspace in a box that is no buffer
+      setBox(codeEl, codeBox, 'x\n        |y');
+      var k1 = asked(codeEl, 'deleteContentBackward'), sk1 = boxNow(codeBox), k2 = asked(codeEl, 'deleteContentBackward'), sk2 = boxNow(codeBox), ksteps = codeBox.undos.length;
+      setBox(codeEl, codeBox, 'x\n     |y');
+      var k3 = asked(codeEl, 'deleteContentBackward');
+      setBox(plainEl, plainBox, 'x\n        |y');
+      var k4 = asked(plainEl, 'deleteContentBackward');
+      if (k1 && sk1 === 'x\n    |y' && k2 && sk2 === 'x\n|y' && ksteps === 1 && !k3 && !k4) k.typing++;
+      else P.push('editor: Backspace after eight spaces at a line\'s start leaves ' + JSON.stringify(sk1) + (k1 ? '' : ', left to the browser') + ' and again ' + JSON.stringify(sk2) + ', in ' + ksteps + ' step(s) of the history, after five spaces it is ' + (k3 ? 'the page\'s' : 'the browser\'s') + ' and in a box that is no buffer ' + (k4 ? 'the page\'s' : 'the browser\'s') + ', where it goes back a stop each time, in one step, and a space past a stop and a plain box are the browser\'s');
+      // and in a text of many blocks it is read from the caret's block alone and the stop from the text's first
+      // characters: its lines step by two there, so two of the last line's four spaces go, though that line's own
+      // block steps by four
+      var deep = [];
+      for (var di = 0; di < 4 * BOX_BLOCK_LINES; di++) deep.push(di >= BOX_BLOCK_LINES ? '(c ' + di + ')' : di % 2 ? '  (b ' + di + ')' : '(a ' + di + ')');
+      deep.push('    (d)');
+      var deepText = deep.join('\n'), deepAt = deepText.length - 3;
+      codeEl.focus(); codeEl.value = deepText; codeBox.select(deepAt, deepAt);
+      var k5 = asked(codeEl, 'deleteContentBackward');
+      if (codeBox.texts.length > 2 && k5 && codeBox.text() === deepText.slice(0, deepAt - 2) + deepText.slice(deepAt) && codeBox.selection()[0] === deepAt - 2) k.typing++;
+      else P.push('editor: Backspace after the four spaces of the last of ' + deep.length + ' lines, in ' + codeBox.texts.length + ' block(s) of a text whose first lines step by two, ' + (k5 ? 'leaves the caret at ' + codeBox.selection()[0] : 'is left to the browser') + ', where two are taken and the caret stands at ' + (deepAt - 2));
       // where a ( is the browser's to write alone
       [['; a |', 'in a comment'], ['"a | b"', 'in a text'], ['(a |b)', 'before a word']].forEach(function (x) {
         setBox(codeEl, codeBox, x[0]);
@@ -12117,7 +12430,8 @@
       // the rule leaves, undone to the text and the selection before it
       var kinds = [];
       codeEl.addEventListener('input', function (ev) { kinds.push(ev.inputType); });
-      [[indentEdit, 'formatIndent', 'a<b\n\ncd\ne>f\ng', '  a<b\n\n  cd\n  e>f\ng', 'Tab over four lines'], [indentEdit, 'formatIndent', 'ab|c', 'ab  |c', 'Tab at a caret'], [outdentEdit, 'formatOutdent', '    ab|c', '  ab|c', 'Shift+Tab at a caret'],
+      [[indentEdit, 'formatIndent', 'a<b\n\ncd\ne>f\ng', '    a<b\n\n    cd\n    e>f\ng', 'Tab over four lines'], [indentEdit, 'formatIndent', 'ab|c', 'ab  |c', 'Tab at a caret'], [outdentEdit, 'formatOutdent', '      ab|c', '  ab|c', 'Shift+Tab at a caret'],
+       [indentEdit, 'formatIndent', 'a\n  b\n<c\nd>', 'a\n  b\n<  c\n  d>', 'Tab over two lines of a text that steps by two'],
        [commentEdit, 'formatComment', '  (a|b)', '  ; (a|b)', 'Ctrl+/ at a caret'], [commentEdit, 'formatComment', '<; (a)\n; (b)>', '<(a)\n(b)>', 'Ctrl+/ over two comments']].forEach(function (x) {
         setBox(codeEl, codeBox, x[2]);
         kinds = [];
@@ -12319,8 +12633,8 @@
   function caseKeys() {
     var P = [], k = { defaults: 0, refused: 0, places: 0, steps: 0, lines: 0, kept: 0, spelled: 0, said: 0, sheets: 0, last: 0, game: 0, text: 0 };
     var map = readKeymap(KEYMAP_DEFAULTS, COMMANDS);
-    if (map.ok && map.bindings.length === 34 && !map.order.length && ['palette', 'save', 'save-as', 'copy', 'cut', 'paste', 'undo', 'redo', 'apply', 'apply-now', 'build', 'find', 'find-next', 'find-previous', 'next-buffer', 'previous-buffer', 'to-refusal', 'editor', 'indent', 'outdent', 'comment'].every(function (n) { return map.bindings.some(function (b) { return b.command === n; }); })) k.defaults++;
-    else P.push('keys: the page\'s own keymap reads ' + (map.ok ? map.bindings.length + ' binding(s)' : 'refused: ' + map.problems.join('; ')) + ', where 34 bindings, the palette\'s, Save\'s and Open\'s, since ENGINE.39 the clipboard\'s three, since ENGINE.49 Save as\'s, since ENGINE.30 undo\'s and redo\'s three and since IDE.1 the editor\'s, Apply now\'s, the find\'s three, the buffers\' two, the refusal\'s, Alt+F11, the editor\'s own, and the text\'s three, Tab, Shift+Tab and Ctrl+/, among them, are due');
+    if (map.ok && map.bindings.length === 38 && !map.order.length && ['palette', 'save', 'save-as', 'copy', 'cut', 'paste', 'undo', 'redo', 'apply', 'apply-now', 'build', 'find', 'find-next', 'find-previous', 'next-buffer', 'previous-buffer', 'to-refusal', 'editor', 'indent', 'outdent', 'comment'].every(function (n) { return map.bindings.some(function (b) { return b.command === n; }); })) k.defaults++;
+    else P.push('keys: the page\'s own keymap reads ' + (map.ok ? map.bindings.length + ' binding(s)' : 'refused: ' + map.problems.join('; ')) + ', where 38 bindings, the palette\'s, Save\'s and Open\'s, since ENGINE.39 the clipboard\'s three, since ENGINE.49 Save as\'s, since ENGINE.30 undo\'s and redo\'s three and since IDE.1 the editor\'s, Apply now\'s, the find\'s three, the buffers\' two, the refusal\'s, Alt+F11, the editor\'s own, the text\'s three, Tab, Shift+Tab and Ctrl+/, and since its fifth slice the editor\'s four on the sheets\' keys, among them, are due');
     // every refusal whole, by its line and its words
     var base = KEYMAP_DEFAULTS + '\n', at = base.split('\n').length;
     var noPalette = KEYMAP_DEFAULTS.replace('(bind "Ctrl+K" palette)\n', '').replace('(bind "Control+Shift+[Backquote]" palette)\n', '');
@@ -12330,7 +12644,6 @@
      [base + '(bind "Alt+Tab" run)', 'line ' + at + ': Alt+Tab is Windows\' own'],
      [base + '(bind "Ctrl+Alt+K" run)', 'line ' + at + ': Ctrl+Alt+K is AltGr on Windows'],
      [base + '(bind "Ctrl+J" run)\n(bind "Ctrl+J" pause)', 'lines ' + at + ' and ' + (at + 1) + ' both bind Ctrl+J'],
-     [base + '(bind "Ctrl+Enter" run)', 'both bind Ctrl+Enter in'],
      [base + '(bind "F8" run find)', 'both bind F8 in the find bar'],
      [base + '(bind "Tab" run source)', 'both bind Tab in the source\'s box'],
      [base + '(bind "Ctrl+J" run nowhere)', 'line ' + at + ': no place named nowhere'],
@@ -12351,6 +12664,12 @@
       if (!r.ok && !r.bindings && said.indexOf(x[1]) >= 0) k.refused++;
       else P.push('keys: the text ending ' + JSON.stringify(x[0].slice(-40)) + ' was ' + (r.ok ? 'applied' : 'refused in the words ' + JSON.stringify(said)) + ', where it is refused whole, saying ' + JSON.stringify(x[1]));
     });
+    // a binding written for a place goes before one written for anywhere, and is no second binding of its key
+    // (IDE.1's fifth slice): Ctrl+Enter for anywhere beside the page's own in its boxes, each pressed where it holds
+    var placedMap = readKeymap(base + '(bind "Ctrl+Enter" run)', COMMANDS), placedGot = [];
+    if (placedMap.ok) ['keys', 'source', 'cartridge', 'find', 'screen', 'page'].forEach(function (p) { var b = keymapFind(placedMap, { ctrlKey: true, key: 'Enter', code: 'Enter' }, p); placedGot.push(b ? b.command : 'nothing'); });
+    if (placedMap.ok && placedGot.join(' ') === 'apply-keys apply load run run run') k.places++;
+    else P.push('keys: Ctrl+Enter bound for anywhere beside the page\'s own in its boxes was ' + (placedMap.ok ? 'applied, pressing ' + JSON.stringify(placedGot) + ' in the keys\' box, the source\'s, the cartridge\'s, the find bar, on the Screen and on the page' : 'refused: ' + placedMap.problems.join('; ')) + ', where it is applied, each box\'s own pressed in its box and run everywhere else');
     // the command a key presses in each place: a person's own lines over the page's
     // Ctrl+Z the page's own undo since ENGINE.30, a binding with no place, which never holds in a box
     var mine = base + '(bind "J" run)\n(bind "F2" drawer)\n(bind "Ctrl+1" sheet "Portfolio")\n(command "p" "the Portfolio" (sheet "Portfolio"))\n' +
@@ -12377,7 +12696,13 @@
        [{ altKey: true, key: 'PageDown', code: 'PageDown' }, 'screen', 'nothing'], [{ key: 'F8', code: 'F8' }, 'cartridge', 'to-refusal'], [{ key: 'F8', code: 'F8' }, 'screen', 'nothing'],
        [{ ctrlKey: true, shiftKey: true, key: 'Enter', code: 'Enter' }, 'cartridge', 'apply-cartridge'], [{ key: 'Enter', code: 'Enter' }, 'edit', 'write'],
        [{ key: 'Enter', code: 'Enter' }, 'source', 'nothing'], [{ ctrlKey: true, key: 'k', code: 'KeyK' }, 'source', 'palette'],
-       [{ ctrlKey: true, altKey: true, key: 'PageDown', code: 'PageDown' }, 'source', 'next-sheet'], [{ metaKey: true, key: 'PageUp', code: 'PageUp' }, 'page', 'previous-sheet'],
+       // the sheets' keys the editor's own in the editor (IDE.1's fifth slice): the next buffer from a buffer and the find
+       // bar, the next sheet from the Screen, the drawer's sheets, the edit row and the page
+       [{ ctrlKey: true, altKey: true, key: 'PageDown', code: 'PageDown' }, 'source', 'next-buffer'], [{ metaKey: true, key: 'PageUp', code: 'PageUp' }, 'page', 'previous-sheet'],
+       [{ ctrlKey: true, altKey: true, key: 'PageUp', code: 'PageUp' }, 'find', 'previous-buffer'], [{ ctrlKey: true, altKey: true, key: 'PageDown', code: 'PageDown' }, 'screen', 'next-sheet'],
+       [{ ctrlKey: true, altKey: true, key: 'PageDown', code: 'PageDown' }, 'viewer', 'next-sheet'], [{ ctrlKey: true, altKey: true, key: 'PageUp', code: 'PageUp' }, 'edit', 'previous-sheet'],
+       [{ ctrlKey: true, altKey: true, key: 'PageDown', code: 'PageDown' }, 'page', 'next-sheet'], [{ ctrlKey: true, key: 'PageDown', code: 'PageDown' }, 'keys', 'next-buffer'],
+       [{ ctrlKey: true, key: 'PageUp', code: 'PageUp' }, 'screen', 'previous-sheet'],
        [{ ctrlKey: true, key: '1', code: 'Digit1' }, 'page', 'sheet Portfolio'], [{ altKey: true, shiftKey: true, key: 'P', code: 'KeyP' }, 'screen', 'pr'],
        [{ ctrlKey: true, shiftKey: true, key: 'K', code: 'KeyK' }, 'page', 'nothing'], [{ ctrlKey: true, metaKey: true, key: 'k', code: 'KeyK' }, 'page', 'nothing'],
        [{ key: 'Enter', code: 'Enter', isComposing: true }, 'edit', 'nothing']].forEach(function (x) {
@@ -12486,6 +12811,17 @@
     var beforeText = readKeymap(KEYMAP_DEFAULTS.split('\n').filter(function (l) { return textLines.indexOf(l) < 0; }).join('\n'), COMMANDS, true);
     var o11 = offeredLines(beforeText, names.filter(function (n) { return n !== 'indent' && n !== 'outdent' && n !== 'comment'; }), KEYMAP_DEFAULTS, COMMANDS), o12 = offeredLines(beforeText, names, KEYMAP_DEFAULTS, COMMANDS);
     if (JSON.stringify(o11) === JSON.stringify(textLines) && o12.length === 0) k.offered++; else P.push('keys: a keymap kept before the text\'s keys is offered ' + JSON.stringify(o11) + ', and ' + JSON.stringify(o12) + ' once it has been offered them, where Tab, Shift+Tab and Ctrl+/ and then nothing are due');
+    // IDE.1's fifth slice: a keymap kept before the editor took the sheets' keys gains the four lines, once, though it
+    // has known their two commands since they were the page's; a key a person gave a command of their own is left
+    // theirs; and the keymap with the four reads whole, each a place's binding beside one for anywhere
+    var laterLines = ['(bind "Ctrl+Alt+PageDown" next-buffer editor)', '(bind "Ctrl+Alt+PageUp" previous-buffer editor)', '(bind "Ctrl+PageDown" next-buffer editor)', '(bind "Ctrl+PageUp" previous-buffer editor)'];
+    var beforeLater = KEYMAP_DEFAULTS.split('\n').filter(function (l) { return laterLines.indexOf(l) < 0; }).join('\n');
+    var o13 = offeredLines(readKeymap(beforeLater, COMMANDS, true), names, KEYMAP_DEFAULTS, COMMANDS), o14 = offeredLines(readKeymap(beforeLater, COMMANDS, true), offeredWords(COMMANDS), KEYMAP_DEFAULTS, COMMANDS);
+    var o15 = offeredLines(readKeymap(beforeLater.replace('(bind "Ctrl+Alt+PageDown" next-sheet)', '(bind "Ctrl+Alt+PageDown" run)'), COMMANDS, true), names, KEYMAP_DEFAULTS, COMMANDS);
+    var o16 = offeredLines(readKeymap(beforeLater.replace('(bind "Ctrl+Alt+PageDown" next-sheet)\n', ''), COMMANDS, true), names, KEYMAP_DEFAULTS, COMMANDS);
+    var gainedMap = readKeymap(beforeLater.replace(/\s*$/, '\n') + o13.join('\n') + '\n', COMMANDS, true);
+    if (JSON.stringify(o13) === JSON.stringify(laterLines) && o14.length === 0 && JSON.stringify(o15) === JSON.stringify(laterLines.slice(1)) && JSON.stringify(o16) === JSON.stringify(laterLines) && gainedMap.ok && gainedMap.bindings.length === 38) k.offered++;
+    else P.push('keys: a keymap kept before the editor took the sheets\' keys is offered ' + JSON.stringify(o13) + ', then ' + JSON.stringify(o14) + ' once it has been offered them, ' + JSON.stringify(o15) + ' where it holds Ctrl+Alt+PageDown for run, and ' + JSON.stringify(o16) + ' where it holds that key for nothing, and with the lines reads ' + (gainedMap.ok ? gainedMap.bindings.length + ' binding(s)' : 'refused: ' + gainedMap.problems.join('; ')) + ', where the four, nothing, the other three, the four, and 38 bindings are due');
     store.keep(mine, KEYMAP_DEFAULTS); store.know(names);
     var knownBack = store.known();
     store.keep(KEYMAP_DEFAULTS, KEYMAP_DEFAULTS);
@@ -12551,7 +12887,7 @@
     var km0 = [['ArrowUp', 'KeyI', '', ''], ['ArrowDown', 'KeyK', '', ''], ['ArrowLeft', 'KeyJ', '', ''], ['ArrowRight', 'KeyL', '', ''], ['KeyZ', 'KeyU', '', ''], ['KeyX', 'KeyO', '', ''],
                ['KeyA', 'KeyY', '', ''], ['KeyS', 'KeyP', '', ''], ['Enter', 'Digit9', '', ''], ['Space', 'Digit0', '', '']];
     var none = km0.map(function () { return ['', '', '', '']; }), onlyP = km0.map(function (r, i) { return [i === 4 ? 'KeyP' : '', '', '', '']; });
-    [[gameKeysWords(km0, true, true), 'the arrows, Z, X, A, S, Enter and Space are player 1\'s; I, K, J, L, U, O, Y, P, 9 and 0 are player 2\'s, and it reads any key, the last one pressed'],
+    [[gameKeysWords(km0, true, true), 'the arrows, Z, X, A, S, Enter, and Space are player 1\'s; I, K, J, L, U, O, Y, P, 9, and 0 are player 2\'s, and it reads any key, the last one pressed'],
      [gameKeysWords(onlyP, true, false), 'P is player 1\'s'], [gameKeysWords(none, true, false), 'the game binds no key now'],
      [gameKeysWords(null, false, true), 'it reads any key, the last one pressed'], [gameKeysWords(null, false, false), 'this cartridge binds no key']].forEach(function (x) {
       if (x[0] === x[1]) k.game++; else P.push('keys: the drawer\'s note says the game\'s keys ' + JSON.stringify(x[0]) + ', where ' + JSON.stringify(x[1]) + ' is due');
@@ -13891,8 +14227,8 @@
     [['(watch State "B1" 4)', 'a watch names its sheet and its cell in quotes'],
      ['(watch "State" "B1:B2" 4)', 'a watch is one cell'],
      ['(watch "State")', 'a watch is one cell'],
-     ['(watch "State" "B1" 4 5)', 'a watch holds a sheet, a cell and at most one value'],
-     ['(watch "State" "B1" (cell))', 'a watch\'s value is a number, a text in quotes, true or false'],
+     ['(watch "State" "B1" 4 5)', 'a watch holds a sheet, a cell, and at most one value'],
+     ['(watch "State" "B1" (cell))', 'a watch\'s value is a number, a text in quotes, true, or false'],
      ['(watch "State" "B1" 4)\n(watch "state" "b1" 4)', 'is written twice']].forEach(function (x) {
       var rr = readKeymap(base + x[0] + '\n', COMMANDS), line = 'line ' + (at + x[0].split('\n').length - 1) + ': ';
       if (!rr.ok && rr.problems.some(function (p) { return p.indexOf(line) === 0 && p.indexOf(x[1]) >= 0; })) k.refused++;
