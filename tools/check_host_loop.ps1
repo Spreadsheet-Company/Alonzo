@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds five hundred and eighteen mutant pages through tools/build_web.ps1 and runs
+-Control builds five hundred and twenty mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -1102,8 +1102,8 @@ $drawerFloors = @{ contained = 1; buttons = 31; summaries = 2; boxes = 9; presse
 # the gutter numbers, at the text's top, scrolled with the place found out of view and at the next place, let go by
 # words that stand nowhere, by an edit, by the find bar shut and by a text the page writes, each at once, lit again by a
 # find, whatever their capitals, and beside a place the count steps over).
-$editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; places = 13; spans = 7; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; rest = 9; went = 3; stood = 2; across = 1; said = 2; caret = 3;
-                       touched = 7; stops = 10; enters = 25; indents = 14; outdents = 10; backs = 12; comments = 16; trims = 5; lexed = 24; lexHeld = 39; pairs = 21; parens = 35; tracked = 16; typing = 24; textKeys = 8; pairLit = 8; barKeys = 9 }
+$editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; places = 13; spans = 7; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; rest = 9; went = 3; stood = 3; across = 1; said = 2; caret = 3;
+                       touched = 7; stops = 10; enters = 25; indents = 14; outdents = 10; backs = 12; comments = 16; trims = 5; lexed = 24; lexHeld = 39; pairs = 31; parens = 35; tracked = 16; typing = 24; textKeys = 8; pairLit = 11; barKeys = 9 }
 # 2026-12-26, the owner's word at IDE.1's third slice's hand test: a text the page writes into a buffer leaves its
 # caret at its start, the line its view shows, and the keys' at its end (caret 3: the list's carets, the source's
 # and the cartridge's at 0 with the caret drawn there and the view at the top once the source has the keys, and of
@@ -1141,6 +1141,12 @@ $editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found =
 # blocks by the stop of its first lines (typing 24); Tab over the lines of a text
 # that steps by two (textKeys 8). And the find bar's own keys, Escape from its box and its buttons alike and Enter
 # from its box alone (barKeys 9).
+# 2026-12-27, the owner's notes at the fifth slice's hand test, each needing no module. The find's marks are let go
+# at the find bar's Escape, the place found left selected, and a find lights them again (rest 9 still, its row the
+# shut's); a place found stands while it is what is selected and no longer, a line gone to by its caret and the
+# words found by their selection, a caret at their start and one at their end each letting them go (stood 3 where
+# 2). And the parentheses a caret lights are the one beside it, else those of the list it stands in, a place in a
+# word, in a text and in a comment among them, none at the top level (pairs 31 where 21, pairLit 11 where 8).
 # 2026-12-23, IDE.1's second slice: a fifth card of its own, built 15, whose apply takes a row away, said at once with
 # its cell to empty, the cell standing to the beat and given back at the frame after it (taken 1).
 $editorFloors = @{ built = 15; frames = 20; hand = 20; twin = 20; waited = 2; landed = 2; now = 1; letGo = 1; paused = 1; number = 1; stray = 1; unvalued = 1; taken = 1; atZero = 1; rateFell = 1; unnamed = 1 }
@@ -1512,6 +1518,10 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # UH and UI, Enter's two; UL, UN and UO, the stop's, no longer a constant; US, a comment's line; UY, the step over a
 # pair's second character; TZ, the keymap's count; and MD, a kept keymap's offer. WM and WN hold the Oxford comma
 # before the last of a list of three, the page's lists and the host's.
+# 2026-12-27, the owner's notes at the fifth slice's hand test: WP and WQ, the editor case's, each needing no module,
+# take it to five hundred and twenty (267 applicable without). Three older mutants moved with their lines: RU, the
+# rule that lets a place found go, by the selection now; and SA and SB, the find bar's shut, which is the place
+# found let go whole, where it was the other places alone.
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -3632,7 +3642,9 @@ if ($Control) {
             # RQ to RW (IDE.1's first slice, the owner's hand test: a place found is shown), the editor case's, each by
             # name and needing no module: a box given the keys shown from its top, the view a person left lost; a line
             # gone to by the find bar left unmarked; a place found with no spot in the gutter; the spot of the place
-            # before left there; a place found held to its first character, let go by a caret moved along its line; one
+            # before left there; a place found held by its first character alone, the words still marked with the caret
+            # at their start (since 2026-12-27, the owner's note: a place found stands while it is what is selected,
+            # where it stood while the caret was on its line); one
             # kept with the caret on a line above; and a place that shows from its line's start left across, its line's
             # first words cut off. The band's and the spot's colors, the find bar's Escape and the page's listener of a
             # caret's move are held by no mutant: the first are a person's eyes', the others the player's own wiring,
@@ -3645,15 +3657,16 @@ if ($Control) {
                Want = 'case editor.*editor: a find of env_3 from the text.s start answered [^;]* the band at line 3 and the spot at line 0' },
             @{ L = 'rt'; Name = 'the spot of the place before left in the gutter'; Module = $false; File = 'template'; Case = 'editor'; Anchor = 'flags = gutter.querySelectorAll(''.ed-flag, .ed-spot'');'; With = 'flags = gutter.querySelectorAll(''.ed-flag'');   // the spot of the place before left in the gutter, by the control'
                Want = 'case editor.*editor: the next place answered [^;]* the band at line 10 and the spot at line 3' },
-            @{ L = 'ru'; Name = 'a place found held to its first character'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (this.lineOf(f.name, this.buffers[f.name].box.selection()[0]) === f.line) return false;'; With = '    if (this.buffers[f.name].box.selection()[0] === f.at) return false;   // a place found held to its first character, by the control'
-               Want = 'case editor.*editor: the band at a line gone to is let go while the caret stands on its line' },
+            @{ L = 'ru'; Name = 'a place found held by its first character alone'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (s[0] === f.at && s[1] === f.at + f.len) return false;'; With = '    if (s[0] === f.at) return false;   // a place found held by its first character alone, by the control'
+               Want = 'case editor.*editor: the words found stay marked with the caret at their start' },
             @{ L = 'rv'; Name = 'a place found kept with the caret on another line'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (!f || f.name !== this.at) return false;'; With = '    if (!f || f.name !== this.at || this.buffers[f.name].box.selection()[0] < f.at) return false;   // a place found kept with the caret on a line above, by the control'
                Want = 'case editor.*editor: the band at a line gone to stays after the caret leaves its line' },
             @{ L = 'rw'; Name = 'a place that shows from its line''s start left across'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    var left = x <= w - 8 * this.ch ? 0 : el.scrollLeft;   // a place that shows from its line''s start is shown from there'; With = '    var left = el.scrollLeft;   // a place that shows from its line''s start left across, by the control'
                Want = 'case editor.*editor: a place 301 characters along its line left the box scrolled across by \d+, and one 11 along by 40 from 40' },
             # RX to SF (the owner's note, 2026-12-23: every place of the words found lit, the others paler), the editor
             # case's, each by name and needing no module: the other places not lit; the place found lit among them; the
-            # others lit past the lines in view; left lit by a draw after the find bar is shut, and until that draw; kept
+            # others lit past the lines in view; the place found kept at the find bar shut, its band and the others
+            # with it, and its words left lit there (since 2026-12-27, the owner's note: Escape lets every mark go); kept
             # past a text the page writes until its draw; compared with their capitals where the place found was not; taken over
             # one another; and more of them than the most. The two colors and the place found drawn over the others
             # where it stands across one are a person's eyes', and the find bar's Escape the player's own wiring.
@@ -3663,10 +3676,10 @@ if ($Control) {
                Want = 'case editor.*editor: a find of env_3 from the text.s start lit the other places \[\[\d+,"env_3"\],\[\d+,"env_3"\]\], where \[\[\d+,"env_3"\]\] are due' },
             @{ L = 'rz'; Name = 'the other places lit past the lines in view'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '          var span = linesSpan(t, Math.max(0, first - line), Math.min(count - 1, last - line)), pieces = null;'; With = '          var span = [0, t.length], pieces = null;   // the other places lit past the lines in view, by the control'
                Want = 'case editor.*editor: a find of env_3 from the text.s start lit the other places \[(\[\d+,"env_3"\],){4}\[\d+,"env_3"\]\], where \[\[\d+,"env_3"\]\] are due' },
-            @{ L = 'sa'; Name = 'the other places lit again by a draw after the find bar is shut'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    this.rest = false;'; With = '    // the other places lit again by a draw after the find bar is shut, by the control'
-               Want = 'case editor.*editor: the find bar shut left 0 other places lit at once and 1 once drawn, of the 1 before it' },
-            @{ L = 'sb'; Name = 'the other places left lit at the find bar shut until a draw'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (reg) reg.delete(''ed-found-rest'');'; With = '    // the other places left lit at the find bar shut until a draw, by the control'
-               Want = 'case editor.*editor: the find bar shut left 1 other places lit at once and 0 once drawn, of the 1 before it' },
+            @{ L = 'sa'; Name = 'the place found kept at the find bar shut'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    this.found = null;   // no place found: no band, no spot, and none of the other places at the draw'; With = '    // the place found kept at the find bar shut, by the control'
+               Want = 'case editor.*editor: the find bar shut left 1 other places lit of the 1 before it, the place found still banded, spotted or lit' },
+            @{ L = 'sb'; Name = 'the words found left lit at the find bar shut'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    this.light(null);    // the words'' light and the other places'', at once'; With = '    // the words found left lit at the find bar shut, by the control'
+               Want = 'case editor.*editor: the find bar shut left 0 other places lit of the 1 before it, the place found still banded, spotted or lit' },
             @{ L = 'sc'; Name = 'the other places kept past a text the page writes until a draw'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (!b) { reg.delete(''ed-found''); reg.delete(''ed-found-rest''); return true; }'; With = '    if (!b) { reg.delete(''ed-found''); return true; }   // the other places kept past a text the page writes until a draw, by the control'
                Want = 'case editor.*editor: a text written by the page left 1 other places lit of the 1 before it' },
             @{ L = 'sd'; Name = 'the other places compared with their capitals'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '          var places = findPlaces(t.slice(span[0], span[1]), f.words, f.lowered, ED_LIT_MOST - n);'; With = '          var places = findPlaces(t.slice(span[0], span[1]), f.words, false, ED_LIT_MOST - n);   // the other places compared with their capitals, by the control'
@@ -3891,7 +3904,15 @@ if ($Control) {
             @{ L = 'wn'; Name = 'the host''s lists of three with no comma before the last'; Module = $false; File = 'host'; Case = 'midi'; Anchor = '  function wordsJoined(list, last) { return list.length < 3 ? list.join('' '' + last + '' '') : list.slice(0, -1).join('', '') + '', '' + last + '' '' + list[list.length - 1]; }'; With = '  function wordsJoined(list, last) { return list.length < 3 ? list.join('' '' + last + '' '') : list.slice(0, -1).join('', '') + '' '' + last + '' '' + list[list.length - 1]; }   // no comma before a list''s last, by the control'
                Want = 'case midi.*midi, both: the host says .*sends to .{1,2}Rack.{1,2}, .{1,2}Second.{1,2} and .{1,2}Third' },
             @{ L = 'wo'; Name = 'a character typed before one like it read as typed after it'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (from >= this.start(b) && from - this.start(b) < p) p = from - this.start(b);'; With = '      // a character typed before one like it read as typed after it, by the control'
-               Want = 'case editor.*editor: a quote typed after a backslash, before the quote the page wrote, leaves' }
+               Want = 'case editor.*editor: a quote typed after a backslash, before the quote the page wrote, leaves' },
+            # WP and WQ (the owner's notes at IDE.1's fifth slice's hand test, 2026-12-27), the editor case's, each by
+            # name and needing no module: a place found kept while the caret is on its line, the rule until that day,
+            # which left the words lit after Escape; and the parentheses of the list a caret stands in not lit, the
+            # one beside the caret alone.
+            @{ L = 'wp'; Name = 'a place found kept while the caret is on its line'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (s[0] === f.at && s[1] === f.at + f.len) return false;'; With = '    if (this.lineOf(f.name, s[0]) === f.line) return false;   // a place found kept while the caret is on its line, by the control'
+               Want = 'case editor.*editor: the band at a line gone to stays after the caret moves along its line' },
+            @{ L = 'wq'; Name = 'the parentheses of the list a caret stands in not lit'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    return list ? pairOf(text, list.open) : null;'; With = '    return null;   // only the parenthesis a caret stands beside lit, by the control'
+               Want = 'case editor.*editor: a caret at 2 of "\(ab\)", between two letters, the list it stands in, lights null' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]
@@ -4823,7 +4844,7 @@ if ($Control) {
         $saidOfAll = ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
         Write-Output $saidOfAll
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'five hundred and eighteen' } else { 'two hundred and sixty-five applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'five hundred and twenty' } else { 'two hundred and sixty-seven applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'

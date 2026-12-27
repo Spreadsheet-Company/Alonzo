@@ -468,14 +468,15 @@ page, gives the editor the keys, the drawer opened where it was shut, and
 from the editor gives them back to the game (`IDE.1`'s third slice). In a
 buffer Enter begins the new line where its list has it, under the line
 before it in that list, or a stop inside the list's parenthesis where the
-list has only begun. A stop is the text's own: two spaces where its lines
-step by two, as every source here does, and four otherwise. Tab indents the
+list has only begun. A stop is the text's own: four spaces, as every source
+here steps, and two in a text whose lines step by two. Tab indents the
 lines the selection touches by a stop, or writes spaces to the next stop at
 a caret; Shift+Tab takes a stop back, and so does Backspace among the
 spaces a line begins with; Ctrl+/ makes those lines comments, and code
 again where each is one already; and a parenthesis or a quote is typed with
-its pair, the caret between the two, the parenthesis lit with its pair,
-white on midnight plum, while the caret stands beside it. The three keys
+its pair, the caret between the two. A parenthesis is lit with its pair,
+white on midnight plum, while the caret stands beside it, and where the
+caret stands beside none the two of the form it stands in are. The three keys
 are the keymap's, `indent`, `outdent`, and `comment`, bound in the editor's
 buffers; Tab stays in the text, so the key out of it is Alt+F11 (`IDE.1`'s
 fourth and fifth slices). Press
@@ -500,9 +501,9 @@ end, or a colon and a number, `:212`, a line to go to. The place found is
 marked while you step, since the find bar has the keys and the text draws
 no caret: its line a band, a spot beside its number, and its words lit,
 white on the midnight plum; every other place of the words in view is lit
-too, white on the logo's lavender. Escape gives the keys back to the text there,
-the other places let go and the mark standing until the caret leaves the
-line. Every act of the drawer is a key too, its button a
+too, white on the logo's lavender. Escape gives the keys back to the text
+there with the place found selected, and lets every mark of the find go.
+Every act of the drawer is a key too, its button a
 convenience (`ENGINE.22`), Cmd for Ctrl on a Mac: in the source's box and a
 library's, Ctrl+Enter applies, Ctrl+Shift+Enter applies now and
 Ctrl+Alt+Enter builds, the caret staying where it was, so a rule is tuned

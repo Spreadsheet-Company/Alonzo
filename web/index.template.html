@@ -2414,9 +2414,11 @@
   var ED_STOP = 4, ED_STOP_READ = 200000, ED_LEADER = ';', ED_PAIR_MOST = 2000000;
   // A text's stop, how far Tab moves a line of it: two spaces where more of its lines stand two deeper than the line
   // before them than stand four deeper, and ED_STOP, four, otherwise, a text that says nothing among them (the
-  // owner's word for four, 2026-12-26; every cartridge's source and both libraries step by two, 85 lines in 100 of
-  // those that go deeper, measured that day, and a key that stepped by four would fight them). Read from the text's
-  // first ED_STOP_READ characters, lines that hold anything, by their spaces.
+  // owner's word for four, 2026-12-26; every cartridge's source and both libraries stepped by two that day, 85 lines
+  // in 100 of those that go deeper, and a key that stepped by four would have fought them; they step by four since
+  // 2026-12-27, indented again at his word, "4 spaces should be a VLA default style for all VLA files", so the two is
+  // for a text a person brings and for what the engine writes, a made cartridge's manifest and a replay's frames).
+  // Read from the text's first ED_STOP_READ characters, lines that hold anything, by their spaces.
   function stopOf(text) {
     var n = Math.min(text.length, ED_STOP_READ), at = 0, before = -1, two = 0, four = 0;
     while (at < n) {
@@ -2475,8 +2477,9 @@
   // begins a line; else, in a list that holds nothing yet, after its parenthesis; else under its first element where
   // that is a text or a list, a list of data; else a stop inside its parenthesis, a body under its head. The rule
   // was measured on the 4,195 lines of the cartridges' sources and the libraries that begin inside a list after a
-  // line that holds anything: it writes 96 in 100 as they stand, where the indent of the line before, the fourth
-  // slice's rule, writes 66. A line begun in a comment is a line of the code, the comment ending with its line. At the top level, in
+  // line that holds anything: it wrote 96 in 100 as they stood, stepping by two, and writes 99 in 100 as they stand
+  // since they step by four, where the indent of the line before, the fourth slice's rule, writes 66. A line begun
+  // in a comment is a line of the code, the comment ending with its line. At the top level, in
   // a text's quotes and in a text past ED_PAIR_MOST characters, the indent of the place's own line, as before.
   function indentAt(text, at, stop) {
     var a = lineStartAt(text, at), k = a;
@@ -2649,6 +2652,17 @@
   }
   // The parenthesis a caret stands beside and its pair: the one before the caret, else the one after it.
   function pairAt(text, at) { return (at > 0 ? pairOf(text, at - 1) : null) || pairOf(text, at); }
+  // The parentheses a caret lights (the owner's note at IDE.1's fifth slice's hand test, 2026-12-27: "if the caret is
+  // in the word define, that form's parentheses highlight instead of only highlighting when the caret is directly
+  // adjacent to the parentheses"): the one it stands beside with its pair, as before; else those of the list it stands
+  // in, a place in a word, in a text and in a comment of the list among them. Null at the top level. A list that never
+  // closes is its ( with no pair.
+  function pairAround(text, at) {
+    var beside = pairAt(text, at);
+    if (beside) return beside;
+    var list = listAt(text, at);
+    return list ? pairOf(text, list.open) : null;
+  }
   // A parenthesis typed in a box of code, or Backspace. ( over a selection wraps it, the caret left after the (,
   // where a list's head is typed. ( at a caret in the code, before a line's end, a space or a ), is written with its
   // ), the caret between them. ) typed before a ) the page wrote so steps over it, and Backspace between a ( and the
@@ -2700,7 +2714,7 @@
   // answer is said on.
   function Editor(els) {
     var ed = this;
-    this.els = els; this.buffers = {}; this.order = []; this.at = ''; this.marks = {}; this.lastMark = null; this.found = null; this.rest = false; this.said = { text: '', refused: false };
+    this.els = els; this.buffers = {}; this.order = []; this.at = ''; this.marks = {}; this.lastMark = null; this.found = null; this.said = { text: '', refused: false };
     this.lh = 0; this.pad = 0; this.padLeft = 0; this.ch = 0; this.digits = 0; this.due = false; this.pair = null; this.pairLit = false;
     this.c = { draws: 0 };
     if (window.ResizeObserver) new ResizeObserver(function () { ed.sized(); }).observe(els.frame);
@@ -2923,7 +2937,6 @@
     this.bring(b.name, m.at);
     var lowered = findLowers(whole, q);
     this.found = { name: b.name, at: m.at, len: m.len, line: this.lineOf(b.name, m.at), words: lowered ? q.words.toLowerCase() : q.words, lowered: lowered };
-    this.rest = true;
     this.light(b, m.at, m.len);
     this.draw();
     var c = findCount(whole, q, m.at);
@@ -2945,11 +2958,11 @@
   // results will light up at once as is common in most software search tools"), for the lines in view alone, first to
   // last from 1, so that a long text costs a scroll what its view holds: each line's places as the count takes them,
   // none over another from the line's start, which are the count's own, the words holding no line feed; the place found
-  // not among them; none for a line gone to, none once the find bar is shut, and at most ED_LIT_MOST. The count lit.
+  // not among them; none for a line gone to, none once the place found is let go, and at most ED_LIT_MOST. The count lit.
   Editor.prototype.lightRest = function (b, first, last) {
     var reg = window.CSS && window.CSS.highlights, H = window.Highlight, f = this.found, lit = null, n = 0;
     if (!reg || typeof H !== 'function') return 0;
-    if (f && this.rest && f.len && f.name === b.name) {
+    if (f && f.len && f.name === b.name) {
       var texts = b.box.texts, line = 1, start = 0;
       this.lines(b.name);
       for (var i = 0; i < texts.length && line <= last && n < ED_LIT_MOST; i++) {
@@ -2975,21 +2988,23 @@
     if (lit) reg.set('ed-found-rest', lit); else reg.delete('ed-found-rest');
     return n;
   };
-  // The other places let go, the find bar shut: the place found stands as it stood, by its band, its spot and its own
-  // light, until the caret leaves its line.
-  Editor.prototype.dim = function () {
-    var reg = window.CSS && window.CSS.highlights;
-    this.rest = false;
-    if (reg) reg.delete('ed-found-rest');
+  // The place found let go: at the find bar's Escape (the owner's note at the fifth slice's hand test, 2026-12-27: the
+  // words stayed lit after Escape "until the caret moves to a different line"), at a selection that is no longer the
+  // place, and at words that stand nowhere. Its words' light and the other places' go at once, its band and its spot
+  // by the draw. The place stays the text's selection, as an editor leaves a word found, so a find steps on from it.
+  Editor.prototype.unfind = function () {
+    this.found = null;   // no place found: no band, no spot, and none of the other places at the draw
+    this.light(null);    // the words' light and the other places', at once
+    this.draw();
   };
-  // the place found let go: its band, its spot and its light
-  Editor.prototype.unfind = function () { this.found = null; this.light(null); this.draw(); };
-  // The caret moved in the buffer shown, its text having the keys: a place found stands while the caret is on its line,
-  // the find bar shut or open, and is let go once the caret is on another.
+  // The selection moved in the buffer shown, its text having the keys: a place found stands while it is what is
+  // selected, the words found or the caret where a line gone to put it, and is let go once the selection is anything
+  // else, a caret further along its line among them.
   Editor.prototype.moved = function () {
     var f = this.found;
     if (!f || f.name !== this.at) return false;
-    if (this.lineOf(f.name, this.buffers[f.name].box.selection()[0]) === f.line) return false;
+    var s = this.buffers[f.name].box.selection();
+    if (s[0] === f.at && s[1] === f.at + f.len) return false;
     this.unfind();
     return true;
   };
@@ -3005,17 +3020,18 @@
     b.box.splice(e.at, e.len, e.text, kind, e.sel);
     return true;
   };
-  // The parenthesis the caret stands beside in the buffer shown, lit with its pair while the text has the keys: the one
-  // before the caret, else the one after it, as the language reads the text (pairAt), a string's and a comment's none;
-  // one that pairs with nothing lit as a refusal is. By the CSS Custom Highlight API, as the words found are, over
-  // them where they meet. Nothing for a selection, for a text past ED_PAIR_MOST characters, or once the text lets the
-  // keys go. Asked at a selectionchange, at an edit and at a buffer shown. Answers what the caret stands beside,
-  // { at, pair }, pair -1 for none, or null.
+  // The parentheses lit for the caret in the buffer shown, while the text has the keys: the one the caret stands
+  // beside with its pair, the one before the caret, else the one after it; and where it stands beside none, those of
+  // the list it stands in, the form it is inside (pairAround), as the language reads the text, a string's and a
+  // comment's parentheses none; one that pairs with nothing lit as a refusal is. By the CSS Custom Highlight API, as
+  // the words found are, over them where they meet. Nothing for a selection, at the top level, for a text past
+  // ED_PAIR_MOST characters, or once the text lets the keys go. Asked at a selectionchange, at an edit and at a buffer
+  // shown. Answers what is lit, { at, pair }, pair -1 for none, or null.
   Editor.prototype.paired = function () {
     var reg = window.CSS && window.CSS.highlights, H = window.Highlight, b = this.has(this.at) ? this.buffers[this.at] : null, want = null;
     if (b && b.box.focused()) {
       var sel = b.box.selection(), text = sel[0] === sel[1] ? b.box.text() : '';
-      if (sel[0] === sel[1] && text.length <= ED_PAIR_MOST) want = pairAt(text, sel[0]);
+      if (sel[0] === sel[1] && text.length <= ED_PAIR_MOST) want = pairAround(text, sel[0]);
     }
     this.pair = want;
     if (!reg || typeof H !== 'function' || (!want && !this.pairLit)) return want;   // nothing lit and nothing to light: the registry left alone
@@ -4301,8 +4317,8 @@
     // The find bar (IDE.1's first slice), under the editor's frame: opened on the buffer shown, the selection its first
     // words where it is on one line; each key typed finds from where the selection began; Enter the next place and
     // Shift+Enter the one before, its own keys as the palette's prompt has its own; Escape back to the text, the place
-    // found selected there, in view, and marked until the caret leaves its line. A find from the text with the bar shut
-    // or empty takes the selection's words.
+    // found selected there, in view, and its marks let go: the band, the spot, the words' light and the other places'
+    // (the owner's note, 2026-12-27). A find from the text with the bar shut or empty takes the selection's words.
     var findEl = document.getElementById('ed-find'), findInput = document.getElementById('ed-find-input'), findCountEl = document.getElementById('ed-find-count');
     function findRun(dir, fresh) {
       var r = findInput.value ? editor.find(findInput.value, dir, fresh) : null;
@@ -4322,7 +4338,7 @@
       findInput.focus(); findInput.select();
       if (findInput.value) findRun(1, true);
     }
-    function closeFind() { findEl.hidden = true; editor.dim(); var el = editor.el(editor.shown()); if (el) el.focus(); }
+    function closeFind() { findEl.hidden = true; editor.unfind(); var el = editor.el(editor.shown()); if (el) el.focus(); }
     document.addEventListener('selectionchange', function () { var box = editor.box(editor.shown()); if (box && box.focused()) { editor.moved(); editor.paired(); } });
     function findStep(dir) {
       if (!editor.has(editor.shown())) return;
@@ -11992,6 +12008,13 @@
       var got = pairAt(x[0], x[1]);
       if (same(got, x[2])) k.pairs++; else P.push('editor: a caret at ' + x[1] + ' of ' + JSON.stringify(x[0]) + ', ' + x[3] + ', stands beside ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[2]) + ' is due');
     });
+    // the parentheses a caret lights: the one beside it, else those of the list it stands in
+    [['(a)(b)', 3, { at: 2, pair: 0 }, 'between a ) and a (, the one before it'], ['(ab)', 2, { at: 0, pair: 3 }, 'between two letters, the list it stands in'], ['(a (bc) d)', 5, { at: 3, pair: 6 }, 'in a word of an inner list, the inner list'],
+     ['(a (b) c)', 7, { at: 0, pair: 8 }, 'after an inner list and a space, the outer list'], ['(a "b c" d)', 6, { at: 0, pair: 10 }, 'in a text, the list the text stands in'], ['(a "(b" c)', 5, { at: 0, pair: 9 }, 'after the ( of a text, the list the text stands in'],
+     ['(a ; b\n c)', 6, { at: 0, pair: 9 }, 'in a comment, the list the comment stands in'], ['(a (b', 5, { at: 3, pair: -1 }, 'in a list that never closes, its ( alone'], ['ab', 1, null, 'at the top level'], ['(a) b', 4, null, 'at the top level after a list']].forEach(function (x) {
+      var got = pairAround(x[0], x[1]);
+      if (same(got, x[2])) k.pairs++; else P.push('editor: a caret at ' + x[1] + ' of ' + JSON.stringify(x[0]) + ', ' + x[3] + ', lights ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[2]) + ' is due');
+    });
     // a parenthesis or a text's quote typed, or Backspace, beside the pairs the page wrote that still stand
     [['(a |', '(', [], { at: 3, len: 0, text: '()', sel: [4, 4], pair: [3, 4] }, 'a ( at the end of a line, written with its )'], ['(a | b)', '(', [], { at: 3, len: 0, text: '()', sel: [4, 4], pair: [3, 4] }, 'a ( before a space, written with its )'],
      ['(a |)', '(', [], { at: 3, len: 0, text: '()', sel: [4, 4], pair: [3, 4] }, 'a ( before a ), written with its own'], ['(a |b)', '(', [], null, 'a ( before a word, written alone'], ['(a |(b))', '(', [], null, 'a ( before a (, written alone'], ['(a |"b")', '(', [], null, 'a ( before a quote, written alone'],
@@ -12192,15 +12215,14 @@
       ed.draw();
       if (!foundBand() && (canLight ? !lit() : true)) k.finds++; else P.push('editor: an edit of the text left the words found banded or lit, where it lets them go');
       if (!canLight || (litBefore > 0 && !litAtEdit && !restOf('cartridge').length)) k.rest++; else P.push('editor: an edit of the text left ' + litAtEdit + ' other places lit of the ' + litBefore + ' before it, and ' + restOf('cartridge').length + ' once drawn, where it lets them go with the place found, at once');
-      // the find bar shut: the other places let go at once, the place found standing as it stood; and a find lights them again
-      var fd = ed.find('env_3', 1, true), dimBefore = restOf('cartridge').length;
-      ed.dim();
-      var dimNow = restOf('cartridge').length;
-      ed.draw();
-      var dimLeft = restOf('cartridge').length, dimStood = !!fd && foundBand() === fd.line && spotLine() === fd.line && (canLight ? lit() : true);
+      // the find bar shut, as Escape shuts it (unfind): the words' light, the other places, the band and the spot let go
+      // at once, the place found left the text's selection; and a find lights them again
+      var fd = ed.find('env_3', 1, true), shutBefore = restOf('cartridge').length;
+      ed.unfind();
+      var shutNow = restOf('cartridge').length, shutGone = !foundBand() && !spotLine() && (canLight ? !lit() : true), shutKept = !!fd && same(ed.box('cartridge').selection(), [fd.at, fd.at + fd.len]);
       ed.find('env_3', 1, true);
-      if (!canLight ? dimStood : dimBefore > 0 && !dimNow && !dimLeft && dimStood && restOf('cartridge').length === dimBefore) k.rest++;
-      else P.push('editor: the find bar shut left ' + dimNow + ' other places lit at once and ' + dimLeft + ' once drawn, of the ' + dimBefore + ' before it, the place found ' + (dimStood ? 'standing' : 'let go') + ', and a find after it lit ' + restOf('cartridge').length + ', where the others are let go, the place found stands, and a find lights them again');
+      if (shutGone && shutKept && (!canLight || (shutBefore > 0 && !shutNow && restOf('cartridge').length === shutBefore))) k.rest++;
+      else P.push('editor: the find bar shut left ' + shutNow + ' other places lit of the ' + shutBefore + ' before it, the place found ' + (shutGone ? 'let go' : 'still banded, spotted or lit') + ' and ' + (shutKept ? 'selected' : 'no longer selected') + ', and a find after it lit ' + restOf('cartridge').length + ', where its marks are let go at once, the place found stays selected, and a find lights the others again');
       // a text the page writes, as an apply writes the cartridge's, draws at the next frame: the others let go before it
       var putBefore = restOf('cartridge').length;
       els[1].value = ed.text('cartridge');
@@ -12216,21 +12238,36 @@
       var seen = (numbersEl.firstChild ? numbersEl.firstChild.data : '').split('\n');
       if (g1 && g1.line === 1200 && g1.at === undefined && same(ed.box('source').selection(), [s1200, s1200]) && seen.indexOf('1200') >= 0 && gutterHeld('source', 'the source gone to line 1,200') === '' && foundBand() === 1200 && spotLine() === 1200 && (canLight ? !lit() : true)) k.went++;
       else P.push('editor: :1200 answered ' + JSON.stringify(g1) + ' with ' + JSON.stringify(ed.box('source').selection()) + ' selected, the gutter at ' + seen[0] + ', the band at line ' + foundBand() + ' and the spot at line ' + spotLine() + ', where the caret stands at line 1,200, the line in view, banded and spotted, and no words lit');
-      // the keys given back to the text, as Escape gives them from the find bar: the place found stands, in view
+      // the keys given to the text with the find bar open, as a press in the text gives them: the place found stands, in view
       elsewhere.focus();
       var seenTop = els[0].scrollTop;
       els[0].focus();
       var givenBack = document.activeElement === els[0] && ed.moved() === false && foundBand() === 1200 && spotLine() === 1200 && seenTop > 0 && Math.abs(els[0].scrollTop - seenTop) < 1 && same(ed.box('source').selection(), [s1200, s1200]);
       els[0].blur();
       if (givenBack) k.stood++;
-      else P.push('editor: the keys given back to the text after :1200 left the band at line ' + foundBand() + ', the box scrolled at ' + els[0].scrollTop + ' from ' + seenTop + ' and ' + JSON.stringify(ed.box('source').selection()) + ' selected, where the place found stands, in view, the caret on its line');
-      // a place found stands while the caret is on its line, here at the line's end, and is let go once it is on another
-      ed.box('source').select(lineAt(nowText, 1201) - 1, lineAt(nowText, 1201) - 1);
+      else P.push('editor: the keys given back to the text after :1200 left the band at line ' + foundBand() + ', the box scrolled at ' + els[0].scrollTop + ' from ' + seenTop + ' and ' + JSON.stringify(ed.box('source').selection()) + ' selected, where the place found stands, in view, the caret where the find put it');
+      // a place found stands while it is what the text has selected, here the caret where the find put it, and is let
+      // go once the selection is anything else: a caret further along its line, and one on the line above
+      var end1200 = lineAt(nowText, 1201) - 1;
+      ed.box('source').select(s1200, s1200);
       var stayed = ed.moved() === false && foundBand() === 1200 && spotLine() === 1200;
+      ed.box('source').select(end1200, end1200);
+      var along = end1200 > s1200 && ed.moved() === true && !foundBand() && !spotLine();
+      ed.find(':1200', 1, true);
       ed.box('source').select(s1200 - 1, s1200 - 1);
-      var letGo = ed.moved() === true && !foundBand() && !spotLine();
-      if (stayed && letGo) k.stood++;
-      else P.push('editor: the band at a line gone to ' + (stayed ? 'stays after the caret leaves its line' : 'is let go while the caret stands on its line') + ', where a place found stands until the caret is on another line');
+      var above = ed.moved() === true && !foundBand() && !spotLine();
+      if (stayed && along && above) k.stood++;
+      else P.push('editor: the band at a line gone to ' + (!stayed ? 'is let go while the caret stands where the find put it' : !along ? 'stays after the caret moves along its line' : 'stays after the caret leaves its line') + ', where a place found stands while it is what is selected, and no longer');
+      // the words found stand while they are what is selected: a caret at their start, where the left arrow leaves it,
+      // lets them go, and so does one at their end
+      var fw = ed.find('tempo', 1, true), wholeHeld = !!fw && ed.moved() === false && foundBand() === fw.line && (canLight ? lit() : true);
+      if (fw) ed.box('source').select(fw.at, fw.at);
+      var atWordsStart = !!fw && ed.moved() === true && !foundBand() && !spotLine() && (canLight ? !lit() : true);
+      fw = ed.find('tempo', 1, true);
+      if (fw) ed.box('source').select(fw.at + fw.len, fw.at + fw.len);
+      var atWordsEnd = !!fw && ed.moved() === true && !foundBand() && !spotLine() && (canLight ? !lit() : true);
+      if (wholeHeld && atWordsStart && atWordsEnd) k.stood++;
+      else P.push('editor: the words found ' + (!wholeHeld ? 'are let go while they are what is selected' : !atWordsStart ? 'stay marked with the caret at their start' : 'stay marked with the caret at their end') + ', where they stand while they are selected, and no longer');
       var g2 = ed.find(':99999', 1, true);
       if (g2 && g2.line === total && ed.box('source').selection()[0] === lineAt(nowText, total)) k.went++; else P.push('editor: :99999 answered ' + JSON.stringify(g2) + ', where the text\'s last line, ' + total + ', is gone to');
       // across: a place far along a long line is brought across to it, and one that shows from its line's start is
@@ -12453,8 +12490,9 @@
       var c1 = tk.textKey(commentEdit, 'formatComment'), sc1 = boxNow(codeBox), c2 = asked(codeEl, 'insertText', ')'), sc2 = boxNow(codeBox);
       if (c1 && sc1 === '  ; (a (|)' && c2 && sc2 === '  ; (a ()|') k.textKeys++;
       else P.push('editor: Ctrl+/ on a line whose ) the page has just written leaves ' + JSON.stringify(sc1) + ', and a ) typed then leaves ' + JSON.stringify(sc2) + (c2 ? '' : ', left to the browser') + ', where the leader alone is written and the ) is stepped over still');
-      // the pair lit: the parenthesis beside the caret and its pair while the buffer has the keys, one that pairs with none
-      // lit apart, and nothing for a comment's parenthesis, for a selection or once the keys are let go
+      // the pair lit: the parenthesis beside the caret and its pair while the buffer has the keys, else those of the list
+      // the caret stands in, one that pairs with none lit apart, and nothing for a comment's parenthesis, for a
+      // selection, at the top level or once the keys are let go
       var hl = window.CSS && window.CSS.highlights;
       if (canLight && hl) { hl.delete('ed-pair'); hl.delete('ed-pair-none'); }
       var litAt = function (name) {
@@ -12463,11 +12501,13 @@
         return out.sort(function (p, q) { return p[0] - q[0]; });
       };
       [['(a (b) c)|', { at: 8, pair: 0 }, [[0, '('], [8, ')']], [], 'a caret after the last )'], ['(a (|b) c)', { at: 3, pair: 5 }, [[3, '('], [5, ')']], [], 'a caret after the inner ('], ['|(a)', { at: 0, pair: 2 }, [[0, '('], [2, ')']], [], 'a caret before the first ('],
-       ['(a))|', { at: 3, pair: -1 }, [], [[3, ')']], 'a caret after a ) that closes nothing'], ['; (a)|', null, [], [], 'a caret after the ) of a comment'], ['(<a>)', null, [], [], 'a selection'], ['(a|b)', null, [], [], 'a caret between two letters']].forEach(function (x) {
+       ['(a))|', { at: 3, pair: -1 }, [], [[3, ')']], 'a caret after a ) that closes nothing'], ['; (a)|', null, [], [], 'a caret after the ) of a comment'], ['(<a>)', null, [], [], 'a selection'],
+       ['(a|b)', { at: 0, pair: 3 }, [[0, '('], [3, ')']], [], 'a caret between two letters of a list'], ['(a (b|c) d)', { at: 3, pair: 6 }, [[3, '('], [6, ')']], [], 'a caret in a word of an inner list'],
+       ['(a (b|', { at: 3, pair: -1 }, [], [[3, '(']], 'a caret in a list that never closes'], ['a|b', null, [], [], 'a caret at the top level']].forEach(function (x) {
         setBox(codeEl, codeBox, x[0]);
         var got = tk.paired(), a = litAt('ed-pair'), b = litAt('ed-pair-none');
         if (same(got, x[1]) && same(tk.pair, x[1]) && (!canLight || (same(a, x[2]) && same(b, x[3])))) k.pairLit++;
-        else P.push('editor: ' + x[4] + ', ' + JSON.stringify(x[0]) + ', stands beside ' + JSON.stringify(got) + ', lit as a pair at ' + JSON.stringify(a) + ' and as one with none at ' + JSON.stringify(b) + ', where ' + JSON.stringify(x[1]) + ', ' + JSON.stringify(x[2]) + ' and ' + JSON.stringify(x[3]) + ' are due');
+        else P.push('editor: ' + x[4] + ', ' + JSON.stringify(x[0]) + ', lights ' + JSON.stringify(got) + ', lit as a pair at ' + JSON.stringify(a) + ' and as one with none at ' + JSON.stringify(b) + ', where ' + JSON.stringify(x[1]) + ', ' + JSON.stringify(x[2]) + ' and ' + JSON.stringify(x[3]) + ' are due');
       });
       setBox(codeEl, codeBox, '(a)|');
       var pairBefore = tk.paired();
