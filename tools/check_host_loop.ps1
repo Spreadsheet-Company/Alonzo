@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds five hundred and eighty mutant pages through tools/build_web.ps1 and runs
+-Control builds five hundred and eighty-six mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -1175,7 +1175,7 @@ $editorFloors = @{ built = 15; frames = 20; hand = 20; twin = 20; waited = 2; la
 # least (docks 8); and the palette itself docked over the stage, its box and its prompt measured, placed again,
 # never for a cell's edit, the box let go where the page answers none, and a library's line brought back by its
 # file's name (docked 7).
-$paletteFloors = @{ commands = 33; keyed = 11; lines = 10; opened = 1; ran = 1; chosen = 1; rows = 1; recalled = 1; closed = 3; restored = 1; held = 1; passed = 1; clicked = 1; escapes = 5; edits = 12; sides = 8; boxes = 3; cellEdits = 7; placed = 5; clears = 6; kept = 2; looked = 3; buffers = 7; named = 15; docks = 8; docked = 7; names = 4; calls = 3; egg = 7 }
+$paletteFloors = @{ commands = 33; keyed = 11; lines = 10; opened = 1; ran = 1; chosen = 1; rows = 1; recalled = 1; closed = 3; restored = 1; held = 1; passed = 1; clicked = 1; escapes = 5; edits = 12; sides = 8; boxes = 3; cellEdits = 7; placed = 5; clears = 6; kept = 2; looked = 3; buffers = 7; named = 15; docks = 8; docked = 7; names = 4; calls = 3; egg = 7; transcript = 15 }
 # 2026-12-26, the third slice's Found 22: the palette's two sentences and its prompt's label name a library where
 # its lines hold one (names 4: the words by rule with no library and with two, a text that names nothing on a page
 # with none, and beside the editor's libraries, each said at the text typed and again at Enter, nothing run).
@@ -1553,6 +1553,8 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # 2026-12-27, the editor, the drawer renamed: YY, the sacristy found by its word, needing no module, takes it to five
 # hundred and eighty (327 applicable without). Every row's anchor, replacement and want moved with the words, by one
 # program applying the page's rules to each, and the drawer case's rows are the pane case's.
+# 2026-12-27, ENGINE.32's second slice: YZ to ZE, the Transcript, each needing no module, take it to five hundred and
+# eighty-six (333 applicable without).
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -4088,7 +4090,20 @@ if ($Control) {
                Want = 'case palette.*palette: Enter on fill, its name alone, the custom line fill, left the palette open with the prompt "fill" and' },
             # the rename's egg (2026-12-27): the sacristy found by its word whole
             @{ L = 'yy'; Name = 'the sacristy never found'; Module = $false; File = 'template'; Case = 'palette'; Anchor = "    if (String(text || '').trim().toLowerCase() !== 'sacristy') return null;"; With = '    return null;   // the sacristy never found, by the control'
-               Want = 'case palette.*palette: the text "sacristy" offers no egg, where the sacristy is found' }
+               Want = 'case palette.*palette: the text "sacristy" offers no egg, where the sacristy is found' },
+            # ENGINE.32's second slice (2026-12-27): the Transcript
+            @{ L = 'yz'; Name = 'a later sentence taken for an answer'; Module = $false; File = 'template'; Case = 'palette'; Anchor = 'e.answer = String(text); e.refused = !!refused; this.waiting = null;'; With = 'e.answer = String(text); e.refused = !!refused;'
+               Want = 'case palette.*palette: the transcript of four commands, three kept, reads' },
+            @{ L = 'za'; Name = 'a transcript that lets nothing go'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    if (this.entries.length > this.most) this.entries.shift();'; With = '    // nothing let go, by the control'
+               Want = 'case palette.*palette: the transcript of four commands, three kept, reads' },
+            @{ L = 'zb'; Name = 'a call transcribed as typed'; Module = $false; File = 'template'; Case = 'palette'; Anchor = "    if (line.kind === 'call') { var call = callOf(text, map); return call && !call.refused ? callStep(map, call.name, call.args) : null; }"; With = "    if (line.kind === 'call') return '(' + String(text).trim() + ')';"
+               Want = 'case palette.*palette: a line run is transcribed as "\(fill Portfolio A1 5\)"' },
+            @{ L = 'zc'; Name = 'an answer left out of its line'; Module = $false; File = 'template'; Case = 'palette'; Anchor = "  function transcriptLine(e) { return e.step + (e.answer ? '   ; ' + String(e.answer).replace(/\s+/g, ' ') : ''); }"; With = '  function transcriptLine(e) { return e.step; }'
+               Want = 'case palette.*palette: the transcript of four commands, three kept, reads' },
+            @{ L = 'zd'; Name = 'an answer taken however late'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    if (now !== undefined && now > e.until) { this.waiting = null; return null; }'; With = '    // however late, by the control'
+               Want = 'case palette.*palette: the transcript of four commands, three kept, reads' },
+            @{ L = 'ze'; Name = 'the palette opened a line of its own'; Module = $false; File = 'template'; Case = 'palette'; Anchor = "if (name === 'palette') return null; "; With = ''
+               Want = 'case palette.*palette: a line run is transcribed as "\(palette\)"' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]
@@ -5020,7 +5035,7 @@ if ($Control) {
         $saidOfAll = ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
         Write-Output $saidOfAll
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'five hundred and eighty' } else { 'three hundred and twenty-seven applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'five hundred and eighty-six' } else { 'three hundred and thirty-three applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'

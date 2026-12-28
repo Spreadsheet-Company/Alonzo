@@ -382,6 +382,8 @@ $selfName = Split-Path -Leaf $PSCommandPath
 # 2026-12-27, the editor: 13 still - the drawer renamed the editor and its case the pane case, and the palette case
 # holds the sacristy, an egg, its control five hundred and eighty, YY, needing no module; three hundred and
 # twenty-seven apply without it.
+# 2026-12-27, ENGINE.32's second slice: 13 still - the palette case holds the Transcript, its control five hundred and
+# eighty-six, YZ to ZE, each needing no module; three hundred and thirty-three apply without it.
 $expectedAtLeast = 13
 if ($Floor -gt 0) { $expectedAtLeast = $Floor }
 

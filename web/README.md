@@ -461,7 +461,11 @@ row in its edit box and press
 Write (`(cell "Palette" "B1" "#FF8800")` turns the dead cells orange,
 `(cell "Screen" "B2:K11" 1)` holds a block alive while Life flows around
 it), watch the log, each repeat counted in its first line, and press Copy
-the log to take it as text; click a tab of the editor's sheets, the Clock's
+the log to take it as text. Above the log the transcript keeps each command
+you run, at the palette, by a key or by a button, written as a step of a
+command of your own, its answer after it as a comment, the last 200; press
+Copy the transcript and paste its lines into a `(command ...)` of the Keys
+buffer to run them again by one name. Click a tab of the editor's sheets, the Clock's
 frame counting or, under the hidden sheets, the previous frame's twin, to
 see its record live through the cells in view, viewed again about five
 times a second while the loop runs, at every scroll and whenever it stops,

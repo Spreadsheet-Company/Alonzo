@@ -258,6 +258,9 @@
   .editor details { margin: 10px 0; }
   .engine-log { margin: 0; padding: 6px 8px 6px 26px; height: 200px; overflow: auto; border: 1px solid #d9d9d2; background: #fff; font-size: 12.5px; color: #4b4b47; }
   .engine-log li { margin: 2px 0; }
+  /* The transcript (ENGINE.32's second slice): a command a line, as a step writes it, its answer after it. */
+  .engine-log.transcript { height: 140px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .engine-log.transcript li { white-space: pre-wrap; overflow-wrap: anywhere; }
   .frame-line { font-size: 13px; color: #6b6b66; margin: 4px 0 0; min-height: 1.4em; }
   .frame-line.refused, .engine-log li.refused { color: #a2262b; }
   .grid.sheets { height: 300px; }
@@ -393,6 +396,8 @@
       <p id="eng-cart-notes" class="note"></p>
       <p class="controls edit-row"><label for="eng-edit">An edit, one row:</label> <input type="text" id="eng-edit" spellcheck="false" value="(formula &quot;Screen&quot; &quot;A1&quot; &quot;=6*7&quot;)"> <button type="button" id="eng-write" data-command="write" title="the row written as a person's edit at the next frame; Enter in the row" aria-keyshortcuts="Enter">Write</button></p>
       <p class="note">Click the Screen to give it the keys: <span id="eng-game-keys">this cartridge binds no key</span>. In a grid, a key the Keys sheet does not bind moves the selection, and the wheel scrolls everywhere but over the cells of the Camera's window, where the game takes it. While a game runs, Tab is the game's too; Ctrl+K opens the palette, whose commands give any box the keys, and Alt+F11 gives the editor the keys and, from the editor, gives them back to the game.</p>
+      <h2>The transcript <button type="button" id="eng-transcript-copy" data-command="copy-transcript">Copy the transcript</button></h2>
+      <ol id="eng-transcript" class="engine-log transcript" aria-label="each command run and the sentence that answered it"></ol>
       <h2>The log <button type="button" id="eng-copy" data-command="copy-log">Copy the log</button></h2>
       <ol id="eng-log" class="engine-log" aria-label="the host's sentences"></ol>
       <h2>The sheets</h2>
@@ -743,6 +748,7 @@
     { name: 'edit', words: 'give the editor\'s edit row the keys' },
     { name: 'write', words: 'write the edit row\'s row as a person\'s edit at the next frame' },
     { name: 'copy-log', words: 'copy the log to the clipboard' },
+    { name: 'copy-transcript', words: 'copy the transcript to the clipboard: each command run, as a step of a command of your own writes it, and its answer' },
     { name: 'viewer', words: 'give the editor\'s sheets the keys' },
     { name: 'editor-keys', words: 'give the editor the keys, opening it; from the editor, give the keys back to the game' },
     { name: 'source', words: 'show the source in the editor and give it the keys' },
@@ -1383,6 +1389,57 @@
     if (String(text || '').trim().toLowerCase() !== 'sacristy') return null;
     return { kind: 'egg', key: 'egg:sacristy', name: 'sacristy', label: 'sacristy', words: 'where Alonzo\'s church keeps its vessels and makes the service ready', keys: '' };
   }
+  // ---- the Transcript (ENGINE.32's second slice) ----
+  // Each command a person runs, at the palette's prompt, by a key, or by a button, written as a step of a command of
+  // their own writes it, and the first sentence that answers it: the last TRANSCRIPT_MOST, the page's alone and kept in
+  // no store, so a reload begins it empty, and copied whole as lines a keymap's (command ...) takes, an answer a comment.
+  var TRANSCRIPT_MOST = 200, TRANSCRIPT_WAIT = 2000;   // milliseconds a command waits for the host's answer
+  function Transcript(most) { this.most = most || TRANSCRIPT_MOST; this.entries = []; this.waiting = null; this.made = 0; }
+  // A command run: its step, the frame it ran at, and until when it waits for its answer, now a time in milliseconds.
+  Transcript.prototype.ran = function (step, frame, now) {
+    var e = { id: ++this.made, step: step, frame: frame, answer: '', refused: false, until: (now || 0) + TRANSCRIPT_WAIT };
+    this.entries.push(e);
+    if (this.entries.length > this.most) this.entries.shift();
+    this.waiting = e;
+    return e;
+  };
+  // A sentence said at now: the answer of the command that waits for one, its first and no later; null where none
+  // waits, or where it waited past its time, a command that the page answers with nothing.
+  Transcript.prototype.answer = function (text, refused, now) {
+    var e = this.waiting;
+    if (!e || !text) return null;
+    if (now !== undefined && now > e.until) { this.waiting = null; return null; }
+    e.answer = String(text); e.refused = !!refused; this.waiting = null;
+    return e;
+  };
+  Transcript.prototype.lines = function () { return this.entries.map(transcriptLine); };
+  // A line: the step, and its answer after it as a comment, a line's break in it a space.
+  function transcriptLine(e) { return e.step + (e.answer ? '   ; ' + String(e.answer).replace(/\s+/g, ' ') : ''); }
+  // A command as a step writes it: its name in a list, its argument a text after it, (sheet "Dice"); a row of VLA as
+  // (write ROW); a command of a person's own that takes values by all its values in order, each a text in double quotes or
+  // a number as typed, a default written out, (fill "Portfolio" "A1" 5), whether it was typed short, by position or by
+  // name. Null where the text is no call that runs.
+  // The palette's own command is the prompt the others are typed at, and no line: null.
+  function commandStep(name, arg) { if (name === 'palette') return null; return '(' + name + (arg !== undefined && arg !== null && arg !== '' ? ' ' + printForm(String(arg)) : '') + ')'; }
+  function rowStep(row) { return '(write ' + String(row).trim() + ')'; }
+  function callStep(map, name, args) {
+    var c = map && map.customs ? map.customs[String(name).toLowerCase()] : null;
+    if (!c) return null;
+    if (!c.params) return '(' + c.name + ')';
+    var b = bindCall(c, args || []);
+    if (b.refused) return null;
+    return '(' + [c.name].concat(c.params.map(function (p) { return printForm(b.env[p.name.toLowerCase()]); })).join(' ') + ')';
+  }
+  // A palette's line run, as the Transcript writes it: null for the egg, which is no command.
+  function lineStep(line, text, map) {
+    if (line.kind === 'row') return rowStep(text);
+    if (line.kind === 'call') { var call = callOf(text, map); return call && !call.refused ? callStep(map, call.name, call.args) : null; }
+    if (line.kind === 'custom') return callStep(map, line.name, []);
+    if (line.kind === 'egg') return null;
+    return commandStep(line.name, line.arg);
+  }
+  // A binding pressed, as the Transcript writes it.
+  function bindingStep(b, map) { return b.custom ? callStep(map, b.command, b.args) : commandStep(b.command, b.arg); }
   // A command's keys in words, each binding with its places and its sheets: "Ctrl+Enter in the source's box, in a library's
   // box", "P while Gigs shows". notes(b), the list's alone: what it says of a binding, in brackets after it.
   function commandKeys(map, name, arg, notes) {
@@ -4361,6 +4418,7 @@
     host.on('status', function (s) {
       if (barTakes(s, barHoldsKey)) { statusEl.textContent = s.text; statusEl.title = s.text; statusEl.className = s.refusal ? 'status refused' : 'status'; barHoldsKey = false; }
       if (s.kind !== 'progress') renderLog();
+      if (s.act || s.refusal) heard(s.text, s.refusal, true);   // the host's answer to an act, the Transcript's
       if (ofEditor && (s.act || s.refusal)) ed.say(s.text, s.refusal);   // an answer to an act of the editor's, said under its frame too, whole (IDE.1)
     });
     // An act of the editor's, run: what the host answers it is said under the editor's frame as the bar says it. And an
@@ -4513,7 +4571,34 @@
     }
     // Run and Pause each say so in the bar with the frame, so that the line never reads paused while the loop
     // runs (the owner's hand test of ENGINE.14: "Paused at frame 740." beside the frame counter at 1,553).
-    function sayBar(text, refused) { statusEl.textContent = text; statusEl.title = text; statusEl.className = refused ? 'status refused' : 'status'; barHoldsKey = false; }
+    function sayBar(text, refused) { statusEl.textContent = text; statusEl.title = text; statusEl.className = refused ? 'status refused' : 'status'; barHoldsKey = false; heard(text, refused, false); }
+    // The Transcript (ENGINE.32's second slice): each command a person runs and the first sentence that answers it, the
+    // bar's or the host's answer to an act.
+    // The bar's sentence answers a command while its act runs; the host's answer to an act, within TRANSCRIPT_WAIT.
+    var transcript = new Transcript(), transcriptEl = document.getElementById('eng-transcript'), acting = 0;
+    function transcribe(step) { if (step) { transcript.ran(step, host.frame, performance.now()); renderTranscript(); } }
+    function transcribed(step, fn) { transcribe(step); acting++; try { return fn(); } finally { acting--; } }
+    function heard(text, refused, fromHost) { if ((acting || fromHost) && transcript.answer(text, refused, performance.now())) renderTranscript(); }
+    function renderTranscript() {
+      var atBottom = transcriptEl.scrollHeight - transcriptEl.scrollTop - transcriptEl.clientHeight < 4;
+      while (transcriptEl.firstChild) transcriptEl.removeChild(transcriptEl.firstChild);
+      transcript.entries.forEach(function (e) {
+        var li = document.createElement('li');
+        li.textContent = transcriptLine(e);
+        if (e.refused) li.className = 'refused';
+        transcriptEl.appendChild(li);
+      });
+      if (atBottom) transcriptEl.scrollTop = transcriptEl.scrollHeight;
+    }
+    document.getElementById('eng-transcript-copy').addEventListener('click', function () { copyText(this, 'Copy the transcript', transcript.lines().join('\n'), 'the transcript'); });
+    // a button pressed by a person, the command it names; a press the page makes itself, a command's act, is no new one
+    document.addEventListener('click', function (ev) {
+      var b = ev.isTrusted && ev.target && ev.target.closest ? ev.target.closest('button[data-command]') : null;
+      if (!b || b.disabled) return;
+      var name = b.getAttribute('data-command');
+      transcribe(name === 'write' ? rowStep(editEl.value) : commandStep(name));
+      acting++; setTimeout(function () { acting--; }, 0);   // the button's own act runs after this, in the same press
+    }, true);
     document.getElementById('eng-run').addEventListener('click', function () { host.start(); if (host.running) sayBar('Running from frame ' + thousands(host.counters().frame) + '.'); focusScreen(); });
     document.getElementById('eng-pause').addEventListener('click', function () { host.stop(); sayBar('Paused at frame ' + thousands(host.counters().frame) + '.'); });
     // Sound on and off (ENGINE.4, decision 5): the audio context is made at this press, a person's act, as
@@ -4907,6 +4992,7 @@
       edit: function () { give(editEl); },
       write: function () { document.getElementById('eng-write').click(); },
       'copy-log': function () { document.getElementById('eng-copy').click(); },
+      'copy-transcript': function () { document.getElementById('eng-transcript-copy').click(); },
       viewer: function () { openEditor(); dvp.scroller.focus(); },
       // the editor and back (IDE.1's third slice): the buffer shown given the keys, the editor opened, its caret where it
       // was, at its first line's start in a buffer never pressed; and from a buffer or the find bar, the keys given back
@@ -4966,7 +5052,7 @@
     // palette presses it; and a binding pressed, a command of the person's by its steps.
     function step(name, arg, row) { if (name === 'write' && row) host.edit(row); else if (gameName(name)) runGame(name, 'palette'); else ACTS[name](arg, 'palette'); }
     function sayRefused(why) { if (why) sayBar(callSaid(why) + '.', true); }   // a command of your own refused its values (ENGINE.32)
-    function press(b) { if (b.custom) sayRefused(runSteps(keymap, b.command, step, b.args)); else if (b.game) runGame(b.command, 'key'); else ACTS[b.command](b.arg, 'key'); }
+    function press(b) { transcribed(bindingStep(b, keymap), function () { if (b.custom) sayRefused(runSteps(keymap, b.command, step, b.args)); else if (b.game) runGame(b.command, 'key'); else ACTS[b.command](b.arg, 'key'); }); }
     // A game's command (ENGINE.25), by the name a page writes it, <cartridge>.<command>: run by the host when its cartridge is
     // the one loaded, else said; and whether it is live, its cartridge loaded and the command holding now, which a binding
     // of it waits for, its key passing on meanwhile.
@@ -5247,12 +5333,14 @@
         return callsAsked(paletteLines(text, cmds, sheetsViewport().sheets(), palette.recent, buffers), keymap);   // a name alone that needs values asked for them
       },
       run: function (line, text) {
-        if (line.kind === 'row') return host.edit(text.trim());
-        else if (line.kind === 'call') line.steps.forEach(function (s) { step(s.name, s.arg, s.row); });
-        else if (line.kind === 'custom') { var why = runSteps(keymap, line.name, step); if (why) { sayRefused(why); return false; } }
-        else if (line.kind === 'game') runGame(line.name, 'palette');
-        else if (line.kind === 'egg') { showBuffer(ed.shown(), true); sayBar(SACRISTY_SAID); }
-        else ACTS[line.name](line.arg, 'palette');
+        return transcribed(lineStep(line, text, keymap), function () {   // the Transcript's (ENGINE.32's second slice)
+          if (line.kind === 'row') return host.edit(text.trim());
+          else if (line.kind === 'call') line.steps.forEach(function (s) { step(s.name, s.arg, s.row); });
+          else if (line.kind === 'custom') { var why = runSteps(keymap, line.name, step); if (why) { sayRefused(why); return false; } }
+          else if (line.kind === 'game') runGame(line.name, 'palette');
+          else if (line.kind === 'egg') { showBuffer(ed.shown(), true); sayBar(SACRISTY_SAID); }
+          else ACTS[line.name](line.arg, 'palette');
+        });
       },
       // where the line docks (IDE.1's third slice): the pane's foot while the editor is open and the keymap's palette floats
       dock: function () {
@@ -11754,7 +11842,7 @@
   // dispatched as a browser reports a keyboard's and every line run counted by a stand-in; and Escape in full screen, its
   // rule over a clock of the case's own. It needs no file, so a game's page runs it, holding the vendored template there.
   function casePalette() {
-    var P = [], k = { commands: 0, keyed: 0, lines: 0, opened: 0, ran: 0, chosen: 0, rows: 0, recalled: 0, closed: 0, restored: 0, held: 0, passed: 0, clicked: 0, escapes: 0, edits: 0, sides: 0, boxes: 0, cellEdits: 0, placed: 0, clears: 0, kept: 0, looked: 0, buffers: 0, named: 0, docks: 0, docked: 0, names: 0, calls: 0, egg: 0 };
+    var P = [], k = { commands: 0, keyed: 0, lines: 0, opened: 0, ran: 0, chosen: 0, rows: 0, recalled: 0, closed: 0, restored: 0, held: 0, passed: 0, clicked: 0, escapes: 0, edits: 0, sides: 0, boxes: 0, cellEdits: 0, placed: 0, clears: 0, kept: 0, looked: 0, buffers: 0, named: 0, docks: 0, docked: 0, names: 0, calls: 0, egg: 0, transcript: 0 };
     var seen = {};
     COMMANDS.forEach(function (c) {
       if (!/^[a-z]+(-[a-z]+)*$/.test(c.name) || !c.words || seen[c.name]) P.push('palette: the command ' + JSON.stringify(c.name) + ' is ill-named, without words or named twice');
@@ -11883,6 +11971,34 @@
       if (pal.isOpen() && called.length === 1 && pal.note.textContent === 'The command \'fill\' needs at (a cell).') k.calls++;
       else P.push('palette: a call refused left the palette ' + (pal.isOpen() ? 'open' : 'shut') + ', ran ' + JSON.stringify(called.slice(1)) + ' and says ' + JSON.stringify(pal.note.textContent) + ', where it stays open, runs nothing, and says The command \'fill\' needs at (a cell).');
       key(pal.input, { key: 'Escape', code: 'Escape' });
+      // the Transcript (ENGINE.32's second slice): a command a step, its first answer a comment, the oldest let go
+      var tr = new Transcript(3);
+      tr.ran('(pause)', 10, 0);
+      tr.ran('(sheet "Dice")', 11, 100); tr.answer('Dice is shown.', false, 150); tr.answer('a later sentence', false, 160);
+      tr.ran('(editor)', 12, 200); tr.answer('a sentence long after', false, 2201);
+      tr.ran('(run)', 14, 3000); tr.answer('The run is\nrefused.', true, 4999);
+      var trLines = tr.lines();
+      if (JSON.stringify(trLines) === JSON.stringify(['(sheet "Dice")   ; Dice is shown.', '(editor)', '(run)   ; The run is refused.']) && tr.entries[2].refused && !tr.entries[0].refused && tr.entries[0].frame === 11 && new Transcript().most === 200 && tr.answer('none waits', false, 5000) === null) k.transcript++;
+      else P.push('palette: the transcript of four commands, three kept, reads ' + JSON.stringify(trLines) + ', where the oldest is let go, each line is its step and its first answer, and a refusal is marked');
+      [[lineStep({ kind: 'command', name: 'pause' }, 'pause', callsMap), '(pause)'],
+       [lineStep({ kind: 'sheet', name: 'sheet', arg: 'Dice' }, 'sheet d', callsMap), '(sheet "Dice")'],
+       [lineStep({ kind: 'buffer', name: 'buffer', arg: 'common.vla' }, 'common', callsMap), '(buffer "common.vla")'],
+       [lineStep({ kind: 'row', name: 'write' }, ' (cell "Screen" "A1" 1) ', callsMap), '(write (cell "Screen" "A1" 1))'],
+       [lineStep({ kind: 'call' }, 'fill Portfolio A1 5', callsMap), '(fill "Portfolio" "A1" 5)'],
+       [lineStep({ kind: 'call' }, '(fill (n 3) (at "C3") (sheet "W"))', callsMap), '(fill "W" "C3" 3)'],
+       [lineStep({ kind: 'call' }, 'fill "a \\"b\\" c" B2', callsMap), '(fill "a \\"b\\" c" "B2" 1)'],
+       [lineStep({ kind: 'call' }, 'fill Portfolio', callsMap), null],
+       [lineStep({ kind: 'egg', name: 'sacristy' }, 'sacristy', callsMap), null],
+       [bindingStep({ command: 'pause' }, callsMap), '(pause)'],
+       [bindingStep({ command: 'palette' }, callsMap), null],
+       [lineStep({ kind: 'command', name: 'palette' }, 'palette', callsMap), null],
+       [bindingStep({ command: 'fill', custom: true, args: ['Portfolio', 'A1', { num: 5, text: '5' }] }, callsMap), '(fill "Portfolio" "A1" 5)']].forEach(function (x) {
+        if (x[0] === x[1]) k.transcript++; else P.push('palette: a line run is transcribed as ' + JSON.stringify(x[0]) + ', where ' + JSON.stringify(x[1]) + ' is due');
+      });
+      var trBack = readKeymap(KEYMAP_DEFAULTS + '\n(command "fill" (takes sheet (at cell) (n number 1)) (write (cell sheet at n)))\n(command "again" (pause) (sheet "Dice") (write (cell "Screen" "A1" 1)) (fill "W" "C3" 3))\n', COMMANDS);
+      var trRun = trBack.ok ? expandCall(trBack, 'again', [], 0) : null;
+      if (trRun && !trRun.refused && trRun.steps.map(function (s) { return s.row ? 'write ' + s.row : s.name + (s.arg ? ' ' + s.arg : ''); }).join(' | ') === 'pause | sheet Dice | write (cell "Screen" "A1" 1) | write (cell "W" "C3" 3)') k.transcript++;
+      else P.push('palette: the transcript\'s steps written into a command of your own ' + (trBack.ok ? 'run ' + JSON.stringify(trRun) : 'are refused: ' + trBack.problems.join('; ')) + ', where they run as they ran');
       // the sacristy, an egg: the word whole offers its line, a search lists it nowhere, and the bar says the thesis
       [['sacristy', true], ['  Sacristy ', true], ['SACRISTY', true], ['sacrist', false], ['sacristy now', false], ['', false]].forEach(function (x) {
         var l = eggLine(x[0]);
