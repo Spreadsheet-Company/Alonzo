@@ -213,7 +213,7 @@ pub struct Manifest {
     pub directives: Vec<String>,
 }
 
-/// A `draft` form, a box of the drawer a save carries (ENGINE.40), its head
+/// A `draft` form, a box of the editor a save carries (ENGINE.40), its head
 /// compared without case as a row's head is.
 fn is_draft(form: &Form) -> bool {
     matches!(form, Form::List(l) if matches!(l.items.first(), Some(Form::Sym(head)) if head.eq_ignore_ascii_case("draft")))
@@ -1525,7 +1525,7 @@ impl Cartridge {
             ));
         };
         let manifest = Manifest::read(&first)?;
-        // A save's drafts, the drawer's boxes a person typed (ENGINE.40's
+        // A save's drafts, the editor's boxes a person typed (ENGINE.40's
         // second slice; docs/SPEC.md section 7.5): the page's and never the
         // grid's, set aside wherever a file holds one, so that a save loads
         // the grid it loads without them.
@@ -4105,7 +4105,7 @@ mod tests {
         assert_eq!(fills_of(&resumed), fills_of(&original));
     }
 
-    /// A save's drafts (`ENGINE.40`), the drawer's boxes a page writes after a
+    /// A save's drafts (`ENGINE.40`), the editor's boxes a page writes after a
     /// save's rows, each `(draft "<box>" "<name>" #"<text>"#)` over the
     /// language's raw string (Frazaro's `VLA.18`), are set aside by the load
     /// wherever they stand, so that the grid is the save's alone; and the

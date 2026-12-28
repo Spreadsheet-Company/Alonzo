@@ -1143,7 +1143,7 @@
     var tabs = this.tabs = d.createElement('div');
     tabs.className = 'alonzo-tabs';
     // the strip wraps onto a further row when its tabs outrun the box, so that no tab lies past the edge
-    // and a narrow viewport never scrolls its page sideways (ENGINE.14's hand test: Sand's twelve tabs in a drawer)
+    // and a narrow viewport never scrolls its page sideways (ENGINE.14's hand test: Sand's twelve tabs in the editor)
     tabs.style.cssText = 'flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px 4px;background:' + this.colors.tabBackground + ';border-top:1px solid ' + this.colors.gridline + ';font:12px system-ui, "Segoe UI", sans-serif;color:' + this.colors.headerText + ';min-height:22px;';
     root.appendChild(box);
     root.appendChild(tabs);

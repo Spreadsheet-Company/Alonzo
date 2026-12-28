@@ -73,7 +73,7 @@ engine is:
   form (`MAX_CARTRIDGE_BYTES`); opens it at the frame its Clock holds and
   keeps the Clock's rate and seed, so that a rate a person set survives a
   save as a seed the host chose does; and sets aside every `(draft ...)` form, a
-  box of the page's drawer that a save carries and the page alone reads back
+  box of the page's editor that a save carries and the page alone reads back
   (`ENGINE.40`);
 - since the page's version 9 (`CART.16`'s second slice), a file's lines: a
   `(spec 9)` cartridge's Format sheet says a file's type and each kind of its
@@ -122,7 +122,7 @@ cargo run --release --example expand -- --check      # the same, compared and wr
 ```
 
 and in the page it is the module's twelfth export, `alonzo_expand`, which
-the Build in the player's drawer calls and the page's loop oracle holds to the
+the Build in the player's editor calls and the page's loop oracle holds to the
 command line's bytes; its sixteenth, `alonzo_expand_given`, is the same pass
 with a door's values, by which the frame floors' page builds the size
 ladder's rungs. A test holds every cartridge of the repository to its

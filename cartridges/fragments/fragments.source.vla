@@ -12,7 +12,7 @@
 ; second oscillator in whole. Each module names its jacks at its foot, the words a cable reads,
 ; and the Patch tab shows every jack's value as it moves. A knob typed past its bounds is held
 ; at its bound, and a word that is no number at the module's own default, so nothing typed
-; stops the music. This file can be edited while it plays too: in the drawer's editor,
+; stops the music. This file can be edited while it plays too: in the editor,
 ; Ctrl+Enter applies it to the running piece at the next downbeat, its state kept, and
 ; Ctrl+Shift+Enter at once.
 ;

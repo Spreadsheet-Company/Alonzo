@@ -216,7 +216,7 @@ page's line set aside, Record a key's spellings read back, and the list's words 
 key a browser or the system keeps and of a game's button a binding shadows; and since
 ENGINE.24 a binding on a sheet held before one on none where its sheet shows and the
 other's elsewhere, the last key a game reads seen in its formulas' references alone,
-and the drawer's note of the game's own keys, player by player); and since ENGINE.25
+and the editor's note of the game's own keys, player by player); and since ENGINE.25
 commands (a cartridge's own commands, over a card of the page's own written to
 version 5 and the engine's module: its Commands sheet listed, commands run one a
 frame into Input!B20 and emptied after, two a frame apart and one at two frames
@@ -228,7 +228,7 @@ a step a command at rate 0, and the card kept at version 4; and since its second
 slice a page half, pure and on every page, module or not: a game's command named
 <cartridge>.<command>, its palette lines while it holds, the keymap reading it, a
 binding of it pressed while it is live and its key passed on while not, a person's
-command running it, and the list's and the drawer's words of its keys); and since
+command running it, and the list's and the editor's words of its keys); and since
 CART.12 settle (an act settled, version 6: over the double, whose grid never
 settles, the load's, an edit's and a press's acts each taking its K settle steps
 and ending unsettled, said, the Clock counting acts and a press over a cell an act,
@@ -278,7 +278,7 @@ cartridge, source, replay, golden and hand and the library its source
 includes, and runs its loop at a ratio of 1: abi, pass, replay with the
 hand, grid over an empty set, empty and, since ENGINE.17, ENGINE.18,
 ENGINE.19, ENGINE.7, ENGINE.23, ENGINE.25, CART.12, ENGINE.26, SPEC.5, ENGINE.5, ENGINE.39, CART.16, ENGINE.30, ENGINE.55, CART.5's
-third slice, IDE.1's first and CART.5's fifth, still, views, changes, continue, palette, drawer, editor, keys, commands, settle, widths, modes, save, keep,
+third slice, IDE.1's first and CART.5's fifth, still, views, changes, continue, palette, pane, editor, keys, commands, settle, widths, modes, save, keep,
 clipboard, file, undo, watch, look, follow, graph and midi must be OK at their own floors, each of Alonzo's fifteen other cases must say it
 is not on this page, and the last line must count twenty-seven cases.
 
@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds five hundred and seventy-nine mutant pages through tools/build_web.ps1 and runs
+-Control builds five hundred and eighty mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -453,7 +453,7 @@ a later page's command refused whole; a box's editing keys taken; a key a window
 browser keeps said nothing of in the list; and a game's button said shadowed by a key
 held with Ctrl. And since ENGINE.24 four more: a binding on a sheet held on every
 sheet; a binding on no sheet pressed before one on the sheet shown; a key a game reads
-as the last key said nothing of; and the drawer's note naming the input card's keys
+as the last key said nothing of; and the editor's note naming the input card's keys
 whatever the cartridge binds. And since ENGINE.25 nine hosts, when the real page holds
 the module, each failing by name: one that writes no Input!B20, the command never
 reaching the game; one that keeps B20 past its frame; one that keeps one command
@@ -582,9 +582,9 @@ mutate web/host.js, and DM's line is the bare key's own.
 And ENGINE.40's second slice two, each failing the keep case by name over the module, a file's drafts not taken back as
 typed: a raw string of one # whatever its text holds, MS, which the closer's own run of # in a box ends early; and a
 draft read and dropped, MT.
-And CART.3's third slice fourteen, each failing the drawer case by name and needing no module: the drawer measured by
+And CART.3's third slice fourteen, each failing the pane case by name and needing no module: the editor measured by
 its contents, its containment taken out, MU; a press on a command's button that takes the keys, MV; a section's
-summary left to take them, MW; and the drawer's boxes, the page's own: a text laid in one block whatever its length, MX;
+summary left to take them, MW; and the editor's boxes, the page's own: a text laid in one block whatever its length, MX;
 an empty line's <br> read as a line feed, MY; Enter left to the browser, MZ; a paste left to it, NA; a copy and a cut
 left to it, NB; Ctrl+Z left to it, NC; a delete at a block's edge left to it, ND; a value's CRLF kept, NE; three
 keystrokes three steps of the history, NF; the history kept across a value written, NG; and the page's own edits
@@ -1001,7 +1001,7 @@ $continueFloors = @{ built = 17; compared = 10; frames = 20; hand = 20; twin = 2
 # 2026-12-23, IDE.1's first slice: the page's own keymap thirty bindings, the editor's among them, Ctrl+Enter apply,
 # Ctrl+Shift+Enter apply-now and Ctrl+Alt+Enter build in the source's box and a library's, and Ctrl+F, F3, Shift+F3,
 # Alt+PageDown, Alt+PageUp and F8 in the editor, its buffers' boxes and its find bar (Ctrl+F anywhere since the
-# slice's hand test, the same day: a press on Drawer leaves the keys on the Screen); a nineteenth text refused, F8
+# slice's hand test, the same day: a press on Editor leaves the keys on the Screen); a nineteenth text refused, F8
 # bound a second time in the find bar, a binding written for the editor read as holding in each of its six places
 # (refused 19); 42 keys held to the command each presses in its place, the editor's keys in its places and in no
 # other, the edit row and the Screen among them (places 42); and a fourth of the palette's lines, a binding in the
@@ -1025,10 +1025,10 @@ $continueFloors = @{ built = 17; compared = 10; frames = 20; hand = 20; twin = 2
 # anywhere and is no second binding of its key, so a text that binds Ctrl+Enter for anywhere beside the page's own
 # in its boxes is refused no longer (refused 22) and is applied, each box's own pressed in its box and run
 # everywhere else; seven more keys held to their commands, the four in a buffer and the find bar and on the Screen,
-# the drawer's sheets, the edit row and the page (places 88); and a keymap kept before the four gaining them, once,
+# the editor's sheets, the edit row and the page (places 88); and a keymap kept before the four gaining them, once,
 # though it has known their commands since the editor was the page's, a key a person gave a command of their own
 # left theirs (offered 10).
-# 2026-12-27, IDE.4's second slice: the page's own keymap 42 bindings, the drawer's four among them; a keymap kept before
+# 2026-12-27, IDE.4's second slice: the page's own keymap 42 bindings, the editor's four among them; a keymap kept before
 # them gaining the four once, two of them later keys of commands it knew (offered 11); and a kept keymap's five lines a
 # later page wrote set aside with a note and kept in its text, said, refused when typed, set aside again at an apply
 # while they stand, and a line changed refused (aside 5).
@@ -1047,32 +1047,32 @@ $keysFloors = @{ defaults = 1; refused = 22; places = 88; steps = 4; lines = 5; 
 # the cell in the frozen corner, unscrolled and scrolled.
 # 2026-10-30, REPO.11: every count as it was, the kept's 2 now over two blurs the case dispatches itself, so that a page
 # whose window's focus comes late, which counted 1 and failed here now and then, counts the same as any other.
-# 2026-11-17 and 2026-11-18, CART.3's third slice: the thirty-third case, drawer, pure, over the page's own markup and
-# a box of the stage: the drawer contained, its size and layout its own (contained 1); every button of the player a
+# 2026-11-17 and 2026-11-18, CART.3's third slice: the thirty-third case, editor, pure, over the page's own markup and
+# a box of the stage: the editor contained, its size and layout its own (contained 1); every button of the player a
 # command's, a press on it leaving the keys where they were (buttons 22), so too each section's summary (summaries 4),
-# and each box and list taking them (boxes 9); six presses heard over the stage's box (pressed 6); and the drawer's five
+# and each box and list taking them (boxes 9); six presses heard over the stage's box (pressed 6); and the editor's five
 # boxes the page's own, editable plain text with a box's role (regions 5): a text of 1,201 lines in thirteen blocks
 # (blocks 1); eight texts, and three blocks as a browser's edit leaves them, read back as written (read 11); the caret
 # kept and drawn (caret 4); Enter, Shift+Enter and Enter over two blocks the page's (breaks 3); a delete at a block's
 # start and at its end (merged 2); a paste of 1,200 lines (pasted 1); a copy and a cut (copied 2); the history's seven
 # steps and a value written forgetting it (undone 8); and the page's own edits told (told 1).
-# 2026-12-23, IDE.1's first slice: the drawer's five boxes one editor. Thirty buttons of the player, the editor's tabs,
+# 2026-12-23, IDE.1's first slice: the editor's five boxes one editor. Thirty buttons of the player, the editor's tabs,
 # its acts and its find bar's two among them (buttons 30); two sections' summaries where four were, the editor no
-# section of the drawer (summaries 2); nine boxes and lists still, the find bar's among them where a fifth box was
+# section of the editor (summaries 2); nine boxes and lists still, the find bar's among them where a fifth box was
 # (boxes 9); and four boxes of the markup the page's own, a library's made by the player for each the page holds
 # (regions 4).
 # 2026-12-25, CART.5's fifth slice: a thirty-first button of the player, MIDI on, beside Sound on, a command's as
 # every other is (buttons 31).
-# 2026-12-27, IDE.4, the drawer's place, pure and over a player of the stage: the keymap's (drawer ...) line read in
+# 2026-12-27, IDE.4, the editor's place, pure and over a player of the stage: the keymap's (editor ...) line read in
 # eleven keymaps, its place, its manner and its size (lineRead 11), and refused once by its line in eleven (lineRefused
 # 11); the line written into eight texts and read back, the page's own writing none (lineWritten 8); seventeen asks
-# of the drawer as it stands, a place at its own size, the manner alone, a step to the next five percent, the least
+# of the editor as it stands, a place at its own size, the manner alone, a step to the next five percent, the least
 # and the most, and each one's words (asked 17); nine drags of the edge (dragged 9); a player of the page's own
 # classes laid out six times, at the side, at the side sized, at the bottom, at the bottom small and at the most, and
-# at the side again, the drawer, the Screen and the edge measured with the containment and then the editor inside the
-# drawer, and the classes gone at the last (laid 13); and where the keys go, seven ways in and out of a drawer, a
+# at the side again, the editor, the Screen and the edge measured with the containment and then the editor inside the
+# editor, and the classes gone at the last (laid 13); and where the keys go, seven ways in and out of an editor, a
 # visit spent while it was pinned, and the listener let go (keysOut 9).
-$drawerFloors = @{ contained = 1; buttons = 33; summaries = 2; boxes = 9; pressed = 6; regions = 4; blocks = 1; read = 11; caret = 4; breaks = 3; merged = 2; pasted = 1; copied = 2; undone = 8; told = 1;
+$paneFloors = @{ contained = 1; buttons = 33; summaries = 2; boxes = 9; pressed = 6; regions = 4; blocks = 1; read = 11; caret = 4; breaks = 3; merged = 2; pasted = 1; copied = 2; undone = 8; told = 1;
                    lineRead = 19; lineRefused = 18; lineWritten = 11; asked = 26; dragged = 9; laid = 19; keysOut = 9; columns = 4; screenPress = 11 }
 # 2026-12-23, IDE.1's first slice: the forty-first case, editor, on both pages (docs/SPEC.md sections 3.5 and 7.8).
 # Its page half, needing no module. Pure: the buffers' names, their tabs' words, their places and commands, and a
@@ -1170,12 +1170,12 @@ $editorFloors = @{ built = 15; frames = 20; hand = 20; twin = 20; waited = 2; la
 # 2026-12-25, IDE.1's third slice, the pane, needing no module: the editor's libraries as lines of the palette, each
 # by its file's name, after the sheets, the other buffers no lines and no library's where a page hands none
 # (buffers 7); a buffer by what a person calls it, its name, its tab's words or a library's own name, without case
-# (named 15); where the line docks, the pane's foot while the drawer is open and the keymap's palette floats, in
-# whole pixels inside the window, and nowhere beside a shut drawer, a fixed palette or a pane narrower than the
+# (named 15); where the line docks, the pane's foot while the editor is open and the keymap's palette floats, in
+# whole pixels inside the window, and nowhere beside a shut editor, a fixed palette or a pane narrower than the
 # least (docks 8); and the palette itself docked over the stage, its box and its prompt measured, placed again,
 # never for a cell's edit, the box let go where the page answers none, and a library's line brought back by its
 # file's name (docked 7).
-$paletteFloors = @{ commands = 33; keyed = 11; lines = 10; opened = 1; ran = 1; chosen = 1; rows = 1; recalled = 1; closed = 3; restored = 1; held = 1; passed = 1; clicked = 1; escapes = 5; edits = 12; sides = 8; boxes = 3; cellEdits = 7; placed = 5; clears = 6; kept = 2; looked = 3; buffers = 7; named = 15; docks = 8; docked = 7; names = 4; calls = 3 }
+$paletteFloors = @{ commands = 33; keyed = 11; lines = 10; opened = 1; ran = 1; chosen = 1; rows = 1; recalled = 1; closed = 3; restored = 1; held = 1; passed = 1; clicked = 1; escapes = 5; edits = 12; sides = 8; boxes = 3; cellEdits = 7; placed = 5; clears = 6; kept = 2; looked = 3; buffers = 7; named = 15; docks = 8; docked = 7; names = 4; calls = 3; egg = 7 }
 # 2026-12-26, the third slice's Found 22: the palette's two sentences and its prompt's label name a library where
 # its lines hold one (names 4: the words by rule with no library and with two, a text that names nothing on a page
 # with none, and beside the editor's libraries, each said at the text typed and again at Enter, nothing run).
@@ -1183,7 +1183,7 @@ $paletteFloors = @{ commands = 33; keyed = 11; lines = 10; opened = 1; ran = 1; 
 # pages, its counts a function of its plan. Its page half, pure: 34 keys of SPEC.5's table, each mode's sheet given a
 # game's key, a character, Delete, Backspace and an arrow, and since the hand test Enter and Tab, each moving the
 # selection where it opens no edit, Tab on every sheet whose keys are a person's; 10 of the modes' words, the
-# palette's note and the drawer's;
+# palette's note and the editor's;
 # and 5 of the palette's place written into a keymap. Its double half: the three read from the describe and printed (2);
 # 6 sheets' modes, a name compared without case among them; 5 rows, three refused into read sheets, one written into the
 # work sheet, and the count and the frame; 2 refusals said by the sheet's name, a row's and a key's; 3 of a sheet named by
@@ -1455,7 +1455,7 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # and sixty-six (124 applicable without).
 # 2026-11-17, ENGINE.40's second slice: MS and MT, a file's drafts, the keep case's over the module, take it to two
 # hundred and sixty-eight (124 applicable without).
-# 2026-11-17 and 2026-11-18, CART.3's third slice: MU to NH, the drawer case's, needing no module, take it to two hundred
+# 2026-11-17 and 2026-11-18, CART.3's third slice: MU to NH, the pane case's, needing no module, take it to two hundred
 # and eighty-two (138 applicable without).
 # 2026-11-18, ENGINE.39's first slice: NR to NV, version 8's repeats, the commands case's, NT needing no module, take it
 # to two hundred and ninety-six (140 applicable without).
@@ -1538,18 +1538,21 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # take it to five hundred and twenty (267 applicable without). Three older mutants moved with their lines: RU, the
 # rule that lets a place found go, by the selection now; and SA and SB, the find bar's shut, which is the place
 # found let go whole, where it was the other places alone.
-# 2026-12-27, IDE.4, the drawer's place: WR to XM, the drawer case's, each needing no module, take it to five hundred
-# and forty-two (289 applicable without). No older mutant moved: MU's anchor, the drawer's own rule, stands as it did.
-# 2026-12-27, IDE.4's second slice: XN to YI, the drawer case's and the keys case's, each needing no module, take it to
+# 2026-12-27, IDE.4, the editor's place: WR to XM, the pane case's, each needing no module, take it to five hundred
+# and forty-two (289 applicable without). No older mutant moved: MU's anchor, the editor's own rule, stands as it did.
+# 2026-12-27, IDE.4's second slice: XN to YI, the pane case's and the keys case's, each needing no module, take it to
 # five hundred and sixty-four (311 applicable without). Six of IDE.4's own moved with the lines they anchor on, WR, WS,
-# WV, WW, WZ and XL, and the wants of ten with the drawer as the case says it, its other place's size and its load.
-# 2026-12-27, the second slice's hand test: YJ to YM, a shut drawer drawn nowhere and a caret at a line's start shown
+# WV, WW, WZ and XL, and the wants of ten with the editor as the case says it, its other place's size and its load.
+# 2026-12-27, the second slice's hand test: YJ to YM, a shut editor drawn nowhere and a caret at a line's start shown
 # from it, each needing no module, take it to five hundred and sixty-eight (315 applicable without).
 # 2026-12-27, ENGINE.32's first slice: YN to YV, the keys case's and the palette case's, a command of a person's own that
 # takes values, each needing no module, take it to five hundred and seventy-seven (324 applicable without). TW, a
 # palette's line remembered, moved with its line, a call remembered as typed beside a row.
 # 2026-12-27, ENGINE.32's hand test: YW and YX, a command's name alone that needs values asked for them at the palette,
 # each needing no module, take it to five hundred and seventy-nine (326 applicable without); YU moved with its line.
+# 2026-12-27, the editor, the drawer renamed: YY, the sacristy found by its word, needing no module, takes it to five
+# hundred and eighty (327 applicable without). Every row's anchor, replacement and want moved with the words, by one
+# program applying the page's rules to each, and the drawer case's rows are the pane case's.
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -1646,7 +1649,7 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # lines, the command that holds with its own key, found by a word after the dot, the one that holds not no line, and one
 # with no key; the keymap naming a game's commands read typed and kept (2); 4 of its refusals; 8 keys held to the binding
 # each presses, a game's command's while it is live and passing on while not; a person's command running a game's twice;
-# 5 of the list's words beside a game's command key; and 5 of the drawer's notes.
+# 5 of the list's words beside a game's command key; and 5 of the editor's notes.
 $commandsPageFloors = @{ named = 6; lines = 4; read = 2; refusals = 4; found = 8; steps = 1; shadow = 5; note = 5; order = 5; repeatWords = 15 }
 # 2026-10-19, ENGINE.26: the twenty-eight cases' counts unchanged, and a twenty-ninth, widths, over the module on both
 # pages, its counts a function of its plan, the same at both ratios under headless Chrome 155 on Windows: the opening
@@ -1682,7 +1685,7 @@ $saveFloors = @{ saves = 10; opened = 10; seeds = 10; resumed = 10; compared = 4
 # a later page refused by name and left (stale 2), and one whose keyframe is not its frames' (torn 1); a ninth run
 # dropping the oldest, said (capped 1); and a refused store said once, the run as without one (refused 1). The
 # browser's own store answers nothing under the check's virtual clock (measured; its round trip holds over CDP in real
-# time, store 1), so the case says so in a note and the double is the check's. Since ENGINE.40's first slice, the drawer's
+# time, store 1), so the case says so in a note and the double is the check's. Since ENGINE.40's first slice, the editor's
 # typing: a source typed in a run with no act kept, offered with its words and put back by a restore (typed 1); a run's
 # typing its own across a cartridge picked, the next run carrying the boxes the pick left alone (switched 1); and typing a
 # save leaves unsaved keeping the record (typedSaved 1). Since its second slice a save carries the typing, so typedSaved
@@ -1798,7 +1801,7 @@ $floors = @(
     @{ Case = 'changes';  Min = @{ crafted = 20; double = 32 }; WithModule = $changesFloors },
     @{ Case = 'continue'; Min = @{}; WithModule = $continueFloors },
     @{ Case = 'palette';  Min = $paletteFloors },
-    @{ Case = 'drawer';   Min = $drawerFloors },
+    @{ Case = 'pane';     Min = $paneFloors },
     @{ Case = 'editor';   Min = $editorPageFloors; WithModule = $editorFloors },
     @{ Case = 'keys';     Min = $keysFloors },
     @{ Case = 'commands'; Min = $commandsPageFloors; WithModule = $commandsFloors },
@@ -1822,7 +1825,7 @@ $expectedCases = 42
 # replay, golden and hand and the library its source includes. Its loop runs the twenty-seven cases that need nothing
 # of Alonzo's own files, over its own blocks, still since ENGINE.17, views since ENGINE.18, changes since
 # ENGINE.19, continue since ENGINE.7, palette and keys since ENGINE.23, commands since ENGINE.25, settle since CART.12,
-# widths since ENGINE.26, modes since SPEC.5, save since ENGINE.5, keep since ENGINE.38, drawer since CART.3's
+# widths since ENGINE.26, modes since SPEC.5, save since ENGINE.5, keep since ENGINE.38, editor since CART.3's
 # third slice, clipboard since ENGINE.39's second, Brickwork's Ctrl+X its one part left to Alonzo's own page, and file
 # since CART.16's second, Afterlife's reel its one part left to Alonzo's own page, undo since ENGINE.30's first
 # slice, watch since its second and look since its third, follow since ENGINE.55, graph since CART.5's third
@@ -1839,7 +1842,7 @@ $gameFloors = @(
     @{ Case = 'changes'; Min = @{ crafted = 20; double = 32 }; WithModule = $changesFloors },
     @{ Case = 'continue'; Min = @{}; WithModule = $continueFloors },
     @{ Case = 'palette'; Min = $paletteFloors },
-    @{ Case = 'drawer'; Min = $drawerFloors },
+    @{ Case = 'pane'; Min = $paneFloors },
     @{ Case = 'editor'; Min = $editorPageFloors; WithModule = $editorFloors },
     @{ Case = 'keys'; Min = $keysFloors },
     @{ Case = 'commands'; Min = $commandsPageFloors; WithModule = $commandsFloors },
@@ -3312,7 +3315,7 @@ if ($Control) {
                Want = 'case keep.*torn: restored, dropped, or refused otherwise' },
             @{ L = 'mi'; Name = 'a save written leaving the record'; Module = $true; Case = 'keep:'; Anchor = '    if (k.acts === s.acts) k.acted = false;'; With = '    // the act kept, by the control'
                Want = 'case keep.*saved: kept true, dropped at the save false' },
-            # MJ to ML (ENGINE.40's first slice), the drawer's typing: a restore that puts no box back, a cartridge picked
+            # MJ to ML (ENGINE.40's first slice), the editor's typing: a restore that puts no box back, a cartridge picked
             # that leaves the boxes it replaced typed, and typing that keeps no run with no act
             @{ L = 'mj'; Name = 'a restore putting no box back'; File = 'template'; Module = $true; Case = 'keep:'; Anchor = '          if (self.o.restored) self.o.restored(now ? now.keyframe : k.text, w, texts);'; With = '          if (self.o.restored) self.o.restored(now ? now.keyframe : k.text, w, {});'
                Want = 'case keep.*typed: a source typed in a run with no act was not kept, offered and put back as typed' },
@@ -3337,39 +3340,39 @@ if ($Control) {
                Want = 'case changes.*crafted, two cells of one font repainted in turn: the canvas is not a full paint''s of the record after the patch: \d+ pixel\(s\), the first at \d+,\d+ in C1' },
             @{ L = 'mn'; Name = 'a clip that keeps the painter''s font, by the full paint'; Module = $false; File = 'viewport'; Anchor = '    try { fn(); } finally { ctx.restore(); this.font = null; }'; With = '    try { fn(); } finally { ctx.restore(); }'
                Want = 'case changes.*crafted, a frozen row over a total of its font: a text not drawn in its own font: A1 \(item\) drawn in' },
-            # MU to NH (CART.3's third slice), the drawer case's, each by name and needing no module: the drawer measured by
+            # MU to NH (CART.3's third slice), the pane case's, each by name and needing no module: the editor measured by
             # its contents; a press on a command's button that takes the keys; a section's summary left to take them; and the
-            # drawer's boxes, the page's own: a text in one block; an empty line's <br> read as a line feed; Enter, a paste, a
+            # editor's boxes, the page's own: a text in one block; an empty line's <br> read as a line feed; Enter, a paste, a
             # copy, Ctrl+Z and a delete at a block's edge left to the browser; a value's CRLF kept; keystrokes steps apart; the
             # history kept across a value written; and the page's own edits untold
-            @{ L = 'mu'; Name = 'the drawer measured by its contents'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = 'color: #4b4b47; contain: size layout; }'; With = 'color: #4b4b47; }'
-               Want = 'case drawer.*drawer: the drawer.s contain is "none"' },
-            @{ L = 'mv'; Name = 'a press that takes the keys'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = 'if (ev.button === 0 && keepsTheKeys(ev.target)) ev.preventDefault();'; With = 'if (ev.button === 0 && keepsTheKeys(ev.target)) return;'
-               Want = 'case drawer.*drawer: a press on a command.s button took the keys' },
-            @{ L = 'mw'; Name = 'a summary that takes the keys'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '!!el.closest(''button[data-command], summary'')'; With = '!!el.closest(''button[data-command]'')'
-               Want = 'case drawer.*drawer: a press on the summary .* takes the keys' },
-            @{ L = 'mx'; Name = 'a text in one block'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '  var BOX_BLOCK_LINES = 100, BOX_UNDOS = 500, BOX_COALESCE_MS = 1500;'; With = '  var BOX_BLOCK_LINES = 1e9, BOX_UNDOS = 500, BOX_COALESCE_MS = 1500;'
-               Want = 'case drawer.*drawer: a text of 1,201 lines lies in 1 blocks' },
-            @{ L = 'my'; Name = 'an empty line''s br read as a line feed'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '(n.nextSibling && text && text.charCodeAt(text.length - 1) !== 10 ? ''\n'' : '''')'; With = '''\n'''
-               Want = 'case drawer.*drawer: a block of "a\\n.{1,4}br.{1,4}" reads as "a\\n\\n"' },
-            @{ L = 'mz'; Name = 'Enter left to the browser'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = 'if (t === ''insertParagraph'' || t === ''insertLineBreak'' || across ||'; With = 'if (across ||'
-               Want = 'case drawer.*drawer: Enter in the hundred and first line leaves' },
-            @{ L = 'na'; Name = 'a paste left to the browser'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    if (!ev.clipboardData) return;'; With = '    return;'
-               Want = 'case drawer.*drawer: a paste of 1,200 lines leaves 2 characters' },
-            @{ L = 'nb'; Name = 'a copy and a cut left to the browser'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    if (s === e || !ev.clipboardData) return;'; With = '    return;'
-               Want = 'case drawer.*drawer: a copy across three blocks gave ""' },
-            @{ L = 'nc'; Name = 'Ctrl+Z left to the browser'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    if (k === ''z'' && !ev.shiftKey) { ev.preventDefault(); this.undo(); }'; With = '    if (false) { ev.preventDefault(); this.undo(); }'
-               Want = 'case drawer.*drawer: Ctrl\+z in the box was left to the browser' },
-            @{ L = 'nd'; Name = 'a delete at a block''s edge left to the browser'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    var across = this.locate(span[0])[0] !== this.locate(span[1])[0];'; With = '    var across = false;'
-               Want = 'case drawer.*drawer: Backspace at the second block.s start leaves' },
-            @{ L = 'ne'; Name = 'a value''s CRLF kept'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    var text = String(v === undefined || v === null ? '''' : v).replace(/\r\n?/g, ''\n'');'; With = '    var text = String(v === undefined || v === null ? '''' : v);'
-               Want = 'case drawer.*drawer: the text "a\\r\\nb\\rc" \(6 characters\) reads back as "a\\r\\nb\\rc" \(6\)' },
-            @{ L = 'nf'; Name = 'three keystrokes three steps'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '      if (kind === ''insertText'' && !removed && !last.removed && at === last.at + last.inserted.length) { last.inserted += inserted; last.after = after; last.when = now; return; }'; With = '      // typed steps kept apart, by the control'
-               Want = 'case drawer.*drawer: at the history.s step 3 the box holds "abcxy"' },
-            @{ L = 'ng'; Name = 'the history kept across a value written'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    this.undos = []; this.redos = []; this.native = -1; this.texts = [];'; With = '    this.native = -1; this.texts = [];'
-               Want = 'case drawer.*drawer: at the history.s step 4 the box holds' },
-            @{ L = 'nh'; Name = 'the page''s own edits untold'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    try { this.el.dispatchEvent(new InputEvent(''input'', { bubbles: true, inputType: kind })); } finally { this.own = false; }'; With = '    this.own = false;'
-               Want = 'case drawer.*drawer: the page.s own edits told 0 input events' },
+            @{ L = 'mu'; Name = 'the editor measured by its contents'; Module = $false; File = 'template'; Case = 'pane'; Anchor = 'color: #4b4b47; contain: size layout; }'; With = 'color: #4b4b47; }'
+               Want = 'case pane.*pane: the editor.s contain is "none"' },
+            @{ L = 'mv'; Name = 'a press that takes the keys'; Module = $false; File = 'template'; Case = 'pane'; Anchor = 'if (ev.button === 0 && keepsTheKeys(ev.target)) ev.preventDefault();'; With = 'if (ev.button === 0 && keepsTheKeys(ev.target)) return;'
+               Want = 'case pane.*pane: a press on a command.s button took the keys' },
+            @{ L = 'mw'; Name = 'a summary that takes the keys'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '!!el.closest(''button[data-command], summary'')'; With = '!!el.closest(''button[data-command]'')'
+               Want = 'case pane.*pane: a press on the summary .* takes the keys' },
+            @{ L = 'mx'; Name = 'a text in one block'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '  var BOX_BLOCK_LINES = 100, BOX_UNDOS = 500, BOX_COALESCE_MS = 1500;'; With = '  var BOX_BLOCK_LINES = 1e9, BOX_UNDOS = 500, BOX_COALESCE_MS = 1500;'
+               Want = 'case pane.*pane: a text of 1,201 lines lies in 1 blocks' },
+            @{ L = 'my'; Name = 'an empty line''s br read as a line feed'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '(n.nextSibling && text && text.charCodeAt(text.length - 1) !== 10 ? ''\n'' : '''')'; With = '''\n'''
+               Want = 'case pane.*pane: a block of "a\\n.{1,4}br.{1,4}" reads as "a\\n\\n"' },
+            @{ L = 'mz'; Name = 'Enter left to the browser'; Module = $false; File = 'template'; Case = 'pane'; Anchor = 'if (t === ''insertParagraph'' || t === ''insertLineBreak'' || across ||'; With = 'if (across ||'
+               Want = 'case pane.*pane: Enter in the hundred and first line leaves' },
+            @{ L = 'na'; Name = 'a paste left to the browser'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    if (!ev.clipboardData) return;'; With = '    return;'
+               Want = 'case pane.*pane: a paste of 1,200 lines leaves 2 characters' },
+            @{ L = 'nb'; Name = 'a copy and a cut left to the browser'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    if (s === e || !ev.clipboardData) return;'; With = '    return;'
+               Want = 'case pane.*pane: a copy across three blocks gave ""' },
+            @{ L = 'nc'; Name = 'Ctrl+Z left to the browser'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    if (k === ''z'' && !ev.shiftKey) { ev.preventDefault(); this.undo(); }'; With = '    if (false) { ev.preventDefault(); this.undo(); }'
+               Want = 'case pane.*pane: Ctrl\+z in the box was left to the browser' },
+            @{ L = 'nd'; Name = 'a delete at a block''s edge left to the browser'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    var across = this.locate(span[0])[0] !== this.locate(span[1])[0];'; With = '    var across = false;'
+               Want = 'case pane.*pane: Backspace at the second block.s start leaves' },
+            @{ L = 'ne'; Name = 'a value''s CRLF kept'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    var text = String(v === undefined || v === null ? '''' : v).replace(/\r\n?/g, ''\n'');'; With = '    var text = String(v === undefined || v === null ? '''' : v);'
+               Want = 'case pane.*pane: the text "a\\r\\nb\\rc" \(6 characters\) reads back as "a\\r\\nb\\rc" \(6\)' },
+            @{ L = 'nf'; Name = 'three keystrokes three steps'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '      if (kind === ''insertText'' && !removed && !last.removed && at === last.at + last.inserted.length) { last.inserted += inserted; last.after = after; last.when = now; return; }'; With = '      // typed steps kept apart, by the control'
+               Want = 'case pane.*pane: at the history.s step 3 the box holds "abcxy"' },
+            @{ L = 'ng'; Name = 'the history kept across a value written'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    this.undos = []; this.redos = []; this.native = -1; this.texts = [];'; With = '    this.native = -1; this.texts = [];'
+               Want = 'case pane.*pane: at the history.s step 4 the box holds' },
+            @{ L = 'nh'; Name = 'the page''s own edits untold'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    try { this.el.dispatchEvent(new InputEvent(''input'', { bubbles: true, inputType: kind })); } finally { this.own = false; }'; With = '    this.own = false;'
+               Want = 'case pane.*pane: the page.s own edits told 0 input events' },
             # NI to NK (ENGINE.42), an act's answer said again, each failing the modes case's answers over the module: an
             # edit's answer unmarked where it lands, the bar passing over it; every sentence an act's, the loop's own repeat
             # taking the bar; and an act's repeat left in place in the log, its last line a refusal over a success
@@ -3790,7 +3793,7 @@ if ($Control) {
                Want = 'case palette.*palette: the buffer called "rack\.vla" is null, where "library:Rack" is due' },
             @{ L = 'ty'; Name = 'a sheet''s name alone taken after a command''s'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '        if (typeof d[i] === ''string'') { if (!takes(cmd)) { problems.push(at + cmd + '' takes nothing after its name''); return; } b.arg = d[i]; continue; }'; With = '        if (typeof d[i] === ''string'') { if (cmd !== ''sheet'') { problems.push(at + cmd + '' takes nothing after its name''); return; } b.arg = d[i]; continue; }   // a sheet''s name alone taken after a command''s, by the control'
                Want = 'case keys.*keys: a keymap binding a buffer by its name was refused: line \d+: buffer takes nothing after its name' },
-            @{ L = 'tz'; Name = 'Alt+F11 bound to nothing'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    ''(bind "Alt+F11" editor)'','; With = '    ''; Alt+F11 bound to nothing, by the control'','
+            @{ L = 'tz'; Name = 'Alt+F11 bound to nothing'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    ''(bind "Alt+F11" editor-keys)'','; With = '    ''; Alt+F11 bound to nothing, by the control'','
                Want = 'case keys.*keys: the page.s own keymap reads 41 binding\(s\), where 42 bindings' },
             @{ L = 'ua'; Name = 'a pane narrower than the least taking the line'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    if (!(right - left >= PANE_LINE_LEAST)) return null;'; With = '    // a pane narrower than the least takes the line, by the control'
                Want = 'case palette.*palette: beside a pane a pixel narrower than the least the line docks at \{"left":400,"width":319,"bottom":0\}, where null is due' },
@@ -3930,7 +3933,7 @@ if ($Control) {
             @{ L = 'wl'; Name = 'a comment running through a carriage return'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      else if (c === 59) { for (j = i; j < n && text.charCodeAt(j) !== 10 && text.charCodeAt(j) !== 13; j++)'; With = '      else if (c === 59) { for (j = i; j < n && text.charCodeAt(j) !== 10; j++)'
                Want = 'case editor.*editor: the tokens of .*, a comment ended by a carriage return alone, are walked as' },
             @{ L = 'wm'; Name = 'the page''s lists of three with no comma before the last'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '  function andList(items, word) { word = word || ''and''; return items.length < 3 ? items.join('' '' + word + '' '') : items.slice(0, -1).join('', '') + '', '' + word + '' '' + items[items.length - 1]; }'; With = '  function andList(items, word) { word = word || ''and''; return items.length < 3 ? items.join('' '' + word + '' '') : items.slice(0, -1).join('', '') + '' '' + word + '' '' + items[items.length - 1]; }   // no comma before a list''s last, by the control'
-               Want = 'case keys.*keys: the drawer.s note says the game.s keys .the arrows, Z, X, A, S, Enter and Space are player 1.s' },
+               Want = 'case keys.*keys: the editor.s note says the game.s keys .the arrows, Z, X, A, S, Enter and Space are player 1.s' },
             @{ L = 'wn'; Name = 'the host''s lists of three with no comma before the last'; Module = $false; File = 'host'; Case = 'midi'; Anchor = '  function wordsJoined(list, last) { return list.length < 3 ? list.join('' '' + last + '' '') : list.slice(0, -1).join('', '') + '', '' + last + '' '' + list[list.length - 1]; }'; With = '  function wordsJoined(list, last) { return list.length < 3 ? list.join('' '' + last + '' '') : list.slice(0, -1).join('', '') + '' '' + last + '' '' + list[list.length - 1]; }   // no comma before a list''s last, by the control'
                Want = 'case midi.*midi, both: the host says .*sends to .{1,2}Rack.{1,2}, .{1,2}Second.{1,2} and .{1,2}Third' },
             @{ L = 'wo'; Name = 'a character typed before one like it read as typed after it'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (from >= this.start(b) && from - this.start(b) < p) p = from - this.start(b);'; With = '      // a character typed before one like it read as typed after it, by the control'
@@ -3943,116 +3946,116 @@ if ($Control) {
                Want = 'case editor.*editor: the band at a line gone to stays after the caret moves along its line' },
             @{ L = 'wq'; Name = 'the parentheses of the list a caret stands in not lit'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    return list ? pairOf(text, list.open) : null;'; With = '    return null;   // only the parenthesis a caret stands beside lit, by the control'
                Want = 'case editor.*editor: a caret at 2 of "\(ab\)", between two letters, the list it stands in, lights null' },
-            # WR to XM (IDE.4, the drawer's place), the drawer case's, each by name and needing no module. The keymap's
+            # WR to XM (IDE.4, the editor's place), the pane case's, each by name and needing no module. The keymap's
             # line: any word read as a place, a size past the most read, and the line written twice read. The line
-            # written: an older line left beside it, the page's own place written as a line, and an unpinned drawer
+            # written: an older line left beside it, the page's own place written as a line, and an unpinned editor
             # written as pinned. What a command asks: every place's own size the bottom's, a step past the least and
             # the most, and a place's command keeping the size. A drag at the bottom measured across the window. The
             # page dressed: no class for the bottom, the size not handed to the styles, the bottom's body left a row,
-            # the drawer at the bottom measured by its contents, the editor's frame its own height there, a sized
-            # drawer at the side its own width, the bottom's own height three tenths, and an edge with a size of its
-            # own. The page's own place the bottom. And the keys: a pinned drawer shut too, every drawer taken as
+            # the editor at the bottom measured by its contents, the editor's frame its own height there, a sized
+            # editor at the side its own width, the bottom's own height three tenths, and an edge with a size of its
+            # own. The page's own place the bottom. And the keys: a pinned editor shut too, every editor taken as
             # visited, and a visit kept past the Screen.
-            @{ L = 'wr'; Name = 'any word read as the drawer''s place'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '/^(side|bottom)$/.test(p) ? ''place'''; With = '!/^(pinned|unpinned|open|shut)$/.test(p) ? ''place'''
-               Want = 'case drawer.*drawer: the keymap with "\(drawer \\"top\\"\)" was read' },
-            @{ L = 'ws'; Name = 'a drawer''s size past the most read'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    return n >= DRAWER_LEAST && n <= DRAWER_MOST && n === Math.floor(n) ? n : null;'; With = '    return n >= DRAWER_LEAST && n === Math.floor(n) ? n : null;   // a size past the most read, by the control'
-               Want = 'case drawer.*drawer: the keymap with "\(drawer \\"bottom\\" 81\)" was read' },
-            @{ L = 'wt'; Name = 'the drawer''s line written twice read'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '        if (drawerAt !== null) { problems.push(at + ''where the drawer stands is written twice''); return; }'; With = '        // the drawer''s line written twice read, the last holding, by the control'
-               Want = 'case drawer.*drawer: the keymap with "\(drawer \\"side\\"\)\\n\(drawer \\"bottom\\"\)" was read' },
-            @{ L = 'wu'; Name = 'a drawer''s line left beside the one written'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    var kept = String(text).split(''\n'').filter(function (l) { return !/^\s*\(drawer\s/.test(l); }), line = drawerLine(w), end = kept.length;'; With = '    var kept = String(text).split(''\n''), line = drawerLine(w), end = kept.length;   // a drawer''s line left beside the one written, by the control'
-               Want = 'case drawer.*drawer: the keymap''s text 3 written with the drawer as' },
-            @{ L = 'wv'; Name = 'the page''s own place written as a line'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    if (w.place === ''side'' && w.pinned && w.size === null && w.other === null && !w.open) return '''';'; With = '    // the page''s own place written as a line, by the control'
-               Want = 'case drawer.*drawer: the keymap''s text 2 written with the drawer as' },
-            @{ L = 'ww'; Name = 'an unpinned drawer written as pinned'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '(w.pinned ? '''' : '' "unpinned"'')'; With = ''''''
-               Want = 'case drawer.*drawer: the keymap''s text 1 written with the drawer as' },
-            @{ L = 'wx'; Name = 'every place''s own size the bottom''s'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    if (w.place === ''bottom'') return DRAWER_FOOT;'; With = '    return DRAWER_FOOT;   // every place''s own size the bottom''s, by the control'
-               Want = 'case drawer.*drawer: \{"step":-1\} asked of the drawer as \{"place":"side","pinned":true,"size":null,"other":null,"open":false\} in a window 1920 wide answers' },
-            @{ L = 'wy'; Name = 'a step of the drawer''s size past the least and the most'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    next = Math.max(DRAWER_LEAST, Math.min(DRAWER_MOST, next));'; With = '    // a step taken past the least and the most, by the control'
-               Want = 'case drawer.*drawer: \{"step":1\} asked of the drawer as \{"place":"bottom","pinned":true,"size":80,"other":null,"open":false\}' },
-            @{ L = 'wz'; Name = 'a place''s command keeping the drawer''s size'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '      if (to === w.place) next.size = null;'; With = '      if (to === w.place) { }   // a place''s command keeping the size, by the control'
-               Want = 'case drawer.*drawer: \{"place":"bottom"\} asked of the drawer as \{"place":"bottom","pinned":true,"size":55,' },
-            @{ L = 'xa'; Name = 'a drag at the bottom measured across the window'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    var part = place === ''bottom'' ? (height - y) / height : (width - x) / width;'; With = '    var part = (width - x) / width;   // a drag at the bottom measured across the window, by the control'
-               Want = 'case drawer.*drawer: the edge of a drawer at the bottom dragged to 700, 540 in a window 1366 by 900 asks for 49 percent' },
-            @{ L = 'xb'; Name = 'the player not dressed for the bottom'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    el.classList.toggle(''drawer-bottom'', w.place === ''bottom'');'; With = '    // the player not dressed for the bottom, by the control'
-               Want = 'case drawer.*drawer: dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} the player lays its drawer at' },
-            @{ L = 'xc'; Name = 'the drawer''s size not handed to the styles'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    else el.style.setProperty(''--drawer-size'', String(w.size));'; With = '    // the size not handed to the styles, by the control'
-               Want = 'case drawer.*drawer: dressed as \{"place":"side","pinned":false,"size":30,"other":null,"open":false\} the player lays its drawer at' },
-            @{ L = 'xd'; Name = 'the bottom''s body left a row'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '  .player.drawer-bottom .player-body { flex-direction: column; }'; With = '  .player.drawer-bottom .player-body { }'
-               Want = 'case drawer.*drawer: dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} the player lays its drawer at' },
-            @{ L = 'xe'; Name = 'the drawer at the bottom measured by its contents'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = 'border-left: 0; border-top: 1px solid #d9d9d2; }'; With = 'border-left: 0; border-top: 1px solid #d9d9d2; contain: none; }'
-               Want = 'case drawer.*drawer: dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} the player lays its drawer at .*the drawer''s contain "none"' },
-            @{ L = 'xf'; Name = 'the editor''s frame its own height at the bottom'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '  .player.drawer-bottom .ed-frame { flex: 1 1 0; height: auto; resize: none; }'; With = '  .player.drawer-bottom .ed-frame { resize: none; }'
-               Want = 'case drawer.*drawer: dressed as \{"place":"bottom","pinned":true,"size":80,"other":null,"open":false\} the editor''s frame is' },
-            @{ L = 'xg'; Name = 'a pinned drawer shut when the keys go back to the Screen'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    if (visited && !o.pinned() && o.open()) o.shut();'; With = '    if (visited && o.open()) o.shut();   // a pinned drawer shut too, by the control'
-               Want = 'case drawer.*drawer: a pinned drawer the keys leave for the Screen was shut 1 time' },
-            @{ L = 'xh'; Name = 'every drawer taken as visited by the keys'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    var visited = this.inside;'; With = '    var visited = true;   // every drawer taken as visited, by the control'
-               Want = 'case drawer.*drawer: an unpinned drawer the keys never were in was shut 1 time' },
-            @{ L = 'xi'; Name = 'a visit to the drawer kept past the Screen'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    this.inside = false;   // the visit spent, pinned or not'; With = '    // a visit kept past the Screen, by the control'
-               Want = 'case drawer.*drawer: a drawer unpinned after the keys left it was shut at the Screen''s next keys' },
-            @{ L = 'xj'; Name = 'a sized drawer at the side its own width'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '  .player.drawer-sized .drawer { width: calc(var(--drawer-size) * 1vw); max-width: calc(100vw - 160px); }'; With = '  .player.drawer-sized .drawer { max-width: calc(100vw - 160px); }'
-               Want = 'case drawer.*drawer: dressed as \{"place":"side","pinned":false,"size":30,"other":null,"open":false\} the player lays its drawer at' },
-            @{ L = 'xk'; Name = 'the bottom''s own height three tenths of the window'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = 'height: 50vh; max-height: calc(100vh - 160px);'; With = 'height: 30vh; max-height: calc(100vh - 160px);'
-               Want = 'case drawer.*drawer: dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} the player lays its drawer at' },
-            @{ L = 'xl'; Name = 'the page''s own place the bottom'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '  function drawerOwn() { return { place: ''side'', pinned: true, size: null, other: null, open: false }; }'; With = '  function drawerOwn() { return { place: ''bottom'', pinned: true, size: null, other: null, open: false }; }   // the page''s own place the bottom, by the control'
-               Want = 'case drawer.*drawer: the keymap with "no drawer line" reads the drawer as \{"place":"bottom"' },
-            @{ L = 'xm'; Name = 'the drawer''s edge with a size of its own'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '  .drawer-edge { flex: none; width: 0; position: relative; z-index: 5; cursor: col-resize; touch-action: none; }'; With = '  .drawer-edge { flex: none; width: 7px; position: relative; z-index: 5; cursor: col-resize; touch-action: none; }'
-               Want = 'case drawer.*drawer: dressed as \{"place":"side","pinned":true,"size":null,"other":null,"open":false\} the player lays its drawer at' },
-            # XN to YI (IDE.4's second slice), the drawer case's and the keys case's, each by name and needing no module. A
+            @{ L = 'wr'; Name = 'any word read as the editor''s place'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '/^(side|bottom)$/.test(p) ? ''place'''; With = '!/^(pinned|unpinned|open|shut)$/.test(p) ? ''place'''
+               Want = 'case pane.*pane: the keymap with "\(editor \\"top\\"\)" was read' },
+            @{ L = 'ws'; Name = 'an editor''s size past the most read'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    return n >= EDITOR_LEAST && n <= EDITOR_MOST && n === Math.floor(n) ? n : null;'; With = '    return n >= EDITOR_LEAST && n === Math.floor(n) ? n : null;   // a size past the most read, by the control'
+               Want = 'case pane.*pane: the keymap with "\(editor \\"bottom\\" 81\)" was read' },
+            @{ L = 'wt'; Name = 'the editor''s line written twice read'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '        if (editorAt !== null) { problems.push(at + ''where the editor stands is written twice''); return; }'; With = '        // the editor''s line written twice read, the last holding, by the control'
+               Want = 'case pane.*pane: the keymap with "\(editor \\"side\\"\)\\n\(editor \\"bottom\\"\)" was read' },
+            @{ L = 'wu'; Name = 'an editor''s line left beside the one written'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    var kept = String(text).split(''\n'').filter(function (l) { return !/^\s*\(editor\s/.test(l); }), line = editorLine(w), end = kept.length;'; With = '    var kept = String(text).split(''\n''), line = editorLine(w), end = kept.length;   // an editor''s line left beside the one written, by the control'
+               Want = 'case pane.*pane: the keymap''s text 3 written with the editor as' },
+            @{ L = 'wv'; Name = 'the page''s own place written as a line'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    if (w.place === ''side'' && w.pinned && w.size === null && w.other === null && !w.open) return '''';'; With = '    // the page''s own place written as a line, by the control'
+               Want = 'case pane.*pane: the keymap''s text 2 written with the editor as' },
+            @{ L = 'ww'; Name = 'an unpinned editor written as pinned'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '(w.pinned ? '''' : '' "unpinned"'')'; With = ''''''
+               Want = 'case pane.*pane: the keymap''s text 1 written with the editor as' },
+            @{ L = 'wx'; Name = 'every place''s own size the bottom''s'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    if (w.place === ''bottom'') return EDITOR_FOOT;'; With = '    return EDITOR_FOOT;   // every place''s own size the bottom''s, by the control'
+               Want = 'case pane.*pane: \{"step":-1\} asked of the editor as \{"place":"side","pinned":true,"size":null,"other":null,"open":false\} in a window 1920 wide answers' },
+            @{ L = 'wy'; Name = 'a step of the editor''s size past the least and the most'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    next = Math.max(EDITOR_LEAST, Math.min(EDITOR_MOST, next));'; With = '    // a step taken past the least and the most, by the control'
+               Want = 'case pane.*pane: \{"step":1\} asked of the editor as \{"place":"bottom","pinned":true,"size":80,"other":null,"open":false\}' },
+            @{ L = 'wz'; Name = 'a place''s command keeping the editor''s size'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '      if (to === w.place) next.size = null;'; With = '      if (to === w.place) { }   // a place''s command keeping the size, by the control'
+               Want = 'case pane.*pane: \{"place":"bottom"\} asked of the editor as \{"place":"bottom","pinned":true,"size":55,' },
+            @{ L = 'xa'; Name = 'a drag at the bottom measured across the window'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    var part = place === ''bottom'' ? (height - y) / height : (width - x) / width;'; With = '    var part = (width - x) / width;   // a drag at the bottom measured across the window, by the control'
+               Want = 'case pane.*pane: the edge of an editor at the bottom dragged to 700, 540 in a window 1366 by 900 asks for 49 percent' },
+            @{ L = 'xb'; Name = 'the player not dressed for the bottom'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    el.classList.toggle(''editor-bottom'', w.place === ''bottom'');'; With = '    // the player not dressed for the bottom, by the control'
+               Want = 'case pane.*pane: dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} the player lays its editor at' },
+            @{ L = 'xc'; Name = 'the editor''s size not handed to the styles'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    else el.style.setProperty(''--editor-size'', String(w.size));'; With = '    // the size not handed to the styles, by the control'
+               Want = 'case pane.*pane: dressed as \{"place":"side","pinned":false,"size":30,"other":null,"open":false\} the player lays its editor at' },
+            @{ L = 'xd'; Name = 'the bottom''s body left a row'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '  .player.editor-bottom .player-body { flex-direction: column; }'; With = '  .player.editor-bottom .player-body { }'
+               Want = 'case pane.*pane: dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} the player lays its editor at' },
+            @{ L = 'xe'; Name = 'the editor at the bottom measured by its contents'; Module = $false; File = 'template'; Case = 'pane'; Anchor = 'border-left: 0; border-top: 1px solid #d9d9d2; }'; With = 'border-left: 0; border-top: 1px solid #d9d9d2; contain: none; }'
+               Want = 'case pane.*pane: dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} the player lays its editor at .*the editor''s contain "none"' },
+            @{ L = 'xf'; Name = 'the editor''s frame its own height at the bottom'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '  .player.editor-bottom .ed-frame { flex: 1 1 0; height: auto; resize: none; }'; With = '  .player.editor-bottom .ed-frame { resize: none; }'
+               Want = 'case pane.*pane: dressed as \{"place":"bottom","pinned":true,"size":80,"other":null,"open":false\} the editor''s frame is' },
+            @{ L = 'xg'; Name = 'a pinned editor shut when the keys go back to the Screen'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    if (visited && !o.pinned() && o.open()) o.shut();'; With = '    if (visited && o.open()) o.shut();   // a pinned editor shut too, by the control'
+               Want = 'case pane.*pane: a pinned editor the keys leave for the Screen was shut 1 time' },
+            @{ L = 'xh'; Name = 'every editor taken as visited by the keys'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    var visited = this.inside;'; With = '    var visited = true;   // every editor taken as visited, by the control'
+               Want = 'case pane.*pane: an unpinned editor the keys never were in was shut 1 time' },
+            @{ L = 'xi'; Name = 'a visit to the editor kept past the Screen'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    this.inside = false;   // the visit spent, pinned or not'; With = '    // a visit kept past the Screen, by the control'
+               Want = 'case pane.*pane: an editor unpinned after the keys left it was shut at the Screen''s next keys' },
+            @{ L = 'xj'; Name = 'a sized editor at the side its own width'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '  .player.editor-sized .editor { width: calc(var(--editor-size) * 1vw); max-width: calc(100vw - 160px); }'; With = '  .player.editor-sized .editor { max-width: calc(100vw - 160px); }'
+               Want = 'case pane.*pane: dressed as \{"place":"side","pinned":false,"size":30,"other":null,"open":false\} the player lays its editor at' },
+            @{ L = 'xk'; Name = 'the bottom''s own height three tenths of the window'; Module = $false; File = 'template'; Case = 'pane'; Anchor = 'height: 50vh; max-height: calc(100vh - 160px);'; With = 'height: 30vh; max-height: calc(100vh - 160px);'
+               Want = 'case pane.*pane: dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} the player lays its editor at' },
+            @{ L = 'xl'; Name = 'the page''s own place the bottom'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '  function editorOwn() { return { place: ''side'', pinned: true, size: null, other: null, open: false }; }'; With = '  function editorOwn() { return { place: ''bottom'', pinned: true, size: null, other: null, open: false }; }   // the page''s own place the bottom, by the control'
+               Want = 'case pane.*pane: the keymap with "no editor line" reads the editor as \{"place":"bottom"' },
+            @{ L = 'xm'; Name = 'the editor''s edge with a size of its own'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '  .editor-edge { flex: none; width: 0; position: relative; z-index: 5; cursor: col-resize; touch-action: none; }'; With = '  .editor-edge { flex: none; width: 7px; position: relative; z-index: 5; cursor: col-resize; touch-action: none; }'
+               Want = 'case pane.*pane: dressed as \{"place":"side","pinned":true,"size":null,"other":null,"open":false\} the player lays its editor at' },
+            # XN to YI (IDE.4's second slice), the pane case's and the keys case's, each by name and needing no module. A
             # press on the Screen: the keys given to no one, the browser's focus left it, and a tab's press taken by the
             # page. The line: the other place's size forgotten, the size where it stands said twice read, a word said
             # twice read, open and the other place's size left out of the line written. What a command asks: the other
             # place at its own size, the place left keeping none, the move moving nowhere, the pin pinning always, and
             # open at a load turned by nothing. The columns: at any width, the player not dressed for them, and the right
-            # column not scrolled alone. The least drawer: the frame's four lines and no floor. And the keys: a line a
+            # column not scrolled alone. The least editor: the frame's four lines and no floor. And the keys: a line a
             # later page wrote refusing the kept keymap, an apply setting aside every line or none the load set aside, and
-            # a later key of the drawer's never offered.
-            @{ L = 'xn'; Name = 'a press on the Screen giving the keys to no one'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '{ ev.preventDefault(); give(); }'; With = '{ ev.preventDefault(); }'
-               Want = 'case drawer.*drawer: a press on the strip of sheets'' tabs beside its tabs gave the game the keys 0 time' },
-            @{ L = 'xo'; Name = 'the browser''s focus left it at a press on the Screen'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '{ ev.preventDefault(); give(); }'; With = '{ give(); }'
-               Want = 'case drawer.*drawer: a press on the strip of sheets'' tabs beside its tabs gave the game the keys 1 time\(s\), its focus the browser''s' },
-            @{ L = 'xp'; Name = 'a press on a sheet''s tab taken by the page'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '!el.closest(''button, input, select, textarea, label, a[href], [tabindex], [contenteditable]'')'; With = '!el.closest(''input, select, textarea, label, a[href], [tabindex], [contenteditable]'')'
-               Want = 'case drawer.*drawer: a press on a sheet''s tab was the page''s 1 time' },
-            @{ L = 'xq'; Name = 'the size the other place keeps forgotten'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    w.other = sizes[w.place === ''side'' ? ''bottom'' : ''side''];'; With = '    w.other = null;   // the size the other place keeps forgotten, by the control'
-               Want = 'case drawer.*drawer: the keymap with "\(drawer \\"bottom\\" 40 \(side 60\)\)" reads the drawer as' },
-            @{ L = 'xr'; Name = 'the size where the drawer stands said twice read'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    if (own !== null && sizes[said.place] !== undefined) return null;   // the size where it stands said twice'; With = '    // the size where it stands said twice read, by the control'
-               Want = 'case drawer.*drawer: the keymap with "\(drawer \\"bottom\\" 40 \(bottom 45\)\)" was read' },
-            @{ L = 'xs'; Name = 'a word of the drawer''s line said twice read'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '        if (!kind || said[kind]) return null;'; With = '        if (!kind) return null;   // a word said twice read, by the control'
-               Want = 'case drawer.*drawer: the keymap with "\(drawer \\"bottom\\" \\"pinned\\" \\"unpinned\\"\)" was read' },
-            @{ L = 'xt'; Name = 'a drawer opened at a load written as shut'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '(w.open ? '' "open"'' : '''')'; With = ''''''
-               Want = 'case drawer.*drawer: the keymap''s text 8 written with the drawer as' },
-            @{ L = 'xu'; Name = 'the size the other place keeps left out of the line'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '(w.other === null ? '''' : '' ('' + away + '' '' + w.other + '')'')'; With = ''''''
-               Want = 'case drawer.*drawer: the keymap''s text 8 written with the drawer as' },
-            @{ L = 'xv'; Name = 'the other place taken at its own size, the size kept there forgotten'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '      else { next.place = to; next.size = w.other; next.other = w.size; }'; With = '      else { next.place = to; next.size = null; next.other = w.size; }'
-               Want = 'case drawer.*drawer: \{"place":"side"\} asked of the drawer as \{"place":"bottom","pinned":true,"size":45,"other":70' },
-            @{ L = 'xw'; Name = 'the place the drawer leaves keeping no size'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = 'next.other = w.size; }'; With = 'next.other = null; }'
-               Want = 'case drawer.*drawer: \{"place":"side"\} asked of the drawer as \{"place":"bottom","pinned":false,"size":55' },
-            @{ L = 'xx'; Name = 'the move moving the drawer nowhere'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = 'var to = ask.move ? (w.place === ''side'' ? ''bottom'' : ''side'') : ask.place;'; With = 'var to = ask.move ? w.place : ask.place;'
-               Want = 'case drawer.*drawer: \{"move":true\} asked of the drawer as' },
-            @{ L = 'xy'; Name = 'the pin pinning the drawer always'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    if (ask.pin) ask = { pinned: !w.pinned };'; With = '    if (ask.pin) ask = { pinned: true };'
-               Want = 'case drawer.*drawer: \{"pin":true\} asked of the drawer as \{"place":"side","pinned":true' },
-            @{ L = 'xz'; Name = 'open at a load turned by nothing'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '      next.open = !!ask.open;'; With = '      next.open = w.open;'
-               Want = 'case drawer.*drawer: \{"open":true\} asked of the drawer as' },
-            @{ L = 'ya'; Name = 'two columns at any width'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '  function drawerColumns(w, width) { return w.place === ''bottom'' && width >= DRAWER_COLUMNS; }'; With = '  function drawerColumns(w, width) { return w.place === ''bottom''; }   // two columns at any width, by the control'
-               Want = 'case drawer.*drawer: the drawer as \{"place":"bottom".* in a window 999 wide stands in two columns' },
-            @{ L = 'yb'; Name = 'the player not dressed for two columns'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '    el.classList.toggle(''drawer-columns'', drawerColumns(w, width));'; With = '    // the player not dressed for two columns, by the control'
-               Want = 'case drawer.*drawer: dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} in a window 1366 wide the player lays its editor at' },
-            @{ L = 'yc'; Name = 'the drawer''s other sections not scrolled alone'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '  .player.drawer-columns .drawer-rest { min-height: 0; overflow: auto; }'; With = '  .player.drawer-columns .drawer-rest { min-height: 0; }'
-               Want = 'case drawer.*drawer: dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} in a window 1366 wide the player lays its editor at .* scrolled visible' },
-            @{ L = 'yd'; Name = 'the editor''s frame four lines at the bottom too'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '  .player.drawer-bottom .ed-frame { min-height: 53px; }'; With = '  .player.drawer-bottom .ed-frame { }'
-               Want = 'case drawer.*drawer: the least drawer at the bottom is' },
-            @{ L = 'ye'; Name = 'no floor under the drawer at the bottom'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '  .player.drawer-bottom .drawer { min-height: 168px; }'; With = '  .player.drawer-bottom .drawer { }'
-               Want = 'case drawer.*drawer: the least drawer at the bottom is' },
+            # a later key of the editor's never offered.
+            @{ L = 'xn'; Name = 'a press on the Screen giving the keys to no one'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '{ ev.preventDefault(); give(); }'; With = '{ ev.preventDefault(); }'
+               Want = 'case pane.*pane: a press on the strip of sheets'' tabs beside its tabs gave the game the keys 0 time' },
+            @{ L = 'xo'; Name = 'the browser''s focus left it at a press on the Screen'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '{ ev.preventDefault(); give(); }'; With = '{ give(); }'
+               Want = 'case pane.*pane: a press on the strip of sheets'' tabs beside its tabs gave the game the keys 1 time\(s\), its focus the browser''s' },
+            @{ L = 'xp'; Name = 'a press on a sheet''s tab taken by the page'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '!el.closest(''button, input, select, textarea, label, a[href], [tabindex], [contenteditable]'')'; With = '!el.closest(''input, select, textarea, label, a[href], [tabindex], [contenteditable]'')'
+               Want = 'case pane.*pane: a press on a sheet''s tab was the page''s 1 time' },
+            @{ L = 'xq'; Name = 'the size the other place keeps forgotten'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    w.other = sizes[w.place === ''side'' ? ''bottom'' : ''side''];'; With = '    w.other = null;   // the size the other place keeps forgotten, by the control'
+               Want = 'case pane.*pane: the keymap with "\(editor \\"bottom\\" 40 \(side 60\)\)" reads the editor as' },
+            @{ L = 'xr'; Name = 'the size where the editor stands said twice read'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    if (own !== null && sizes[said.place] !== undefined) return null;   // the size where it stands said twice'; With = '    // the size where it stands said twice read, by the control'
+               Want = 'case pane.*pane: the keymap with "\(editor \\"bottom\\" 40 \(bottom 45\)\)" was read' },
+            @{ L = 'xs'; Name = 'a word of the editor''s line said twice read'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '        if (!kind || said[kind]) return null;'; With = '        if (!kind) return null;   // a word said twice read, by the control'
+               Want = 'case pane.*pane: the keymap with "\(editor \\"bottom\\" \\"pinned\\" \\"unpinned\\"\)" was read' },
+            @{ L = 'xt'; Name = 'an editor opened at a load written as shut'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '(w.open ? '' "open"'' : '''')'; With = ''''''
+               Want = 'case pane.*pane: the keymap''s text 8 written with the editor as' },
+            @{ L = 'xu'; Name = 'the size the other place keeps left out of the line'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '(w.other === null ? '''' : '' ('' + away + '' '' + w.other + '')'')'; With = ''''''
+               Want = 'case pane.*pane: the keymap''s text 8 written with the editor as' },
+            @{ L = 'xv'; Name = 'the other place taken at its own size, the size kept there forgotten'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '      else { next.place = to; next.size = w.other; next.other = w.size; }'; With = '      else { next.place = to; next.size = null; next.other = w.size; }'
+               Want = 'case pane.*pane: \{"place":"side"\} asked of the editor as \{"place":"bottom","pinned":true,"size":45,"other":70' },
+            @{ L = 'xw'; Name = 'the place the editor leaves keeping no size'; Module = $false; File = 'template'; Case = 'pane'; Anchor = 'next.other = w.size; }'; With = 'next.other = null; }'
+               Want = 'case pane.*pane: \{"place":"side"\} asked of the editor as \{"place":"bottom","pinned":false,"size":55' },
+            @{ L = 'xx'; Name = 'the move moving the editor nowhere'; Module = $false; File = 'template'; Case = 'pane'; Anchor = 'var to = ask.move ? (w.place === ''side'' ? ''bottom'' : ''side'') : ask.place;'; With = 'var to = ask.move ? w.place : ask.place;'
+               Want = 'case pane.*pane: \{"move":true\} asked of the editor as' },
+            @{ L = 'xy'; Name = 'the pin pinning the editor always'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    if (ask.pin) ask = { pinned: !w.pinned };'; With = '    if (ask.pin) ask = { pinned: true };'
+               Want = 'case pane.*pane: \{"pin":true\} asked of the editor as \{"place":"side","pinned":true' },
+            @{ L = 'xz'; Name = 'open at a load turned by nothing'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '      next.open = !!ask.open;'; With = '      next.open = w.open;'
+               Want = 'case pane.*pane: \{"open":true\} asked of the editor as' },
+            @{ L = 'ya'; Name = 'two columns at any width'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '  function editorColumns(w, width) { return w.place === ''bottom'' && width >= EDITOR_COLUMNS; }'; With = '  function editorColumns(w, width) { return w.place === ''bottom''; }   // two columns at any width, by the control'
+               Want = 'case pane.*pane: the editor as \{"place":"bottom".* in a window 999 wide stands in two columns' },
+            @{ L = 'yb'; Name = 'the player not dressed for two columns'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '    el.classList.toggle(''editor-columns'', editorColumns(w, width));'; With = '    // the player not dressed for two columns, by the control'
+               Want = 'case pane.*pane: dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} in a window 1366 wide the player lays its editor at' },
+            @{ L = 'yc'; Name = 'the editor''s other sections not scrolled alone'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '  .player.editor-columns .editor-rest { min-height: 0; overflow: auto; }'; With = '  .player.editor-columns .editor-rest { min-height: 0; }'
+               Want = 'case pane.*pane: dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} in a window 1366 wide the player lays its editor at .* scrolled visible' },
+            @{ L = 'yd'; Name = 'the editor''s frame four lines at the bottom too'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '  .player.editor-bottom .ed-frame { min-height: 53px; }'; With = '  .player.editor-bottom .ed-frame { }'
+               Want = 'case pane.*pane: the least editor at the bottom is' },
+            @{ L = 'ye'; Name = 'no floor under the editor at the bottom'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '  .player.editor-bottom .editor { min-height: 168px; }'; With = '  .player.editor-bottom .editor { }'
+               Want = 'case pane.*pane: the least editor at the bottom is' },
             @{ L = 'yf'; Name = 'a kept keymap''s line this page cannot read refusing it'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '      problems.splice(before);'; With = '      return;   // a line this page cannot read refusing the keymap, by the control'
                Want = 'case keys.*keys: a kept keymap with five lines a later page wrote was refused' },
             @{ L = 'yg'; Name = 'an apply setting aside every line'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    function aside(f) { return lenient === true || (!!lenient && lenient[f.text] === 1); }'; With = '    function aside(f) { return !!lenient; }   // an apply setting aside every line, by the control'
                Want = 'case keys.*keys: a line the load set aside, changed after the load and applied, was read' },
             @{ L = 'yh'; Name = 'an apply setting aside none of the lines the load set aside'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    function aside(f) { return lenient === true || (!!lenient && lenient[f.text] === 1); }'; With = '    function aside(f) { return lenient === true; }   // an apply setting aside none of them, by the control'
                Want = 'case keys.*keys: the five lines applied again as they stood were refused' },
-            @{ L = 'yi'; Name = 'a later key of the drawer''s never offered'; Module = $false; File = 'template'; Case = 'keys'; Anchor = ', ''drawer-larger:Ctrl+F8'': 1, ''drawer-smaller:Ctrl+Shift+F8'': 1 };'; With = ' };'
-               Want = 'case keys.*keys: a keymap kept before the drawer''s keys is offered' },
-            # the second slice's hand test (2026-12-27): a shut drawer drawn nowhere, and Home's line shown from its start
-            @{ L = 'yj'; Name = 'a shut drawer drawn in two columns'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '  .player.drawer-columns .drawer:not([hidden]) {'; With = '  .player.drawer-columns .drawer {'
-               Want = 'case drawer.*drawer: a shut drawer dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} in a window 1366 wide is drawn at' },
+            @{ L = 'yi'; Name = 'a later key of the editor''s never offered'; Module = $false; File = 'template'; Case = 'keys'; Anchor = ', ''editor-larger:Ctrl+F8'': 1, ''editor-smaller:Ctrl+Shift+F8'': 1 };'; With = ' };'
+               Want = 'case keys.*keys: a keymap kept before the editor''s keys is offered' },
+            # the second slice's hand test (2026-12-27): a shut editor drawn nowhere, and Home's line shown from its start
+            @{ L = 'yj'; Name = 'a shut editor drawn in two columns'; Module = $false; File = 'template'; Case = 'pane'; Anchor = '  .player.editor-columns .editor:not([hidden]) {'; With = '  .player.editor-columns .editor {'
+               Want = 'case pane.*pane: a shut editor dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} in a window 1366 wide is drawn at' },
             @{ L = 'yk'; Name = 'a caret at a line''s start left as the browser scrolls it'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (p[1] && this.texts[p[0]].charCodeAt(p[1] - 1) !== 10) return false;'; With = '    return false;   // a line''s start left as the browser scrolls it, by the control'
                Want = 'case editor.*editor: a selection''s change left the box scrolled across by 200 from 200 with the caret 301 along its line, 8 from 8' },
             @{ L = 'yl'; Name = 'a selection''s change not asking for its line''s start'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '{ box.note(); box.homeShown(); }'; With = '{ box.note(); }'
@@ -4082,7 +4085,10 @@ if ($Control) {
             @{ L = 'yw'; Name = 'a name alone run as its search line'; Module = $false; File = 'template'; Case = 'palette'; Anchor = "      if (e.refused) { l.refused = callSaid(e.refused) + '.'; l.askFor = c.name + ' '; }"; With = '      // a name alone run as its search line, by the control'
                Want = 'case palette.*palette: Enter on fill, its name alone, the custom line fill, left the palette shut' },
             @{ L = 'yx'; Name = 'a name alone refused with its prompt as typed'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '      if (line.askFor && text !== line.askFor) {'; With = '      if (false) {'
-               Want = 'case palette.*palette: Enter on fill, its name alone, the custom line fill, left the palette open with the prompt "fill" and' }
+               Want = 'case palette.*palette: Enter on fill, its name alone, the custom line fill, left the palette open with the prompt "fill" and' },
+            # the rename's egg (2026-12-27): the sacristy found by its word whole
+            @{ L = 'yy'; Name = 'the sacristy never found'; Module = $false; File = 'template'; Case = 'palette'; Anchor = "    if (String(text || '').trim().toLowerCase() !== 'sacristy') return null;"; With = '    return null;   // the sacristy never found, by the control'
+               Want = 'case palette.*palette: the text "sacristy" offers no egg, where the sacristy is found' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]
@@ -4290,7 +4296,7 @@ if ($Control) {
         # command refused whole; a box's editing keys taken; DA and DB, the list's words: a key a window's browser keeps
         # said nothing of; and a game's button said shadowed by a key held with Ctrl. DC to DF (ENGINE.24): a binding on a
         # sheet holding on every sheet; a binding on no sheet pressed before one on the sheet shown; a key a game reads as
-        # the last key said nothing of; and the drawer's note naming the input card's keys whatever the cartridge binds.
+        # the last key said nothing of; and the editor's note naming the input card's keys whatever the cartridge binds.
         $keysMutants = @(
             @{ L = 'cs'; Name = 'a refused keymap applied'; Anchor = '    if (problems.length) return { ok: false, problems: problems, notes: notes, aside: asideNow };'; With = '    // the refusals ignored, by the control'
                Want = 'case keys.*keys: the text ending .* was applied, where it is refused whole' },
@@ -4325,7 +4331,7 @@ if ($Control) {
                Want = 'case keys.*keys: beside a game that reads the last key, the list says of 3 ""' },
             @{ L = 'df'; Name = 'the input card''s keys said of every game'; Anchor = "    var said = players.length ? players.join('; ') : hasKeys ? 'the game binds no key now' : readsKey ? '' : 'this cartridge binds no key';"
                With = "    var said = 'the arrows, Z, X, A, S, Enter, and Space are player 1\'s';"
-               Want = 'case keys.*keys: the drawer''s note says the game''s keys' }
+               Want = 'case keys.*keys: the editor''s note says the game''s keys' }
         )
         $keysNotes = New-Object System.Collections.Generic.List[string]
         $keysJudged = New-Object System.Collections.Generic.List[object]
@@ -5014,7 +5020,7 @@ if ($Control) {
         $saidOfAll = ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
         Write-Output $saidOfAll
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'five hundred and seventy-nine' } else { 'three hundred and twenty-six applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'five hundred and eighty' } else { 'three hundred and twenty-seven applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'

@@ -270,7 +270,7 @@ $selfName = Split-Path -Leaf $PSCommandPath
 # MJ to ML.
 # 2026-11-17, ENGINE.40's second slice: 13 still, no check added - a file's drafts in the keep case, its control two
 # hundred and sixty-eight, MS and MT.
-# 2026-11-17 and 2026-11-18, CART.3's third slice: 13 still, no check added - the loop check's thirty-third case, drawer,
+# 2026-11-17 and 2026-11-18, CART.3's third slice: 13 still, no check added - the loop check's thirty-third case, pane,
 # its control two hundred and eighty-two, MU to NH.
 # 2026-11-18, ENGINE.42: 13 still, no check added - an act's answer said again in the modes case, its control two
 # hundred and eighty-six, NI to NL.
@@ -364,13 +364,13 @@ $selfName = Split-Path -Leaf $PSCommandPath
 # 2026-12-27, the owner's notes at that slice's hand test: 13 still - the editor case holds the find's marks let go
 # at Escape and once the selection is no longer the place found, and the parentheses of the list a caret stands in,
 # its control five hundred and twenty, WP and WQ, each needing no module; two hundred and sixty-seven apply without it.
-# 2026-12-27, IDE.4: 13 still - the drawer case holds the drawer's place, the keymap's line read and written, what its
+# 2026-12-27, IDE.4: 13 still - the pane case holds the editor's place, the keymap's line read and written, what its
 # commands ask, a drag's size, the player laid out at the side and at the bottom, and where the keys go, its control
 # five hundred and forty-two, WR to XM, each needing no module; two hundred and eighty-nine apply without it.
-# 2026-12-27, IDE.4's second slice: 13 still - the drawer case holds a press on the Screen, the line's new words, the
-# columns and the least drawer, and the keys case the drawer's four keys and the lines a kept keymap sets aside, its
+# 2026-12-27, IDE.4's second slice: 13 still - the pane case holds a press on the Screen, the line's new words, the
+# columns and the least editor, and the keys case the editor's four keys and the lines a kept keymap sets aside, its
 # control five hundred and sixty-four, XN to YI, each needing no module; three hundred and eleven apply without it.
-# 2026-12-27, the second slice's hand test: 13 still - the drawer case holds a shut drawer drawn nowhere and the
+# 2026-12-27, the second slice's hand test: 13 still - the pane case holds a shut editor drawn nowhere and the
 # editor case a caret at a line's start shown from it, its control five hundred and sixty-eight, YJ to YM, each
 # needing no module; three hundred and fifteen apply without it.
 # 2026-12-27, ENGINE.32's first slice: 13 still - the keys case holds a command of a person's own that takes values, its
@@ -379,6 +379,9 @@ $selfName = Split-Path -Leaf $PSCommandPath
 # 2026-12-27, ENGINE.32's hand test: 13 still - the palette case holds a command's name alone that needs values asked
 # for them, its control five hundred and seventy-nine, YW and YX, each needing no module; three hundred and twenty-six
 # apply without it.
+# 2026-12-27, the editor: 13 still - the drawer renamed the editor and its case the pane case, and the palette case
+# holds the sacristy, an egg, its control five hundred and eighty, YY, needing no module; three hundred and
+# twenty-seven apply without it.
 $expectedAtLeast = 13
 if ($Floor -gt 0) { $expectedAtLeast = $Floor }
 

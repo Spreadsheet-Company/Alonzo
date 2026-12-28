@@ -2,7 +2,7 @@
 
 **Opened plainly, the page is the player: the window the game's, the Screen
 filling it under a slim bar, the source, the replay, the log and the sheets
-in a drawer (`ENGINE.14`). It opens on an empty sheet, its cartridges in the
+in an editor (`ENGINE.14`). It opens on an empty sheet, its cartridges in the
 picker after it, and it names no game's file, so a game vendors it unchanged
 and builds a page of its own (`ENGINE.15`). Its other modes are the bench, the oracles the
 checks drive and the instruments the floors read. The host shim, `host.js`, runs a cartridge on the loop of `docs/SPEC.md`
@@ -275,7 +275,7 @@ sound the frame the grid holds again when it starts.
 | `viewRecord(sheet, window)` | a sheet's record as the module prints it, for a page to show; `null` while a frame is in progress, or refused, the refusal said once |
 | `answer(viewport, event)` | a viewport's `sheet` event answered (`ENGINE.14`; `KERNEL.5`'s decision 6): a sheet the viewport holds no record of is viewed and shown, one it holds is viewed again at once, and in the host's own viewport the Screen's tab gives the Camera's window back. The host answers its own viewport's tabs itself; a page wires a viewer of its own with `viewer.on('sheet', function (e) { host.answer(viewer, e); })`. A tab clicked while a frame is in progress is answered at the frame's end, and the events the host's own calls raise go unanswered |
 | `showSheet(viewport, name)` | a sheet viewed through the region the viewport shows from `A1`, loaded and shown, then viewed again at once when its own widths put more in view: `true`, or `false` when refused. Since `CART.12`'s hand test the sheet's columns are read whole first, its last row viewed across every column, a record of no cell that names every column with a setting and the extent, which the viewport learns (`learn`), so that it lays every column as the sheet sets it, at the load, at a jump of the scroll and when its box grows; and a sheet the cartridge bounds, version 6's `(bound ...)`, is drawn to its extent and no further (`bound`). The record is the values record after frame 0 and the grid record at frame 0, as the Screen's is (`ENGINE.18`) |
-| `refreshSheet(viewport, moved, still)` | the sheet a viewport shows viewed again through the region it shows, its view kept: what the host does at every frame for its own viewport, and a page at its viewer's refresh; `moved` only when the region has left the window the record was viewed through, at a scroll (`viewer.on('scroll', ...)`); `still` (`ENGINE.17`) not loaded again when the record is the one the host last loaded into the viewport and the viewport holds the model it made of it, as a frame does and the player's drawer does. The region and never the sheet whole: a full screen of Sand's Stay is 33 ms natively, its whole record 1.4 s and 34 MB. The record is the values record after frame 0 (`ENGINE.18`), so a still sheet's frame keeps only that view: a sheet of 1,000 formulas views in about 0.35 ms where its grid record took 2. Since `ENGINE.19` a `still` refresh asks the window's changes first: patched in place when they name cells since the record the host holds for that viewport, kept when they name none, viewed whole otherwise, as at a refresh frames apart, the drawer's at a rate above zero |
+| `refreshSheet(viewport, moved, still)` | the sheet a viewport shows viewed again through the region it shows, its view kept: what the host does at every frame for its own viewport, and a page at its viewer's refresh; `moved` only when the region has left the window the record was viewed through, at a scroll (`viewer.on('scroll', ...)`); `still` (`ENGINE.17`) not loaded again when the record is the one the host last loaded into the viewport and the viewport holds the model it made of it, as a frame does and the player's editor does. The region and never the sheet whole: a full screen of Sand's Stay is 33 ms natively, its whole record 1.4 s and 34 MB. The record is the values record after frame 0 (`ENGINE.18`), so a still sheet's frame keeps only that view: a sheet of 1,000 formulas views in about 0.35 ms where its grid record took 2. Since `ENGINE.19` a `still` refresh asks the window's changes first: patched in place when they name cells since the record the host holds for that viewport, kept when they name none, viewed whole otherwise, as at a refresh frames apart, the editor's at a rate above zero |
 | `save(by, what, under)` | a save of the running grid (`ENGINE.5`; docs/SPEC.md sections 3.7 and 7.5), `by` `'person'` or `'cartridge'`: taken now at rest and handed to the page by the `save` event, or, inside a frame or an act's settle, held and taken at the end of the frame that rests, `{ ok, waiting }`; a refusal's sentence otherwise. The cartridge's `File!B3` edge asks it at the frame's end. Since `CART.16`'s second slice a person's save of a cartridge that says a file's lines writes the file, the event's `kind` `'file'`, its `text` the file's, `file` its name and `lines` its count; the cartridge's own save, and a person's with `what` `'cartridge'`, write the grid as a cartridge, `kind` `'cartridge'`. Since `ENGINE.49`, `under` true is a person's save under another name, Save as, carried in the event as `as` for the page, whose dialog and whose file it is: the host writes nothing itself |
 | `fileType()` / `fileName()` | the type of the file the loaded cartridge reads, `Format!B1` as the grid holds it now, a dot and its letters, or `''` where it says no file's lines (`CART.16`'s second slice; docs/SPEC.md section 3.11); and the name the file is written under, the name the load was given where it is such a file's, else the cartridge's own name with the type |
 | `fileNamed(name)` | the file's name from here on, after a save under another (`ENGINE.49`): a name of the cartridge's type, which the next save is written under; `true` where it was taken, `false` for a name of any other type. Nothing of the grid is touched |
@@ -402,7 +402,7 @@ host asked for. The record is never written.
 
 The page, `index.template.html` built into `index.html`, is the engine's
 panel, a cartridge running on the host's loop, Life, the glider gun, the
-test card, the input card, the sound card, Sand, the grid card, the first grid cartridge, drawn by the viewport in the plane's place (`ENGINE.8`), Kairos, the stacking game (`CART.4`), Superposition, the large board (`CART.12`), Seiyaku, the number-placement puzzle (`CART.14`), Naught: *Vel et Aut*, the bench of logic gates (`CART.9`), Brickwork, the falling-block game (`CART.3`), Afterlife, a reel's facts in eight tabs, a tool and no game (`CART.16`), Cycles, one person against the house, whose mind is a sheet (`CART.17`), or Fragments, a generative piece patched from a rack of modules, a tab each (`CART.5`), each with its source, which the drawer's Build expands into the
+test card, the input card, the sound card, Sand, the grid card, the first grid cartridge, drawn by the viewport in the plane's place (`ENGINE.8`), Kairos, the stacking game (`CART.4`), Superposition, the large board (`CART.12`), Seiyaku, the number-placement puzzle (`CART.14`), Naught: *Vel et Aut*, the bench of logic gates (`CART.9`), Brickwork, the falling-block game (`CART.3`), Afterlife, a reel's facts in eight tabs, a tool and no game (`CART.16`), Cycles, one person against the house, whose mind is a sheet (`CART.17`), or Fragments, a generative piece patched from a rack of modules, a tab each (`CART.5`), each with its source, which the editor's Build expands into the
 cartridge in the page, the input card, the sound card, Sand and Kairos each with its replay, which Play the replay plays, the
 Audio sheet heard after Sound on, a cartridge's MIDI port heard and sent to after MIDI on, and
 below it the viewport over nine
@@ -427,7 +427,7 @@ writes `web/index.html`; open it from disk. Build the engine first,
 builder puts it in the page. Opened plainly, the page is the player
 (`ENGINE.14`), and it opens on an empty sheet (`ENGINE.15`): a grid of
 eighty columns by fifty rows at rate zero, nothing running, the same in
-every page whatever cartridges it holds. Open the Drawer and press Write:
+every page whatever cartridges it holds. Open the Editor and press Write:
 its edit row holds `(formula "Screen" "A1" "=6*7")`, and A1 reads 42 at
 once, since at rate zero an edit is a step. Pick Life in the bar, the
 picker holding the page's cartridges after the empty sheet, each by its
@@ -436,38 +436,38 @@ computes it, at its rate of thirty frames a second, under a slim bar with
 the cartridge, Run, Pause, Sound, Load, the frame and the latest sentence;
 without the engine the player runs against the fake module and says so.
 Press Full screen for the browser's fullscreen over the whole player, the bar
-kept; Esc leaves it, pressed twice where the page holds Escape (below). Press Drawer, and the drawer opens at the right and
-pushes the Screen aside, which refits. Where the drawer stands is a line of the keymap (`IDE.4`): `(drawer "bottom")` puts it
-under the Screen and across the window, half the window's height, the editor filling it, where a source's long lines show
-whole; `(drawer "side")` is the page's own place, which no line says. The word `"unpinned"` after the place makes the drawer
+kept; Esc leaves it, pressed twice where the page holds Escape (below). Press Editor, and the editor opens at the right and
+pushes the Screen aside, which refits. Where the editor stands is a line of the keymap (`IDE.4`): `(editor "bottom")` puts it
+under the Screen and across the window, half the window's height, the buffers filling it, where a source's long lines show
+whole; `(editor "side")` is the page's own place, which no line says. The word `"unpinned"` after the place makes the editor
 shut when the keys go back to the Screen after they were in it, and Alt+F11 opens it again with the keys in the text; a whole
 percent of the window from 20 to 80 after that is its size, its width at the side and its height at the bottom:
-`(drawer "bottom" "unpinned" 40)`. Since its second slice the words after the place stand in any order, `"open"` opens the
-drawer at every load with the keys left with the Screen, and `(side 60)` or `(bottom 40)` is the size the other place keeps,
-so that moving the drawer returns it to the size it had there: `(drawer "bottom" "unpinned" 40 (side 60))`. The commands
-`drawer-side`, `drawer-bottom`, `drawer-move`, `drawer-pinned`, `drawer-unpinned`, `drawer-pin`, `drawer-larger`,
-`drawer-smaller`, `drawer-open-at-load`, and `drawer-shut-at-load` write that line into the keymap applied and apply it, kept
-in this browser, while the keys' box holds no keymap left unapplied. Ctrl+F7 moves the drawer to the other place, Ctrl+F8 and
+`(editor "bottom" "unpinned" 40)`. Since its second slice the words after the place stand in any order, `"open"` opens the
+editor at every load with the keys left with the Screen, and `(side 60)` or `(bottom 40)` is the size the other place keeps,
+so that moving the editor returns it to the size it had there: `(editor "bottom" "unpinned" 40 (side 60))`. The commands
+`editor-side`, `editor-bottom`, `editor-move`, `editor-pinned`, `editor-unpinned`, `editor-pin`, `editor-larger`,
+`editor-smaller`, `editor-open-at-load`, and `editor-shut-at-load` write that line into the keymap applied and apply it, kept
+in this browser, while the keys' box holds no keymap left unapplied. Ctrl+F7 moves the editor to the other place, Ctrl+F8 and
 Ctrl+Shift+F8 make it larger and smaller, and Ctrl+F9 pins or unpins it, and the editor's top row has two buttons for the
-move and the pin. At the bottom of a window 1,000 pixels wide or more the drawer stands in two columns, the editor at the
-left and the log and the sheets at the right, each scrolled alone. The edge between the Screen and the drawer is dragged to
+move and the pin. At the bottom of a window 1,000 pixels wide or more the editor stands in two columns, the buffers at the
+left and the log and the sheets at the right, each scrolled alone. The edge between the Screen and the editor is dragged to
 size it, the keys staying where they were. A press anywhere on the Screen gives the game the keys, the strip of its sheets'
-tabs among them, so that an unpinned drawer shuts there too. A kept keymap's line this page cannot read, a later page's, is
-set aside with a note and kept in the keymap's text. A click on a button of the page or on a section of the drawer leaves the keys
-where they were, as the command's key does, so a game keeps them while the drawer opens; and the editor's boxes are
+tabs among them, so that an unpinned editor shuts there too. A kept keymap's line this page cannot read, a later page's, is
+set aside with a note and kept in the keymap's text. A click on a button of the page or on a section of the editor leaves the keys
+where they were, as the command's key does, so a game keeps them while the editor opens; and the editor's boxes are
 the page's own, their text in blocks of a hundred lines, so that a long text, a long game's replay among them, selects
 and scrolls as a short one does, with the page's own undo (`CART.3`'s third slice). Type a
 row in its edit box and press
 Write (`(cell "Palette" "B1" "#FF8800")` turns the dead cells orange,
 `(cell "Screen" "B2:K11" 1)` holds a block alive while Life flows around
 it), watch the log, each repeat counted in its first line, and press Copy
-the log to take it as text; click a tab of the drawer's sheets, the Clock's
+the log to take it as text; click a tab of the editor's sheets, the Clock's
 frame counting or, under the hidden sheets, the previous frame's twin, to
 see its record live through the cells in view, viewed again about five
 times a second while the loop runs, at every scroll and whenever it stops,
 so that at a pause the sheet and the frame line say the same frame; edit the
 cartridge's `(rate 30)` to `(rate 0)` and press Load to see a step on every
-edit. The editor heads the drawer (`IDE.1`'s first slice), one text at a
+edit. The buffers head the editor (`IDE.1`'s first slice), one text at a
 time, a tab a buffer: Source, what a person writes, its palette one macro
 call; a tab for each library the sources include, `common.vla` and
 `modular.vla` here; Cartridge, what the pass writes from the source and a
@@ -480,7 +480,7 @@ buffer, a cartridge's at a load, leaves the buffer's caret at the start of
 its first line, and the Keys buffer's at its end, where a line of a
 person's own goes; a caret a person placed stays where it was (`IDE.1`'s
 third slice's hand test). Alt+F11, from anywhere on the
-page, gives the editor the keys, the drawer opened where it was shut, and
+page, gives the editor the keys, opening it where it was shut, and
 from the editor gives them back to the game (`IDE.1`'s third slice). In a
 buffer Enter begins the new line where its list has it, under the line
 before it in that list, or a stop inside the list's parenthesis where the
@@ -510,7 +510,7 @@ that it was written; Apply now writes it at the next frame. A refusal is
 said under the text, in red, and its line is marked, a band, a flag beside
 its number and a dot on its tab: the pass's in the source, a load's in the
 cartridge, a keymap's in the keys, and F8 goes to it. Ctrl+F opens the find
-bar from anywhere on the page, the drawer opened where it was shut: words,
+bar from anywhere on the page, the editor opened where it was shut: words,
 found without case unless you type a capital, Enter or F3 the
 next place and Shift+Enter or Shift+F3 the one before, round the text's
 end, or a colon and a number, `:212`, a line to go to. The place found is
@@ -519,7 +519,7 @@ no caret: its line a band, a spot beside its number, and its words lit,
 white on the midnight plum; every other place of the words in view is lit
 too, white on the logo's lavender. Escape gives the keys back to the text
 there with the place found selected, and lets every mark of the find go.
-Every act of the drawer is a key too, its button a
+Every act of the editor is a key too, its button a
 convenience (`ENGINE.22`), Cmd for Ctrl on a Mac: in the source's box and a
 library's, Ctrl+Enter applies, Ctrl+Shift+Enter applies now and
 Ctrl+Alt+Enter builds, the caret staying where it was, so a rule is tuned
@@ -528,12 +528,12 @@ frame 0 and Ctrl+Shift+Enter applies it as it stands; in the replay's box
 Ctrl+Enter plays it. Every act of the player is
 a command too (`ENGINE.23`), run from the palette: press Ctrl+K, Cmd+K on a
 Mac, or Ctrl+Shift+`, Frazaro's CLI key, anywhere on the page or the Commands
-button, and type a command's name, `run`, `pause`, `drawer`, `source`,
+button, and type a command's name, `run`, `pause`, `editor`, `source`,
 `full-screen`, the lines narrowing as you type, a command of your own and the
 game's before the page's, each with its words and the keys that also press it. Enter runs the line chosen, the arrows choose, a
 click runs one, Escape closes, Ctrl+Up and Ctrl+Down bring back what was run,
 and the focus goes back where it was. A sheet's name shows that sheet as its
-tab does, in the Screen's place for a grid and in the drawer's sheets for a
+tab does, in the Screen's place for a grid and in the editor's sheets for a
 plane; a text that begins with `(` or `;` is a row of VLA, written as a
 person's edit as the edit row writes it. A cell is edited the same way
 (`CART.9`'s second slice), as a spreadsheet's are: a key typed on a cell of the
@@ -576,12 +576,12 @@ below them (`CART.9`'s short slice); a keymap's line, `(palette "top")` or
 `(palette "bottom")`, fixes it there, and the commands `palette-top`,
 `palette-bottom` and `palette-floating` write that line into the keymap
 applied and apply it, kept in this browser, while the keys' box holds no
-keymap left unapplied. While the drawer is open, a floating palette opens
-as a line at the drawer's foot instead, across its width and under the
-editor, its prompt at the window's foot and its lines above it (`IDE.1`'s
+keymap left unapplied. While the editor is open, a floating palette opens
+as a line at the editor's foot instead, across its width and under the
+buffers, its prompt at the window's foot and its lines above it (`IDE.1`'s
 third slice); a cell's edit still opens by its cell, a keymap that fixes
-the palette keeps it where it says, and beside a drawer narrower than 320
-pixels the palette opens where it does with the drawer shut. The line
+the palette keeps it where it says, and beside an editor narrower than 320
+pixels the palette opens where it does with the editor shut. The line
 lists each library of the editor after the sheets, by its file's name:
 Ctrl+K, a few letters of `modular.vla` and Enter show it and give it the
 keys. The window's own loss of the focus, to another application or a
@@ -629,17 +629,17 @@ written there as the value. Type `fill Portfolio A1 5` in the palette, or
 Enter runs, or why it is refused; a step may run a command of yours with
 values, `(fill sheet "B2" n)`, and a binding gives them, `(bind "Alt+Shift+F"
 fill "Portfolio" "A1" 5)`. Record a key writes the next key pressed into the box
-at the caret, as the keymap spells it. Under Every command and its keys, lower in the drawer, every command is
+at the caret, as the keymap spells it. Under Every command and its keys, lower in the editor, every command is
 listed with its words and its keys, yours and the game's first, and each button's
 tip says the same;
 the list says, too, what keeps a key from the page, Ctrl+W a window's
 browser's and Cmd+Q a Mac's, and which binding shadows a button of the game
 loaded on the Screen, a plain Z beside Kairos's, or a key the game reads as
 the last one pressed, a plain 3 beside Sand's (`ENGINE.24`). A binding may
-hold on one sheet, `(bind "P" drawer (on "Portfolio"))`, on the Screen or in
-the drawer's sheets while that sheet shows, before a binding of the same key
+hold on one sheet, `(bind "P" editor (on "Portfolio"))`, on the Screen or in
+the editor's sheets while that sheet shows, before a binding of the same key
 on none, so that each tab has keys of its own: on Buffet's page P opens the
-drawer on the Portfolio and stays the game's on Gigs. The note under the edit
+editor on the Portfolio and stays the game's on Gigs. The note under the edit
 row names the game's own keys, player by player as its Keys sheet binds them
 now, the four arrows as one, and says when the game reads any key; Buffet's
 changes from view to view. A cartridge of version 5 brings commands of its
@@ -652,9 +652,9 @@ commandcard.count-up)`, on one sheet too, or make it a step of a command of
 your own; while its cartridge is not loaded, or the command holds not, its
 keys press nothing and pass on to the game, and the list says so, marking
 the game's commands (game). Its own key, the sheet's column D, runs it on
-the Screen with no Ctrl, Cmd or Alt, the drawer's note naming it, and the
+the Screen with no Ctrl, Cmd or Alt, the editor's note naming it, and the
 list says which binding of yours shadows it; since version 7 a key with
-modifiers runs it with exactly those held, `Ctrl+Left` in the drawer's words,
+modifiers runs it with exactly those held, `Ctrl+Left` in the editor's words,
 and a binding of yours with the same modifiers shadows it. A held key runs a
 command once, but where the command repeats: the page's next and previous
 sheet, and since version 8 a game's command whose Commands sheet says so in
@@ -664,7 +664,7 @@ held, or `(once)`, the list then saying "repeating while held" or
 "once while held"; a repeat runs only when the last act has come to rest,
 so a key let go stops at once (`ENGINE.39`).
 Copy, cut and paste are the grid's (`ENGINE.39`'s second slice), commands of
-the page on Ctrl+C, Ctrl+X and Ctrl+V on the Screen and in the drawer's
+the page on Ctrl+C, Ctrl+X and Ctrl+V on the Screen and in the editor's
 sheets, and Cmd on a Mac. Their keys pass on, so that the browser fires its
 own clipboard event at the grid, which answers it and asks no permission;
 Ctrl+Insert, Shift+Insert and Shift+Delete do too, and a game's key goes
@@ -722,7 +722,7 @@ The keymap applied is kept in this browser, the one thing the page writes
 gains, once, the page's keys for commands new since it was kept, each where
 the keymap binds that command to no key and holds the key for nothing, the
 page's commands kept beside it so that a key a person takes out stays out,
-and the drawer says what it gained; Back to the defaults, `default-keys` in the
+and the editor says what it gained; Back to the defaults, `default-keys` in the
 palette, puts the page's own in the box and gives the box the keys, the caret at
 its end, and applying it forgets the one kept. In a box the
 typing is the box's: a binding written for anywhere holds there only for a
@@ -776,7 +776,7 @@ from 1 to 8, and see the material the left button paints in the floor's
 color. Its Stay sheet, the cells that keep their occupant this frame, 2
 where it is water, its Side sheet, the cells occupied once the water has
 moved sideways, its Parity column and its Tally, each row's codes and
-occupied cells, are among the drawer's sheets, each viewed through the cells
+occupied cells, are among the editor's sheets, each viewed through the cells
 in view, where the whole of Stay is 34 MB of record. Press the Replay tab with Sand picked:
 its own replay waits in the box, a person's painting session, 2,085 frames;
 press Play the replay and watch sand painted into the rain, water after the
@@ -790,7 +790,7 @@ miss blink and fall, and the next row is no wider than what stayed. At level
 11 the minor prize's column blinks: X takes it and ends the game, Z goes on;
 level 15 wins the major, and WIN flashes. Its Levels sheet, each level's
 speed and window, and its State sheet, the game's thirty-one cells, are among
-the drawer's sheets; write `(cell "Levels" "D3" 1)` and level 2's row stops
+the editor's sheets; write `(cell "Levels" "D3" 1)` and level 2's row stops
 where it stands only in the first frame of each place, a column on after it,
 the cabinet rigged in the open. Press the Replay tab with Kairos picked: its own
 replay waits in the box, the owner's two games, 3,469 frames; press Play the
@@ -799,7 +799,7 @@ and the minor refused at level 11, then a second game that loses a light at
 levels 2 and 4, refuses the minor again and misses at level 15, the replay
 pausing after the fall's hold, its Tally the golden's.
 Pick the grid card, or paste a grid cartridge of your own into the
-drawer's cartridge box and press Load, and its Screen fills the window at
+editor's cartridge box and press Load, and its Screen fills the window at
 the cells' own sizes, never fitted or zoomed: click a tab and the sheet
 shows live in the Screen's place, the pointer and the wheel the viewport's
 while it shows and the keys the Keys sheet binds still the game's; the
@@ -1322,7 +1322,7 @@ viewport, not an Excel clone.
   - `source-<name>`, its source, and `replay-<name>` with `golden-<name>`
     when it has them;
   - `library-<name>`, each library a source includes, at the path the
-    source's includes resolve to, each a tab of the drawer's editor, so that
+    source's includes resolve to, each a tab of the editor's buffers, so that
     Apply and Build there run the pass over them as the command line does;
   - `hand-<name>` (`ENGINE.16`), the game written a third time in
     JavaScript, the one block that is a script:
@@ -1365,7 +1365,7 @@ viewport, not an Excel clone.
 
   The page opens on the empty sheet whatever it holds and offers its
   cartridges in the picker, each by its manifest's title, its notes in the
-  drawer. A page that does not hold Alonzo's own cartridges and records is
+  editor. A page that does not hold Alonzo's own cartridges and records is
   a game's (`ENGINE.16`). Its `?loop=1` runs the twenty-seven cases that need
   nothing of Alonzo's own files, over its own blocks: `abi`; `pass`, every
   source to its cartridge; `replay`, every replay to its golden and its

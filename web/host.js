@@ -4923,7 +4923,7 @@
     return true;
   };
   // The last plane blitted again at the scale its box now fits, nothing viewed and nothing stepped: a page
-  // calls it when the box changes size, the window resized, a drawer opened or full screen entered, so that a
+  // calls it when the box changes size, the window resized, the editor opened or full screen entered, so that a
   // paused loop or rate zero refits too, where no frame would bring the next blit (ENGINE.14). False with no
   // plane drawn.
   Host.prototype.refit = function () {
