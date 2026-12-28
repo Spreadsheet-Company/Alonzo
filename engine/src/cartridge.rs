@@ -11955,6 +11955,145 @@ mod tests {
         );
     }
 
+    /// A patch of two modules, the rack's clock at four frames a step and a
+    /// module of the patch's own, said in the patch as its rows (the rack's
+    /// `module`): a divider, a pulse out at every third pulse in.
+    const DIVIDER: &str = r#"(cartridge "divider"
+    (spec 12)
+    (title "Divider")
+    (rate 60)
+    (screen grid 8 8)
+    (seed 1)
+    (bound "Tempo" "Divider" "Patch")
+    (read "Patch"))
+
+(include "../common.vla")
+(include "../modular.vla")
+
+(sheets "Tempo" "Divider" "Patch")
+(parameter rack-zoom 1)
+(rack-looks)
+
+(clock (tab "Tempo") (block 1) (pulse-jack pulse) (step-jack step) (steps-jack steps) (downbeat-jack downbeat) (bars-jack bars) (frames-a-step 4))
+
+(module "Divider" 13 "Divider" "A pulse out at every so many pulses in."
+    (knob every "every" (whole 1 64 3) 3 "1 to 64: a pulse out at every so many in")
+    (knob pulse-in "pulse in" trigger (cable pulse) "a trigger: a pulse in at each 1")
+    (keep counted "pulses counted" count
+        (if (the-start) 0 (if (= pulse-in 1) (if (>= (+ (was counted) 1) every) 0 (+ (was counted) 1)) (was counted))))
+    (jack divided "a pulse out" count "1 at every so many pulses in, else 0"
+        (if (and (= pulse-in 1) (= counted 0)) 1 0)))
+"#;
+
+    /// A module said as its rows (CART.5, the `module` form): a module of a
+    /// patch's own plays. The patch names no row of the Patch sheet and no
+    /// cell of its tab but the block's first: the rack lays the panel out, the
+    /// knobs from line 4 and the jack under them, and wires each word to its
+    /// row, `(was counted)` to the row as the frame before left it. The rule
+    /// is said a second way here, by counting the clock's pulses. A knob is
+    /// held inside its bounds and takes its usual value for a word; a word
+    /// that is no row's and a row of no kind are each refused by name.
+    #[test]
+    fn a_module_of_a_patch_s_own_plays() {
+        let (Some(kit), Some(rack)) = (
+            crate::repository::read("common.vla"),
+            crate::repository::read("modular.vla"),
+        ) else {
+            return;
+        };
+        let files = [
+            ("cartridges/common.vla".to_string(), kit),
+            ("cartridges/modular.vla".to_string(), rack),
+        ];
+        let path = "cartridges/divider/divider.source.vla";
+        let built = crate::pass::expand(DIVIDER, path, &files)
+            .unwrap_or_else(|r| panic!("the patch: line {} {}", r.line, r.refusal.text));
+        let mut c =
+            Cartridge::load(&built.text, "divider.vla", built.text.len()).expect("the patch loads");
+        // The panel: a knob a line from 4, its label, its cell and what it
+        // takes; the jacks under them, a line each.
+        for (addr, want) in [
+            ("A1", "(cell \"Divider\" \"A1\" \"Divider\")"),
+            ("A4", "(cell \"Divider\" \"A4\" \"every\")"),
+            ("B4", "(cell \"Divider\" \"B4\" 3)"),
+            ("A5", "(cell \"Divider\" \"A5\" \"pulse in\")"),
+            ("A7", "(cell \"Divider\" \"A7\" \"jacks\")"),
+            ("B8", "(cell \"Divider\" \"B8\" \"divided\")"),
+            (
+                "C8",
+                "(cell \"Divider\" \"C8\" \"1 at every so many pulses in, else 0\")",
+            ),
+        ] {
+            assert_eq!(cell_text(&c, "Divider", addr), want, "Divider!{addr}");
+        }
+        // The block: its title at the row the patch gives, then a row a row
+        // of the module, a jack's name beside its value.
+        for (addr, want) in [
+            ("A13", "(cell \"Patch\" \"A13\" \"Divider\")"),
+            ("A14", "(cell \"Patch\" \"A14\" \"every\")"),
+            ("A15", "(cell \"Patch\" \"A15\" \"pulse in\")"),
+            ("A16", "(cell \"Patch\" \"A16\" \"pulses counted\")"),
+            ("A17", "(cell \"Patch\" \"A17\" \"a pulse out\")"),
+            ("C17", "(cell \"Patch\" \"C17\" \"divided\")"),
+        ] {
+            assert_eq!(cell_text(&c, "Patch", addr), want, "Patch!{addr}");
+        }
+        // 120 frames: the clock's pulse, its block's fourth row, counted here,
+        // and the divider's jack beside it.
+        let (mut pulses, mut outs) = (0_u32, Vec::new());
+        for frame in 1..=120_u32 {
+            assert!(c.step(0).done, "frame {frame} completes");
+            let pulse = number_at(&c, "Patch", 5, 2) == 1.0;
+            let out = number_at(&c, "Patch", 17, 2) == 1.0;
+            assert_eq!(
+                out,
+                pulse && pulses % 3 == 0,
+                "frame {frame}: {pulses} pulses before it, a pulse {pulse}, the divider's {out}"
+            );
+            pulses += u32::from(pulse);
+            if out {
+                outs.push(frame);
+            }
+        }
+        assert_eq!(pulses, 30, "a pulse every four frames");
+        assert_eq!(
+            outs,
+            [1, 13, 25, 37, 49, 61, 73, 85, 97, 109],
+            "a pulse out at every third"
+        );
+        // The knob as its circuit reads it: held inside its bounds, a whole
+        // number, and its usual value where its cell holds a word.
+        for (typed, read) in [("1000", 64.0), ("0", 1.0), ("2.9", 2.0), ("\"often\"", 3.0)] {
+            c.write(&format!("(cell \"Divider\" \"B4\" {typed})"))
+                .unwrap_or_else(|e| panic!("{typed}: {e:?}"));
+            assert!(c.step(0).done, "the frame after {typed}");
+            assert_eq!(number_at(&c, "Patch", 14, 2), read, "every, typed {typed}");
+        }
+        // A word under (was ...) that is no row's is refused by the word, at
+        // the module's line; and a row of no kind is a form no load takes.
+        let slip = DIVIDER.replace("(was counted))))", "(was conted))))");
+        assert_ne!(slip, DIVIDER);
+        let r = crate::pass::expand(&slip, path, &files).expect_err("a word that is no row's");
+        assert_eq!(
+            (r.refusal.id.as_str(), r.line),
+            ("vla-reference-expected", 19)
+        );
+        assert!(r.refusal.text.contains("'conted'"), "{}", r.refusal.text);
+        let slip = DIVIDER.replace("(keep counted", "(kep counted");
+        assert_ne!(slip, DIVIDER);
+        let built = crate::pass::expand(&slip, path, &files).expect("a row of no kind expands");
+        let r = Cartridge::load(&built.text, "divider.vla", built.text.len())
+            .expect_err("and no load takes it");
+        assert_eq!(r.refusal.id, "grid-row-unknown");
+        assert!(
+            r.refusal
+                .text
+                .contains("a-row-of-a-module-is-a-knob-a-keep-or-a-jack"),
+            "{}",
+            r.refusal.text
+        );
+    }
+
     /// Two minutes of Fragments as patched, and a person at the knobs, every
     /// frame held to the rack by hand: a cable typed into the bells' level,
     /// the tempo quickened, the chords transposed and then two of them alone

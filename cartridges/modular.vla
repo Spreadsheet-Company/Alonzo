@@ -275,6 +275,202 @@
     (widths tab 2 (-expand last-column 1) (*expand rack-zoom others) 8)
     (column tab (column-letters-expand last-column) (*expand rack-zoom last-width) shown 8))
 
+; ---- a module said as its rows ------------------------------------------------------------
+; A module is said as what it is: its tab, its block, its name, what it does, and its rows,
+; in the order its block holds them. The rack counts the rows, lays out the panel, the knobs
+; from line 4 and the jacks under them, and writes each row's formula with the module's own
+; words read as their cells, so that no row's number and no cell's address is typed. A row is
+; one of three:
+;
+;   (knob word "label" (number lowest highest usual) setting "what it takes")
+;       A knob a person turns: a line of the panel and a row of the block. The circuit reads
+;       the number typed, held inside the knob's bounds, or its usual value where its cell
+;       holds no number. number is a fraction; (whole lowest highest usual) is a number that
+;       counts; trigger, a word alone, is a pulse in, the number as it comes or 0. The setting
+;       is what the patch gives the knob: a number, or a cable.
+;   (keep word "label" count expression)
+;       A row the module keeps to itself: no cable reads it. count is shown as it is,
+;       fraction to four places.
+;   (jack word "label" count "what it is" expression)
+;       A jack. Its word is its name, which a cable on any tab reads.
+;
+; In an expression a row's word is the row's value at this frame, and (was word) is its value
+; as the frame before left it, so a row that reads its own (was ...) remembers. Any other
+; word is what it is everywhere: a jack of a module called before this one, a verb of the
+; kit, a function of a formula.
+;
+; A module of a patch's own is this form written in the patch, after the modules whose jacks
+; it reads: its tab is named among the patch's sheets, and its block is rows of the Patch
+; sheet no other module holds, one more than its rows.
+;
+; A module written once and called by name is a kind: a macro whose pieces are its tab, its
+; block, its jacks' names and its knobs' settings, and whose body is the module. A piece
+; stands wherever its word does, so a jack's row takes its name from its piece, and a knob's
+; row takes a word of its own: the kind whose piece is speed calls the row its-speed. The
+; clock and the weather below are kinds said so; the other modules are still laid row by row,
+; each to be said so in its turn.
+
+(defexpand (fourth-of entries)
+    "a list's fourth entry"
+    (car (cdr (cddr entries))))
+
+(defexpand (fifth-of entries)
+    "a list's fifth entry"
+    (car (cddr (cddr entries))))
+
+(defexpand (sixth-of entries)
+    "a list's sixth entry"
+    (car (cdr (cddr (cddr entries)))))
+
+(defexpand (count-of entries)
+    "how many entries a list holds"
+    (counted-on entries 0))
+
+(defexpand (counted-on entries counted)
+    "the count of a list's entries, added to those counted already"
+    (quote-if (null? entries)
+        counted
+        (counted-on (cdr entries) (+expand counted 1))))
+
+(defexpand (row-kind a-row)
+    "a row's kind: knob, keep or jack"
+    (car a-row))
+
+(defexpand (row-word a-row)
+    "a row's word, the module's own name for its cell"
+    (car (cdr a-row)))
+
+(defexpand (row-label a-row)
+    "a row's label, as the panel and the Patch sheet say it"
+    (car (cddr a-row)))
+
+(defexpand (row-expression a-row)
+    "a row's expression: a keep's or a jack's, the last thing its row says, or 0 for a knob, whose row says none"
+    (cond
+        ((eq? (row-kind a-row) (quote keep)) (fifth-of a-row))
+        ((eq? (row-kind a-row) (quote jack)) (sixth-of a-row))
+        (else 0)))
+
+(defexpand (rows-of kind rows)
+    "a module's rows of one kind, in their order"
+    (rows-kept kind rows ()))
+
+(defexpand (rows-kept kind rows kept)
+    "the rows of one kind, after those kept already"
+    (quote-if (null? rows)
+        kept
+        (rows-kept kind (cdr rows)
+            (quote-if (eq? (row-kind (car rows)) kind)
+                (quasiquote ((unquote-splicing kept) (unquote (car rows))))
+                kept))))
+
+(defexpand (row-of word rows)
+    "the place of a word among a module's rows, 1 for the first, or 0 where no row has the word"
+    (row-from word rows 1))
+
+(defexpand (row-from word rows k)
+    "the place of a word among the rows from the k-th on, or 0"
+    (quote-if (null? rows)
+        0
+        (quote-if (eq? word (row-word (car rows)))
+            k
+            (row-from word (cdr rows) (+expand k 1)))))
+
+(defexpand (wired form rows at)
+    "an expression of a module wired into its block at: each of its rows' words written as the row's cell, and (was word) as that cell the frame before left it"
+    (quote-if (list? form)
+        (wired-list form rows at)
+        (cell-now form (row-of form rows) at)))
+
+(defexpand (wired-list form rows at)
+    "a list of an expression, wired: an empty one as it is; one that begins with a list, a verb's clause, every form of it; (was word); and any other, its head kept as written and the forms after it wired"
+    (cond
+        ((null? form) form)
+        ((list? (car form)) (wired-on form rows at ()))
+        ((eq? (car form) (quote was)) (cell-before (car (cdr form)) (row-of (car (cdr form)) rows) at))
+        (else (wired-on (cdr form) rows at (list (car form))))))
+
+(defexpand (wired-on forms rows at done)
+    "forms of a list, each wired, after those done already"
+    (quote-if (null? forms)
+        done
+        (wired-on (cdr forms) rows at
+            (quasiquote ((unquote-splicing done) (unquote (wired (car forms) rows at)))))))
+
+(defexpand (cell-now word k at)
+    "a word of an expression: the cell of the block's row k, anchored, or the word as it stands where it is no row's, k being 0"
+    (quote-if (=expand k 0)
+        word
+        (list (quote ref) "Patch" (&expand "$B$" (+expand at k)))))
+
+(defexpand (cell-before word k at)
+    "(was word): the cell of the block's row k as the frame before left it; where the word is no row's, k being 0, the word's own last, which the language refuses by the word"
+    (quote-if (=expand k 0)
+        (list (quote last) word)
+        (list (quote last) (list (quote ref) "Patch" (&expand "B" (+expand at k))))))
+
+(defmacro (module tab at title words & rows)
+    "a module said as its rows: its panel on its tab, its knobs from line 4 and its jacks under them, then its block from the Patch sheet's row at, a row of the module a row of the sheet"
+    (let-expand ((knobs (rows-of (quote knob) rows))
+                 (jacks (rows-of (quote jack) rows)))
+        (panel tab title words)
+        (each-index (line a-knob knobs 4)
+            (knob-line tab line (row-label a-knob) (fifth-of a-knob) (sixth-of a-knob)))
+        (panel-jacks tab (+expand 5 (count-of knobs)) jacks)
+        (panel-columns tab 22 10 3 58)
+        (block-title at 0 title)
+        (each-index (line a-knob knobs 4)
+            (circuit-knob at (row-of (row-word a-knob) rows) (row-label a-knob) (fourth-of a-knob) (ref tab (&expand "B" line))))
+        (each-index (k a-row rows 1)
+            (circuit-row at k a-row (wired (row-expression a-row) rows at)))))
+
+(defmacro (panel-jacks tab line jacks)
+    "a panel's jacks under its knobs: the word jacks on a line, then a line a jack, its name and what it is; nothing where the module has no jack"
+    (quote-if (null? jacks)
+        (begin)
+        (begin
+            (cell tab (&expand "A" line) "jacks")
+            (style tab (&expand "A" line) 9)
+            (row tab line (*expand rack-zoom 20) shown)
+            (each-index (its-line a-jack jacks (+expand line 1))
+                (cell tab (&expand "B" its-line) (&expand (row-word a-jack))))
+            (style tab (&expand "B" (+expand line 1) ":B" (+expand line (count-of jacks))) 12)
+            (each-index (its-line a-jack jacks (+expand line 1))
+                (cell tab (&expand "C" its-line) (fifth-of a-jack)))
+            (style tab (&expand "C" (+expand line 1) ":C" (+expand line (count-of jacks))) 5))))
+
+(defmacro (circuit-knob at k label kind typed)
+    "a knob's row of the block, by its kind: a trigger, a number that counts or a fraction, the number typed on the panel as the circuit reads it"
+    (quote-if (list? kind)
+        (quote-if (eq? (car kind) (quote whole))
+            (block-whole at k label typed (car (cdr kind)) (car (cddr kind)) (fourth-of kind))
+            (block-knob at k label typed (car (cdr kind)) (car (cddr kind)) (fourth-of kind)))
+        (block-trigger at k label typed)))
+
+(defmacro (circuit-row at k a-row wired-in)
+    "a row of the block that is a keep or a jack, its expression wired in already; a knob's row is written with the knobs, and a row of no kind is a form no load takes"
+    (cond
+        ((eq? (row-kind a-row) (quote keep))
+            (circuit-keep at k (row-label a-row) (fourth-of a-row) wired-in))
+        ((eq? (row-kind a-row) (quote jack))
+            (circuit-jack at k (row-label a-row) (fourth-of a-row) (row-word a-row) wired-in))
+        ((eq? (row-kind a-row) (quote knob))
+            (begin))
+        (else
+            (a-row-of-a-module-is-a-knob-a-keep-or-a-jack a-row))))
+
+(defmacro (circuit-keep at k label look expression)
+    "a keep's row of the block: a count shown as it is, or a fraction to four places"
+    (quote-if (eq? look (quote count))
+        (block-row at k label expression)
+        (block-fraction at k label expression)))
+
+(defmacro (circuit-jack at k label look jack expression)
+    "a jack's row of the block: a count shown as it is, or a fraction to four places"
+    (quote-if (eq? look (quote count))
+        (block-jack at k label jack expression)
+        (fraction-jack at k label jack expression)))
+
 ; ---- the clock ---------------------------------------------------------------------------
 ; The master clock, a tracker's speed: a pulse at the first frame of every step, its frames
 ; a step a knob, so that at 60 frames a second 9 is 400 steps a minute, a sixteenth note at
@@ -282,32 +478,23 @@
 
 (defmacro (clock (tab) (block) (pulse-jack) (step-jack) (steps-jack) (downbeat-jack) (bars-jack) (frames-a-step 9) (steps-a-bar 16))
     "the master clock, its pieces by name: its tab; its block, the first of its rows on the Patch sheet; its five jacks, the pulse's, the step's, the steps', the downbeat's and the bars'; and its two knobs, frames a step and steps a bar"
-    (panel tab "Tempo" "The master clock: a pulse at every step, and a downbeat at the first step of every bar.")
-    (knob-line tab 4 "frames a step" frames-a-step "2 to 240: at 60 frames a second, 9 is 400 steps a minute")
-    (knob-line tab 5 "steps a bar" steps-a-bar "1 to 16, the Steps grid's columns")
-    (cell tab "A7" "jacks") (style tab "A7" 9) (row tab 7 (*expand rack-zoom 20) shown)
-    (labels tab "B8" (&expand pulse-jack) (&expand step-jack) (&expand steps-jack) (&expand downbeat-jack) (&expand bars-jack))
-    (style tab "B8:B12" 12)
-    (labels tab "C8"
-        "1 at the first frame of every step, else 0"
-        "the step in its bar, 1 to steps a bar"
-        "the steps since the start"
-        "1 at the first frame of every bar, else 0"
-        "the bars since the start")
-    (style tab "C8:C12" 5)
-    (panel-columns tab 22 10 3 58)
-    (block-title block 0 "Tempo")
-    (block-whole block 1 "frames a step" (ref tab "B4") 2 240 9)
-    (block-whole block 2 "steps a bar" (ref tab "B5") 1 16 16)
-    (block-row block 3 "frames into the step"
-        (if (the-start) 0 (if (>= (+ (block-last block 3) 1) (block-value block 1)) 0 (+ (block-last block 3) 1))))
-    (block-jack block 4 "a pulse" pulse-jack (if (= (block-value block 3) 0) 1 0))
-    (block-jack block 5 "the step in its bar" step-jack
-        (if (the-start) 1 (if (= (block-value block 4) 1) (if (>= (block-last block 5) (block-value block 2)) 1 (+ (block-last block 5) 1)) (block-last block 5))))
-    (block-jack block 6 "the steps" steps-jack (if (the-start) 1 (+ (block-last block 6) (block-value block 4))))
-    (block-jack block 7 "a downbeat" downbeat-jack (if (and (= (block-value block 4) 1) (= (block-value block 5) 1)) 1 0))
-    (block-jack block 8 "the bars" bars-jack (if (the-start) 1 (+ (block-last block 8) (block-value block 7))))
-    (block-fraction block 9 "steps a minute" (/ 3600 (block-value block 1))))
+    (module tab block "Tempo" "The master clock: a pulse at every step, and a downbeat at the first step of every bar."
+        (knob its-frames "frames a step" (whole 2 240 9) frames-a-step "2 to 240: at 60 frames a second, 9 is 400 steps a minute")
+        (knob its-steps "steps a bar" (whole 1 16 16) steps-a-bar "1 to 16, the Steps grid's columns")
+        (keep frames-in "frames into the step" count
+            (if (the-start) 0 (if (>= (+ (was frames-in) 1) its-frames) 0 (+ (was frames-in) 1))))
+        (jack pulse-jack "a pulse" count "1 at the first frame of every step, else 0"
+            (if (= frames-in 0) 1 0))
+        (jack step-jack "the step in its bar" count "the step in its bar, 1 to steps a bar"
+            (if (the-start) 1 (if (= pulse-jack 1) (if (>= (was step-jack) its-steps) 1 (+ (was step-jack) 1)) (was step-jack))))
+        (jack steps-jack "the steps" count "the steps since the start"
+            (if (the-start) 1 (+ (was steps-jack) pulse-jack)))
+        (jack downbeat-jack "a downbeat" count "1 at the first frame of every bar, else 0"
+            (if (and (= pulse-jack 1) (= step-jack 1)) 1 0))
+        (jack bars-jack "the bars" count "the bars since the start"
+            (if (the-start) 1 (+ (was bars-jack) downbeat-jack)))
+        (keep steps-a-minute "steps a minute" fraction
+            (/ 3600 its-frames))))
 
 ; The frame a change of the patch may follow: the last frame of a bar of the clock whose
 ; block begins at block, the frame before its downbeat. A patch hands it to the kit's beat,
@@ -429,37 +616,29 @@
 
 (defmacro (chaos (tab) (block) (x-jack) (y-jack) (z-jack) (speed 0.0015) (sigma 10) (rho 28) (beta 2.6667))
     "Lorenz's weather, its pieces by name: its tab; its block; its three jacks, x's, y's and z's; and its four knobs, the speed and Lorenz's sigma, rho and beta"
-    (panel tab "Chaos" "Lorenz's weather of 1963, a frame at a time: three slow voltages that never repeat.")
-    (knob-line tab 4 "speed" speed "0 to 0.02: the step of the integration a frame")
-    (knob-line tab 5 "sigma" sigma "0 to 50: Lorenz's is 10")
-    (knob-line tab 6 "rho" rho "0 to 100: Lorenz's is 28")
-    (knob-line tab 7 "beta" beta "0 to 10: Lorenz's is 8/3, 2.6667")
-    (cell tab "A9" "jacks") (style tab "A9" 9) (row tab 9 (*expand rack-zoom 20) shown)
-    (labels tab "B10" (&expand x-jack) (&expand y-jack) (&expand z-jack))
-    (style tab "B10:B12" 12)
-    (labels tab "C10" "x, brought to 0 to 1" "y, brought to 0 to 1" "z, brought to 0 to 1")
-    (style tab "C10:C12" 5)
-    (panel-columns tab 22 10 3 58)
-    (block-title block 0 "Chaos")
-    (block-knob block 1 "speed" (ref tab "B4") 0 0.02 0.0015)
-    (block-knob block 2 "sigma" (ref tab "B5") 0 50 10)
-    (block-knob block 3 "rho" (ref tab "B6") 0 100 28)
-    (block-knob block 4 "beta" (ref tab "B7") 0 10 2.6667)
-    (block-fraction block 5 "x"
-        (if (the-start)
-            (+ 1 (/ (mod Clock!$B$3 1000) 1000))
-            (held-within (+ (block-last block 5) (* (block-value block 1) (block-value block 2) (- (block-last block 6) (block-last block 5)))) -100 100)))
-    (block-fraction block 6 "y"
-        (if (the-start)
-            1
-            (held-within (+ (block-last block 6) (* (block-value block 1) (- (* (block-last block 5) (- (block-value block 3) (block-last block 7))) (block-last block 6)))) -100 100)))
-    (block-fraction block 7 "z"
-        (if (the-start)
-            20
-            (held-within (+ (block-last block 7) (* (block-value block 1) (- (* (block-last block 5) (block-last block 6)) (* (block-value block 4) (block-last block 7))))) -100 100)))
-    (fraction-jack block 8 "x, 0 to 1" x-jack (held-within (/ (+ (block-value block 5) 20) 40) 0 1))
-    (fraction-jack block 9 "y, 0 to 1" y-jack (held-within (/ (+ (block-value block 6) 27) 54) 0 1))
-    (fraction-jack block 10 "z, 0 to 1" z-jack (held-within (/ (- (block-value block 7) 2) 46) 0 1)))
+    (module tab block "Chaos" "Lorenz's weather of 1963, a frame at a time: three slow voltages that never repeat."
+        (knob its-speed "speed" (number 0 0.02 0.0015) speed "0 to 0.02: the step of the integration a frame")
+        (knob its-sigma "sigma" (number 0 50 10) sigma "0 to 50: Lorenz's is 10")
+        (knob its-rho "rho" (number 0 100 28) rho "0 to 100: Lorenz's is 28")
+        (knob its-beta "beta" (number 0 10 2.6667) beta "0 to 10: Lorenz's is 8/3, 2.6667")
+        (keep x "x" fraction
+            (if (the-start)
+                (+ 1 (/ (mod Clock!$B$3 1000) 1000))
+                (held-within (+ (was x) (* its-speed its-sigma (- (was y) (was x)))) -100 100)))
+        (keep y "y" fraction
+            (if (the-start)
+                1
+                (held-within (+ (was y) (* its-speed (- (* (was x) (- its-rho (was z))) (was y)))) -100 100)))
+        (keep z "z" fraction
+            (if (the-start)
+                20
+                (held-within (+ (was z) (* its-speed (- (* (was x) (was y)) (* its-beta (was z))))) -100 100)))
+        (jack x-jack "x, 0 to 1" fraction "x, brought to 0 to 1"
+            (held-within (/ (+ x 20) 40) 0 1))
+        (jack y-jack "y, 0 to 1" fraction "y, brought to 0 to 1"
+            (held-within (/ (+ y 27) 54) 0 1))
+        (jack z-jack "z, 0 to 1" fraction "z, brought to 0 to 1"
+            (held-within (/ (- z 2) 46) 0 1))))
 
 ; ---- four slow oscillators ----------------------------------------------------------------
 ; Four low-frequency oscillators, each a phase from 0 to 1 that gains a frame's share of its
