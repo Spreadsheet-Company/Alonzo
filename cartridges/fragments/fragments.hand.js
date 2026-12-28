@@ -24,7 +24,7 @@
   var TEMPO = 3, STEPS = 14, RANDOM = 27, CHAOS = 63, LFOS = 75, HARMONY = 105, ENVELOPES = 127, VOICES = 153, ROLL = 176;
   var FILTERS = 179, MIXER = 193, ECHO = 211, SPACE = 219, SCENES = 233, SPACE_TIMES = [0.0297, 0.0371, 0.0411, 0.0437, 0.0473, 0.0531];
   var KEYBOARD = 251, INSTRUMENTS = 270, CONTROLLERS = [1, 74, 71, 7];
-  var PATCH_ROWS = 315, ROLL_TOP = 3, ROLL_ROWS = 60, ROLL_STEPS = 33, STEPS_DICE = 2017, RANDOM_DICE = 7001;
+  var PATCH_ROWS = 315, ROLL_TOP = 3, ROLL_ROWS = 60, ROLL_STEPS = 64, STEPS_DICE = 2017, RANDOM_DICE = 7001;
   var WAVES = ['sine', 'triangle', 'sawtooth', 'square'], MODES = ['lowpass', 'highpass', 'bandpass', 'notch'];
   // The knobs' cells as the patch writes them: a number, a word ('...) or a formula (=...).
   var PATCH = [
@@ -493,16 +493,12 @@
       }
       this.scope[r] = code;
     }
-    // the roll flows from right to left past now, its middle column (the owner's word, 2026-12-27): at the frame the step
-    // in play changes every column before now takes its right neighbor's last value, and now takes the Scope's at every
-    // frame; the steps to come, AI to BM, hold no cell, and ROLL_STEPS counts the columns B to AH
-    var moved = this.now[ROLL + 1] !== this.last(ROLL + 1), first = this.at <= 1;
-    for (var rr = 0; rr < ROLL_ROWS; rr++) {
-      var line = this.roll[rr];
-      if (first) for (var c = 0; c < ROLL_STEPS; c++) line[c] = 0;
-      else if (moved) line.copyWithin(0, 1);
-      line[ROLL_STEPS - 1] = this.scope[rr];
-    }
+    var head = this.now[ROLL + 1] - 1, first = this.at <= 1;
+    for (var rr = 0; rr < ROLL_ROWS; rr++)
+      for (var c = 0; c < ROLL_STEPS; c++) {
+        if (c === head) this.roll[rr][c] = this.scope[rr];
+        else if (first) this.roll[rr][c] = 0;
+      }
   };
   // A filter: its mode, the first of the four words its knob holds without case, or a lowpass; its cutoff, a note; and
   // its resonance.

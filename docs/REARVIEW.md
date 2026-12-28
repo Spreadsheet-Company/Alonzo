@@ -13700,6 +13700,26 @@ So the median frame stayed far inside its 16.7 ms and the frames were no longer 
 26. *The bar keeps a frame's progress line after the frame lands.* Where a frame at a rate costs more than a tick gives it, the host says `frame 646, 1,000 of 58,819 cells`, and nothing takes the line's place when the frame lands, so it stands over the answer of the edit that caused it, until another sentence. Seen under the ring alone; any cartridge whose frame once outruns its tick would show it (*judgment*: no committed cartridge at a rate was seen to). The host letting a progress line go when its frame lands: half a day with its case and its mutant.
 27. *The console's line counts every formula cell,* where a frame computes those a change reaches: 55,639 counted against 1,324 computed, under the ring. `SPEC.md` §10's budget is an upper bound, and the load's sentence says it as what a frame costs; the line drawn at what a frame computes is a decision of the specification's.
 
+### The first Roll again, 2026-12-28
+
+*At the owner's word at the sixth slice's hand test: "I meant the first Roll, with the bar sweeping left to right across a still page." Built that day. Owner-tested 2026-12-28, the same day, and committed at the owner's word: "Hand tests pass; commit and push as you see fit".*
+
+**What it is.** The Roll as the first slice drew it: columns `B` to `BM` a ring of 64 steps, a note standing where it was played, and a lit bar, the playhead, sweeping from left to right and writing over the oldest step. The flow from right to left past now and now in the Roll's middle, both of 2026-12-27, are taken out. No line was written for it: the cartridge, its replay, its golden, both hands, and its describe golden are the bytes of the commit before the flow, `149f986`, and the source and the engine's test of the Roll are that commit's but for the lines the editor's rename changed after it.
+
+**What moved with it.** Two floors of the loop check, the cells a hand holds: the replay case's `fragmentsCells` 6,622,989 where 6,146,829, and the midi case's 240,360 where 223,620, every column of the ring holding its cells again. `README.md`'s row of the cartridges says the sweeping playhead again.
+
+**The real page, driven** (*measurement*, headless Chrome 159, the built page from a fresh browser at 1,366 by 900, Fragments picked).
+- *The page stands still and the bar moves.* Over one step 2 of the Roll's 64 columns changed, the first and the second, and 62 stood as they were; over four steps the first five; over 64 steps, a pass of the bar, all 64.
+- *Its frames are even.* Sixty seconds, 3,601 animation frames: a frame's whole work a median of 0.6 ms, 99 in 100 under 3.7, the longest 6.2, none over 12; twelve keyframes of the look back, 3.3 to 3.8 ms each; no frame late, none beginning more than 25 ms after the one before.
+- *By a frame's place in its step,* twenty seconds, 1,201 frames: the frame the bar moves a median of 3.1 ms, 9 in 10 under 3.5, the longest 6.9; each of the other eight a median of 0.5 or 0.6, the longest 4.8.
+- *The same on a busy machine,* minutes after the checks ended: the frame the bar moves a median of 6.0 ms and the others 1.0, the longest 10.7, and one frame of 1,201 began 48.7 ms after the one before. The quiet figures above are the piece's; the busy ones say what a machine doing other work adds.
+- Nothing thrown.
+
+**As run,** 2026-12-28. `expand --check`, fifteen `same`; `cargo test --release` with the cartridges required, 160 tests and the doc test; `cargo fmt --check` clean under 1.101.0. Then the runner whole, `run_checks.ps1 -WithExtras`, over this and `ENGINE.32`'s second note together: thirteen checks of thirteen and thirteen controls of thirteen, the loop check 105.9 seconds and its control 299.4, `591 pages built in the background, at most 8 at a time` and `594 runs in one browser, a tab each`, none missed.
+
+**Found, not minted.**
+28. *The frame the bar moves costs five times the others.* Every cell of the Roll asks whether its column is the bar's, so at each step, one frame in nine, all 3,840 are computed again and their rule with them: 3.1 ms on the built page where the others take 0.6. It is the first Roll's own price, what it cost before the flow, and well inside a tick. A row of 64 flags, a column's flag true where the bar stands, would leave a step two columns to compute (*judgment*: not built or measured); it moves the cartridge, so its replay is carried and both hands follow: about half a day.
+
 ## `IDE.1` — the pane: the command palette and the drawer one pane, a command line with the buffers above it
 
 *Minted 2026-11-18 at the owner's word (`ROADMAP.md`, THE IDE: its entry holds the whole item, and the order note of that day what it builds on). Built in slices, the first below.*

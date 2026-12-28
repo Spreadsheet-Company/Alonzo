@@ -1045,7 +1045,7 @@
 (style "Patch" "B174" 13)
 (cell "Patch" "A176" "Roll")
 (style "Patch" "A176" 11)
-(cell "Patch" "A177" "the step in play, in a ring of 64")
+(cell "Patch" "A177" "the playhead's column")
 (style "Patch" "A177" 1)
 (formula "Patch" "B177" "=MOD(steps-1,64)+1")
 (value "Patch" "B177" 5)
