@@ -619,7 +619,16 @@ Write commands of your own, a name, its words and the steps it runs in
 order, each a command of the page's, one of yours, or a row of VLA written
 as a person's edit: `(command "again" "the cartridge loaded again and run"
 (load) (run))`, then type `again` in the palette, or bind it, `(bind
-"Alt+Shift+A" again)`. Record a key writes the next key pressed into the box
+"Alt+Shift+A" again)`. A command of yours may take values, said first after
+its words (`ENGINE.32`): `(command "fill" "write a number into a cell"
+(takes sheet (at cell) (n number 1)) (write (cell sheet at n)))`, each a name
+alone, a text, or a name and its kind, a text, a number, a cell or a sheet's
+name, and its default where it may be left out. A value's name in a step is
+written there as the value. Type `fill Portfolio A1 5` in the palette, or
+`(fill (n 5) (at "A1") (sheet "Portfolio"))`, and its line says the steps
+Enter runs, or why it is refused; a step may run a command of yours with
+values, `(fill sheet "B2" n)`, and a binding gives them, `(bind "Alt+Shift+F"
+fill "Portfolio" "A1" 5)`. Record a key writes the next key pressed into the box
 at the caret, as the keymap spells it. Under Every command and its keys, lower in the drawer, every command is
 listed with its words and its keys, yours and the game's first, and each button's
 tip says the same;

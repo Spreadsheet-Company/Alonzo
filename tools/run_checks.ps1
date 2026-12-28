@@ -373,6 +373,12 @@ $selfName = Split-Path -Leaf $PSCommandPath
 # 2026-12-27, the second slice's hand test: 13 still - the drawer case holds a shut drawer drawn nowhere and the
 # editor case a caret at a line's start shown from it, its control five hundred and sixty-eight, YJ to YM, each
 # needing no module; three hundred and fifteen apply without it.
+# 2026-12-27, ENGINE.32's first slice: 13 still - the keys case holds a command of a person's own that takes values, its
+# calls, its refusals and a binding that gives them, and the palette case a call run and a call refused, its control
+# five hundred and seventy-seven, YN to YV, each needing no module; three hundred and twenty-four apply without it.
+# 2026-12-27, ENGINE.32's hand test: 13 still - the palette case holds a command's name alone that needs values asked
+# for them, its control five hundred and seventy-nine, YW and YX, each needing no module; three hundred and twenty-six
+# apply without it.
 $expectedAtLeast = 13
 if ($Floor -gt 0) { $expectedAtLeast = $Floor }
 

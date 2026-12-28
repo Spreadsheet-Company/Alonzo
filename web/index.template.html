@@ -1032,8 +1032,16 @@
       if (typeof name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(name)) { problems.push(at + 'a command of your own is named by a string of letters, digits, and hyphens: (command "p" ...)'); return; }
       if (builtin[name.toLowerCase()]) { problems.push(at + name + ' names a command of the page; a command of your own takes a name of its own'); return; }
       if (customs[name.toLowerCase()]) { problems.push(at + 'the ' + HOST.commandWords(name) + ' is written twice'); return; }
-      var words = typeof d[2] === 'string' ? d[2] : null, steps = d.slice(words === null ? 2 : 3);
-      customs[name.toLowerCase()] = { name: name, words: words, rawSteps: steps, line: f.line, steps: [] };
+      if (/^(cell|formula|empty)$/i.test(name)) { problems.push(at + name + ' is an edit\'s kind, which the palette writes as a row: a command of your own takes a name of its own'); return; }
+      var words = typeof d[2] === 'string' ? d[2] : null, steps = d.slice(words === null ? 2 : 3), params = null;
+      // what it takes, its values, said first after its words (ENGINE.32): read with its name, so that a step or a binding
+      // may give values to a command written below it
+      if (steps.length && head(steps[0]) === 'takes') {
+        var takesRead = readParams(steps[0]);
+        if (takesRead.error) problems.push(at + takesRead.error); else params = takesRead.params;
+        steps = steps.slice(1);
+      }
+      customs[name.toLowerCase()] = { name: name, words: words, rawSteps: steps, line: f.line, steps: [], params: params };
       order.push(name.toLowerCase());
     }
     forms.forEach(function (f) {
@@ -1047,16 +1055,27 @@
         var c = customs[String(d[1]).toLowerCase()];
         if (!c || c.line !== f.line) return;
         if (!c.rawSteps.length) { problems.push(at + 'the ' + HOST.commandWords(c.name) + ' has no step'); return; }
+        var own = c.params || [], captured = function (x) { return !!x && x.sym !== undefined && own.some(function (p) { return p.name.toLowerCase() === x.sym.toLowerCase(); }); };   // a word of a step naming a value the command takes (ENGINE.32)
         c.rawSteps.forEach(function (s) {
           var sh = head(s);
           if (!sh) { problems.push(at + 'a step of ' + c.name + ' is no form: a step is (run), (sheet "Portfolio"), or (write (cell "Screen" "A1" 1))'); return; }
-          if (sh === 'write' && Array.isArray(s[1])) { c.steps.push({ name: 'write', row: printForm(s[1]) }); return; }
+          if (sh === 'takes') { problems.push(at + 'what ' + c.name + ' takes is said once, first after its words: (command "' + c.name + '" (takes sheet (at cell)) ...)'); return; }
+          if (sh === 'write' && Array.isArray(s[1])) { c.steps.push({ name: 'write', row: printForm(s[1]), datum: s[1] }); return; }
           if (!known(sh)) { if (aside(f)) { notes.push(at + c.name + ' runs ' + sh + ', which this page has no command of: set aside'); asideNow[f.text] = 1; } else problems.push(at + 'a step of ' + c.name + ' names no command: ' + sh); return; }
-          if (takes(sh)) { if (typeof s[1] !== 'string') problems.push(at + 'the step (' + sh + ') of ' + c.name + ' needs a ' + takes(sh) + '\'s name'); else c.steps.push({ name: sh, arg: s[1] }); return; }
+          if (takes(sh)) { if (typeof s[1] !== 'string' && !captured(s[1])) problems.push(at + 'the step (' + sh + ') of ' + c.name + ' needs a ' + takes(sh) + '\'s name'); else c.steps.push({ name: sh, arg: typeof s[1] === 'string' ? s[1] : undefined, argDatum: s[1] }); return; }
+          // a command of the person's own given values, by position or by name, its own words captures (ENGINE.32): checked as
+          // far as the keymap can, a value it holds typed and a capture taken for the value it will be
+          var callee = customs[sh.toLowerCase()];
+          if (callee && (callee.params || s.length > 1)) {
+            var stepBound = bindCall(callee, s.slice(1), captured);
+            if (stepBound.refused) { problems.push(at + 'a step of ' + c.name + ': ' + stepBound.refused); return; }
+            c.steps.push({ name: callee.name, call: s.slice(1) });
+            return;
+          }
           if (s.length > 1) { problems.push(at + 'the step (' + sh + ') of ' + c.name + ' takes nothing after its name'); return; }
-          c.steps.push({ name: customs[sh.toLowerCase()] ? customs[sh.toLowerCase()].name : sh });
+          c.steps.push({ name: callee ? callee.name : sh });
         });
-        if (!c.words) c.words = c.steps.map(function (s) { return s.row || (s.arg ? s.name + ' ' + s.arg : s.name); }).join(', then ');
+        if (!c.words) c.words = c.steps.map(function (s) { return s.row || (s.arg ? s.name + ' ' + s.arg : s.argDatum !== undefined ? s.name + ' ' + printForm(s.argDatum) : s.call ? printForm([{ sym: s.name }].concat(s.call)) : s.name); }).join(', then ');
         return;
       }
       // where the palette opens (CART.9's second slice): (palette "floating"), the default, "top" or "bottom"
@@ -1109,7 +1128,9 @@
       var b = { keys: k, command: customs[cmd.toLowerCase()] ? customs[cmd.toLowerCase()].name : cmd, custom: !!customs[cmd.toLowerCase()], arg: null, places: null, line: f.line };
       var gn = gameName(cmd);
       if (gn) { b.game = true; b.cart = gn.cart; }   // a game's command (ENGINE.25), held while its cartridge is loaded and it holds
+      var callsOf = b.custom ? customs[cmd.toLowerCase()].params : null;   // a command of your own that takes values, given them by position (ENGINE.32)
       for (i = 3; i < d.length; i++) {
+        if (callsOf && (typeof d[i] === 'string' || (d[i] && d[i].num !== undefined))) { b.args = (b.args || []).concat([d[i]]); continue; }
         if (typeof d[i] === 'string') { if (!takes(cmd)) { problems.push(at + cmd + ' takes nothing after its name'); return; } b.arg = d[i]; continue; }
         // whether the key held presses it again at each repeat (ENGINE.39): (repeat) or (once), over the command's own word
         if (head(d[i]) === 'repeat' || head(d[i]) === 'once') {
@@ -1131,6 +1152,7 @@
         else if (p === 'buffers') { b.places = b.places || {}; BUFFER_PLACES.forEach(function (q) { b.places[q] = 1; }); }   // its buffers without its find bar
         else if (p !== 'anywhere') { b.places = b.places || {}; b.places[p] = 1; }
       }
+      if (callsOf) { var keyBound = bindCall(customs[cmd.toLowerCase()], b.args || []); if (keyBound.refused) { problems.push(at + keyBound.refused); return; } }
       if (takes(cmd) && b.arg === null) { problems.push(at + cmd + ' needs a ' + takes(cmd) + '\'s name: (bind "' + d[1] + '" ' + cmd + ' "' + (takes(cmd) === 'buffer' ? 'common.vla' : 'Portfolio') + '")'); return; }
       if (b.sheets && b.places && Object.keys(b.places).some(function (p) { return p !== 'screen' && p !== 'viewer'; })) { problems.push(at + 'a binding on a sheet holds on the Screen or in the drawer\'s sheets, where a sheet shows, never in a box'); return; }
       bindings.push(b);
@@ -1168,16 +1190,189 @@
   }
   // A line of a keymap as a note says it: its spaces each one, and a long one cut.
   function keymapLineShown(t) { var s = String(t).replace(/\s+/g, ' '); return s.length > 72 ? s.slice(0, 69) + '...' : s; }
-  // A command of a person's own run: its steps in order, a command of the page by its act, one of the person's by its own
-  // steps, a row of VLA written as a person's edit. act(name, arg, row) runs a step of the page's.
-  function runSteps(map, name, act, depth) {
+  // ---- a command of a person's own that takes values (ENGINE.32's first slice) ----
+  // What a value is, as a phrasebook's slot is typed: a text, a number, a cell written as A1 is written, or a sheet's name;
+  // in a refusal of a value's kind and where a command's words say what it takes.
+  var CALL_TYPES = { text: 'a text', number: 'a number', cell: 'a cell, written as A1 is written', sheet: 'a sheet\'s name' };
+  var CALL_SHORT = { text: 'a text', number: 'a number', cell: 'a cell', sheet: 'a sheet\'s name' };
+  // What a command takes, its (takes ...) form: each value a name alone, a text, or a name and its kind, and its default
+  // where it may be left out, (takes sheet (at cell) (n number 1)). { params: [{ name, type, def }] }, or { error }.
+  function readParams(form) {
+    var out = [], seen = {};
+    for (var i = 1; i < form.length; i++) {
+      var p = form[i], list = Array.isArray(p), nameD = list ? p[0] : p, typeD = list ? p[1] : null;
+      var name = nameD && nameD.sym !== undefined ? nameD.sym : null, type = list ? (typeD && typeD.sym !== undefined ? typeD.sym : null) : 'text';
+      if (!name || !/^[A-Za-z][A-Za-z0-9-]*$/.test(name) || (list && (p.length < 2 || p.length > 3))) return { error: 'a value a command takes is a name, or a name and its kind, and its default where it may be left out: (takes sheet (at cell) (n number 1))' };
+      if (/^(true|false)$/i.test(name)) return { error: name + ' is a word of the language, which names no value' };
+      if (!CALL_TYPES.hasOwnProperty(type)) return { error: 'the value ' + name + ' is a text, a number, a cell, or a sheet, and ' + (type || printForm(typeD)) + ' is no kind of value' };
+      if (seen[name.toLowerCase()]) return { error: 'the value ' + name + ' is taken twice' };
+      seen[name.toLowerCase()] = 1;
+      var param = { name: name, type: type };
+      if (list && p.length === 3) {
+        var dv = callValue(param, p[2]);
+        if (!dv) return { error: 'the default of ' + name + ' is ' + CALL_TYPES[type] + ', and ' + callShown(p[2]) + ' is not one' };
+        param.def = dv.value;
+      }
+      out.push(param);
+    }
+    if (!out.length) return { error: 'what a command takes names a value at least: (takes sheet (at cell) (n number 1))' };
+    return { params: out };
+  }
+  // A value as a refusal shows it: a text in quotes, the empty text by name, a number or a word as typed.
+  function callShown(d) { return d === '' ? 'the empty text' : typeof d === 'string' ? '"' + d + '"' : printForm(d); }
+  // The text a value spells: a string itself, a number or a word as typed.
+  function callText(d) { return typeof d === 'string' ? d : d && d.text !== undefined ? d.text : d && d.sym !== undefined ? d.sym : printForm(d); }
+  // A value typed as its parameter says: { value } as a step writes it, a text a string and a number a number with its
+  // text as typed; or null where it is not one. A word is the text it spells, so (fill Portfolio A1 5) is a call too.
+  function callValue(p, d) {
+    var t = typeof d === 'string' ? d : d && d.text !== undefined ? d.text : d && d.sym !== undefined ? d.sym : null;
+    if (t === null) return null;
+    if (p.type === 'number') {
+      var n = d && d.num !== undefined ? d.num : /^\s*-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*$/.test(t) ? Number(t) : NaN;
+      return isFinite(n) ? { value: { num: n, text: t.trim() } } : null;
+    }
+    if (p.type === 'cell') {
+      var q = VP.parseRange(t.trim());
+      return q && !q.rows && !q.columns && q.top === q.bottom && q.left === q.right && q.bottom <= 1048576 && q.right <= 16384 ? { value: t.trim() } : null;
+    }
+    if (p.type === 'sheet' && !t.trim()) return null;
+    return { value: t };
+  }
+  // A command's values bound to what it takes: by position first and then by name, a named piece (n 5), each typed as its
+  // parameter says, and a default where one is left out. read, at the keymap's reading of a step: a word of the step's
+  // own command naming one of its values, a capture, taken for the value it will be. { env }, by each name without case,
+  // or { refused } in words.
+  function bindCall(c, args, read) {
+    var params = c.params || [], env = {}, given = {}, at = 0, byName = false, who = HOST.commandWords(c.name);
+    args = args || [];
+    if (!params.length && args.length) return { refused: 'the ' + who + ' takes nothing after its name' };
+    for (var i = 0; i < args.length; i++) {
+      var a = args[i], p, v;
+      if (Array.isArray(a)) {
+        var nm = a[0] && a[0].sym !== undefined ? a[0].sym.toLowerCase() : null;
+        p = params.filter(function (q) { return q.name.toLowerCase() === nm; })[0];
+        if (!p || a.length !== 2) return { refused: 'the ' + who + ' takes no value named ' + (a[0] && a[0].sym !== undefined ? a[0].sym : printForm(a)) + ': it takes ' + andList(params.map(function (q) { return q.name; })) };
+        a = a[1]; byName = true;
+      } else {
+        if (byName) return { refused: 'the ' + who + ' takes its values by position before those by name' };
+        if (at >= params.length) return { refused: 'the ' + who + ' takes ' + params.length + ' value' + (params.length === 1 ? '' : 's') + ', and ' + args.filter(function (x) { return !Array.isArray(x); }).length + ' were given' };
+        p = params[at++];
+      }
+      if (given[p.name.toLowerCase()]) return { refused: 'the ' + who + ' is given ' + p.name + ' twice' };
+      given[p.name.toLowerCase()] = 1;
+      if (read && read(a)) { env[p.name.toLowerCase()] = a; continue; }
+      v = callValue(p, a);
+      if (!v) return { refused: 'the ' + who + ' takes ' + p.name + ' as ' + CALL_TYPES[p.type] + ', and ' + callShown(a) + ' is not one' };
+      env[p.name.toLowerCase()] = v.value;
+    }
+    var missing = params.filter(function (q) { return !given[q.name.toLowerCase()] && q.def === undefined; });
+    if (missing.length) return { refused: 'the ' + who + ' needs ' + andList(missing.map(function (q) { return q.name + ' (' + CALL_SHORT[q.type] + ')'; })) };
+    params.forEach(function (q) { if (!given[q.name.toLowerCase()]) env[q.name.toLowerCase()] = q.def; });
+    return { env: env };
+  }
+  // A step's captures: a word naming a value its command takes, written there as that value, a text a string and a number
+  // a number, so that a text holding a parenthesis or a quote is written whole; never the value's text read again. A
+  // list's first word is never one, a row's kind or a named piece's name, so that (sheet sheet) gives sheet's value.
+  function capture(d, env) {
+    if (Array.isArray(d)) return d.map(function (x, i) { return i === 0 && x && x.sym !== undefined ? x : capture(x, env); });
+    var v = d && d.sym !== undefined && Object.prototype.hasOwnProperty.call(env, d.sym.toLowerCase()) ? env[d.sym.toLowerCase()] : undefined;
+    return v === undefined ? d : v;
+  }
+  // What a command of a person's own runs with its values: { steps }, each { name, arg, row } as runSteps hands them to its
+  // act, or { refused } in words. A step that runs a command of the person's own is expanded in its place, given the
+  // step's own values with the captures written in, so that composition is a step.
+  function expandCall(map, name, args, depth) {
     var c = map.customs[String(name).toLowerCase()];
-    if (!c || (depth || 0) > 16) return;
+    if (!c) return { refused: 'no command of your own is named ' + name };
+    if (depth > 16) return { refused: 'the ' + HOST.commandWords(c.name) + ' runs too deep' };
+    var b = bindCall(c, args);
+    if (b.refused) return b;
+    var out = [];
     for (var i = 0; i < c.steps.length; i++) {
       var s = c.steps[i];
-      if (map.customs[s.name.toLowerCase()]) runSteps(map, s.name, act, (depth || 0) + 1);
-      else act(s.name, s.arg, s.row);
+      if (s.datum !== undefined) out.push({ name: 'write', row: printForm(capture(s.datum, b.env)) });
+      else if (s.argDatum !== undefined) out.push({ name: s.name, arg: callText(capture(s.argDatum, b.env)) });
+      else if (map.customs[s.name.toLowerCase()]) {
+        var values = s.call ? s.call.map(function (a) { return capture(a, b.env); }) : [];   // each value of the step's, a named piece's name kept
+        var inner = expandCall(map, s.name, values, depth + 1);
+        if (inner.refused) return inner;
+        out = out.concat(inner.steps);
+      } else out.push({ name: s.name, arg: s.arg, row: s.row });
     }
+    return { steps: out };
+  }
+  // A command of a person's own run: its steps in order, a command of the page by its act, one of the person's by its own
+  // steps, a row of VLA written as a person's edit. act(name, arg, row) runs a step of the page's. Since ENGINE.32 with its
+  // values, args, as a binding gives them: the steps its expansion says, which are the steps the palette's line says.
+  // Null, or why it was refused, nothing run.
+  function runSteps(map, name, act, args) {
+    var e = expandCall(map, name, args || [], 0);
+    if (e.refused) return e.refused;
+    e.steps.forEach(function (s) { act(s.name, s.arg, s.row); });
+    return null;
+  }
+  // The steps a call runs, in words: a row written, and a command by its name and what follows it.
+  function stepsWords(steps) { return steps.map(function (s) { return s.row ? 'writes ' + s.row : s.arg !== undefined && s.arg !== null ? s.name + ' ' + s.arg : s.name; }).join(', then '); }
+  // What a command takes, in words: each value's name and its kind, and its default where it may be left out.
+  function paramsWords(params) { return andList(params.map(function (p) { return p.name + ' (' + CALL_SHORT[p.type] + (p.def === undefined ? '' : ', ' + callText(p.def) + ' where left out') + ')'; })); }
+  // A refusal said in the bar or the palette's note: its first letter a capital.
+  function callSaid(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  // The values of a call's short form: words parted by spaces, a word with a space in double quotes, a quote or a backslash
+  // inside one after a backslash. { words }, or { error }.
+  function callWords(s) {
+    var out = [], i = 0, n = s.length;
+    while (i < n) {
+      if (/\s/.test(s.charAt(i))) { i++; continue; }
+      if (s.charAt(i) === '"') {
+        var w = '';
+        for (i++; i < n && s.charAt(i) !== '"'; i++) { if (s.charAt(i) === '\\' && i + 1 < n) i++; w += s.charAt(i); }
+        if (i >= n) return { error: 'a text in double quotes never closes' };
+        i++; out.push(w); continue;
+      }
+      var j = i;
+      while (j < n && !/\s/.test(s.charAt(j))) j++;
+      out.push(s.slice(i, j)); i = j;
+    }
+    return { words: out };
+  }
+  // A call at the palette's prompt: a command of a person's own that takes values, its name and its values in words after it
+  // by position, fill Portfolio A1 5; or any command of a person's own as a form, as a step writes it, by position or by
+  // name, (fill "Portfolio" "A1" 5) or (fill (n 5) (at "A1") (sheet "Portfolio")). { name, args } or { name, refused };
+  // null for any other text, a form whose head names no command of the person's own being a row, as ever.
+  function callOf(text, map) {
+    if (!map || !map.customs) return null;
+    var t = String(text || '').replace(/^\s+/, ''), c;
+    if (t.charAt(0) === '(') {
+      var fs = VP.readForms(t), f = fs.length === 1 && Array.isArray(fs[0]) ? fs[0] : null;
+      c = f && f[0] && f[0].sym !== undefined ? map.customs[f[0].sym.toLowerCase()] : null;
+      return c ? { name: c.name, args: f.slice(1) } : null;
+    }
+    var m = /^([A-Za-z0-9][A-Za-z0-9-]*)(\s[\s\S]*)?$/.exec(t);
+    c = m ? map.customs[m[1].toLowerCase()] : null;
+    if (!c || !c.params || m[2] === undefined) return null;
+    var w = callWords(m[2]);
+    return w.error ? { name: c.name, refused: w.error } : { name: c.name, args: w.words };
+  }
+  // The palette's line for a call: the text as typed, and its words the steps Enter runs, or why it is refused, which Enter
+  // says, running nothing and leaving the palette open; null where the text is no call.
+  function callLine(text, map) {
+    var call = callOf(text, map);
+    if (!call) return null;
+    var e = call.refused ? call : expandCall(map, call.name, call.args, 0);
+    return { kind: 'call', key: 'call', name: call.name, label: String(text).trim(), keys: '', steps: e.refused ? null : e.steps,
+             refused: e.refused ? callSaid(e.refused) + '.' : null, words: e.refused ? callSaid(e.refused) : stepsWords(e.steps) };
+  }
+  // A search's lines, a command of a person's own that takes values marked where its name alone is refused, as put is
+  // where at has no default: Enter on it says what it needs and writes its name and a space into the prompt, the call's
+  // line, which asks for them, nothing run or remembered (ENGINE.32's hand test). lines as paletteLines answers them.
+  function callsAsked(lines, map) {
+    (lines || []).forEach(function (l) {
+      var c = l.kind === 'custom' && map && map.customs ? map.customs[String(l.name).toLowerCase()] : null;
+      if (!c || !c.params) return;
+      var e = expandCall(map, c.name, [], 0);
+      if (e.refused) { l.refused = callSaid(e.refused) + '.'; l.askFor = c.name + ' '; }
+    });
+    return lines;
   }
   // A command's keys in words, each binding with its places and its sheets: "Ctrl+Enter in the source's box, in a library's
   // box", "P while Gigs shows". notes(b), the list's alone: what it says of a binding, in brackets after it.
@@ -1188,7 +1383,7 @@
       var said = notes ? notes(b) : '', on = b.sheets ? Object.keys(b.sheets).map(function (s) { return b.sheets[s]; }) : null;
       out.push(b.keys.text + (b.places ? ' ' + placeWords(b.places) : '') + (on ? ' while ' + andList(on, 'or') + ' shows' : '') +
         (b.repeat === true ? ', repeating while held' : b.repeat === false ? ', once while held' : '') +
-        (b.arg && arg === undefined ? ' (' + b.arg + ')' : '') + (said ? ' [' + said + ']' : ''));
+        (b.arg && arg === undefined ? ' (' + b.arg + ')' : '') + (b.args && arg === undefined ? ' (' + b.args.map(printForm).join(' ') + ')' : '') + (said ? ' [' + said + ']' : ''));
     });
     return out.join('; ');
   }
@@ -1295,7 +1490,7 @@
   function keyListEntries(commands, map, games, loaded, keysOf) {
     var out = [], others = {};
     commands.forEach(function (c) { out.push({ name: c.name, words: c.words, keys: keysOf(c.name), tag: '' }); });
-    map.order.forEach(function (n) { var c = map.customs[n]; out.push({ name: c.name, words: c.words, keys: keysOf(c.name), tag: 'custom', custom: true }); });
+    map.order.forEach(function (n) { var c = map.customs[n]; out.push({ name: c.name, words: c.words + (c.params ? '; give it ' + paramsWords(c.params) : ''), keys: keysOf(c.name), tag: 'custom', custom: true }); });
     games.forEach(function (g) { out.push({ name: g.name, words: g.words + (g.holds ? '' : ', holding not now'), keys: [g.own, keysOf(g.name)].filter(Boolean).join('; '), tag: 'game', game: true }); });
     map.bindings.forEach(function (b) { if (b.game && !games.some(function (g) { return g.name === b.command; })) others[b.command] = true; });
     Object.keys(others).forEach(function (o) {
@@ -3846,10 +4041,15 @@
   Palette.prototype.runLine = function (i) {
     var line = this.lines[i], text = this.input.value;
     if (!line) { this.note.textContent = text.trim() ? this._names().none + JSON.stringify(text.trim()) + '.' : this._names().type; return false; }
-    var said = line.kind === 'row' ? text.trim() : (line.kind === 'sheet' ? line.arg : line.kind === 'buffer' ? line.label : line.name);
+    if (line.refused) {   // a call refused: said, nothing run, the palette open (ENGINE.32)
+      if (line.askFor && text !== line.askFor) { this.input.value = line.askFor; this.render(); this.at = -1; }   // a name alone asked for its values
+      this.note.textContent = line.refused;
+      return false;
+    }
+    var said = line.kind === 'row' || line.kind === 'call' ? text.trim() : (line.kind === 'sheet' ? line.arg : line.kind === 'buffer' ? line.label : line.name);
     if (this.history[0] !== said) this.history.unshift(said);
     if (this.history.length > 50) this.history.length = 50;
-    if (line.kind !== 'row') this.recent = [line.key].concat(this.recent.filter(function (r) { return r !== line.key; })).slice(0, 8);
+    if (line.kind !== 'row' && line.kind !== 'call') this.recent = [line.key].concat(this.recent.filter(function (r) { return r !== line.key; })).slice(0, 8);
     this.close(true);   // the palette shut before its line runs, the focus given back first
     return this.opts.run(line, text) !== false;   // false: the line ran and was refused, a row its write refused
   };
@@ -4756,7 +4956,8 @@
     // A step of a person's own command: a row of VLA written as a person's edit, or a command of the page pressed as the
     // palette presses it; and a binding pressed, a command of the person's by its steps.
     function step(name, arg, row) { if (name === 'write' && row) host.edit(row); else if (gameName(name)) runGame(name, 'palette'); else ACTS[name](arg, 'palette'); }
-    function press(b) { if (b.custom) runSteps(keymap, b.command, step); else if (b.game) runGame(b.command, 'key'); else ACTS[b.command](b.arg, 'key'); }
+    function sayRefused(why) { if (why) sayBar(callSaid(why) + '.', true); }   // a command of your own refused its values (ENGINE.32)
+    function press(b) { if (b.custom) sayRefused(runSteps(keymap, b.command, step, b.args)); else if (b.game) runGame(b.command, 'key'); else ACTS[b.command](b.arg, 'key'); }
     // A game's command (ENGINE.25), by the name a page writes it, <cartridge>.<command>: run by the host when its cartridge is
     // the one loaded, else said; and whether it is live, its cartridge loaded and the command holding now, which a binding
     // of it waits for, its key passing on meanwhile.
@@ -5027,14 +5228,17 @@
     // command of a person's own run by its steps.
     var palette = new Palette(document.body, {
       lines: function (text) {
+        var call = callLine(text, keymap);   // a command of your own given its values, its line the steps Enter runs (ENGINE.32)
+        if (call) return [call];
         var cmds = COMMANDS.map(function (c) { return { name: c.name, words: c.words, arg: c.arg, hidden: c.hidden, keys: commandKeys(keymap, c.name) }; });
-        keymap.order.forEach(function (n) { var c = keymap.customs[n]; cmds.push({ name: c.name, words: c.words, keys: commandKeys(keymap, c.name), custom: true }); });
+        keymap.order.forEach(function (n) { var c = keymap.customs[n]; cmds.push({ name: c.name, words: c.words + (c.params ? '; give it ' + paramsWords(c.params) : ''), keys: commandKeys(keymap, c.name), custom: true }); });
         gameList().forEach(function (g) { cmds.push({ name: g.name, words: g.words, keys: [g.own, commandKeys(keymap, g.name)].filter(Boolean).join('; '), game: true, holds: g.holds }); });   // ENGINE.25
-        return paletteLines(text, cmds, sheetsViewport().sheets(), palette.recent, buffers);
+        return callsAsked(paletteLines(text, cmds, sheetsViewport().sheets(), palette.recent, buffers), keymap);   // a name alone that needs values asked for them
       },
       run: function (line, text) {
         if (line.kind === 'row') return host.edit(text.trim());
-        else if (line.kind === 'custom') runSteps(keymap, line.name, step);
+        else if (line.kind === 'call') line.steps.forEach(function (s) { step(s.name, s.arg, s.row); });
+        else if (line.kind === 'custom') { var why = runSteps(keymap, line.name, step); if (why) { sayRefused(why); return false; } }
         else if (line.kind === 'game') runGame(line.name, 'palette');
         else ACTS[line.name](line.arg, 'palette');
       },
@@ -11538,7 +11742,7 @@
   // dispatched as a browser reports a keyboard's and every line run counted by a stand-in; and Escape in full screen, its
   // rule over a clock of the case's own. It needs no file, so a game's page runs it, holding the vendored template there.
   function casePalette() {
-    var P = [], k = { commands: 0, keyed: 0, lines: 0, opened: 0, ran: 0, chosen: 0, rows: 0, recalled: 0, closed: 0, restored: 0, held: 0, passed: 0, clicked: 0, escapes: 0, edits: 0, sides: 0, boxes: 0, cellEdits: 0, placed: 0, clears: 0, kept: 0, looked: 0, buffers: 0, named: 0, docks: 0, docked: 0, names: 0 };
+    var P = [], k = { commands: 0, keyed: 0, lines: 0, opened: 0, ran: 0, chosen: 0, rows: 0, recalled: 0, closed: 0, restored: 0, held: 0, passed: 0, clicked: 0, escapes: 0, edits: 0, sides: 0, boxes: 0, cellEdits: 0, placed: 0, clears: 0, kept: 0, looked: 0, buffers: 0, named: 0, docks: 0, docked: 0, names: 0, calls: 0 };
     var seen = {};
     COMMANDS.forEach(function (c) {
       if (!/^[a-z]+(-[a-z]+)*$/.test(c.name) || !c.words || seen[c.name]) P.push('palette: the command ' + JSON.stringify(c.name) + ' is ill-named, without words or named twice');
@@ -11602,10 +11806,13 @@
     box.style.cssText = 'width:640px;height:420px;position:relative;background:#fff;';
     before.type = 'button'; before.textContent = 'before';
     box.appendChild(before); box.appendChild(area); stage.appendChild(box);
-    var ran = [], rows = [];
+    var ran = [], rows = [], called = [];
+    // a keymap with a command that takes values (ENGINE.32), whose calls the palette's lines are
+    var callsMap = readKeymap(KEYMAP_DEFAULTS + '\n(command "fill" (takes sheet (at cell) (n number 1)) (write (cell sheet at n)))\n', COMMANDS);
+    var callsCmds = callsMap.order.map(function (n) { var c = callsMap.customs[n]; return { name: c.name, words: c.words, custom: true }; });
     var pal = new Palette(box, {
-      lines: function (t) { return paletteLines(t, COMMANDS, SHEETS, pal.recent); },
-      run: function (line, text) { if (line.kind === 'row') rows.push(text.trim()); else ran.push(line.name + (line.arg ? ' ' + line.arg : '')); }
+      lines: function (t) { var cl = callLine(t, callsMap); return cl ? [cl] : callsAsked(paletteLines(t, COMMANDS.concat(callsCmds), SHEETS, pal.recent), callsMap); },
+      run: function (line, text) { if (line.kind === 'call') called.push(line.steps ? line.steps.map(function (s) { return s.row; }).join(' | ') : 'a refused call run'); else if (line.kind === 'row') rows.push(text.trim()); else ran.push(line.name + (line.arg ? ' ' + line.arg : '')); }
     });
     pal.listen(box, function (ev) { var pb = keymapFind(PALETTE_MAP, ev, ev.target === area ? 'box' : 'page'); return !!pb && pb.command === 'palette'; });
     function key(el, init) {
@@ -11650,6 +11857,32 @@
       key(pal.input, { key: 'Escape', code: 'Escape' });
       if (!pal.isOpen() && ran.length + rows.length === count && document.activeElement === before) k.closed++;
       else P.push('palette: Escape left the palette ' + (pal.isOpen() ? 'open' : 'shut') + ', ' + (ran.length + rows.length - count) + ' line(s) run and the focus on ' + focused() + ', where it shuts, runs nothing and gives the box\'s button the focus');
+      // a call (ENGINE.32): its line the steps it runs, Enter running them once, the call remembered as typed for Ctrl+Up;
+      // and a call refused leaving the palette open with its refusal, nothing run
+      key(before, { ctrlKey: true, key: 'k', code: 'KeyK' });
+      type('fill Portfolio A1 5');
+      var cl0 = pal.lines[0];
+      key(pal.input, { key: 'Enter', code: 'Enter' });
+      if (cl0 && cl0.kind === 'call' && cl0.words === 'writes (cell "Portfolio" "A1" 5)' && called.join(',') === '(cell "Portfolio" "A1" 5)' && !pal.isOpen() && pal.history[0] === 'fill Portfolio A1 5') k.calls++;
+      else P.push('palette: the call fill Portfolio A1 5 ' + (cl0 ? 'was the line ' + JSON.stringify(cl0.words) : 'had no line') + ', ran ' + JSON.stringify(called) + ', left the palette ' + (pal.isOpen() ? 'open' : 'shut') + ' and is remembered as ' + JSON.stringify(pal.history[0]) + ', where its line writes (cell "Portfolio" "A1" 5), Enter runs that once and shuts the palette, and the call is remembered as typed');
+      key(before, { ctrlKey: true, key: 'k', code: 'KeyK' });
+      type('fill Portfolio');
+      key(pal.input, { key: 'Enter', code: 'Enter' });
+      if (pal.isOpen() && called.length === 1 && pal.note.textContent === 'The command \'fill\' needs at (a cell).') k.calls++;
+      else P.push('palette: a call refused left the palette ' + (pal.isOpen() ? 'open' : 'shut') + ', ran ' + JSON.stringify(called.slice(1)) + ' and says ' + JSON.stringify(pal.note.textContent) + ', where it stays open, runs nothing, and says The command \'fill\' needs at (a cell).');
+      key(pal.input, { key: 'Escape', code: 'Escape' });
+      // the name alone, which is the search: its line asks for the values, Enter writing the name and a space into the
+      // prompt, the palette open, nothing run or remembered, so Ctrl+Up still brings back the call that ran (the hand test)
+      key(before, { ctrlKey: true, key: 'k', code: 'KeyK' });
+      type('fill');
+      var asked0 = pal.lines[0], ranBefore = ran.length;
+      key(pal.input, { key: 'Enter', code: 'Enter' });
+      var askedAt = pal.input.value, askedSaid = pal.note.textContent, askedLine = pal.lines[0];
+      key(pal.input, { key: 'ArrowUp', code: 'ArrowUp', ctrlKey: true });
+      var askedBack = pal.input.value;
+      if (asked0 && asked0.kind === 'custom' && asked0.name === 'fill' && pal.isOpen() && askedAt === 'fill ' && askedLine && askedLine.kind === 'call' && askedSaid === 'The command \'fill\' needs sheet (a text) and at (a cell).' && called.length === 1 && ran.length === ranBefore && pal.history[0] === 'fill Portfolio A1 5' && askedBack === 'fill Portfolio A1 5') k.calls++;
+      else P.push('palette: Enter on fill, its name alone, ' + (asked0 ? 'the ' + asked0.kind + ' line ' + asked0.name : 'no line') + ', left the palette ' + (pal.isOpen() ? 'open' : 'shut') + ' with the prompt ' + JSON.stringify(askedAt) + ' and the note ' + JSON.stringify(askedSaid) + ', ran ' + JSON.stringify(called.slice(1).concat(ran.slice(ranBefore))) + ', and Ctrl+Up then brings back ' + JSON.stringify(askedBack) + ', where the prompt becomes "fill ", the note says what it needs, nothing runs and Ctrl+Up brings back the call that ran, fill Portfolio A1 5');
+      key(pal.input, { key: 'Escape', code: 'Escape' });
       // a text that names nothing is said so by what the page's lines can name, and Enter on it runs nothing and leaves
       // the palette open with the sentence
       key(before, { ctrlKey: true, key: 'k', code: 'KeyK' });
@@ -13237,7 +13470,7 @@
   // key it spells; and the list's words, what keeps a key from the page and a game's button a binding shadows on the
   // Screen. It needs no file, so a game's page runs it, holding the vendored template there.
   function caseKeys() {
-    var P = [], k = { defaults: 0, refused: 0, places: 0, steps: 0, lines: 0, kept: 0, spelled: 0, said: 0, sheets: 0, last: 0, game: 0, text: 0, aside: 0 };
+    var P = [], k = { defaults: 0, refused: 0, places: 0, steps: 0, lines: 0, kept: 0, spelled: 0, said: 0, sheets: 0, last: 0, game: 0, text: 0, aside: 0, calls: 0 };
     var map = readKeymap(KEYMAP_DEFAULTS, COMMANDS);
     if (map.ok && map.bindings.length === 42 && !map.order.length && ['palette', 'save', 'save-as', 'copy', 'cut', 'paste', 'undo', 'redo', 'apply', 'apply-now', 'build', 'find', 'find-next', 'find-previous', 'next-buffer', 'previous-buffer', 'to-refusal', 'editor', 'indent', 'outdent', 'comment', 'drawer-move', 'drawer-larger', 'drawer-smaller', 'drawer-pin'].every(function (n) { return map.bindings.some(function (b) { return b.command === n; }); })) k.defaults++;
     else P.push('keys: the page\'s own keymap reads ' + (map.ok ? map.bindings.length + ' binding(s)' : 'refused: ' + map.problems.join('; ')) + ', where 42 bindings, the palette\'s, Save\'s and Open\'s, since ENGINE.39 the clipboard\'s three, since ENGINE.49 Save as\'s, since ENGINE.30 undo\'s and redo\'s three and since IDE.1 the editor\'s, Apply now\'s, the find\'s three, the buffers\' two, the refusal\'s, Alt+F11, the editor\'s own, the text\'s three, Tab, Shift+Tab and Ctrl+/, and since its fifth slice the editor\'s four on the sheets\' keys, and since IDE.4\'s second slice the drawer\'s four, among them, are due');
@@ -13355,6 +13588,67 @@
       if (bk === 'Alt+2 on the Screen, in the editor (modular.vla)' && ek === 'Alt+F11') k.lines++;
       else P.push('keys: buffer\'s keys are said ' + JSON.stringify(bk) + ' and editor\'s ' + JSON.stringify(ek) + ', where Alt+2 on the Screen, in the editor (modular.vla) and Alt+F11 are due');
     }
+    // ENGINE.32's first slice. A command of a person's own that takes values, (takes sheet (at cell) (n number 1)): its
+    // steps' captures written as values and never as text, a step running another command with values, and a binding
+    // giving them; a call at the prompt, the short form by position and the form by position or by name, its line's words
+    // the steps it runs and those the steps run, and a value missing, mistyped, unknown, twice or too many refused by
+    // name; a form whose head names no such command a row, and a command's name alone no call
+    var fillLine = '(command "fill" "write a number into a cell" (takes sheet (at cell) (n number 1)) (write (cell sheet at n)))\n', showLine = '(command "show" (sheet "Portfolio") (run))\n';
+    var cm = readKeymap(base + fillLine + showLine + '(command "pair" (takes sheet (n number)) (fill sheet "B2" n) (fill (at "B3") (sheet sheet)))\n(command "deep" (takes s) (pair s 7) (sheet s))\n' +
+      '(command "say" (takes words) (write (cell "Screen" "A1" words)))\n(bind "Alt+Shift+F" fill "Portfolio" "A1" 5)\n', COMMANDS);
+    if (!cm.ok) P.push('keys: a keymap of commands that take values was refused: ' + cm.problems.join('; '));
+    else {
+      [['fill Portfolio A1 5', 'writes (cell "Portfolio" "A1" 5)', 'the short form by position'],
+       ['fill Portfolio A1', 'writes (cell "Portfolio" "A1" 1)', 'a default'],
+       ['(fill "Portfolio" "A1" 0.45)', 'writes (cell "Portfolio" "A1" 0.45)', 'the form by position'],
+       ['(fill (n 5) (at "C3") (sheet "Work"))', 'writes (cell "Work" "C3" 5)', 'values by name'],
+       ['(fill "Portfolio" (n 2) (at "D4"))', 'writes (cell "Portfolio" "D4" 2)', 'values by position and then by name'],
+       ['say "a) b"', 'writes (cell "Screen" "A1" "a) b")', 'a text holding a parenthesis'],
+       ['say "a \\"quoted\\" word"', 'writes (cell "Screen" "A1" "a \\"quoted\\" word")', 'a text holding quotes'],
+       ['pair Work 7', 'writes (cell "Work" "B2" 7), then writes (cell "Work" "B3" 1)', 'a command running a command'],
+       ['deep Work', 'writes (cell "Work" "B2" 7), then writes (cell "Work" "B3" 1), then sheet Work', 'a command running a command running a command'],
+       ['fill Portfolio', 'refused: The command \'fill\' needs at (a cell).', 'a value missing'],
+       ['fill Portfolio A1 five', 'refused: The command \'fill\' takes n as a number, and "five" is not one.', 'a value mistyped'],
+       ['fill Portfolio A1:B2 5', 'refused: The command \'fill\' takes at as a cell, written as A1 is written, and "A1:B2" is not one.', 'a range for a cell'],
+       ['fill Portfolio A1 5 6', 'refused: The command \'fill\' takes 3 values, and 4 were given.', 'a value too many'],
+       ['(fill (size 5))', 'refused: The command \'fill\' takes no value named size: it takes sheet, at, and n.', 'a value it does not take'],
+       ['(fill "P" "A1" (n 1) (n 2))', 'refused: The command \'fill\' is given n twice.', 'a value given twice'],
+       ['(fill (n 1) "P")', 'refused: The command \'fill\' takes its values by position before those by name.', 'a value by position after one by name'],
+       ['fill "Portfolio A1 5', 'refused: A text in double quotes never closes.', 'a quote that never closes'],
+       ['(cell "Screen" "A1" 1)', 'no call', 'a row'],
+       ['fill', 'no call', 'a command\'s name alone'],
+       ['(show)', 'sheet Portfolio, then run', 'a command that takes nothing, as a form'],
+       ['(say x)', 'writes (cell "Screen" "A1" "x")', 'a word for a text'],
+       ['fill  Portfolio   A1  5 ', 'writes (cell "Portfolio" "A1" 5)', 'spaces between its words']].forEach(function (x, i) {
+        var l = callLine(x[0], cm), got = !l ? 'no call' : l.refused ? 'refused: ' + l.refused : l.words;
+        // what Enter would run is what the line says: the same call run by runSteps acts its steps, and a call refused none
+        var call = callOf(x[0], cm), acts = [], why = call && !call.refused ? runSteps(cm, call.name, function (n, a, r) { acts.push(r ? 'writes ' + r : a ? n + ' ' + a : n); }, call.args) : null;
+        var ranSame = l && !l.refused ? why === null && acts.join(', then ') === l.words : acts.length === 0;
+        if (got === x[1] && ranSame) k.calls++;
+        else P.push('keys: call ' + (i + 1) + ', ' + x[2] + ', answers ' + JSON.stringify(got) + (ranSame ? '' : ' and runs ' + JSON.stringify(acts.join(', then ')) + (why ? ', refused: ' + why : '')) + ', where ' + JSON.stringify(x[1]) + ' is due' + (ranSame ? '' : ', the steps its line says'));
+      });
+      // a binding that gives a command its values by position, and its keys said with them
+      var bf = keymapFind(cm, { altKey: true, shiftKey: true, key: 'F', code: 'KeyF' }, 'page'), bacts = [];
+      var bwhy = bf ? runSteps(cm, bf.command, function (n, a, r) { bacts.push(r || n); }, bf.args) : 'no binding';
+      if (bf && bf.custom && bwhy === null && bacts.join(' | ') === '(cell "Portfolio" "A1" 5)' && commandKeys(cm, 'fill') === 'Alt+Shift+F ("Portfolio" "A1" 5)') k.calls++;
+      else P.push('keys: Alt+Shift+F, bound to fill with its values, runs ' + JSON.stringify(bacts) + (bwhy ? ', refused: ' + bwhy : '') + ' and its keys are said ' + JSON.stringify(commandKeys(cm, 'fill')) + ', where (cell "Portfolio" "A1" 5) and Alt+Shift+F ("Portfolio" "A1" 5) are due');
+    }
+    // what a keymap refuses of them, each by its line's words
+    [['(command "f" (takes (n integer)) (run))', 'the value n is a text, a number, a cell, or a sheet, and integer is no kind of value'],
+     ['(command "f" (takes n n) (run))', 'the value n is taken twice'],
+     ['(command "f" (takes true) (run))', 'true is a word of the language, which names no value'],
+     ['(command "f" (takes (n number "x")) (run))', 'the default of n is a number, and "x" is not one'],
+     ['(command "f" (takes) (run))', 'what a command takes names a value at least: (takes sheet (at cell) (n number 1))'],
+     ['(command "f" (takes s) (sheet q))', 'the step (sheet) of f needs a sheet\'s name'],
+     ['(command "f" (run) (takes s))', 'what f takes is said once, first after its words: (command "f" (takes sheet (at cell)) ...)'],
+     ['(command "cell" (run))', 'cell is an edit\'s kind, which the palette writes as a row: a command of your own takes a name of its own'],
+     ['(command "g" (fill "P" "A1" "x"))', 'a step of g: the command \'fill\' takes n as a number, and "x" is not one'],
+     ['(bind "Alt+Shift+G" fill "Portfolio")', 'the command \'fill\' needs at (a cell)'],
+     ['(bind "Alt+Shift+H" show "Portfolio")', 'show takes nothing after its name']].forEach(function (x, i) {
+      var r = readKeymap(base + fillLine + showLine + x[0] + '\n', COMMANDS), words = (r.problems || []).map(function (p) { return p.replace(/^line \d+: /, ''); });
+      if (!r.ok && words.indexOf(x[1]) >= 0) k.calls++;
+      else P.push('keys: refusal ' + (i + 1) + ', ' + x[0] + ', was ' + (r.ok ? 'read' : 'refused: ' + words.join('; ')) + ', where it is refused: ' + x[1]);
+    });
     // IDE.1's fourth slice. The text's keys, Tab, Shift+Tab and Ctrl+/: a bare key, a shifted one and a character's, so
     // each bound in its places, the editor's buffers, one word: held in each of the five and in no other place, the find
     // bar, the edit row and the Screen among those, with its modifiers exactly; said with its place, the buffers with the

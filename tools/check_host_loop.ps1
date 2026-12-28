@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds five hundred and sixty-eight mutant pages through tools/build_web.ps1 and runs
+-Control builds five hundred and seventy-nine mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -1032,7 +1032,7 @@ $continueFloors = @{ built = 17; compared = 10; frames = 20; hand = 20; twin = 2
 # them gaining the four once, two of them later keys of commands it knew (offered 11); and a kept keymap's five lines a
 # later page wrote set aside with a note and kept in its text, said, refused when typed, set aside again at an apply
 # while they stand, and a line changed refused (aside 5).
-$keysFloors = @{ defaults = 1; refused = 22; places = 88; steps = 4; lines = 5; kept = 5; spelled = 6; said = 21; sheets = 14; last = 9; game = 5; offered = 11; text = 2; aside = 5 }
+$keysFloors = @{ defaults = 1; refused = 22; places = 88; steps = 4; lines = 5; kept = 5; spelled = 6; said = 21; sheets = 14; last = 9; game = 5; offered = 11; text = 2; aside = 5; calls = 34 }
 # 2026-10-20, CART.9's second slice: the palette case's cell edits, needing no module: 12 rows a cell opens, typed or
 # opened, each with its caret; 6 of where the palette opens, fixed or floating; 7 of a cell's edit in the palette, its
 # prompt and caret, Enter, Tab, Shift+Enter and Shift+Tab each moving the selection once, a refused row, Escape and a
@@ -1175,7 +1175,7 @@ $editorFloors = @{ built = 15; frames = 20; hand = 20; twin = 20; waited = 2; la
 # least (docks 8); and the palette itself docked over the stage, its box and its prompt measured, placed again,
 # never for a cell's edit, the box let go where the page answers none, and a library's line brought back by its
 # file's name (docked 7).
-$paletteFloors = @{ commands = 33; keyed = 11; lines = 10; opened = 1; ran = 1; chosen = 1; rows = 1; recalled = 1; closed = 3; restored = 1; held = 1; passed = 1; clicked = 1; escapes = 5; edits = 12; sides = 8; boxes = 3; cellEdits = 7; placed = 5; clears = 6; kept = 2; looked = 3; buffers = 7; named = 15; docks = 8; docked = 7; names = 4 }
+$paletteFloors = @{ commands = 33; keyed = 11; lines = 10; opened = 1; ran = 1; chosen = 1; rows = 1; recalled = 1; closed = 3; restored = 1; held = 1; passed = 1; clicked = 1; escapes = 5; edits = 12; sides = 8; boxes = 3; cellEdits = 7; placed = 5; clears = 6; kept = 2; looked = 3; buffers = 7; named = 15; docks = 8; docked = 7; names = 4; calls = 3 }
 # 2026-12-26, the third slice's Found 22: the palette's two sentences and its prompt's label name a library where
 # its lines hold one (names 4: the words by rule with no library and with two, a text that names nothing on a page
 # with none, and beside the editor's libraries, each said at the text typed and again at Enter, nothing run).
@@ -1545,6 +1545,11 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # WV, WW, WZ and XL, and the wants of ten with the drawer as the case says it, its other place's size and its load.
 # 2026-12-27, the second slice's hand test: YJ to YM, a shut drawer drawn nowhere and a caret at a line's start shown
 # from it, each needing no module, take it to five hundred and sixty-eight (315 applicable without).
+# 2026-12-27, ENGINE.32's first slice: YN to YV, the keys case's and the palette case's, a command of a person's own that
+# takes values, each needing no module, take it to five hundred and seventy-seven (324 applicable without). TW, a
+# palette's line remembered, moved with its line, a call remembered as typed beside a row.
+# 2026-12-27, ENGINE.32's hand test: YW and YX, a command's name alone that needs values asked for them at the palette,
+# each needing no module, take it to five hundred and seventy-nine (326 applicable without); YU moved with its line.
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -3779,7 +3784,7 @@ if ($Control) {
                Want = 'case palette.*palette: a cell.s edit placed again was docked, where it stays by its cell' },
             @{ L = 'tv'; Name = 'every buffer a line'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '      if (!b.library) return;   // the source, the cartridge, the replay and the keys are commands of the page''s'; With = '      // every buffer a line, by the control'
                Want = 'case palette.*palette: beside the editor.s libraries an empty text lists \d+ line\(s\), 6 of them libraries' },
-            @{ L = 'tw'; Name = 'a library''s line remembered as its command'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    var said = line.kind === ''row'' ? text.trim() : (line.kind === ''sheet'' ? line.arg : line.kind === ''buffer'' ? line.label : line.name);'; With = '    var said = line.kind === ''row'' ? text.trim() : (line.kind === ''sheet'' ? line.arg : line.name);   // a library''s line remembered as its command, by the control'
+            @{ L = 'tw'; Name = 'a library''s line remembered as its command'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    var said = line.kind === ''row'' || line.kind === ''call'' ? text.trim() : (line.kind === ''sheet'' ? line.arg : line.kind === ''buffer'' ? line.label : line.name);'; With = '    var said = line.kind === ''row'' || line.kind === ''call'' ? text.trim() : (line.kind === ''sheet'' ? line.arg : line.name);   // a library''s line remembered as its command, by the control'
                Want = 'case palette.*palette: a library.s line run ran \["buffer library:modular"\] and was brought back as "buffer"' },
             @{ L = 'tx'; Name = 'a tab''s words matched in their own case alone'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '      if (q === b.name.toLowerCase() || q === b.label.toLowerCase() || (b.library && q === String(b.library).toLowerCase())) return b;'; With = '      if (q === b.name.toLowerCase() || q === b.label || (b.library && q === String(b.library).toLowerCase())) return b;   // a tab''s words matched in their own case alone, by the control'
                Want = 'case palette.*palette: the buffer called "rack\.vla" is null, where "library:Rack" is due' },
@@ -4053,7 +4058,31 @@ if ($Control) {
             @{ L = 'yl'; Name = 'a selection''s change not asking for its line''s start'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '{ box.note(); box.homeShown(); }'; With = '{ box.note(); }'
                Want = 'case editor.*editor: a selection''s change left the box scrolled across by 200 from 200 with the caret 301 along its line, 8 from 8' },
             @{ L = 'ym'; Name = 'a box without the keys brought back across'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '!s.focusNode || !this.focused() || '; With = '!s.focusNode || '
-               Want = 'case editor.*editor: a selection''s change left the box .* and 0 from 8 at that start with the keys elsewhere' }
+               Want = 'case editor.*editor: a selection''s change left the box .* and 0 from 8 at that start with the keys elsewhere' },
+            # ENGINE.32's first slice (2026-12-27): a command of a person's own that takes values, called at the prompt
+            @{ L = 'yn'; Name = 'a capture written as text'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    return v === undefined ? d : v;'; With = '    return v === undefined ? d : { sym: typeof v === ''string'' ? v : v.text };   // a capture written as text, by the control'
+               Want = 'case keys.*keys: call 6, a text holding a parenthesis, answers' },
+            @{ L = 'yo'; Name = 'a value by name bound to the next value free'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '        p = params.filter(function (q) { return q.name.toLowerCase() === nm; })[0];'; With = '        p = params.filter(function (q) { return !given[q.name.toLowerCase()]; })[0];'
+               Want = 'case keys.*keys: call 4, values by name, answers' },
+            @{ L = 'yp'; Name = 'a value missing not refused'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    if (missing.length) return { refused:'; With = '    if (false) return { refused:'
+               Want = 'case keys.*keys: call 10, a value missing, answers' },
+            @{ L = 'yq'; Name = 'a default left out'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    params.forEach(function (q) { if (!given[q.name.toLowerCase()]) env[q.name.toLowerCase()] = q.def; });'; With = '    // the defaults left out, by the control'
+               Want = 'case keys.*keys: call 2, a default, answers' },
+            @{ L = 'yr'; Name = 'a step''s call given no values'; Module = $false; File = 'template'; Case = 'keys'; Anchor = 'var inner = expandCall(map, s.name, values, depth + 1);'; With = 'var inner = expandCall(map, s.name, [], depth + 1);'
+               Want = 'case keys.*keys: call 8, a command running a command, answers' },
+            @{ L = 'ys'; Name = 'the steps as written run, not the expansion'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    e.steps.forEach(function (s) { act(s.name, s.arg, s.row); });'; With = '    map.customs[String(name).toLowerCase()].steps.forEach(function (s) { act(s.name, s.arg, s.row); });   // the steps as written, by the control'
+               Want = 'case keys.*keys: call 1, the short form by position, answers .* and runs' },
+            @{ L = 'yt'; Name = 'a form at the prompt always a row'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '      return c ? { name: c.name, args: f.slice(1) } : null;'; With = '      return null;   // a form at the prompt always a row, by the control'
+               Want = 'case keys.*keys: call 3, the form by position, answers "no call"' },
+            @{ L = 'yu'; Name = 'a call refused run as any line'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    if (line.refused) {   // a call refused: said, nothing run, the palette open (ENGINE.32)'; With = '    if (false) {   // a call refused run as any line, by the control'
+               Want = 'case palette.*palette: a call refused left the palette shut' },
+            @{ L = 'yv'; Name = 'a binding''s values dropped'; Module = $false; File = 'template'; Case = 'keys'; Anchor = 'b.args = (b.args || []).concat([d[i]]); continue; }'; With = 'continue; }'
+               Want = 'case keys.*keys: a keymap of commands that take values was refused' },
+            # ENGINE.32's hand test (2026-12-27): a command's name alone, which needs values, asked for them
+            @{ L = 'yw'; Name = 'a name alone run as its search line'; Module = $false; File = 'template'; Case = 'palette'; Anchor = "      if (e.refused) { l.refused = callSaid(e.refused) + '.'; l.askFor = c.name + ' '; }"; With = '      // a name alone run as its search line, by the control'
+               Want = 'case palette.*palette: Enter on fill, its name alone, the custom line fill, left the palette shut' },
+            @{ L = 'yx'; Name = 'a name alone refused with its prompt as typed'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '      if (line.askFor && text !== line.askFor) {'; With = '      if (false) {'
+               Want = 'case palette.*palette: Enter on fill, its name alone, the custom line fill, left the palette open with the prompt "fill" and' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]
@@ -4985,7 +5014,7 @@ if ($Control) {
         $saidOfAll = ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
         Write-Output $saidOfAll
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'five hundred and sixty-eight' } else { 'three hundred and fifteen applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'five hundred and seventy-nine' } else { 'three hundred and twenty-six applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'
