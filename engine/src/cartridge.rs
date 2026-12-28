@@ -11845,7 +11845,12 @@ mod tests {
             );
         }
         if roll {
-            let cells = record_cells(c, "values", "Roll", "B3:BM62");
+            let future = record_cells(c, "values", "Roll", "AI3:BM62");
+            assert!(
+                future.is_empty(),
+                "frame {frame}: the Roll's steps to come hold {future:?}, where they hold nothing"
+            );
+            let cells = record_cells(c, "values", "Roll", "B3:AH62");
             for (r, line) in rack.roll.iter().enumerate() {
                 for (s, &want) in line.iter().enumerate() {
                     let addr = address((r + fr::ROLL_TOP) as u32, (s + 2) as u32);

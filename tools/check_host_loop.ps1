@@ -1354,10 +1354,12 @@ $graphGameFloors = @{ frames = 130; held = 137; nodes = 6; cables = 12; made = 8
 # sound the clock (fragmentsFrames 600): eleven messages heard, seventeen rows written, 201 messages sent, nineteen
 # of them notes on (fragmentsHeard 11, fragmentsRows 17, fragmentsSent 201, fragmentsNotes 19), and the run's replay
 # held to the rack by hand at every frame, the keyboard's block, the instruments' and the lanes of both sheets among
-# its cells (fragmentsHand 600, fragmentsCells 240360); a game's page holds no Fragments.
+# its cells (fragmentsHand 600, fragmentsCells 240360); a game's page holds no Fragments. Since now stands in the
+# middle of the Roll (2026-12-27), the 31 columns after it hold no cell, so the Roll's nine wholes hold 1,860 cells
+# fewer each (fragmentsCells 223,620).
 $midiFloors = @{ frames = 130; held = 141; heard = 30; rows = 45; sent = 435; restarts = 9; skipped = 5; hushes = 6; said = 13; recorded = 28; replayed = 1; reloaded = 1; playedBack = 412; calls = 558;
                  soundFrames = 60; soundHeld = 60; soundSkipped = 5; rest = 1; restSent = 6; neither = 1;
-                 fragmentsFrames = 600; fragmentsHeard = 11; fragmentsRows = 17; fragmentsSent = 201; fragmentsNotes = 19; fragmentsHand = 600; fragmentsCells = 240360 }
+                 fragmentsFrames = 600; fragmentsHeard = 11; fragmentsRows = 17; fragmentsSent = 201; fragmentsNotes = 19; fragmentsHand = 600; fragmentsCells = 223620 }
 $midiGameFloors = @{ frames = 130; held = 141; heard = 30; rows = 45; sent = 435; restarts = 9; skipped = 5; hushes = 6; said = 13; recorded = 28; replayed = 1; reloaded = 1; playedBack = 412; calls = 558;
                      soundFrames = 60; soundHeld = 60; soundSkipped = 5; rest = 1; restSent = 6; neither = 1 }
 # 2026-10-18, CART.12's viewport slice, a code's text drawn: the twenty-seven cases' counts unchanged but for grid over
@@ -1626,6 +1628,8 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # CART.5's fifth slice, 2026-12-25: Fragments written to version 14, the keyboard's block and the instruments' held
 # too, and the lanes of the MidiIn and MidiOut sheets, 111 cells a frame more (fragmentsCells 6,622,989); the replay
 # carried a third time, no port in it, so that the keyboard rests and the piece is the fourth slice's.
+# The Roll flowing past now, 2026-12-27, now in its middle: the 31 columns after now hold no cell, so its 256 wholes
+# hold 1,860 cells fewer each (fragmentsCells 6,146,829); the replay carried a fourth time, its header restamped.
 # REPO.11, 2026-10-30: HA, the palette case's, needing no module, a blur never shutting the palette, to one hundred and
 # ninety-four, and ninety-four without the module.
 # ENGINE.14's addendum, 2026-10-30: the empty case's opening 3, a body with no mode hidden, the plane's box opening hidden and
@@ -1744,7 +1748,7 @@ $floors = @(
     @{ Case = 'plane';    Min = @{ fakeFrames = 12; fakeEqual = 13; fakeWindows = 2; fakeProbes = 40 }; WithModule = @{ frames = 24; equal = 25; windows = 21; probes = 96; kinds = 31 } },
     @{ Case = 'pass';     Min = @{ declined = 1 }; WithModule = @{ sources = 12; same = 12; refused = 1; handle = 1; ranOn = 1 } },
     @{ Case = 'input';    Min = @{}; WithModule = @{ frames = 26; equal = 26; seed = 1; presses = 5; players = 2; clicks = 2; wheel = 3; typed = 4; code = 1; dice = 1; clicked = 11; pointer = 8; cursor = 16; held = 7; rate = 5; refused = 1 } },
-    @{ Case = 'replay';   Min = @{ vectors = 5; liveFrames = 24; doubleSame = 1; doubleRound = 1; paced = 1; stopped = 1; waited = 1; refused = 6; hands = 7 }; WithModule = @{ digest = 1; seed = 1; recorded = 1; edits = 3; whole = 2; replays = 9; frames = 26; same = 26; golden = 9; round = 9; cardSame = 240; sandFrames = 2085; sandPainted = 453; kairosFrames = 3469; kairosCells = 156105; kairosStops = 30; superpositionFrames = 118; superpositionCells = 60416; superpositionActs = 18; superpositionWorlds = 1; superpositionSettles = 99; superpositionOpened = 637; seiyakuFrames = 158; seiyakuCells = 12956; seiyakuActs = 26; seiyakuInstances = 3; seiyakuSettles = 132; seiyakuLit = 3442; seiyakuSatisfied = 1; naughtFrames = 4807; naughtCells = 1615368; naughtEdits = 38; naughtLit = 208; naughtWritten = 151; naughtPassed = 14; naughtShown = 18; brickworkFrames = 41129; brickworkCells = 4146108; brickworkLit = 120412; brickworkWholes = 1085; brickworkLevel = 81; brickworkLaid = 376; brickworkGames = 1; brickworkTopouts = 1; fragmentsFrames = 16443; fragmentsCells = 6622989; fragmentsRows = 456; fragmentsShown = 26 } },
+    @{ Case = 'replay';   Min = @{ vectors = 5; liveFrames = 24; doubleSame = 1; doubleRound = 1; paced = 1; stopped = 1; waited = 1; refused = 6; hands = 7 }; WithModule = @{ digest = 1; seed = 1; recorded = 1; edits = 3; whole = 2; replays = 9; frames = 26; same = 26; golden = 9; round = 9; cardSame = 240; sandFrames = 2085; sandPainted = 453; kairosFrames = 3469; kairosCells = 156105; kairosStops = 30; superpositionFrames = 118; superpositionCells = 60416; superpositionActs = 18; superpositionWorlds = 1; superpositionSettles = 99; superpositionOpened = 637; seiyakuFrames = 158; seiyakuCells = 12956; seiyakuActs = 26; seiyakuInstances = 3; seiyakuSettles = 132; seiyakuLit = 3442; seiyakuSatisfied = 1; naughtFrames = 4807; naughtCells = 1615368; naughtEdits = 38; naughtLit = 208; naughtWritten = 151; naughtPassed = 14; naughtShown = 18; brickworkFrames = 41129; brickworkCells = 4146108; brickworkLit = 120412; brickworkWholes = 1085; brickworkLevel = 81; brickworkLaid = 376; brickworkGames = 1; brickworkTopouts = 1; fragmentsFrames = 16443; fragmentsCells = 6146829; fragmentsRows = 456; fragmentsShown = 26 } },
     @{ Case = 'audio';    Min = @{ frames = 43; sounded = 41; calls = 80; oscillators = 3; restarts = 5; skipped = 5; silences = 3; notices = 2; rate0 = 3; wanted = 1 }; WithModule = @{ cardFrames = 240; cardEqual = 240; cardSounded = 241; cardCalls = 248; ticks = 5; silenced = 1; cardNotices = 1; slow = 10; waterfall = 240; recorded = 1 } },
     @{ Case = 'sound';    Min = @{ frames = 49; settled = 19; rests = 17; steps = 8; dips = 2; releases = 5; waves = 4; notes = 6; span = 60 } },
     # 2026-10-24, ENGINE.28's first slice: the grid card's rows 17 and 18 are a format's appearance and its stripe starts

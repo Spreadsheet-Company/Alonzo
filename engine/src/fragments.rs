@@ -67,8 +67,10 @@ pub const SPACE_TIMES: [f64; 6] = [0.0297, 0.0371, 0.0411, 0.0437, 0.0473, 0.053
 /// last, C2's, MIDI 36.
 pub const ROLL_TOP: usize = 3;
 pub const ROLL_ROWS: usize = 60;
-/// The steps the Roll shows, columns B to BM.
-pub const ROLL_STEPS: usize = 64;
+/// The Roll's columns that hold a cell, B to AH: the 32 steps before the one in
+/// play, and now, in the middle of the 64 it shows; the 31 after now, AI to BM,
+/// hold nothing, the steps to come.
+pub const ROLL_STEPS: usize = 33;
 
 /// A module's own number, its dice's first seeded from the Clock's seed times it.
 pub const STEPS_DICE: f64 = 2017.0;
@@ -625,7 +627,7 @@ pub struct Rack {
     pub waves: [String; 4],
     /// The filters' modes as their rows hold them, Patch!B180, B183, B186 and B189.
     pub modes: [String; 4],
-    /// Roll!B3:BM62, a row a note from the highest, a column a step.
+    /// Roll!B3:AH62, a row a note from the highest, a column a step, now the last.
     pub roll: Vec<[u32; ROLL_STEPS]>,
     /// Scope!A3:A62: the voice and its level's step at each note now.
     pub scope: [u32; ROLL_ROWS],
@@ -1229,9 +1231,10 @@ impl Rack {
             }
             *slot = code;
         }
-        // The roll flows from right to left past now, its last column (the owner's word,
-        // 2026-12-27): at the frame the step in play changes every other column takes
-        // its right neighbor's last value, and now takes the Scope's at every frame.
+        // The roll flows from right to left past now, its middle column (the owner's
+        // word, 2026-12-27): at the frame the step in play changes every column before
+        // now takes its right neighbor's last value, and now takes the Scope's at every
+        // frame. The steps to come hold no cell.
         let moved = self.now[ROLL + 1] != self.last(ROLL + 1);
         let (scope, first) = (self.scope, self.frame <= 1);
         for (line, &now) in self.roll.iter_mut().zip(scope.iter()) {

@@ -13656,6 +13656,24 @@ The Roll was a ring: the playhead, the column of the step in play in a ring of 6
 
 **Its hand test.** Passed 2026-12-27 with `IDE.4`'s second slice, the owner's word: "Hand tests pass; commit and push, then proceed with ENGINE.32", with one note of the Roll's: "I think the "Now" column in Fragments should be in the middle of "Roll"'s sheet instead of at the far right." Committed and pushed at that word as he tested it, now at the roll's right edge; now in the middle is the commit after it.
 
+### Now in the middle of the Roll, 2026-12-27
+
+*At the owner's word at that hand test: "I think the "Now" column in Fragments should be in the middle of "Roll"'s sheet instead of at the far right."*
+
+Now is the roll's middle column, `AH`, the 33rd of its 64: the 32 steps before it stand at its left, the oldest at `B`, and the 31 at its right, `AI` to `BM`, are the steps to come, which hold nothing. A generative piece knows no step before it plays it: whether a voice strikes is the tracker's die at that step, the bells' notes the loop, which wanders by chance, and the pad's and the plucks' notes noise held at their gates, so nothing at the right of now could be drawn as what will sound. The field and the line at each C run on across it, a staff the notes are written into at now. In a window 1,366 wide with the drawer at the side, now stands in view, where the last column did not.
+- *The cartridge:* the past's fill `B3:AG62`, 1,920 cells where it was 3,780, and now's `AH3:AH62` with its rule; a frame's budget is 2,477 cells where it was 4,337, the describe golden moved by those five lines alone.
+- *The hands*, line for line: `ROLL_STEPS` 33, the columns `B` to `AH` that hold a cell, in `engine/src/fragments.rs` and `fragments.hand.js`; the session test holds `AI3:BM62` empty at every frame it holds the Roll, and `B3:AH62` to the hand.
+- *The replay carried* a fourth time, its header restamped to the cartridge's digest, `782D5CF7...`; its golden stands, the Roll on no sheet it holds.
+- *The loop oracle's floors:* the replay case's `fragmentsCells` 6,146,829 where 6,622,989, its 256 wholes of the Roll 1,860 cells fewer each, and the `midi` case's 223,620 where 240,360, its nine.
+- *Seen* on the built page at 1,366 by 900: two pictures 1.2 seconds apart, now in the middle, the notes moving left from it, and the right half empty; 80 frames in those 1.2 seconds.
+
+**As run, 2026-12-27,** with `IDE.4`'s hand-test notes (its record). `cargo fmt --check` and clippy clean under 1.101.0; `cargo test --release` with the cartridges required, 160 tests and the doc test, both of Fragments' sessions holding the steps to come empty among them; `expand --check`, fifteen `same`. On the page the `input` and `replay` cases with Fragments' replay alone, and the `midi` and `graph` cases, at the floors above. Then the runner whole, `run_checks.ps1 -WithExtras`: thirteen checks of thirteen and thirteen controls of thirteen, the loop check 102.2 seconds and its control 223.6, `569 pages built in the background, at most 8 at a time` in 58.7 seconds and `572 runs in one browser, a tab each` in 145.2, none missed.
+
+**Its hand test,** 2026-12-27: passed, committed at the owner's word, "Commit and push as you see fit", who asked there: "How is it not possible to extrapolate the upcoming sounds if the entire song is a mathematical function? In the same way Buffet technically knows the future of its own market conditions, couldn't Fragments simply "look ahead" to fill the right half of the Roll?" It can, and the sentence above that a generative piece knows no step before it plays it is wrong: its dice are Park and Miller's minimal standard in cells, seeded from the Clock (`block-dice`), so every step to come is a function of the frame and of what the panels hold, and only a person's hand, a knob turned, a key played, a table retyped, changes it. Found 25 is answered so, by what will sound and not by chances, next.
+
+**Found, not minted.**
+25. *A forecast at the right of now* (the session's, at the build): the steps to come drawn as chances, each voice on the note it would sound, lit by the tracker's chance at that step times the density, the bells by the loop's places to come and the chord's turn, so that the notes approach now and the dice decide at it. About a day with both hands, its cells on the Scope sheet and a fill over the right half; the owner's to ask for.
+
 ## `IDE.1` — the pane: the command palette and the drawer one pane, a command line with the buffers above it
 
 *Minted 2026-11-18 at the owner's word (`ROADMAP.md`, THE IDE: its entry holds the whole item, and the order note of that day what it builds on). Built in slices, the first below.*
