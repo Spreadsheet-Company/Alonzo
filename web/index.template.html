@@ -288,6 +288,7 @@
   .palette-note { margin: 0; padding: 6px 12px; border-top: 1px solid #ecece6; color: #6b6b66; font-size: 12px; }
   .palette-note:empty { display: none; }
   .palette-note b { font-weight: 700; color: #2e2645; }
+  .palette-lines .words b { font-weight: 700; color: #2e2645; }
   .full-hint { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 60; margin: 0; padding: 6px 14px; border-radius: 0 0 6px 6px; background: var(--lavender-deep); color: #fff; font-size: 13px; }
   .full-hint[hidden] { display: none; }
   /* The keymap's list in the editor (ENGINE.23's second slice): every command, its words and its keys. */
@@ -1321,8 +1322,10 @@
   }
   // The steps a call runs, in words: a row written, and a command by its name and what follows it.
   function stepsWords(steps) { return steps.map(function (s) { return s.row ? 'writes ' + s.row : s.arg !== undefined && s.arg !== null ? s.name + ' ' + s.arg : s.name; }).join(', then '); }
-  // What a command takes, in words: each value's name and its kind, and its default where it may be left out.
-  function paramsWords(params) { return andList(params.map(function (p) { return p.name + ' (' + CALL_SHORT[p.type] + (p.def === undefined ? '' : ', ' + callText(p.def) + ' where left out') + ')'; })); }
+  // What a command takes, in words: each value's name and its kind, and its default where it may be left out; and
+  // the same value by value, each a piece of the command a person gives.
+  function paramItems(params) { return params.map(function (p) { return p.name + ' (' + CALL_SHORT[p.type] + (p.def === undefined ? '' : ', ' + callText(p.def) + ' where left out') + ')'; }); }
+  function paramsWords(params) { return andList(paramItems(params)); }
   // A refusal said in the bar or the palette's note: its first letter a capital.
   function callSaid(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   // A refusal of a call, its words and the pieces of the command in them (the owner's note at ENGINE.32's second hand
@@ -1361,6 +1364,24 @@
     });
     if (at < text.length) out.push([text.slice(at), false]);
     return out;
+  }
+  // A sentence written into an element with its pieces set apart, each a <b> and the rest text: never as markup, a
+  // name or a value being a person's own text. The note's, and a line's words in the palette's list.
+  function writeApart(el, text, pieces) {
+    el.textContent = '';
+    noteRuns(text, pieces).forEach(function (r) {
+      var run = r[1] ? document.createElement('b') : document.createTextNode(r[0]);
+      if (r[1]) run.textContent = r[0];
+      el.appendChild(run);
+    });
+  }
+  // A command of a person's own as a list says it: what it does, and what to give it where it takes values, each
+  // value a piece (the owner's note at the note's hand test, decision 228: the palette's description sets apart
+  // what a person supplies). { words, pieces }, pieces the places in the words, or null where it takes no value.
+  function customSaid(c) {
+    if (!c.params) return { words: c.words, pieces: null };
+    var said = callRefused([c.words + '; give it '].concat(andParts(paramItems(c.params))));
+    return { words: said.refused, pieces: said.pieces };
   }
   // The values of a call's short form: words parted by spaces, a word with a space in double quotes, a quote or a backslash
   // inside one after a backslash. { words }, or { error }.
@@ -1406,7 +1427,7 @@
     var e = call.refused ? call : expandCall(map, call.name, call.args, 0);
     return { kind: 'call', key: 'call', name: call.name, label: String(text).trim(), keys: '', steps: e.refused ? null : e.steps,
              refused: e.refused ? callSaid(e.refused) + '.' : null, pieces: e.refused && e.pieces ? e.pieces : null,
-             words: e.refused ? callSaid(e.refused) : stepsWords(e.steps) };
+             words: e.refused ? callSaid(e.refused) : stepsWords(e.steps), apart: e.refused && e.pieces ? e.pieces : null };
   }
   // A search's lines, a command of a person's own that takes values marked where its name alone is refused, as put is
   // where at has no default: Enter on it says what it needs and writes its name and a space into the prompt, the call's
@@ -1596,7 +1617,7 @@
   function keyListEntries(commands, map, games, loaded, keysOf) {
     var out = [], others = {};
     commands.forEach(function (c) { out.push({ name: c.name, words: c.words, keys: keysOf(c.name), tag: '' }); });
-    map.order.forEach(function (n) { var c = map.customs[n]; out.push({ name: c.name, words: c.words + (c.params ? '; give it ' + paramsWords(c.params) : ''), keys: keysOf(c.name), tag: 'custom', custom: true }); });
+    map.order.forEach(function (n) { var c = map.customs[n]; out.push({ name: c.name, words: customSaid(c).words, keys: keysOf(c.name), tag: 'custom', custom: true }); });
     games.forEach(function (g) { out.push({ name: g.name, words: g.words + (g.holds ? '' : ', holding not now'), keys: [g.own, keysOf(g.name)].filter(Boolean).join('; '), tag: 'game', game: true }); });
     map.bindings.forEach(function (b) { if (b.game && !games.some(function (g) { return g.name === b.command; })) others[b.command] = true; });
     Object.keys(others).forEach(function (o) {
@@ -3963,7 +3984,7 @@
     if (isRow) return [{ kind: 'row', key: 'row', name: 'write', label: 'a row', words: 'written as a person\'s edit at the next frame, as the edit row writes it', keys: '' }];
     commands.forEach(function (c, i) {
       if (c.arg || c.hidden || (c.game && !c.holds)) return;   // a game's command that holds not is no line (ENGINE.25)
-      all.push({ kind: c.custom ? 'custom' : c.game ? 'game' : 'command', key: (c.custom ? 'custom:' : c.game ? 'game:' : 'command:') + c.name, name: c.name, label: c.name, words: c.words, keys: c.keys || '', order: commandRank(c) * commands.length + i });
+      all.push({ kind: c.custom ? 'custom' : c.game ? 'game' : 'command', key: (c.custom ? 'custom:' : c.game ? 'game:' : 'command:') + c.name, name: c.name, label: c.name, words: c.words, apart: c.apart || null, keys: c.keys || '', order: commandRank(c) * commands.length + i });
     });
     (sheets || []).forEach(function (s, i) {
       all.push({ kind: 'sheet', key: 'sheet:' + s.name, name: 'sheet', arg: s.name, label: s.name, words: 'show the sheet ' + s.name + (s.state && s.state !== 'visible' ? ', ' + s.state : ''), keys: '', order: 3 * commands.length + i, hidden: !!s.state && s.state !== 'visible' });
@@ -4101,7 +4122,8 @@
       var li = d.createElement('li');
       li.id = 'palette-' + self.n + '-line-' + i; li.setAttribute('role', 'option'); li.setAttribute('data-line', String(i));
       var name = d.createElement('span'); name.className = 'name'; name.textContent = l.label;
-      var words = d.createElement('span'); words.className = 'words'; words.textContent = l.words;
+      var words = d.createElement('span'); words.className = 'words';
+      writeApart(words, l.words, l.apart);   // a command's pieces set apart, as the note sets them (decision 228)
       li.appendChild(name); li.appendChild(words);
       if (l.keys) { var keys = d.createElement('span'); keys.className = 'keys'; keys.textContent = l.keys; li.appendChild(keys); }
       self.list.appendChild(li);
@@ -4146,15 +4168,7 @@
   // The note's words with a command's pieces set apart, its name and each value named, each bold in the page's own
   // plum, and the sentence's own words as the note says any other (decision 227). The note's text is the sentence whole,
   // as the bar says it; a name or a value is a person's own text, so each run is written as text and never as markup.
-  Palette.prototype._noted = function (text, pieces) {
-    var note = this.note;
-    note.textContent = '';
-    noteRuns(text, pieces).forEach(function (r) {
-      var el = r[1] ? document.createElement('b') : document.createTextNode(r[0]);
-      if (r[1]) el.textContent = r[0];
-      note.appendChild(el);
-    });
-  };
+  Palette.prototype._noted = function (text, pieces) { writeApart(this.note, text, pieces); };
   // A line run: remembered, the palette shut and the focus given back, then the line's act, which may move the focus.
   Palette.prototype.runLine = function (i) {
     var line = this.lines[i], text = this.input.value;
@@ -5380,7 +5394,7 @@
         var egg = eggLine(text);   // found, never listed
         if (egg) return [egg];
         var cmds = COMMANDS.map(function (c) { return { name: c.name, words: c.words, arg: c.arg, hidden: c.hidden, keys: commandKeys(keymap, c.name) }; });
-        keymap.order.forEach(function (n) { var c = keymap.customs[n]; cmds.push({ name: c.name, words: c.words + (c.params ? '; give it ' + paramsWords(c.params) : ''), keys: commandKeys(keymap, c.name), custom: true }); });
+        keymap.order.forEach(function (n) { var c = keymap.customs[n], said = customSaid(c); cmds.push({ name: c.name, words: said.words, apart: said.pieces, keys: commandKeys(keymap, c.name), custom: true }); });
         gameList().forEach(function (g) { cmds.push({ name: g.name, words: g.words, keys: [g.own, commandKeys(keymap, g.name)].filter(Boolean).join('; '), game: true, holds: g.holds }); });   // ENGINE.25
         return callsAsked(paletteLines(text, cmds, sheetsViewport().sheets(), palette.recent, buffers), keymap);   // a name alone that needs values asked for them
       },
@@ -11961,7 +11975,7 @@
     var ran = [], rows = [], called = [];
     // a keymap with a command that takes values (ENGINE.32), whose calls the palette's lines are
     var callsMap = readKeymap(KEYMAP_DEFAULTS + '\n(command "fill" (takes sheet (at cell) (n number 1)) (write (cell sheet at n)))\n', COMMANDS);
-    var callsCmds = callsMap.order.map(function (n) { var c = callsMap.customs[n]; return { name: c.name, words: c.words, custom: true }; });
+    var callsCmds = callsMap.order.map(function (n) { var c = callsMap.customs[n], said = customSaid(c); return { name: c.name, words: said.words, apart: said.pieces, custom: true }; });
     var pal = new Palette(box, {
       lines: function (t) { var cl = callLine(t, callsMap); return cl ? [cl] : callsAsked(paletteLines(t, COMMANDS.concat(callsCmds), SHEETS, pal.recent), callsMap); },
       run: function (line, text) { if (line.kind === 'call') called.push(line.steps ? line.steps.map(function (s) { return s.row; }).join(' | ') : 'a refused call run'); else if (line.kind === 'row') rows.push(text.trim()); else ran.push(line.name + (line.arg ? ' ' + line.arg : '')); }
@@ -12028,6 +12042,11 @@
       var weight = pal.note.querySelector('b') ? getComputedStyle(pal.note.querySelector('b')).fontWeight : '';
       if (bolds() === '\'fill\' | at (a cell)' && plains === 'The command  |  needs  | .' && weight === '700') k.calls++;
       else P.push('palette: the note of a call refused sets apart ' + JSON.stringify(bolds()) + ' at the weight ' + JSON.stringify(weight) + ' among ' + JSON.stringify(plains) + ', where \'fill\' and at (a cell) are bold and the sentence\'s own words plain');
+      // and the palette's own line under the note says the sentence with the same pieces set apart (decision 228)
+      var apartIn = function (el) { return el ? Array.prototype.map.call(el.querySelectorAll('b'), function (b) { return b.textContent; }).join(' | ') : ''; };
+      var lineWords = pal.list.querySelector('li .words'), lineWeight = lineWords && lineWords.querySelector('b') ? getComputedStyle(lineWords.querySelector('b')).fontWeight : '';
+      if (lineWords && lineWords.textContent === 'The command \'fill\' needs at (a cell)' && apartIn(lineWords) === '\'fill\' | at (a cell)' && lineWeight === '700') k.calls++;
+      else P.push('palette: the line of a call refused says ' + JSON.stringify(lineWords ? lineWords.textContent : null) + ' and sets apart ' + JSON.stringify(apartIn(lineWords)) + ' at the weight ' + JSON.stringify(lineWeight) + ', where it says The command \'fill\' needs at (a cell) with \'fill\' and at (a cell) in bold');
       key(pal.input, { key: 'Escape', code: 'Escape' });
       // the Transcript (ENGINE.32's second slice): a command a step, its first answer a comment, the oldest let go
       var tr = new Transcript(3);
@@ -12071,6 +12090,10 @@
       key(before, { ctrlKey: true, key: 'k', code: 'KeyK' });
       type('fill');
       var asked0 = pal.lines[0], ranBefore = ran.length;
+      // its line in the search says what to give it, each value set apart and the rest plain (decision 228)
+      var gaveWords = pal.list.querySelector('li .words'), gaveDue = 'sheet (a text) | at (a cell) | n (a number, 1 where left out)';
+      if (asked0 && gaveWords && gaveWords.textContent === asked0.words && /; give it sheet \(a text\), at \(a cell\), and n \(a number, 1 where left out\)$/.test(asked0.words) && apartIn(gaveWords) === gaveDue) k.calls++;
+      else P.push('palette: a command\'s line says what to give it as ' + JSON.stringify(gaveWords ? gaveWords.textContent : null) + ' and sets apart ' + JSON.stringify(apartIn(gaveWords)) + ', where its words end ; give it sheet (a text), at (a cell), and n (a number, 1 where left out) with ' + JSON.stringify(gaveDue) + ' in bold');
       key(pal.input, { key: 'Enter', code: 'Enter' });
       var askedAt = pal.input.value, askedSaid = pal.note.textContent, askedLine = pal.lines[0], askedApart = bolds();
       key(pal.input, { key: 'ArrowUp', code: 'ArrowUp', ctrlKey: true });
