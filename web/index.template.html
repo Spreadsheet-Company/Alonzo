@@ -235,10 +235,11 @@
      what holds the editor around them, so that the least drawer of a short window shows its editor whole; and at the
      bottom of a window 1,000 pixels wide or more (drawerColumns) the drawer stands in two columns, the editor at the
      left and its other sections at the right, three tenths of the drawer between 280 and 520 pixels, each scrolled
-     alone. */
+     alone. A shut drawer is drawn nowhere in two columns either: their rule, of three classes, would outweigh
+     .drawer[hidden] (the owner's hand test of the second slice: a drawer shut at the bottom of a wide window stood). */
   .player.drawer-bottom .ed-frame { min-height: 53px; }
   .player.drawer-bottom .drawer { min-height: 168px; }
-  .player.drawer-columns .drawer { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30%, 520px); grid-template-rows: minmax(0, 1fr); column-gap: 12px; overflow: hidden; }
+  .player.drawer-columns .drawer:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30%, 520px); grid-template-rows: minmax(0, 1fr); column-gap: 12px; overflow: hidden; }
   .player.drawer-columns .editor { margin: 0; }
   .player.drawer-columns .drawer-rest { min-height: 0; overflow: auto; }
   /* The drawer's edge (IDE.4), the strip a person drags to size the drawer: no size of its own, so that the Screen and
@@ -2036,7 +2037,7 @@
       if (el.scrollLeft !== left) el.scrollLeft = left;
     };
     el.addEventListener('focus', function () { if (!box.pointing) box.restore(); });
-    document.addEventListener('selectionchange', function () { box.note(); });
+    document.addEventListener('selectionchange', function () { box.note(); box.homeShown(); });
   }
   TextBox.prototype.text = function () { return this.texts.join('\n'); };
   // the text's first characters, most of them or a block's more: what a text's stop is read from (stopOf)
@@ -2096,6 +2097,20 @@
     var a = this.offsetOf(r.startContainer, r.startOffset), b = this.offsetOf(r.endContainer, r.endOffset);
     if (a !== null && b !== null) this.sel = [Math.min(a, b), Math.max(a, b)];
     if (this.pairs.length) this.pairs = pairsHeld(this.pairs, this.sel[0], this.sel[1]);
+  };
+  // A caret at a line's start shows its line from the start, the box's padding with it (the owner's hand test of IDE.4's
+  // second slice): the browser scrolls a box only as far as its caret, so Home after End on a long line left the line's
+  // first character against the gutter, eight pixels across, as reveal says for an edit of the page's own. The caret,
+  // the selection's end the keys move; asked at a selectionchange while the box has the keys. True where it scrolled.
+  TextBox.prototype.homeShown = function () {
+    var s = window.getSelection(), el = this.el;
+    if (!el.scrollLeft || !s || !s.focusNode || !this.focused() || !el.contains(s.focusNode)) return false;
+    var at = this.offsetOf(s.focusNode, s.focusOffset);
+    if (at === null) return false;
+    var p = this.locate(at);
+    if (p[1] && this.texts[p[0]].charCodeAt(p[1] - 1) !== 10) return false;
+    el.scrollLeft = 0;
+    return true;
   };
   TextBox.prototype.selection = function () { if (this.focused()) this.note(); return this.sel.slice(); };
   // The selection set by offsets into the text: kept, and drawn where the box has the keys.
@@ -4941,8 +4956,9 @@
     }
     function sayKeysLine(text, refused) { editor.say(text, refused); sayBar(text); if (refused) statusEl.className = 'status refused'; }
     // Apply the keys: the box read whole, refused whole by line and nothing changed, or applied and kept in this browser,
-    // the page's own text forgetting the one kept. lead, the words a command that applies them says first, a text alone
-    // (a click hands it its event).
+    // the page's own text forgetting the one kept. lead, the words a command that writes a line of them says, a text
+    // alone (a click hands it its event): said where the bindings' count is, which no such command changes, and whether
+    // the browser keeps it (the owner's hand test of IDE.4's second slice); Apply the keys says the count.
     function applyKeys(lead) {
       var r = readKeymap(keysEl.value, COMMANDS, keymap.aside);   // the lines the load set aside set aside again while they stand (IDE.4's second slice)
       editor.mark('keys', r.ok ? 0 : lineNamed(r.problems[0]));   // a refusal at the line its first problem names (IDE.1)
@@ -4954,8 +4970,10 @@
       var own = keysEl.value === KEYMAP_DEFAULTS, kept = store.keep(keysEl.value, KEYMAP_DEFAULTS), mine = r.order.length;
       if (kept && !own) store.know(offeredWords(COMMANDS));   // the commands and the later keys this keymap has been offered (ENGINE.5)
       sayKeys();
-      sayKeysLine((typeof lead === 'string' ? lead + '; the keys applied: ' : 'The keys applied: ') + r.bindings.length + ' binding' + (r.bindings.length === 1 ? '' : 's') + (mine ? ' and ' + mine + ' command' + (mine === 1 ? '' : 's') + ' of your own' : '') +
-        (own ? ', the page\'s own, no keymap kept in this browser' : kept ? ', kept in this browser' : ', which this browser will not keep, so a reload brings back the page\'s own') + (unread ? '; ' + unread : '') + (r.notes.length ? '; ' + r.notes.join('; ') : '') + '.', false);
+      var also = (unread ? '; ' + unread : '') + (r.notes.length ? '; ' + r.notes.join('; ') : '') + '.';
+      if (typeof lead === 'string') { sayKeysLine(lead + (own ? ', as the page\'s own keymap has it, so no keymap is kept in this browser' : kept ? ', kept in this browser' : ', which this browser will not keep, so a reload brings back the page\'s own') + also, false); return; }
+      sayKeysLine('The keys applied: ' + r.bindings.length + ' binding' + (r.bindings.length === 1 ? '' : 's') + (mine ? ' and ' + mine + ' command' + (mine === 1 ? '' : 's') + ' of your own' : '') +
+        (own ? ', the page\'s own, no keymap kept in this browser' : kept ? ', kept in this browser' : ', which this browser will not keep, so a reload brings back the page\'s own') + also, false);
     }
     // The palette's place as a command (SPEC.5's rider, the owner's food for thought at CART.9's second hand test): the
     // keymap applied with its (palette ...) line rewritten, put in the keys' box and applied, so that the box stays the one
@@ -12178,6 +12196,17 @@
       var ld = box('.drawer'), lf = box('.ed-frame'), ls = box('.ed-said');
       if (ld.height < 240 && lf.height >= 52 && ls.bottom <= ld.bottom - 15) k.laid++;
       else P.push('drawer: the least drawer at the bottom is ' + Math.round(ld.height) + ' pixels high, its editor\'s frame ' + Math.round(lf.height) + ' and the editor\'s last line ending at ' + Math.round(ls.bottom) + ' in a drawer ending at ' + Math.round(ld.bottom) + ', where the editor stands whole in it, its frame two lines at least');
+      // a shut drawer is drawn nowhere, in two columns, in one and at the side (the owner's hand test of the second slice:
+      // the columns' rule, of three classes, outweighed the shut drawer's, so a drawer shut at the bottom of a wide window
+      // was still drawn, and a load at the bottom showed it open)
+      play.querySelector('.drawer').hidden = true;
+      [[W('bottom', true, null), 1366], [W('bottom', false, 40), 900], [W('side', true, null), 1366]].forEach(function (x) {
+        dressDrawer(play, x[0], x[1]);
+        var d = box('.drawer'), shown = getComputedStyle(play.querySelector('.drawer')).display;
+        if (shown === 'none' && d.width === 0 && d.height === 0) k.laid++;
+        else P.push('drawer: a shut drawer dressed as ' + JSON.stringify(x[0]) + ' in a window ' + x[1] + ' wide is drawn at ' + round(d) + ', displayed ' + shown + ', where a shut drawer is drawn nowhere');
+      });
+      play.querySelector('.drawer').hidden = false;
       dressDrawer(play, W('side', true, null), 900);
       if (play.className === 'player' && !play.style.getPropertyValue('--drawer-size')) k.laid++;
       else P.push('drawer: dressed again as the page\'s own, the player keeps the classes ' + JSON.stringify(play.className) + ' and the size ' + JSON.stringify(play.style.getPropertyValue('--drawer-size')) + ', where it keeps neither');
@@ -12273,7 +12302,7 @@
   // yet, one whose apply takes a row away, its cell emptied at the frame after the beat, one at rate 0, where an apply
   // is an act's step, one whose rate a person writes to 0 while an apply waits, and one that names no beat.
   function caseEditor() {
-    var P = [], k = { buffers: 0, markup: 0, gutter: 0, queries: 0, found: 0, counted: 0, places: 0, spans: 0, words: 0, named: 0, shown: 0, numbers: 0, widths: 0, kept: 0, marks: 0, view: 0, finds: 0, lit: 0, rest: 0, went: 0, stood: 0, across: 0, said: 0,
+    var P = [], k = { buffers: 0, markup: 0, gutter: 0, queries: 0, found: 0, counted: 0, places: 0, spans: 0, words: 0, named: 0, shown: 0, numbers: 0, widths: 0, kept: 0, marks: 0, view: 0, finds: 0, lit: 0, rest: 0, went: 0, stood: 0, across: 0, home: 0, said: 0,
                       sourced: 0, caret: 0, touched: 0, stops: 0, enters: 0, indents: 0, outdents: 0, backs: 0, comments: 0, trims: 0, lexed: 0, lexHeld: 0, pairs: 0, parens: 0, tracked: 0, typing: 0, textKeys: 0, pairLit: 0, barKeys: 0,
                       module: 0, built: 0, frames: 0, hand: 0, twin: 0, waited: 0, landed: 0, now: 0, letGo: 0, paused: 0, number: 0, stray: 0, unvalued: 0, taken: 0, atZero: 0, rateFell: 0, unnamed: 0 };
     function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
@@ -12805,6 +12834,17 @@
       var stoodAcross = els[0].scrollLeft, near = ed.find('nearby', 1, true), nearLeft = els[0].scrollLeft;
       if (far && near && farLeft > 0 && farX > 0 && farX < els[0].clientWidth && stoodAcross === 40 && nearLeft === 0) k.across++;
       else P.push('editor: a place 301 characters along its line left the box scrolled across by ' + farLeft + ', and one 11 along by ' + nearLeft + ' from ' + stoodAcross + ', where the first is brought into view and the second is shown from its line\'s start');
+      // Home's line shown from its start (the owner's hand test of IDE.4's second slice): where the keys put the caret at a
+      // line's start, the box is brought back across to its padding at the selection's change, which the browser leaves
+      // scrolled away; a caret further along its line, or a box without the keys, stays where it stands
+      els[0].focus();
+      var homeAt = function (at, left) { ed.box('source').select(at, at); els[0].scrollLeft = left; document.dispatchEvent(new Event('selectionchange')); return els[0].scrollLeft; };
+      var alongLeft = homeAt(301, 200), startLeft = homeAt(0, 8), secondLeft = homeAt(308, 8);
+      tabs[0].focus();
+      var awayLeft = homeAt(308, 8);
+      els[0].scrollLeft = 0;
+      if (alongLeft === 200 && startLeft === 0 && secondLeft === 0 && awayLeft === 8) k.home++;
+      else P.push('editor: a selection\'s change left the box scrolled across by ' + alongLeft + ' from 200 with the caret 301 along its line, ' + startLeft + ' from 8 with the caret at the text\'s start, ' + secondLeft + ' from 8 at the second line\'s start, and ' + awayLeft + ' from 8 at that start with the keys elsewhere, where a caret at a line\'s start shows its line from the start in a box with the keys, and nothing else moves');
       // the other places without case, lit whatever their capitals; and a place the count steps over, the two it stands
       // across lit beside it
       ed.box('source').splice(0, 0, 'Echo echo ECHO\necho aaaa\n', 'insertText');

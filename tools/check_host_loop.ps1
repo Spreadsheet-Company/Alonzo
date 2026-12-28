@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds five hundred and sixty-four mutant pages through tools/build_web.ps1 and runs
+-Control builds five hundred and sixty-eight mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -1073,7 +1073,7 @@ $keysFloors = @{ defaults = 1; refused = 22; places = 88; steps = 4; lines = 5; 
 # drawer, and the classes gone at the last (laid 13); and where the keys go, seven ways in and out of a drawer, a
 # visit spent while it was pinned, and the listener let go (keysOut 9).
 $drawerFloors = @{ contained = 1; buttons = 33; summaries = 2; boxes = 9; pressed = 6; regions = 4; blocks = 1; read = 11; caret = 4; breaks = 3; merged = 2; pasted = 1; copied = 2; undone = 8; told = 1;
-                   lineRead = 19; lineRefused = 18; lineWritten = 11; asked = 26; dragged = 9; laid = 16; keysOut = 9; columns = 4; screenPress = 11 }
+                   lineRead = 19; lineRefused = 18; lineWritten = 11; asked = 26; dragged = 9; laid = 19; keysOut = 9; columns = 4; screenPress = 11 }
 # 2026-12-23, IDE.1's first slice: the forty-first case, editor, on both pages (docs/SPEC.md sections 3.5 and 7.8).
 # Its page half, needing no module. Pure: the buffers' names, their tabs' words, their places and commands, and a
 # library's box and tab as the page makes them (buffers 4); the page's own markup held to them, the frame's four
@@ -1116,7 +1116,7 @@ $drawerFloors = @{ contained = 1; buttons = 33; summaries = 2; boxes = 9; presse
 # the gutter numbers, at the text's top, scrolled with the place found out of view and at the next place, let go by
 # words that stand nowhere, by an edit, by the find bar shut and by a text the page writes, each at once, lit again by a
 # find, whatever their capitals, and beside a place the count steps over).
-$editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; places = 13; spans = 7; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; rest = 9; went = 3; stood = 3; across = 1; said = 2; caret = 3;
+$editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; places = 13; spans = 7; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; rest = 9; went = 3; stood = 3; across = 1; home = 1; said = 2; caret = 3;
                        touched = 7; stops = 10; enters = 25; indents = 14; outdents = 10; backs = 12; comments = 16; trims = 5; lexed = 24; lexHeld = 39; pairs = 31; parens = 35; tracked = 16; typing = 24; textKeys = 8; pairLit = 11; barKeys = 9 }
 # 2026-12-26, the owner's word at IDE.1's third slice's hand test: a text the page writes into a buffer leaves its
 # caret at its start, the line its view shows, and the keys' at its end (caret 3: the list's carets, the source's
@@ -1541,6 +1541,8 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # 2026-12-27, IDE.4's second slice: XN to YI, the drawer case's and the keys case's, each needing no module, take it to
 # five hundred and sixty-four (311 applicable without). Six of IDE.4's own moved with the lines they anchor on, WR, WS,
 # WV, WW, WZ and XL, and the wants of ten with the drawer as the case says it, its other place's size and its load.
+# 2026-12-27, the second slice's hand test: YJ to YM, a shut drawer drawn nowhere and a caret at a line's start shown
+# from it, each needing no module, take it to five hundred and sixty-eight (315 applicable without).
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -4038,7 +4040,16 @@ if ($Control) {
             @{ L = 'yh'; Name = 'an apply setting aside none of the lines the load set aside'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    function aside(f) { return lenient === true || (!!lenient && lenient[f.text] === 1); }'; With = '    function aside(f) { return lenient === true; }   // an apply setting aside none of them, by the control'
                Want = 'case keys.*keys: the five lines applied again as they stood were refused' },
             @{ L = 'yi'; Name = 'a later key of the drawer''s never offered'; Module = $false; File = 'template'; Case = 'keys'; Anchor = ', ''drawer-larger:Ctrl+F8'': 1, ''drawer-smaller:Ctrl+Shift+F8'': 1 };'; With = ' };'
-               Want = 'case keys.*keys: a keymap kept before the drawer''s keys is offered' }
+               Want = 'case keys.*keys: a keymap kept before the drawer''s keys is offered' },
+            # the second slice's hand test (2026-12-27): a shut drawer drawn nowhere, and Home's line shown from its start
+            @{ L = 'yj'; Name = 'a shut drawer drawn in two columns'; Module = $false; File = 'template'; Case = 'drawer'; Anchor = '  .player.drawer-columns .drawer:not([hidden]) {'; With = '  .player.drawer-columns .drawer {'
+               Want = 'case drawer.*drawer: a shut drawer dressed as \{"place":"bottom","pinned":true,"size":null,"other":null,"open":false\} in a window 1366 wide is drawn at' },
+            @{ L = 'yk'; Name = 'a caret at a line''s start left as the browser scrolls it'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (p[1] && this.texts[p[0]].charCodeAt(p[1] - 1) !== 10) return false;'; With = '    return false;   // a line''s start left as the browser scrolls it, by the control'
+               Want = 'case editor.*editor: a selection''s change left the box scrolled across by 200 from 200 with the caret 301 along its line, 8 from 8' },
+            @{ L = 'yl'; Name = 'a selection''s change not asking for its line''s start'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '{ box.note(); box.homeShown(); }'; With = '{ box.note(); }'
+               Want = 'case editor.*editor: a selection''s change left the box scrolled across by 200 from 200 with the caret 301 along its line, 8 from 8' },
+            @{ L = 'ym'; Name = 'a box without the keys brought back across'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '!s.focusNode || !this.focused() || '; With = '!s.focusNode || '
+               Want = 'case editor.*editor: a selection''s change left the box .* and 0 from 8 at that start with the keys elsewhere' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]
@@ -4970,7 +4981,7 @@ if ($Control) {
         $saidOfAll = ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
         Write-Output $saidOfAll
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'five hundred and sixty-four' } else { 'three hundred and eleven applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'five hundred and sixty-eight' } else { 'three hundred and fifteen applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'

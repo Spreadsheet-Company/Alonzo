@@ -370,6 +370,9 @@ $selfName = Split-Path -Leaf $PSCommandPath
 # 2026-12-27, IDE.4's second slice: 13 still - the drawer case holds a press on the Screen, the line's new words, the
 # columns and the least drawer, and the keys case the drawer's four keys and the lines a kept keymap sets aside, its
 # control five hundred and sixty-four, XN to YI, each needing no module; three hundred and eleven apply without it.
+# 2026-12-27, the second slice's hand test: 13 still - the drawer case holds a shut drawer drawn nowhere and the
+# editor case a caret at a line's start shown from it, its control five hundred and sixty-eight, YJ to YM, each
+# needing no module; three hundred and fifteen apply without it.
 $expectedAtLeast = 13
 if ($Floor -gt 0) { $expectedAtLeast = $Floor }
 
