@@ -12481,6 +12481,24 @@ Recorded with every pin in `ENGINE.1`'s section, *The pin at `vla-lang` 0.15.0*:
 
 *Owner-tested and committed at the owner's word, 2026-11-26: "Hand tests pass; commit, then push before suggesting next steps".* In Chrome at a ratio of 1.5, on the page built from the shared tree beside the uncommitted work of `ENGINE.50` to `ENGINE.53`, its module 2,615,662 bytes: the oracle's `look`, `watch`, `undo`, `keys` and `palette` cases OK at the floors above, `loop ok cases=5 dpr=1.5`. The item closed there, its line in the ledger above.
 
+### After the close, the scrubber in the brand's lavender: 2026-12-28
+
+*The owner's word at another item's hand test, with a picture of the bar: "the frame slider should be Lovelace Lavender, not default Browser Blue".*
+
+**What it was.** The scrubber is a control of the browser's own, an `<input type="range">`, and the page's styles said nothing of its color, so Chrome painted its thumb and the part of its track already played in its own blue, the one blue thing in the bar.
+
+**The fix.** Two lines of the template's styles: a variable of the root, `--lavender-accent`, and `accent-color: var(--lavender-accent)` on `.player-bar .scrub`. No script, no markup, and no version.
+
+**Why the shade is not the logo's own.** Lovelace Lavender is `#a080e0`. Chrome paints the unplayed part of a slider's track near black, `#3b3b3b`, once the accent stands under 3 to 1 against that track's own gray, `#efefef`, and the logo's lavender is 2.74 there: captured, a lavender thumb on a black track. The variable is the logo's hue at a lightness of 65.5 percent where the logo's is 69, `#9572dc`, 3.19 to 1, which keeps the light track. *Alternatives:* the logo's own shade, by a slider the page draws itself, about twenty lines of styles and two of script, not built; the deep lavender, `#6b4fc8`, 5.10 to 1.
+
+**Not done, the owner's to ask for.** The tab strip's box of hidden sheets (`web/viewport.js`), the page's other control of the browser's own, is the browser's blue still: one line, which a game's page takes at its next vendoring.
+
+**Verified, 2026-12-28.** The page built from the shared tree, `check_web_offline` and `check_host_loop` green over it; the built page driven in a headless Chrome, the scrubber's computed accent `rgb(149, 114, 220)` and the bar captured with the scrubber shown, its thumb and played track lavender on a light track. No case of the loop oracle reads a style, and no mutant of its control anchors on a line this changes: its 461 anchors counted in the template before and after, none moved. The control was not run.
+
+**Docs.** `docs/SPEC.md`, decision 229.
+
+*Owner-tested and committed at the owner's word, 2026-12-28: "Hand tests pass; commit before suggesting next steps".*
+
 ## `CART.16` — Afterlife, the Studio's sheet: a reel's Prolog facts read into tabs, a relation a tab and an argument a column, edited as a spreadsheet and written back as the file they were read from
 
 *Minted 2026-11-21 at the owner's word (`3405deb`, with `ENGINE.46` and `ENGINE.47`), scoped the same day in the sitting that minted it, its decisions approved as recommended, "Approved, commit the mints, then build slice one"; its first slice built, hand-tested and landed that day; its second scoped, approved, built and hand-tested that day too, and the item closed at that hand test, committed at the close.* The owner turned from Afterlife's page to its Studio: "I think it's time to shift focus to the Studio. I know it probably sounds like overkill to make Afterlife an Alonzo cartridge, but I do feel like a spreadsheet makes a good mapping tool specifically for the reel.pl file structure." Afterlife is another organization's; the cartridge and its golden are here, under the cartridges' 0BSD, at his ruling.
