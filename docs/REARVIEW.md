@@ -1222,6 +1222,63 @@ Found, none minted:
 
 *Owner-tested 2026-11-24 and committed at the owner's word, "Hand tests pass; commit, then recommend next steps".* In Chrome at a ratio of 1.5: Superposition played, and built from its source by the drawer's Build the cartridge and loaded, as Life was; `?frames=1` built the ladder's four rungs through `alonzo_expand_given`, each named by the baseline's digest, life-x4 `D841A883…`, life-x16 `944AEF5C…`, gun-x4 `09E2744A…` and gun-x16 `B762A925…`, the page declining its times as a baseline when the clock moved 11.9% in Superposition's idle row, as a page in a foreground browser may; and `?loop=1` OK in every case over the module of 2,614,098 bytes.
 
+*The pin at `vla-lang` 0.16.0, 2026-12-30, at the owner's word the day after the release, "the first thing to be done is to pin Alonzo to 0.16.0 so it gets the latest language features": no rehearsal, the engine's source needing no change, and nothing built on the release here yet.*
+
+The release is Frazaro's, its release commit `b5c04ef`, tagged `v0.16.0` on `cc3be5a`. The crate crates.io serves is the tag's file for file: 118 files byte for byte, and 15 `.vla` that differ only by the CRLF Frazaro's `*.vla eol=crlf` gives every checkout; it was packaged from `cc3be5a`. It holds `KERNEL.77`, the language's own sine, cosine, power, exponential and logarithms, each the double nearest the true value and the same bits natively and in a module, with `calc::math`, the same functions for a hand written in Rust; `KERNEL.78`, a defined name that names cells read as its reference; `VLA.21` and `VLA.22`, the words a form binds (`bind-expand`) and a refusal in a source's own words (`refuse-expand`); `VLA.23` and `VLA.24`, a binder's name refused as a bound word, and `word?`; and `AXM.14`'s rule of the half, a number half way between two of fifteen digits compared as Excel's `=` compares it.
+
+**What moved.**
+- `Cargo.toml`'s pin and its comment, and the lock: the checksum `07c67157…`, still two packages. `check_engine_deps.ps1`'s baseline and its header.
+- Fragments' describe golden, 41 lines, each `KERNEL.78`'s: a cell that reads a jack by its name is planned as the jack's address. The plan's `(every-frame 47)` is `(every-frame 0)`; the readers of `Patch` are 369 where 317, its most 9 where 8, of `Scenes` 14 where 13, of `Harmony` 17 where 16, its most 10 where 9, and of `Clock` 63 where 62; and the Roll's `L1`, the thirty-four shapes of a knob that reads a jack and `Patch!B177` say `(reads once)` where `(reads each)` with `(every-frame name)`. The other fourteen goldens stand byte for byte.
+- The frame floors' twenty-second baseline, and the twelve heap ceilings each raised by 27 bytes (below).
+- `SPEC.md` §6's rule 5, corrected: the native runner and the module compute the same bits at every function a cell can call; and a line at `CART.5`'s reading of the rack, whose reason for Bhaskara's sine is gone.
+- No line of the engine, the page, a cartridge or a library moved, and so no cartridge's bytes, no replay, no replay digest and no frame: every replay and every session held to its hand stands, natively and on the page. A cartridge's powers are whole ones, of 2 and squares, which were exact before; a sine is computed by the test card and the grid card alone, and neither has a replay.
+
+**The oracle, on the day** (*measurement*):
+- With the pin alone, `cargo test --release`: 160 of 161, the describe goldens' test failing by Fragments' alone. After its bless, 161 tests of the library and the doc test, every cartridge required; `cargo clippy --all-targets` and `cargo fmt --check` clean.
+- `expand -- --check`: fifteen `same`; Seiyaku's, Naught's and Afterlife's blocks `same`.
+- The module: 2,688,178 bytes, 68,897 more than the 2,619,281 of the same engine over 0.15.0, 2.6%; it imports nothing and exports the sixteen names.
+- `run_checks.ps1`: 13 checks green, the loop check among them over the module of 2,688,178 bytes, every replay held on the page as natively; the floors check clean with its runner, every count the twenty-first's. The controls were not run (`-WithExtras`, which a release asks for).
+
+*The floors' twenty-second baseline,* nineteen runs of `tools/bench_frames.ps1` by this session, the machine otherwise idle, both halves opted out of the throttling and on the performance cores: ten of 0.16.0 and nine of the same engine over 0.15.0, `e40eb21` in a worktree of its own, the last fourteen alternated in three rounds. Eleven refused themselves, the clock's spread past 10% at one fixture or another, 10.1 to 11.1%; the block pasted is the first alternated round's. Each of the eight blocks, either build's, named rows under their floors, so the floors of 2026-11-24 are tight for this machine's day: the same engine over 0.15.0 read native superposition under its floor in each of its four blocks, 98.5 to 98.8% of it, and native naught-s in two. The alternation tells the machine's day from the language, and it found one cost that is the language's, **the gun's frame**. At the window's size it read 0.0204 to 0.0222 ms natively in the four blocks of 0.16.0 where 0.0184 to 0.0194 in the four of 0.15.0, 10.5% fewer cells a second by the medians, and 0.0289 to 0.0320 ms in the browser where 0.0266 to 0.0273, 6.8% fewer, every block of the one slower than every block of the other; and it is slower by the medians at each rung of the ladder, natively and in the browser. Two more rows parted the builds' blocks: Sand in the browser, 4.3 or 4.4 ms where 4.2 in all four, the page reading tenths; and native Superposition's idle frame, which is faster, 749 to 820 billion cells a second where 737 to 739. Every other row read inside 4% either way by the medians, the blocks of the two builds overlapping: Life's soup at every size, Superposition's act and cascade and naught's two benches.
+
+Three floors are lowered, each its run's less 10%: native gun-x16, 43,957,312,860 against 46,300,000,000, 5.1% under, by the gun's frame; native naught-s, 3,031,372 against 3,170,000, 4.4% under, where the same engine over 0.15.0 read 3,049,927 and 3,105,769 in two of its four blocks; and wasm life-x4, 22,979,547 against 23,200,000, 1.0% under, where the same engine over 0.15.0 read 22,876,036 in its fourth. Three the run would raise are kept, native gun-x4, native superposition-act and wasm gun-x16, each raised floor above what another of the day's four blocks of 0.16.0 read, the fifteenth's reasoning for wasm superposition-act, which stays where that note put it. The ladder's prediction for the native gun, the window's cost at sixteen times its cells, reads missed by 14% in the block pasted, 0.0232 ms where 0.0204, as it read in the same engine over 0.15.0's fourth block, 0.0209 where 0.0184; the check prints it and gates nothing. The owner, the same day, on the three lowered floors and the pin as built: "Lowered floors approved; commit the pin."
+
+| row | frame p50 | cells a second | floor |
+|---|---|---|---|
+| native life | 2.2 ms | 28,957,620 | 27,800,000, kept |
+| native life-x4 | 8.4 ms | 30,131,479 | 27,100,000, from 26,500,000 |
+| native life-x16 | 35.2 ms | 28,936,260 | 26,600,000, kept |
+| native gun | 0.0204 ms | 3,089,073,208 | 2,850,000,000, kept |
+| native gun-x4 | 0.0197 ms | 12,911,560,799 | 11,400,000,000, kept where the run raised it to 11,600,000,000 |
+| native gun-x16 | 0.0232 ms | 43,957,312,860 | 39,500,000,000, lowered from 46,300,000,000 |
+| native sand | 3.0 ms | 63,342,986 | 57,400,000, kept |
+| native superposition | 0.0010 ms | 820,431,410,816 | 748,000,000,000, kept |
+| native superposition-act | 0.2478 ms, p95 0.3578 | 2,232,339,296 | 1,910,000,000, kept where the run raised it to 2,000,000,000 |
+| native superposition-cascade | 0.1609 ms | 4,810,107,252 | 4,490,000,000, kept |
+| native naught-f | 5.0 ms | 10,539,800 | 9,850,000, kept |
+| native naught-s | 17.4 ms | 3,031,372 | 2,720,000, lowered from 3,170,000 |
+| wasm life | 2.8 ms | 22,487,143 | 21,700,000, kept |
+| wasm life-x4 | 11.1 ms | 22,979,547 | 20,600,000, lowered from 23,200,000 |
+| wasm life-x16 | 45.2 ms | 22,537,989 | 21,600,000, kept |
+| wasm gun | 0.0289 ms | 2,178,214,026 | 1,960,000,000, from 1,680,000,000 |
+| wasm gun-x4 | 0.0281 ms | 9,028,409,128 | 8,860,000,000, kept |
+| wasm gun-x16 | 0.0289 ms | 35,281,090,412 | 30,100,000,000, kept where the run raised it to 31,700,000,000 |
+| wasm sand | 4.4 ms | 43,003,409 | 40,500,000, kept |
+| wasm superposition | 0.0015 ms | 532,487,333,333 | 513,000,000,000, kept |
+| wasm superposition-act | 0.4000 ms, p95 0.6000 | 1,331,218,280 | 1,020,000,000, kept |
+| wasm superposition-cascade | 0.2000 ms | 3,436,400,813 | 3,280,000,000, kept |
+| wasm naught-f | 6.5 ms | 8,133,077 | 7,790,000, kept |
+| wasm naught-s | 22.1 ms | 2,392,081 | 2,330,000, kept |
+
+The heaps, against the ceilings 0.15.0 set: 27 bytes more at every fixture and every rung natively, the shuffled bench's 92 MB among them, the same in the instrument's runs and the check's; a constant a load whatever the grid's size, the language's, so the ceilings are raised by those bytes with their note in the check. The browser's memory is its pages', the same to the byte in every block of either build.
+
+Found, none minted:
+- *0.16.0 costs the gun's frame about 2 microseconds, a tenth,* natively and in the browser, where the soup's frame costs what it did. The gun's frame is the cells a glider's passage reaches, each computed alone; the soup's is one fill computed across. Five commits of the release touched the machine or the evaluator: `KERNEL.78`'s, `KERNEL.77`'s three and `AXM.14`'s half, which is in every `=` of Life's rule. Which costs it is not traced: a bisect of at most three builds, each a scratch copy over the language at that commit, alternated as here.
+- *0.16.0's grid holds 27 bytes more a load*, whatever its size: which field takes them is not traced.
+- *0.16.0's library costs the page 68,897 bytes of module*, 2.6%: the language's own sine, power, exponential and logarithms with their tables, whether a cartridge calls them or not (the seventeenth's Found, again).
+- *A sine is one number natively and on the page now,* so a patch may say `SIN` where Fragments says Bhaskara's sine, at the cost of its replay recorded again. And what Frazaro's `KERNEL.77` still asks of this repository, a replay holding an unrounded sine natively and in the page, is owed: no committed replay computes one, the test card's sine being held by none.
+- *A jack read by its name costs what its address costs* (`KERNEL.78`), so a fill or a rule may read a jack by its name, where `CART.5`'s Found 1 made each read a reference. No cartridge is changed for it here: a formula of Fragments changed voids its replay.
+
 ## `ENGINE.2` — the frame path: the plane held to the record of the same window
 
 *Scoped 2026-10-09, at the owner's word, the day `ENGINE.1` closed: the Screen read out of the module's memory as bytes and blitted whole, held equal to the view record of the same window by a test, the record being the oracle (`CHARTER.md` §3), and the window the Camera's (`SPEC.md` §13's two oracles for this item). The scoping finds the path itself already laid, since `ENGINE.1` had to draw something: the host views the plane, copies the bytes out and blits them through the Palette. What is missing is the oracle, a fixture that reaches every arm of the byte's rule, and the cost the second slice measured, which is the language's. So the scoping is mostly a measurement, made before any claim, and its first finding moves the cost to Frazaro.*

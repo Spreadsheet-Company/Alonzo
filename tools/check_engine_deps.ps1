@@ -16,7 +16,14 @@ own contract), shows in the lock and fails here by name.
 THE PIN, the owner's route of 2026-10-09 (docs/REARVIEW.md, ENGINE.1's second
 slice, decision 1): vla-lang by git at a commit of Frazaro's while the
 language's change is unreleased, and the exact registry pin once it is
-released. Since 2026-11-24 it is "=0.15.0" from crates.io, Frazaro's release
+released. Since 2026-12-30 it is "=0.16.0" from crates.io, Frazaro's release
+of KERNEL.77, the language's own sine, power, exponential and logarithms, the
+same bits on every target, KERNEL.78, a defined name that names cells read as
+its reference, VLA.21 to VLA.24, the words a form binds, a refusal in a
+source's own words and word?, and a comparison's exact half sent where
+Excel's sends it (its release commit b5c04ef, tagged v0.16.0 on cc3be5a, the
+published crate the tag's file for file); before it "=0.15.0" (2026-11-24),
+Frazaro's release
 of KERNEL.46, the row that empties a cell, KERNEL.55, dynamic arrays whole,
 KERNEL.74, a cell alone read in place, VLA.8, functions at expand time, and
 VLA.11, hygiene by design, a parameter a door gives among it (its release
@@ -58,8 +65,8 @@ the release that decision expected as 0.9.0, whose source is KERNEL.25's
 (f5dc344) byte for byte, and before that, git at f5dc344 (CART.1's second
 slice), at KERNEL.24's c0686a9 (ENGINE.2's second slice) and at KERNEL.22's
 6cca2e1. The moves from 0.8.1 to 0.9.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.10.0, 0.10.1,
-0.11.0, 0.12.0, 0.13.0 and 0.14.0 took no git rev between them. The pin is either kind, and
-the baseline below says which: a git pin is a rev, never a branch or a tag,
+0.11.0, 0.12.0, 0.13.0, 0.14.0, 0.15.0 and 0.16.0 took no git rev between
+them. The pin is either kind, and the baseline below says which: a git pin is a rev, never a branch or a tag,
 since a branch moves, resolved in the lock to the full commit with no
 checksum; a registry pin is one exact version, never a range, since a range
 moves too, resolved in the lock to the registry with the crate's checksum.
@@ -117,7 +124,9 @@ if ($Root -eq '') { $Root = Split-Path -Parent $PSScriptRoot }
 #     raised together. The git pin before this one, for the day one returns:
 #     '{ git = "https://github.com/Spreadsheet-Company/Frazaro", rev = "f5dc344" }',
 #     'git+https://github.com/Spreadsheet-Company/Frazaro?rev=f5dc344#f5dc344aeae5e3efdad03b6a7dbf7b1783e313fe', ''. ---
-# The registry pins before this one, "=0.14.0", checksum
+# The registry pins before this one, "=0.15.0", checksum
+# a08a78a50fd1b5e8ef1ab6f80da994fc69d1cafce960bd8751d1e57a435dd085 (2026-11-24),
+# "=0.14.0", checksum
 # 21af335ea8503bc3c7a9c3cb96848ef3db208cf61a89307b3c69d5bda47eebe2 (2026-11-17),
 # "=0.13.0", checksum
 # 6096b0f98c82bba10ace1ab57a576ccd689d3f84399d51a68f9df258a42c4d26 (2026-11-15),
@@ -141,9 +150,9 @@ if ($Root -eq '') { $Root = Split-Path -Parent $PSScriptRoot }
 # 248b3ecf10365f9acbf2da3a481e53642d90d028ef7155b02e582da480d2d68d (2026-10-11),
 # and "=0.8.1", checksum
 # 3c44ebaf0d769b193a2d31ca0e04abe2332dc743ac50d5c9ef5fb2e0318cd202 (2026-10-10).
-$langSpec = '"=0.15.0"'
+$langSpec = '"=0.16.0"'
 $langSource = 'registry+https://github.com/rust-lang/crates.io-index'
-$langChecksum = 'a08a78a50fd1b5e8ef1ab6f80da994fc69d1cafce960bd8751d1e57a435dd085'
+$langChecksum = '07c67157417ef6019b71b129cccdc0d5949a3fd0d4397f0b7d5237cb45140571'
 
 function Get-Lines([string]$path) {
     $text = [System.IO.File]::ReadAllText($path)

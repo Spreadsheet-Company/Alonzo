@@ -390,6 +390,9 @@ $selfName = Split-Path -Leaf $PSCommandPath
 # 2026-12-28, the note's own hand test: 13 still - the palette case holds the palette's lines setting the same pieces
 # apart, ZH and ZI, each needing no module; its control five hundred and ninety, three hundred and thirty-seven
 # without it.
+# 2026-12-30, the pin to vla-lang 0.16.0: 13 still, no check added - check_engine_deps.ps1's baseline 0.16.0;
+# check_frame_floors.ps1's twenty-second baseline, its heap ceilings raised by the 27 bytes 0.16.0's grid holds more
+# at a load; and Fragments' describe golden, a jack read by its name planned as its address (Frazaro's KERNEL.78).
 $expectedAtLeast = 13
 if ($Floor -gt 0) { $expectedAtLeast = $Floor }
 
