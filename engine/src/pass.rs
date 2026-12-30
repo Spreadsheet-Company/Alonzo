@@ -797,7 +797,10 @@ mod tests {
     /// expression. Since `CART.5`'s lifts, the expressions four cartridges
     /// wrote alike by hand, `the-start`, `held-within`, `number-typed`,
     /// `whole-typed` and `next-die`; and version 12's two sheets, `graph`,
-    /// a node, its settings by their words and a cable.
+    /// a node, its settings by their words and a cable. Since the pin to
+    /// vla-lang 0.16.0, a word alone handed to a writer of those sheets or of
+    /// version 14's is a formula, as a list is, a truth value a value, and a
+    /// word that names nothing refused by the pass at its line.
     #[test]
     fn the_kit_s_verbs_write_the_rows_they_name() {
         let Some(library) = crate::repository::read("common.vla") else {
@@ -1280,6 +1283,28 @@ mod tests {
                     r#"(formula "MidiOut" "D3" "=8191*Patch!$B$6")"#,
                 ],
             ),
+            // A word alone is a formula too, read where it is written (the pin
+            // to vla-lang 0.16.0, over the language's `word?`): a jack's word
+            // in a node's setting, a cable's level and a lane's pieces. True
+            // and false are values, written as they stand.
+            (
+                r#"(define cut (ref "cut")) (graph-setting 5 "frequency" cut) (graph-setting 5 "boost" true) (graph-setting 5 "time" false) (graph-cable-at 5 "warmth" "out" cut) (midi-in 5 "note" cut 60) (midi-out 5 "note" 1 cut cut)"#,
+                &[
+                    r#"(formula "Nodes" "C5" "=cut")"#,
+                    r#"(cell "Nodes" "E5" true)"#,
+                    r#"(cell "Nodes" "F5" false)"#,
+                    r#"(cell "Cables" "A5" "warmth")"#,
+                    r#"(cell "Cables" "B5" "out")"#,
+                    r#"(formula "Cables" "C5" "=cut")"#,
+                    r#"(cell "MidiIn" "A5" "note")"#,
+                    r#"(formula "MidiIn" "B5" "=cut")"#,
+                    r#"(cell "MidiIn" "C5" 60)"#,
+                    r#"(cell "MidiOut" "A5" "note")"#,
+                    r#"(cell "MidiOut" "B5" 1)"#,
+                    r#"(formula "MidiOut" "C5" "=cut")"#,
+                    r#"(formula "MidiOut" "D5" "=cut")"#,
+                ],
+            ),
             // Verbs inside on, the sheet named once.
             (
                 r#"(on "Score" (pressed "C11" Input!B13) (count "D1:D2" 1))"#,
@@ -1444,6 +1469,16 @@ mod tests {
             Some(r#"(not-in-the-legend "S" "B1" "x")"#)
         );
 
+        // A word alone that names nothing, a node's kind written without its
+        // quotes, is the pass's to refuse, at the call's line and in the
+        // formula syntax's own words: before the writers took a word alone it
+        // was a cell's row holding a word, which the load refused.
+        let r =
+            rows_of(r#"(graph-node 2 "warmth" lowpass)"#).expect_err("a word that names nothing");
+        assert_eq!(r.refusal.id, "vla-formula-word-free");
+        assert_eq!(r.line, 8);
+        assert!(r.refusal.text.contains("'lowpass'"), "{}", r.refusal.text);
+
         // A legend that is no list of entries is the pass's to refuse, at the
         // call's line: the text "hex" is not the name hex, and assoc-expand
         // takes a list of entries.
@@ -1513,7 +1548,7 @@ mod tests {
         let cases: &[(&str, &str, &str)] = &[
             (
                 "the clock",
-                r#"(clock (tab "T") (block 3) (pulse-jack p) (step-jack s) (steps-jack ss) (downbeat-jack d) (bars-jack bb)"#,
+                r#"(clock (tab "T") (block 3) (pulse-jack p) (step-jack s) (steps-jack ss) (downbeat-jack d) (bars-jack bb) (bar-end-jack be)"#,
                 r#" (frames-a-step 9) (steps-a-bar 16)"#,
             ),
             (

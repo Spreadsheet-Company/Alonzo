@@ -141,19 +141,20 @@
 ; the jacks of those called before it. The tabs keep the order of the sheets above.
 (clock                              ; the master clock
     (tab "Tempo")                   ;   its tab
-    (block 3)                       ;   its block: the Patch sheet's rows 3 to 12
+    (block 3)                       ;   its block: the Patch sheet's rows 3 to 13
     (pulse-jack pulse)              ;   a jack: 1 at the first frame of every step
     (step-jack step)                ;   a jack: the step in its bar
     (steps-jack steps)              ;   a jack: the steps since the start
     (downbeat-jack downbeat)        ;   a jack: 1 at the first frame of every bar
     (bars-jack bars)                ;   a jack: the bars since the start
+    (bar-end-jack bar_end)          ;   a jack: 1 at the last frame of every bar
     (frames-a-step 9)               ;   400 steps a minute at 60 frames a second
     (steps-a-bar 16))               ;   sixteen, the Steps grid's columns
 
 ; The beat: a change of this patch applied while the piece plays waits for the last frame
 ; of a bar of the master clock, and is written at the downbeat's frame, so that it is
 ; heard from the top of a bar. Apply now, in the editor, waits for nothing.
-(beat (bar-ends 3))                 ; the clock's block, row 3
+(beat bar_end)                      ; the clock's jack, the last frame of every bar
 
 (scenes                             ; the form
     (tab "Scenes")                  ;   its tab
@@ -418,11 +419,11 @@
 ; a voice's code its number times ten and the step, the higher voice drawn over the lower.
 (block-title 176 0 "Roll")
 (block-jack 176 1 "the playhead's column" playhead (+ (mod (- steps 1) 64) 1))
-; The Roll's fill and its rule read the playhead's cell by its reference and not by its name:
-; a defined name read by a fill of 3,840 cells costs every cell at every frame, 9.5 ms a frame
-; natively, where the reference costs the cells it reaches, 0.14 ms (docs/REARVIEW.md, CART.5,
-; its Found). A cable in a knob, one cell, reads a name at no such cost.
-(define the-playhead Patch!$B$177)
+; The Roll's fill and its rule read the playhead by its jack, as a cable in a knob does: a
+; name that names a cell is read as that cell where a formula is placed (vla-lang 0.16.0,
+; Frazaro's KERNEL.78), so a fill of 3,840 cells costs the cells the playhead reaches and no
+; more. Before that release each cell of the fill was computed at every frame, and the fill
+; read the cell by its address (docs/REARVIEW.md, CART.5, its Found).
 
 (defmacro (sounding line code)
     "a voice's code at the Scope's note: its number times ten and its level's step, 1 to 4, where it sounds the note, or 0"
@@ -435,10 +436,10 @@
     (max (sounding 2 10) (sounding 3 20) (sounding 4 30) (sounding 5 40)))
 
 (rule "Roll" "B3:BM62"
-    (if (= (- (column) 1) the-playhead)
+    (if (= (- (column) 1) playhead)
         Scope!$A3
         (if (<= Clock!$B$1 1) 0 Roll.last!B3)))
-(conditional "Roll" 1 "B3:BM62" (formula-expand (and (= (- (column) 1) the-playhead) (= B3 0))) 22)
+(conditional "Roll" 1 "B3:BM62" (formula-expand (and (= (- (column) 1) playhead) (= B3 0))) 22)
 
 (defmacro (roll-band from to look)
     "the roll's field over a band of rows, each cell in the look"

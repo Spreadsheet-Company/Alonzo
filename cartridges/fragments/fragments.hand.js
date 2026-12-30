@@ -204,7 +204,7 @@
     return u === KEYBOARD_UNIT ? 'the keyboard' : 'instrument ' + (u - INSTRUMENT_UNIT + 1);
   }
   var JACKS = {
-    pulse: [TEMPO_UNIT, TEMPO + 4], step: [TEMPO_UNIT, TEMPO + 5], steps: [TEMPO_UNIT, TEMPO + 6], downbeat: [TEMPO_UNIT, TEMPO + 7], bars: [TEMPO_UNIT, TEMPO + 8],
+    pulse: [TEMPO_UNIT, TEMPO + 4], step: [TEMPO_UNIT, TEMPO + 5], steps: [TEMPO_UNIT, TEMPO + 6], downbeat: [TEMPO_UNIT, TEMPO + 7], bars: [TEMPO_UNIT, TEMPO + 8], bar_end: [TEMPO_UNIT, TEMPO + 10],
     chaos_x: [CHAOS_UNIT, CHAOS + 8], chaos_y: [CHAOS_UNIT, CHAOS + 9], chaos_z: [CHAOS_UNIT, CHAOS + 10],
     loop: [RANDOM_UNIT, RANDOM + 31], loop_moved: [RANDOM_UNIT, RANDOM + 13], held_1: [RANDOM_UNIT, RANDOM + 32], held_2: [RANDOM_UNIT, RANDOM + 33], noise: [RANDOM_UNIT, RANDOM + 34],
     chord: [HARMONY_UNIT, HARMONY + 6], note_a: [QUANTIZER_UNIT, HARMONY + 18], note_b: [QUANTIZER_UNIT + 1, HARMONY + 19], note_c: [QUANTIZER_UNIT + 2, HARMONY + 20],
@@ -363,6 +363,7 @@
     this.now[b + 7] = bit(this.v(b + 4) === 1 && this.v(b + 5) === 1);
     this.now[b + 8] = this.start() ? 1 : this.last(b + 8) + this.v(b + 7);
     this.now[b + 9] = 3600 / this.v(b + 1);
+    this.now[b + 10] = bit(this.v(b + 3) + 1 >= this.v(b + 1) && this.v(b + 5) >= this.v(b + 2));
   };
   FragmentsHand.prototype.chaos = function () {
     var b = CHAOS;

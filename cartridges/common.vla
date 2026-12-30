@@ -23,7 +23,9 @@
 ; hand, the start, a value held within two bounds, a number typed and the next die, and
 ; the writers of version 12's Nodes and Cables sheets, the rack's until then; and since
 ; IDE.1 beat, the frame a change of the program waits for; and since CART.5's fifth slice
-; the writers of version 14's MidiIn and MidiOut sheets, a lane of the MIDI port a row.
+; the writers of version 14's MidiIn and MidiOut sheets, a lane of the MIDI port a row; and
+; since vla-lang 0.16.0, Frazaro's VLA.24, the writers of those four sheets take a word
+; alone as they take a list, a formula.
 ;
 ; The rules each macro here keeps, which are the language's:
 ;   - Template macros only. A parameter is replaced by the form the caller passes; no
@@ -319,20 +321,31 @@
 ; node's name or out, the speakers, at a level. graph writes the two headers; a node and a
 ; cable are each written in the row their caller names, and a node's setting by its header's
 ; word, a text, so that no macro's parameter of the same word replaces it. A value there is a
-; number or a word as written, or a list, which is a formula, as a rule's expression is. A
-; setting the Nodes sheet has no column for is written as a not-a-node-setting row, which the
-; load refuses by name. The rack's modules of sound wrote these first (modular.vla, CART.5's
-; third slice); they live here since its lifts, beside the writers of every other device
-; sheet, so that a cartridge puts a filter after a voice without the rack.
+; number or a text as written, or a formula: a list, as a rule's expression is, or a word
+; alone, a jack's or a row's of a module, which is read where it is written (a-formula?,
+; over the language's word?, Frazaro's VLA.24), so that a module hands a setting its own row
+; by the row's word. A setting the Nodes sheet has no column for is written as a
+; not-a-node-setting row, which the load refuses by name. The rack's modules of sound wrote
+; these first (modular.vla, CART.5's third slice); they live here since its lifts, beside
+; the writers of every other device sheet, so that a cartridge puts a filter after a voice
+; without the rack.
 
 (defmacro (graph)
     "the Nodes and Cables sheets' headers, each column's name as the host reads it"
     (cells "Nodes" ("A1" "node") ("B1" "kind") ("C1" "frequency") ("D1" "q") ("E1" "boost") ("F1" "time") ("G1" "level") ("H1" "pan"))
     (cells "Cables" ("A1" "from") ("B1" "to") ("C1" "level")))
 
+(defexpand (a-formula? piece)
+    "whether a piece a writer is handed is a formula: a list, which is an expression, or a word alone, which is read where it is written; a number, a text, true and false are values, written as they stand"
+    (cond
+        ((list? piece) true)
+        ((eq? piece true) false)
+        ((eq? piece false) false)
+        (else (word? piece))))
+
 (defmacro (graph-cell sheet address value)
-    "a cell of the graph's two sheets: a number or a word as written, or a list, a formula"
-    (quote-if (list? value)
+    "a cell of the graph's two sheets: a number or a text as written, or a formula, a list or a word alone"
+    (quote-if (a-formula? value)
         (rule sheet address value)
         (cell sheet address value)))
 
@@ -373,11 +386,12 @@
 ; instrument: a note, on at its key while its value, how hard it is struck, is above 0,
 ; and off at 0; or a control, a program, a pressure or a bend, each sent when its value
 ; changes. The numbers are the wire's own: a key, a controller and a value from 0 to 127,
-; and a bend from -8192 to 8191. A piece of a lane is a number or a word as written, or a
-; list, which is a formula, as a rule's expression is; or the empty text, "", which writes
-; no cell: a channel left empty is every channel heard and channel 1 sent, and a number is
-; left empty where its kind has none. Nothing is heard or sent until a person presses the
-; page's MIDI on, and the browser asks them first.
+; and a bend from -8192 to 8191. A piece of a lane is a number or a text as written; or a
+; formula, a list, as a rule's expression is, or a word alone, read where it is written, as
+; a value of the graph's sheets is; or the empty text, "", which writes no cell: a channel
+; left empty is every channel heard and channel 1 sent, and a number is left empty where its
+; kind has none. Nothing is heard or sent until a person presses the page's MIDI on, and the
+; browser asks them first.
 
 (defmacro (midi-in-heads)
     "the MidiIn sheet's header row: kind, channel, number and value"
@@ -401,8 +415,8 @@
     (lane-piece "MidiOut" (&expand "D" line) value))
 
 (defmacro (lane-piece sheet address written)
-    "a lane's piece in its cell: a list a formula, the empty text no cell, and any other number or word as written"
-    (quote-if (list? written)
+    "a lane's piece in its cell: a list or a word alone a formula, the empty text no cell, and any other a number or a text as written"
+    (quote-if (a-formula? written)
         (rule sheet address written)
         (quote-if (equal? written "")
             (begin)

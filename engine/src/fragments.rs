@@ -556,6 +556,7 @@ fn jack_place(name: &str) -> Option<(usize, usize)> {
         "steps" => (TEMPO_UNIT, TEMPO + 6),
         "downbeat" => (TEMPO_UNIT, TEMPO + 7),
         "bars" => (TEMPO_UNIT, TEMPO + 8),
+        "bar_end" => (TEMPO_UNIT, TEMPO + 10),
         "chaos_x" => (CHAOS_UNIT, CHAOS + 8),
         "chaos_y" => (CHAOS_UNIT, CHAOS + 9),
         "chaos_z" => (CHAOS_UNIT, CHAOS + 10),
@@ -956,6 +957,8 @@ impl Rack {
             self.last(b + 8) + self.v(b + 7)
         };
         self.now[b + 9] = 3600.0 / self.v(b + 1);
+        self.now[b + 10] =
+            bit(self.v(b + 3) + 1.0 >= self.v(b + 1) && self.v(b + 5) >= self.v(b + 2));
         Ok(())
     }
 

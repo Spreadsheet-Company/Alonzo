@@ -11891,8 +11891,8 @@ mod tests {
         rack
     }
 
-    /// Fragments' beat (`IDE.1`'s first slice, the rack's `bar-ends` handed to
-    /// the kit's `beat`): the Clock's fourth row is true at the frame before
+    /// Fragments' beat (`IDE.1`'s first slice, the clock's jack of a bar's end
+    /// handed to the kit's `beat`): the Clock's fourth row is 1 at the frame before
     /// each downbeat of the master clock and at no other, so that a change of
     /// the patch written at the frame after a beat is heard from the top of a
     /// bar; at the tempo as patched, at a quicker one typed, and in bars of
@@ -11937,9 +11937,9 @@ mod tests {
             }
             let cells = record_cells(&c, "values", "Clock", "B4");
             let now = match cells.get("B4").map(String::as_str) {
-                Some("true") => true,
-                Some("false") => false,
-                other => panic!("frame {frame}: Clock!B4 is {other:?}, where true or false"),
+                Some("1") => true,
+                Some("0") => false,
+                other => panic!("frame {frame}: Clock!B4 is {other:?}, where 1 or 0"),
             };
             beats += u32::from(now);
             marked = Some(now);
@@ -11974,13 +11974,13 @@ mod tests {
 (parameter rack-zoom 1)
 (rack-looks)
 
-(clock (tab "Tempo") (block 1) (pulse-jack pulse) (step-jack step) (steps-jack steps) (downbeat-jack downbeat) (bars-jack bars) (frames-a-step 4))
+(clock (tab "Tempo") (block 1) (pulse-jack pulse) (step-jack step) (steps-jack steps) (downbeat-jack downbeat) (bars-jack bars) (bar-end-jack bar_end) (frames-a-step 4))
 
 (module "Divider" 13 "Divider" "A pulse out at every so many pulses in."
-    (knob every "every" (whole 1 64 3) 3 "1 to 64: a pulse out at every so many in")
+    (knob so-many "every" (whole 1 64 3) 3 "1 to 64: a pulse out at every so many in")
     (knob pulse-in "pulse in" trigger (cable pulse) "a trigger: a pulse in at each 1")
     (keep counted "pulses counted" count
-        (if (the-start) 0 (if (= pulse-in 1) (if (>= (+ (was counted) 1) every) 0 (+ (was counted) 1)) (was counted))))
+        (if (the-start) 0 (if (= pulse-in 1) (if (>= (+ (was counted) 1) so-many) 0 (+ (was counted) 1)) (was counted))))
     (jack divided "a pulse out" count "1 at every so many pulses in, else 0"
         (if (and (= pulse-in 1) (= counted 0)) 1 0)))
 "#;
@@ -12081,14 +12081,12 @@ mod tests {
         assert!(r.refusal.text.contains("'conted'"), "{}", r.refusal.text);
         let slip = DIVIDER.replace("(keep counted", "(kep counted");
         assert_ne!(slip, DIVIDER);
-        let built = crate::pass::expand(&slip, path, &files).expect("a row of no kind expands");
-        let r = Cartridge::load(&built.text, "divider.vla", built.text.len())
-            .expect_err("and no load takes it");
-        assert_eq!(r.refusal.id, "grid-row-unknown");
+        let r = crate::pass::expand(&slip, path, &files).expect_err("a row of no kind");
+        assert_eq!((r.refusal.id.as_str(), r.line), ("vla-refuse-expand", 19));
         assert!(
             r.refusal
                 .text
-                .contains("a-row-of-a-module-is-a-knob-a-keep-or-a-jack"),
+                .starts_with("a row of a module is a knob, a keep, a jack, dice, a fill, a run, or a table, and (kep counted"),
             "{}",
             r.refusal.text
         );
