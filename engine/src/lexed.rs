@@ -35,7 +35,7 @@ const ENDS: &str = "];";
 
 /// The rows the page held when this was written: the table may grow, and a
 /// read that finds fewer has lost its place in the file.
-const ROWS_AT_LEAST: usize = 39;
+const ROWS_AT_LEAST: usize = 40;
 
 /// One token of a row: its kind, the line it begins on, and the indexes
 /// among the text's characters where it begins and where it ends.

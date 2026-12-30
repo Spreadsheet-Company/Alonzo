@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds five hundred and ninety mutant pages through tools/build_web.ps1 and runs
+-Control builds six hundred and nine mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -1120,7 +1120,8 @@ $paneFloors = @{ contained = 1; buttons = 33; summaries = 2; boxes = 9; pressed 
 # words that stand nowhere, by an edit, by the find bar shut and by a text the page writes, each at once, lit again by a
 # find, whatever their capitals, and beside a place the count steps over).
 $editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; places = 13; spans = 7; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; rest = 9; went = 3; stood = 3; across = 1; home = 1; said = 2; caret = 3;
-                       touched = 7; stops = 10; enters = 25; indents = 14; outdents = 10; backs = 12; comments = 16; trims = 5; lexed = 24; lexHeld = 39; pairs = 31; parens = 35; tracked = 16; typing = 24; textKeys = 8; pairLit = 11; barKeys = 9 }
+                       touched = 7; stops = 10; enters = 25; indents = 14; outdents = 10; backs = 12; comments = 16; trims = 5; lexed = 24; lexHeld = 40; pairs = 31; parens = 35; tracked = 16; typing = 24; textKeys = 8; pairLit = 11; barKeys = 9;
+                       states = 21; colors = 15; colorsHeld = 40; corpus = 1; windows = 17; tints = 15 }
 # 2026-12-26, the owner's word at IDE.1's third slice's hand test: a text the page writes into a buffer leaves its
 # caret at its start, the line its view shows, and the keys' at its end (caret 3: the list's carets, the source's
 # and the cartridge's at 0 with the caret drawn there and the view at the top once the source has the keys, and of
@@ -1164,6 +1165,21 @@ $editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found =
 # words found by their selection, a caret at their start and one at their end each letting them go (stood 3 where
 # 2). And the parentheses a caret lights are the one beside it, else those of the list it stands in, a place in a
 # word, in a text and in a comment among them, none at the top level (pairs 31 where 21, pairLit 11 where 8).
+# 2026-12-30, IDE.2's first slice, the language's colors, the owner's word (the editor dark, its parentheses white,
+# its lists' heads Lovelace Lavender, every other word gray), each needing no module. The rules, pure: the state a
+# block of a box is left in, which the block after it is entered in, the code, a parenthesis whose head is still to
+# come, a text and a raw text (states 21); what a block entered in a state is colored by between two offsets, each
+# parenthesis of the code and each word that follows one, a comment aside, as far as a most (colors 15); the same of
+# every row of the table the reader is held to, its fortieth a comment between a parenthesis and its head
+# (colorsHeld 40, lexHeld 40 where 39); every text the page holds and one made for it, a text, a raw text and a list
+# each open across a block's end, colored block by block as it is walked whole (corpus 1); and the lines colored for
+# a view, the view and as many either side, and whether lines colored still serve a view (windows 17). Then a buffer
+# of the stage drawn, the lights' ranges, each where it begins and what it holds, held to a second reading of the
+# lines the gutter numbers: at the source's top, the two lights under every other, scrolled two lines with no range
+# made, at its line 600 made once, after a line typed, after a text the page writes, and in another buffer shown;
+# three views across a block's end, and the block in view entered again after an edit two blocks before it; a block
+# that holds other characters than the page keeps of it not colored, and colored again once it does; lines that hold
+# more than the most colored over the view alone, and one line of 7,000 parentheses as far as the most (tints 15).
 # 2026-12-23, IDE.1's second slice: a fifth card of its own, built 15, whose apply takes a row away, said at once with
 # its cell to empty, the cell standing to the beat and given back at the frame after it (taken 1).
 $editorFloors = @{ built = 15; frames = 20; hand = 20; twin = 20; waited = 2; landed = 2; now = 1; letGo = 1; paused = 1; number = 1; stray = 1; unvalued = 1; taken = 1; atZero = 1; rateFell = 1; unnamed = 1 }
@@ -1563,6 +1579,8 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # 2026-12-28, the note's own hand test: ZH and ZI, the palette's lines setting the same pieces apart, a refused call's
 # line and a command's own description, each needing no module, take it to five hundred and ninety (337 applicable
 # without); the palette case's calls 6.
+# 2026-12-30, IDE.2's first slice: ZJ to ZZ, AAA and AAB, the editor case's, the language's colors, each needing no
+# module, take it to six hundred and nine (356 applicable without).
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
 # sheet; grid's game half over four grid cartridges, the Bench loaded at rate 0 and settled, two frames, and
@@ -4123,7 +4141,46 @@ if ($Control) {
             @{ L = 'zh'; Name = 'a line''s words written plain'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '      writeApart(words, l.words, l.apart);'; With = '      words.textContent = l.words;'
                Want = 'case palette.*palette: the line of a call refused says "The command ''fill'' needs at \(a cell\)" and sets apart "" at the weight ""' },
             @{ L = 'zi'; Name = 'a command''s description without its pieces'; Module = $false; File = 'template'; Case = 'palette'; Anchor = '    return { words: said.refused, pieces: said.pieces };'; With = '    return { words: said.refused, pieces: null };'
-               Want = 'case palette.*palette: a command''s line says what to give it as ".*; give it sheet \(a text\), at \(a cell\), and n \(a number, 1 where left out\)" and sets apart ""' }
+               Want = 'case palette.*palette: a command''s line says what to give it as ".*; give it sheet \(a text\), at \(a cell\), and n \(a number, 1 where left out\)" and sets apart ""' },
+            # IDE.2's first slice (2026-12-30): the language's colors
+            @{ L = 'zj'; Name = 'a text drawn with no color'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    this.tint(b, v.first, v.last, total);'; With = '    // no color, by the control'
+               Want = 'case editor.*editor: the source at its top colored 0 parentheses and 0 heads' },
+            @{ L = 'zk'; Name = 'every word colored as a head'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '(kind === ''word'' && before === ''open'')'; With = 'kind === ''word'''
+               Want = 'case editor.*editor: a block "\(knob 7 \(\* 0\.45 env_3\)\)" entered in the state "" is colored .*, where .* is due: a list in a list' },
+            @{ L = 'zl'; Name = 'a comment after a parenthesis taking its head'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (kind === ''comment'') return false;   // a comment between a parenthesis and its head takes no head'; With = '      if (kind === ''comment'') { before = kind; return false; }   // a comment taken for the head, by the control'
+               Want = 'case editor.*editor: a block .* entered in the state "\(" is colored .*, where .* is due: a head after a comment, its parenthesis in the block before' },
+            @{ L = 'zm'; Name = 'every block entered in the code'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      entry = c.left; line += count;'; With = '      line += count;   // every block entered in the code, by the control'
+               Want = 'case editor.*editor: a text open across the end of a block, in view from line 95, colored \d+ parentheses and \d+ heads' },
+            @{ L = 'zn'; Name = 'a head still to come forgotten at a block''s end'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    return last === ''open'' ? ''('' : '''';'; With = '    return '''';   // the head still to come forgotten, by the control'
+               Want = 'case editor.*editor: a block "\(a \(" entered in the state "" is left in "", where "\(" is due: a parenthesis at the block.s end' },
+            @{ L = 'zo'; Name = 'a raw text left as a plain one'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      return whole.slice(from, q + 1);'; With = '      return ''"'';   // a raw text taken for a plain one, by the control'
+               Want = 'case editor.*editor: a block .* entered in the state "" is left in .*, where .* is due: a raw text that runs on' },
+            @{ L = 'zp'; Name = 'a block colored past the lines asked'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (a - n >= to) return true;'; With = '      // past the lines asked, by the control'
+               Want = 'case editor.*editor: a block .* is colored .*, where .* is due: the second line of three alone' },
+            @{ L = 'zq'; Name = 'a state''s own parenthesis colored'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (a - n >= from && ('; With = '      if (('
+               Want = 'case editor.*editor: a block "b c\)" entered in the state "\(" is colored \{"parens":\[-1,3\]' },
+            @{ L = 'zr'; Name = 'more places colored than the most'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '        if (parens.length + heads.length >= most) { more = true; return true; }'; With = '        // as many as stand there, by the control'
+               Want = 'case editor.*editor: a block "\(a\) \(b\) \(c\)" entered in the state "" is colored .*, where .* is due: four at most, where more stand' },
+            @{ L = 'zs'; Name = 'the view alone colored, no line either side'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    return [Math.max(1, first - n), Math.min(Math.max(1, total), last + n)];'; With = '    return [first, Math.min(Math.max(1, total), last)];   // the view alone, by the control'
+               Want = 'case editor.*editor: a view of the lines 1 to 10 of 1234 is colored over \[1,10\], where \[1,20\] is due' },
+            @{ L = 'zt'; Name = 'the lines colored served to their last line'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    var half = Math.ceil((last - first + 1) / 2);'; With = '    var half = 0;   // served to the last line colored, by the control'
+               Want = 'case editor.*editor: the lines colored \[589,621\] are said to serve a view of the lines 594 to 604 of 1234, where they do not' },
+            @{ L = 'zu'; Name = 'the colors kept across an edit'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (this.tinted && this.tinted.name === name) this.tinted = null;   // its colors are the text before''s: made again at the draw'; With = '    // the colors kept across an edit, by the control'
+               Want = 'case editor.*editor: the source at its top colored \d+ parentheses and \d+ heads, the first \[\[-1,""\]' },
+            @{ L = 'zv'; Name = 'a view past the lines colored not colored again'; Module = $false; File = 'template'; Case = 'editor'; Anchor = ' && colorServes(t.span, first, last, total)) return t;'; With = ') return t;'
+               Want = 'case editor.*editor: the source scrolled to its line 600 made its colors 0 time\(s\) since its top' },
+            @{ L = 'zw'; Name = 'the colors made again at every draw'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (t && t.name === b.name && reg.get(''ed-paren'') === t.parens'; With = '    if (false && reg.get(''ed-paren'') === t.parens'
+               Want = 'case editor.*editor: the source scrolled two lines made its colors again, 1 time\(s\)' },
+            @{ L = 'zx'; Name = 'the buffer before''s colors kept at a buffer shown'; Module = $false; File = 'template'; Case = 'editor'; Anchor = 't.name === b.name && reg.get(''ed-paren'')'; With = 'reg.get(''ed-paren'')'
+               Want = 'case editor.*editor: the cartridge shown after the source colored \d+ parentheses and \d+ heads, the first \[\[-1,""\]' },
+            @{ L = 'zy'; Name = 'a block''s state kept where the block before it is left otherwise'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '      if (!c || c.text !== t || c.entry !== entry) c = lex[i]'; With = '      if (!c || c.text !== t) c = lex[i]'
+               Want = 'case editor.*editor: the quote that closes a text taken away two blocks before the view, which then stands inside a text, colored \d+ parentheses' },
+            @{ L = 'zz'; Name = 'the view and its sides colored as far as the most'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (got.more) { span = [first, last]; got = this.colorsOf(b, first, last, ED_COLOR_MOST); }   // more than the most: the view alone'; With = '    // the view and its sides as far as the most, by the control'
+               Want = 'case editor.*editor: a text of 400 parentheses a line is colored over the lines \[1,1\]' },
+            @{ L = 'aaa'; Name = 'the colors'' lights over every other'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    parens.priority = -1; heads.priority = -1;   // under the words found and the pair'; With = '    parens.priority = 3; heads.priority = 3;   // over every other light, by the control'
+               Want = 'case editor.*editor: the colors. lights stand at the priorities 3 and 3' },
+            @{ L = 'aab'; Name = 'a block colored that holds other characters than the page keeps'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '        if (read.text === t) {'; With = '        if (true) {   // whatever the block holds, by the control'
+               Want = 'case editor.*editor: a block that holds a character the page does not keep of it colored \d+ parentheses and \d+ heads' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]
@@ -5055,7 +5112,7 @@ if ($Control) {
         $saidOfAll = ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
         Write-Output $saidOfAll
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'five hundred and ninety' } else { 'three hundred and thirty-seven applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'six hundred and nine' } else { 'three hundred and fifty-six applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'
