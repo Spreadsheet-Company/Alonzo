@@ -16,18 +16,23 @@
 //! A row's tokens are words parted by a space, each its kind, the line it
 //! begins on, a colon and the index among the text's characters where it
 //! begins, and for all but a parenthesis a dash and the index where it
-//! ends: `(` and `)`, `w` a word, `s` a text, raw or not, `q` a text that
-//! never closes, `u` a raw text that never closes, and `c` a comment, which
-//! the reader tells no one. What is held: every character of the text is a
+//! ends: `(` and `)`, `w` a word, `n` a word the language reads as a number
+//! and `t` one it calls a truth value (`IDE.2`'s first slice, by which the
+//! page colors a constant), `s` a text, raw or not, `q` a text that never
+//! closes, `u` a raw text that never closes, and `c` a comment, which the
+//! reader tells no one. What is held: every character of the text is a
 //! token's, a comment's or the space between them; each token begins on the
 //! line the row says; [`tokenize`] gives the row's tokens in order, each on
 //! its line, a word its characters and a text what stands between its
-//! quotes; and [`list_heads`] gives each parenthesis a word follows, at its
-//! place. Compiled for the tests alone; it reads the repository beside the
-//! crate at run time and stands down by name where a package has none.
+//! quotes; [`list_heads`] gives each parenthesis a word follows, at its
+//! place; and each word is the kind the language itself says it is, asked of
+//! its `define`, which refuses a number and a truth value by name. Compiled
+//! for the tests alone; it reads the repository beside the crate at run time
+//! and stands down by name where a package has none.
 
 use crate::repository;
-use vla_lang::reader::{list_heads, tokenize};
+use vla_lang::expand::Expander;
+use vla_lang::reader::{list_heads, read_forms, tokenize};
 
 /// The line the page's table begins on, and the one it ends on.
 const BEGINS: &str = "var LEXED = [";
@@ -35,7 +40,7 @@ const ENDS: &str = "];";
 
 /// The rows the page held when this was written: the table may grow, and a
 /// read that finds fewer has lost its place in the file.
-const ROWS_AT_LEAST: usize = 40;
+const ROWS_AT_LEAST: usize = 44;
 
 /// One token of a row: its kind, the line it begins on, and the indexes
 /// among the text's characters where it begins and where it ends.
@@ -126,7 +131,7 @@ fn said_of(words: &str, row: &str) -> Vec<Said> {
         .map(|word| {
             let kind = word.chars().next().unwrap_or(' ');
             assert!(
-                "()wsquc".contains(kind),
+                "()wntsquc".contains(kind),
                 "{word:?} names no kind of token in the tokens of {row:?}"
             );
             let (line, span) = word[1..]
@@ -149,6 +154,33 @@ fn said_of(words: &str, row: &str) -> Vec<Said> {
             }
         })
         .collect()
+}
+
+/// What the language says a word is: `n`, a number; `t`, a truth value; or
+/// `w`, any other word. Asked of the language's own `define`, which refuses
+/// a word it keeps for itself by saying what the word is, the one place the
+/// pinned language says so in words; the rule itself is written nowhere
+/// here, so that the page's writing of it is held to the language's.
+fn word_kind(word: &str) -> char {
+    let Ok(forms) = read_forms(&format!("(define {word} 1)")) else {
+        return 'w';
+    };
+    let Some(form) = forms.first() else {
+        return 'w';
+    };
+    let mut ex = Expander::new();
+    let refusal = match ex.define(form) {
+        Err(refusal) => Some(refusal),
+        Ok(true) => None,
+        Ok(false) => ex.expand(form, 0).err(),
+    };
+    match refusal {
+        Some(r) if r.id == "vla-define-name-reserved" && r.text.contains("is a number,") => 'n',
+        Some(r) if r.id == "vla-define-name-reserved" && r.text.contains("is a truth value,") => {
+            't'
+        }
+        _ => 'w',
+    }
 }
 
 /// A plain text's characters as the reader reads them: a quote or a
@@ -185,7 +217,7 @@ fn token_text(said: &Said, chars: &[char], row: &str) -> String {
             );
             said.kind.to_string()
         }
-        'w' => {
+        'w' | 'n' | 't' => {
             assert!(
                 !written.iter().any(|&c| ends_a_word(c)),
                 "a word of {row:?} holds what ends a word"
@@ -299,6 +331,15 @@ fn held(text: &str, words: &str, why: &str) {
         read_as, due_as,
         "{row}: the reader's tokens, each with its line, against the row's"
     );
+    for (token, (text, _)) in tokens.iter().zip(&due) {
+        if matches!(token.kind, 'w' | 'n' | 't') {
+            assert_eq!(
+                word_kind(text),
+                token.kind,
+                "{row}: what the language says the word {text:?} is, a number (n), a truth value (t) or a word (w), against the row's"
+            );
+        }
+    }
 
     let heads: Vec<(String, Option<String>, u32, usize)> = list_heads(text)
         .into_iter()
@@ -306,7 +347,10 @@ fn held(text: &str, words: &str, why: &str) {
         .collect();
     let mut due_heads = Vec::new();
     for (k, token) in tokens.iter().enumerate() {
-        if token.kind != '(' || k + 1 >= tokens.len() || tokens[k + 1].kind != 'w' {
+        if token.kind != '('
+            || k + 1 >= tokens.len()
+            || !matches!(tokens[k + 1].kind, 'w' | 'n' | 't')
+        {
             continue;
         }
         let string = due
@@ -364,6 +408,27 @@ fn a_row_of_the_table_is_read_as_it_is_written() {
     assert_eq!(plain(&['a', '\\', '"', '\\', '\\', '\\', 'n']), "a\"\\\\n");
 }
 
+/// The test's own asking of the language, held on words written here: an
+/// asking that answered a word for everything would hold the page to nothing.
+#[test]
+fn a_word_is_what_the_language_s_define_says_it_is() {
+    for (word, kind) in [
+        ("5", 'n'),
+        ("-0.5", 'n'),
+        ("1e5", 'n'),
+        ("&HFF", 'n'),
+        ("true", 't'),
+        ("FALSE", 't'),
+        ("rate", 'w'),
+        ("e5", 'w'),
+        ("-", 'w'),
+        ("if", 'w'),
+        ("#a", 'w'),
+    ] {
+        assert_eq!(word_kind(word), kind, "{word}");
+    }
+}
+
 /// A row that says what the reader does not read fails: by what the row
 /// says of itself, and by the reader where the row is whole.
 #[test]
@@ -399,5 +464,21 @@ fn a_row_the_reader_reads_otherwise_fails() {
     assert!(
         fails("(a b)", "(1:0 w1:1-2 w1:3-4 )2:4"),
         "a parenthesis on a line the text has not"
+    );
+    assert!(
+        !fails("(5 true)", "(1:0 n1:1-2 t1:3-7 )1:7"),
+        "a number and a truth value said so"
+    );
+    assert!(
+        fails("(a 5)", "(1:0 w1:1-2 w1:3-4 )1:4"),
+        "a number said to be a word"
+    );
+    assert!(
+        fails("(a b)", "(1:0 w1:1-2 n1:3-4 )1:4"),
+        "a word said to be a number"
+    );
+    assert!(
+        fails("(a true)", "(1:0 w1:1-2 w1:3-7 )1:7"),
+        "a truth value said to be a word"
     );
 }

@@ -326,12 +326,13 @@
   .ed-head code { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ed-acts { white-space: nowrap; }
   .ed-acts[hidden] { display: none; }
-  /* The editor's text is the page's one dark place (IDE.2's first slice; the owner's word, 2026-12-30: "Midnight Plum
-     background, white parentheses, Lovelace Lavender functors, gray parameters"). Its ground is the midnight plum,
-     #2e2645, the gutter's with it; a text is the gray #b8b8b8, 7.2 to 1 against the plum, and the gutter's numbers a
-     quieter gray, #9a94aa, 4.9 to 1; the caret is white. A line's band is a shade of the plum, the place found's
-     #3b3159 and a refusal's the red #5c2434, on which the gray is 6 to 1; the gutter's spot is Lovelace Lavender and
-     its flag a red that shows on the plum. The browser's own bar is asked for dark and drawn in the plum's shades. */
+  /* The editor's text is the page's one dark place (IDE.2's first slice; the owner's words, 2026-12-30: "Midnight Plum
+     background, white parentheses, Lovelace Lavender functors, gray parameters", and at its hand test "white
+     parameters and hot pink constants"). Its ground is the midnight plum, #2e2645, the gutter's with it; a text is
+     white, 14.2 to 1 against the plum, and the gutter's numbers a quiet gray, #9a94aa, 4.9 to 1; the caret is white.
+     A line's band is a shade of the plum, the place found's #3b3159 and a refusal's the red #5c2434; the gutter's
+     spot is Lovelace Lavender and its flag a red that shows on the plum. The browser's own bar is asked for dark and
+     drawn in the plum's shades. */
   .ed-frame { position: relative; height: 56vh; min-height: 96px; box-sizing: border-box; border: 1px solid #2e2645; background: #2e2645; color-scheme: dark; overflow: hidden; resize: vertical; contain: strict; }
   .ed-frame:focus-within { border-color: #a080e0; }
   .ed-gutter { position: absolute; left: 0; top: 0; bottom: 0; width: var(--gutter, 40px); box-sizing: border-box; overflow: hidden; background: #2e2645; border-right: 1px solid #3b3159; color: #9a94aa; font: 12.5px/1.4 ui-monospace, Consolas, "Cascadia Mono", monospace; text-align: right; white-space: pre; user-select: none; pointer-events: none; }
@@ -342,30 +343,32 @@
   .ed-band { position: absolute; left: 0; right: 0; }
   .ed-band.found { background: #3b3159; }
   .ed-band.refused { background: #5c2434; }
-  .box.ed-box { position: absolute; left: var(--gutter, 40px); right: 0; top: 0; bottom: 0; width: auto; height: auto; margin: 0; border: 0; background: transparent; color: #b8b8b8; caret-color: #fff; scrollbar-color: #7d6fb0 #2e2645; resize: none; outline: none; }
+  .box.ed-box { position: absolute; left: var(--gutter, 40px); right: 0; top: 0; bottom: 0; width: auto; height: auto; margin: 0; border: 0; background: transparent; color: #fff; caret-color: #fff; scrollbar-color: #7d6fb0 #2e2645; resize: none; outline: none; }
   .box.ed-box[hidden] { display: none; }
   .ed-find { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 12.5px; }
   .ed-find[hidden] { display: none; }
   .ed-count { color: #6b6b66; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .ed-said { margin: 4px 0 0; min-height: 1.4em; font-size: 12.5px; color: #4b4b47; overflow-wrap: anywhere; }
   .ed-said.refused { color: #a2262b; }
-  /* The language's colors, on the plum: a parenthesis of the code white, 14.2 to 1, and a list's head, the word after
-     its parenthesis, Lovelace Lavender, #a080e0, 4.5 to 1; every other word, a text and a comment among them, is the
-     box's own gray. What is lit is white on Lovelace Lavender, 3.2 to 1: the parentheses of the form the caret stands
-     in, where a white caret shows beside them (the owner's word, 2026-12-30), and the place found; the other places
-     of the words found are white on the deeper lavender, #6b4fc8, 5.9 to 1, and a parenthesis that pairs with nothing
-     is white on the red, as before. */
-  ::highlight(ed-paren) { color: #fff; }
+  /* The language's colors, on the plum (the owner's words, 2026-12-30). A parenthesis and a word are the box's own
+     white. A list's head, the word after its parenthesis, is Lovelace Lavender, #a080e0, 4.5 to 1. A constant, a text,
+     a number, and a truth value, is hot pink, #ff69b4, 5.4 to 1. A comment is the gray #b8b8b8, 7.2 to 1. The
+     parentheses of the form the caret stands in are white on Lovelace Lavender, 3.2 to 1, where a white caret shows
+     beside them. The place found is the selection's colors, the plum on white; the other places of the words found
+     are white on the deeper lavender, #6b4fc8, 5.9 to 1; and a parenthesis that pairs with nothing is white on the
+     red, as before. */
   ::highlight(ed-head) { color: #a080e0; }
-  ::highlight(ed-found) { background-color: #a080e0; color: #fff; }
+  ::highlight(ed-constant) { color: #ff69b4; }
+  ::highlight(ed-comment) { color: #b8b8b8; }
+  ::highlight(ed-found) { background-color: #fff; color: #2e2645; }
   ::highlight(ed-found-rest) { background-color: #6b4fc8; color: #fff; }
   ::highlight(ed-pair) { background-color: #a080e0; color: #fff; }
   ::highlight(ed-pair-none) { background-color: #a2262b; color: #fff; }
   /* A text selected, anywhere on the page: white on the midnight plum, where a browser draws its own blue (the owner's
-     word, 2026-12-26); and in the editor's text, whose ground is the plum, white on Lovelace Lavender, the place
-     found's own colors there. */
+     word, 2026-12-26); and in the editor's text, whose ground is the plum, the plum on white, "an inversion of the
+     normal" (his word, 2026-12-30), 14.2 to 1, which the place found is drawn in too. */
   ::selection { background-color: #2e2645; color: #fff; }
-  .ed-box::selection, .ed-box ::selection { background-color: #a080e0; color: #fff; }
+  .ed-box::selection, .ed-box ::selection { background-color: #fff; color: #2e2645; }
 </style>
 </head>
 <body>
@@ -3129,17 +3132,25 @@
     return list ? pairOf(text, list.open) : null;
   }
   // ---- the language's colors (IDE.2's first slice; docs/SPEC.md section 7.8) ----
-  // A text colored as the language reads it (the owner's word, 2026-12-30: "white parentheses, Lovelace Lavender
-  // functors, gray parameters"): a parenthesis of the code, and a list's head, the word that follows its parenthesis,
-  // a comment aside, which is what the reader's list_heads reads; every other word, a number, a text and a comment is
-  // the box's own gray and no range. The walk is lexWalk, the page's own, which LEXED holds to the reader, until the
-  // module answers the reader's tokens at their places (Frazaro's PORT.15). A box keeps its text in blocks, and a block
-  // begins at a line's start, where a walk is in one of four states, each written here as the characters that put a
-  // walk there: none, in the code; a (, in the code after a parenthesis whose head is still to come; a quote, in a text
-  // that runs on from a line before; and a raw text's #s and its quote. So a block is walked with its state's
-  // characters before it, by the one walk, and the language's rule is written no third time.
-  // ED_COLOR_MOST: the ranges made at most, where the lines colored hold more, a line of ten thousand parentheses.
+  // A text colored as the language reads it (the owner's words, 2026-12-30: "white parentheses, Lovelace Lavender
+  // functors", and at the hand test "white parameters and hot pink constants"): a list's head, the word that follows
+  // its parenthesis, a comment aside, which is what the reader's list_heads reads, where that word is no number and no
+  // truth value; a constant, each text, each number, and each truth value; and a comment. A parenthesis and every
+  // other word are the box's own white and no range. The walk is lexWalk, the page's own, which LEXED holds to the
+  // reader, and what a word is the language's own rule written a second time, lexWord, which LEXED holds to the
+  // language. A box keeps its text in blocks, and a block begins at a line's start, where a walk is in one of four
+  // states, each written here as the characters that put a walk there: none, in the code; a (, in the code after a
+  // parenthesis whose head is still to come; a quote, in a text that runs on from a line before; and a raw text's #s
+  // and its quote. So a block is walked with its state's characters before it, by the one walk.
+  // ED_COLOR_MOST: the ranges made at most, where the lines colored hold more, a line of ten thousand numbers.
   var ED_COLOR_MOST = 6000;
+  // What a word is, as the language says it: 'number', what vla-lang's intrinsics::is_numeric says is one, which its
+  // word? and its define ask (a sign, digits with one period at most and one digit at least, and an exponent after e,
+  // E, d or D; or &H and &O with their digits); 'truth', true and false in letters of either case, which define calls
+  // the truth values; and 'word', every other. The crate's test asks the language itself of each word of LEXED.
+  var LEX_NUMBER = /^[+-]?(?:&[hH][0-9a-fA-F]+|&[oO][0-7]+|(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eEdD][+-]?[0-9]+)?)$/;
+  var LEX_TRUTH = /^(?:[tT][rR][uU][eE]|[fF][aA][lL][sS][eE])$/;
+  function lexWord(word) { return LEX_NUMBER.test(word) ? 'number' : LEX_TRUTH.test(word) ? 'truth' : 'word'; }
   // lexLeft: the state a block entered in a state is left in, which the block after it is entered in.
   function lexLeft(text, entry) {
     var whole = entry + text, last = '', from = 0, shut = true;
@@ -3153,22 +3164,28 @@
     }
     return last === 'open' ? '(' : '';
   }
-  // What a block entered in a state is colored by between two offsets of its text, the lines asked for: parens, where
-  // each parenthesis of the code stands, and heads, [from, to] each, the words that head a list; at most `most` of
-  // them together, and more, whether others stood there.
+  // What a block entered in a state is colored by between two offsets of its text, the lines asked for, [from, to]
+  // each and no further than those lines: heads, the words that head a list; constants, each text, raw or not, closed
+  // or not, a text begun on a line before among them, each number and each truth value, at a list's head too, where a
+  // number heads nothing; and comments. At most `most` of them together, and more, whether others stood there.
   function lexColors(text, entry, from, to, most) {
-    var n = entry.length, parens = [], heads = [], before = '', more = false;
-    lexWalk(entry + text, function (kind, a, z) {
-      if (kind === 'comment') return false;   // a comment between a parenthesis and its head takes no head
-      if (a - n >= to) return true;
-      if (a - n >= from && (kind === 'open' || kind === 'close' || (kind === 'word' && before === 'open'))) {
-        if (parens.length + heads.length >= most) { more = true; return true; }
-        if (kind === 'word') heads.push([a - n, z - n]); else parens.push(a - n);
+    var n = entry.length, whole = entry + text, heads = [], constants = [], comments = [], before = '', made = 0, more = false;
+    lexWalk(whole, function (kind, a, z) {
+      var s = a - n, e = z - n, into = null;
+      if (s >= to) return true;   // past the lines asked
+      if (e > from) {   // in the lines asked, a text begun before them among them
+        if (kind === 'comment') into = comments;
+        else if (kind === 'string') into = constants;
+        else if (kind === 'word') into = lexWord(whole.slice(a, z)) !== 'word' ? constants : before === 'open' ? heads : null;
+        if (into) {
+          if (made >= most) { more = true; return true; }
+          into.push([Math.max(s, from), Math.min(e, to)]); made++;
+        }
       }
-      before = kind;
+      if (kind !== 'comment') before = kind;   // a comment between a parenthesis and its head takes no head
       return false;
     }, true);
-    return { parens: parens, heads: heads, more: more };
+    return { heads: heads, constants: constants, comments: comments, more: more };
   }
   // The lines colored for a view of the lines first to last of total: the view and as many lines either side, so that
   // a line scrolled into view is colored before it is drawn (measured 2026-11-18: the lines in view and a screen
@@ -3236,7 +3253,7 @@
     var ed = this;
     this.els = els; this.buffers = {}; this.order = []; this.at = ''; this.marks = {}; this.lastMark = null; this.found = null; this.said = { text: '', refused: false };
     this.lh = 0; this.pad = 0; this.padLeft = 0; this.ch = 0; this.digits = 0; this.due = false; this.pair = null; this.pairLit = false;
-    this.tinted = null;   // the lines colored, of which buffer, and the two lights made for them (IDE.2)
+    this.tinted = null;   // the lines colored, of which buffer, and the three lights made for them (IDE.2)
     this.c = { draws: 0, tints: 0 };
     if (window.ResizeObserver) new ResizeObserver(function () { ed.sized(); }).observe(els.frame);
   }
@@ -3356,13 +3373,14 @@
     return true;
   };
   // The places the lines first to last of a buffer are colored at (IDE.2's first slice), each a range of the box's own
-  // text nodes, [node, offset, node, offset]: parens and heads, at most `most` together, and more, whether others
-  // stood there. Each block is entered in the state the block before it is left in, the first in none (lexLeft), kept
-  // for the buffer and found again only for a block whose text or whose entry changed: an edit costs its block's walk,
-  // and the blocks after it theirs only where it opens or closes a text across them. A block the browser has not
-  // settled, a composition's, holds other characters than the page keeps and is colored once it settles.
+  // text nodes, [node, offset, node, offset]: heads, constants and comments, at most `most` together, and more, whether
+  // others stood there. Each block is entered in the state the block before it is left in, the first in none (lexLeft),
+  // kept for the buffer and found again only for a block whose text or whose entry changed: an edit costs its block's
+  // walk, and the blocks after it theirs only where it opens or closes a text across them. A text over several blocks
+  // is a range in each. A block the browser has not settled, a composition's, holds other characters than the page
+  // keeps and is colored once it settles.
   Editor.prototype.colorsOf = function (b, first, last, most) {
-    var texts = b.box.texts, lex = b.lex, entry = '', line = 1, out = { parens: [], heads: [], more: false };
+    var texts = b.box.texts, lex = b.lex, entry = '', line = 1, made = 0, out = { heads: [], constants: [], comments: [], more: false };
     this.lines(b.name);
     if (lex.length > texts.length) lex.length = texts.length;
     for (var i = 0; i < texts.length && line <= last && !out.more; i++) {
@@ -3370,44 +3388,47 @@
       if (!c || c.text !== t || c.entry !== entry) c = lex[i] = { text: t, entry: entry, left: lexLeft(t, entry) };
       if (line + count > first && d) {
         var span = linesSpan(t, Math.max(0, first - line), Math.min(count - 1, last - line));
-        var got = lexColors(t, entry, span[0], span[1], most - out.parens.length - out.heads.length), read = boxPieces(d), pieces = read.pieces;
+        var got = lexColors(t, entry, span[0], span[1], most - made), read = boxPieces(d), pieces = read.pieces;
         var one = pieces.length && pieces[0][0].nodeType === 3 && pieces[0][2] === t.length ? pieces[0][0] : null;   // the block as the page writes it, one node
         var place = function (from, to) {
           if (one) return [one, from, one, to];
           var a = boxSpot(pieces, from, false), z = boxSpot(pieces, to, true);
           return a && z ? [a[0], a[1], z[0], z[1]] : null;
         };
+        var placed = function (kind) { got[kind].forEach(function (r) { var p = place(r[0], r[1]); if (p) out[kind].push(p); }); };
         out.more = got.more;
+        made += got.heads.length + got.constants.length + got.comments.length;
         if (read.text === t) {
-          got.parens.forEach(function (at) { var p = place(at, at + 1); if (p) out.parens.push(p); });
-          got.heads.forEach(function (h) { var p = place(h[0], h[1]); if (p) out.heads.push(p); });
+          placed('heads'); placed('constants'); placed('comments');
         }
       }
       entry = c.left; line += count;
     }
     return out;
   };
-  // The buffer shown colored for a view of its lines first to last of total (IDE.2's first slice): the parentheses
-  // and the heads of the view and of a screen either side (colorSpan), two lights of the CSS Custom Highlight API
-  // under every other, so that what is lit over a word is drawn in its own colors. Made again only where the lines
-  // colored no longer serve the view (colorServes), the text changed, another buffer was shown or another editor made
-  // the lights its own: a scroll of a few lines makes no range. Where the lines hold more than ED_COLOR_MOST, the
-  // view alone is colored, and as far as that many. The ranges are static, which the document does not keep in step
-  // at every edit as it keeps a live range: a text changed is colored again before it is drawn. Answers what is
-  // colored, { name, span, parens, heads, n }, or null in a browser without the lights, whose text is all one gray.
+  // The buffer shown colored for a view of its lines first to last of total (IDE.2's first slice): the heads, the
+  // constants and the comments of the view and of a screen either side (colorSpan), three lights of the CSS Custom
+  // Highlight API under every other, so that what is lit over a word is drawn in its own colors. Made again only where
+  // the lines colored no longer serve the view (colorServes), the text changed, another buffer was shown or another
+  // editor made the lights its own: a scroll of a few lines makes no range. Where the lines hold more than
+  // ED_COLOR_MOST, the view alone is colored, and as far as that many. The ranges are static, which the document does
+  // not keep in step at every edit as it keeps a live range: a text changed is colored again before it is drawn.
+  // Answers what is colored, { name, span, heads, constants, comments, n }, or null in a browser without the lights,
+  // whose text is all white.
   Editor.prototype.tint = function (b, first, last, total) {
     var reg = window.CSS && window.CSS.highlights, H = window.Highlight, R = window.StaticRange, t = this.tinted;
     if (!reg || typeof H !== 'function' || typeof R !== 'function') return null;
-    if (t && t.name === b.name && reg.get('ed-paren') === t.parens && reg.get('ed-head') === t.heads && colorServes(t.span, first, last, total)) return t;
+    if (t && t.name === b.name && reg.get('ed-head') === t.heads && reg.get('ed-constant') === t.constants && reg.get('ed-comment') === t.comments && colorServes(t.span, first, last, total)) return t;
     var span = colorSpan(first, last, total), got = this.colorsOf(b, span[0], span[1], ED_COLOR_MOST);
     if (got.more) { span = [first, last]; got = this.colorsOf(b, first, last, ED_COLOR_MOST); }   // more than the most: the view alone
-    var parens = new H(), heads = new H();
+    var heads = new H(), constants = new H(), comments = new H();
     var range = function (p) { return new R({ startContainer: p[0], startOffset: p[1], endContainer: p[2], endOffset: p[3] }); };
-    got.parens.forEach(function (p) { parens.add(range(p)); });
     got.heads.forEach(function (p) { heads.add(range(p)); });
-    parens.priority = -1; heads.priority = -1;   // under the words found and the pair
-    reg.set('ed-paren', parens); reg.set('ed-head', heads);
-    this.tinted = { name: b.name, span: got.more ? [first, first] : span, parens: parens, heads: heads, n: got.parens.length + got.heads.length };
+    got.constants.forEach(function (p) { constants.add(range(p)); });
+    got.comments.forEach(function (p) { comments.add(range(p)); });
+    heads.priority = -1; constants.priority = -1; comments.priority = -1;   // under the words found and the pair
+    reg.set('ed-head', heads); reg.set('ed-constant', constants); reg.set('ed-comment', comments);
+    this.tinted = { name: b.name, span: got.more ? [first, first] : span, heads: heads, constants: constants, comments: comments, n: got.heads.length + got.constants.length + got.comments.length };
     this.c.tints++;
     return this.tinted;
   };
@@ -13077,13 +13098,15 @@
     // The reader's rule and the page's, held to one table (IDE.1's fifth slice; its fourth slice's Found 30). A row is a
     // text, its tokens as the language's reader reads them, and what the row shows. A token is its kind, the line it
     // begins on, a colon and where it begins, and for all but a parenthesis a dash and where it ends: ( and ), w a
-    // word, s a text, raw or not, q a text that never closes, u a raw text that never closes, and c a comment, which
-    // the reader tells no one. This case requires the page's walk, lexWalk, to write each row. The crate's test,
-    // engine/src/lexed.rs, reads this table from this file and requires vla-lang's reader to read each row so: its
-    // tokens in order, each on its line, a word's and a text's characters the row's, and each list a word heads at
-    // its parenthesis. So a row is one line of three texts in double quotes, with the escapes \" \\ \n \r \t and no
-    // other, and holds no character past the basic plane, which the page counts as two. A token the language gains
-    // is a row here, and both sides fail until both read it.
+    // word, n a word the language reads as a number, t one it calls a truth value (IDE.2's first slice), s a text, raw
+    // or not, q a text that never closes, u a raw text that never closes, and c a comment, which the reader tells no
+    // one. This case requires the page's walk, lexWalk, to write each row, and lexWord each word's kind. The crate's
+    // test, engine/src/lexed.rs, reads this table from this file and requires vla-lang's reader to read each row so:
+    // its tokens in order, each on its line, a word's and a text's characters the row's, each list a word heads at
+    // its parenthesis, and each word a number or a truth value where the language's own define says it is one. So a
+    // row is one line of three texts in double quotes, with the escapes \" \\ \n \r \t and no other, and holds no
+    // character past the basic plane, which the page counts as two. A token the language gains is a row here, and
+    // both sides fail until both read it.
     var LEXED = [
       ["(a b)", "(1:0 w1:1-2 w1:3-4 )1:4", "a list of two words"],
       ["(a\n  b)", "(1:0 w1:1-2 w2:5-6 )2:6", "a list over two lines"],
@@ -13119,12 +13142,16 @@
       ["(a)(b)", "(1:0 w1:1-2 )1:2 (1:3 w1:4-5 )1:5", "two lists with nothing between them"],
       ["a\"b\"c", "w1:0-1 s1:1-4 w1:4-5", "a word, a text, and a word with nothing between them"],
       [")(", ")1:0 (1:1", "a ) and a ( that pair with nothing"],
-      ["(\"a\" 1)", "(1:0 s1:1-4 w1:5-6 )1:6", "a list headed by a text"],
+      ["(\"a\" 1)", "(1:0 s1:1-4 n1:5-6 )1:6", "a list headed by a text"],
       ["((a) b)", "(1:0 (1:1 w1:2-3 )1:3 w1:5-6 )1:6", "a list headed by a list"],
       ["(quote\t(a b))", "(1:0 w1:1-6 (1:7 w1:8-9 w1:10-11 )1:11 )1:12", "a tab between a word and a list"],
       ["(. obj formula)", "(1:0 w1:1-2 w1:3-6 w1:7-14 )1:14", "a list headed by a dot"],
       ["(sub \"héllo\" 制約)", "(1:0 w1:1-4 s1:5-12 w1:13-15 )1:15", "letters past ASCII, each one character"],
-      ["(a\n\n  (b ; c\n   \"d\ne\" f))", "(1:0 w1:1-2 (3:6 w3:7-8 c3:9-12 s4:16-21 w5:22-23 )5:23 )5:24", "a line counted through a comment and a text"]
+      ["(a\n\n  (b ; c\n   \"d\ne\" f))", "(1:0 w1:1-2 (3:6 w3:7-8 c3:9-12 s4:16-21 w5:22-23 )5:23 )5:24", "a line counted through a comment and a text"],
+      ["(5 -5 +5 0.08 .5 5. 007 1e5 1E+05 5.e5 1d5 1D-5 &HFF &o17 -&h1f)", "(1:0 n1:1-2 n1:3-5 n1:6-8 n1:9-13 n1:14-16 n1:17-19 n1:20-23 n1:24-27 n1:28-33 n1:34-38 n1:39-42 n1:43-47 n1:48-52 n1:53-57 n1:58-63 )1:63", "numbers, each a word the language reads as one"],
+      ["(- + . e5 1e 1e+ 1e5.0 1-2 1.2.3 ..5 5x &H &HG &o8 &G1 1,000 $5 0x10 1_000 1/2 inf nan ١٢)", "(1:0 w1:1-2 w1:3-4 w1:5-6 w1:7-9 w1:10-12 w1:13-16 w1:17-22 w1:23-26 w1:27-32 w1:33-36 w1:37-39 w1:40-42 w1:43-46 w1:47-50 w1:51-54 w1:55-60 w1:61-63 w1:64-68 w1:69-74 w1:75-78 w1:79-82 w1:83-86 w1:87-89 )1:89", "words that look like numbers and are none"],
+      ["(true false TRUE False tRuE fALSE truth falsey t f tru true?)", "(1:0 t1:1-5 t1:6-11 t1:12-16 t1:17-22 t1:23-27 t1:28-33 w1:34-39 w1:40-46 w1:47-48 w1:49-50 w1:51-54 w1:55-60 )1:60", "the truth values, in letters of either case, and words that are none"],
+      ["(1 2) (true x) (-5) (+ 1 2) (x 1)", "(1:0 n1:1-2 n1:3-4 )1:4 (1:6 t1:7-11 w1:12-13 )1:13 (1:15 n1:16-18 )1:18 (1:20 w1:21-22 n1:23-24 n1:25-26 )1:26 (1:28 w1:29-30 n1:31-32 )1:32", "a number and a truth value at a list's head"]
     ];
     var lexedOf = function (text) {
       var out = [];
@@ -13132,7 +13159,7 @@
         var line = 1;
         for (var i = 0; i < a; i++) if (text.charCodeAt(i) === 10) line++;
         if (kind === 'open' || kind === 'close') out.push((kind === 'open' ? '(' : ')') + line + ':' + a);
-        else out.push((kind === 'word' ? 'w' : kind === 'comment' ? 'c' : closed ? 's' : text.charCodeAt(a) === 35 ? 'u' : 'q') + line + ':' + a + '-' + z);
+        else out.push((kind === 'word' ? { number: 'n', truth: 't', word: 'w' }[lexWord(text.slice(a, z))] : kind === 'comment' ? 'c' : closed ? 's' : text.charCodeAt(a) === 35 ? 'u' : 'q') + line + ':' + a + '-' + z);
         return false;
       }, true);
       return out.join(' ');
@@ -13153,50 +13180,66 @@
       if (got === x[2]) k.states++; else P.push('editor: a block ' + JSON.stringify(x[0]) + ' entered in the state ' + JSON.stringify(x[1]) + ' is left in ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[2]) + ' is due: ' + x[3]);
     });
     // What a block is colored by: a row a block's text, the state it is entered in, the offsets asked for (-1 its end),
-    // the most, the parentheses and the heads due and whether more stood there, and what the row shows.
-    [['(knob 7 (* 0.45 env_3))', '', 0, -1, 99, [0, 8, 21, 22], [[1, 5], [9, 10]], false, 'a list in a list'],
-     ['x (y) "(z)" ; (w)', '', 0, -1, 99, [2, 4], [[3, 4]], false, 'a text\'s parentheses and a comment\'s, which are none'],
-     ['("a" b) (1 2) ((c) d)', '', 0, -1, 99, [0, 6, 8, 12, 14, 15, 17, 20], [[9, 10], [16, 17]], false, 'a list a text heads, one a number heads, and one a list heads'],
-     ['b c)', '(', 0, -1, 99, [3], [[0, 1]], false, 'a head at the block\'s start, its parenthesis in the block before'],
-     ['; n\n b c)', '(', 0, -1, 99, [8], [[5, 6]], false, 'a head after a comment, its parenthesis in the block before'],
-     ['b c)', '', 0, -1, 99, [3], [], false, 'a word at the block\'s start that heads nothing'],
-     ['c (d) " (e f)', '"', 0, -1, 99, [8, 12], [[9, 10]], false, 'a block entered in a text, which closes in it'],
-     ['c (d) (e f)', '"', 0, -1, 99, [], [], false, 'a block inside a text from end to end'],
-     ['(a) "# (b)', '#"', 0, -1, 99, [7, 9], [[8, 9]], false, 'a block entered in a raw text, which closes in it'],
-     ['(a) " (b)', '#"', 0, -1, 99, [], [], false, 'a block entered in a raw text, which a quote alone does not close'],
-     ['(a)\n(b)\n(c)', '', 4, 7, 99, [4, 6], [[5, 6]], false, 'the second line of three alone'],
-     ['(a)\n(b)\n(c)', '', 4, 11, 99, [4, 6, 8, 10], [[5, 6], [9, 10]], false, 'the second line and the third'],
-     ['(a) (b) (c)', '', 0, -1, 4, [0, 2, 4], [[1, 2]], true, 'four at most, where more stand'],
-     ['(a) (b)', '', 0, -1, 6, [0, 2, 4, 6], [[1, 2], [5, 6]], false, 'six at most, where six stand'],
-     ['', '', 0, -1, 99, [], [], false, 'an empty block']].forEach(function (x) {
-      var got = lexColors(x[0], x[1], x[2], x[3] < 0 ? x[0].length : x[3], x[4]), due = { parens: x[5], heads: x[6], more: x[7] };
-      if (same(got, due)) k.colors++; else P.push('editor: a block ' + JSON.stringify(x[0]) + ' entered in the state ' + JSON.stringify(x[1]) + ' is colored ' + JSON.stringify(got) + ', where ' + JSON.stringify(due) + ' is due: ' + x[8]);
+    // the most, the heads, the constants and the comments due and whether more stood there, and what the row shows.
+    [['(knob 7 (* 0.45 env_3))', '', 0, -1, 99, [[1, 5], [9, 10]], [[6, 7], [11, 15]], [], false, 'a list in a list'],
+     ['x (y) "(z)" ; (w)', '', 0, -1, 99, [[3, 4]], [[6, 11]], [[12, 17]], false, 'a text and a comment, whose parentheses open no list'],
+     ['("a" b) (1 2) ((c) d) (true e)', '', 0, -1, 99, [[16, 17]], [[1, 4], [9, 10], [11, 12], [23, 27]], [], false, 'a list a text heads, one a number heads, one a list heads, and one a truth value heads'],
+     ['b c)', '(', 0, -1, 99, [[0, 1]], [], [], false, 'a head at the block\'s start, its parenthesis in the block before'],
+     ['; n\n b c)', '(', 0, -1, 99, [[5, 6]], [], [[0, 3]], false, 'a head after a comment, its parenthesis in the block before'],
+     ['b c)', '', 0, -1, 99, [], [], [], false, 'a word at the block\'s start that heads nothing'],
+     ['7 c)', '(', 0, -1, 99, [], [[0, 1]], [], false, 'a number at the block\'s start, its parenthesis in the block before, which heads nothing'],
+     ['c (d) " (e f)', '"', 0, -1, 99, [[9, 10]], [[0, 7]], [], false, 'a block entered in a text, which closes in it'],
+     ['c (d) (e f)', '"', 0, -1, 99, [], [[0, 11]], [], false, 'a block inside a text from end to end'],
+     ['(a) "# (b)', '#"', 0, -1, 99, [[8, 9]], [[0, 6]], [], false, 'a block entered in a raw text, which closes in it'],
+     ['(a) " (b)', '#"', 0, -1, 99, [], [[0, 9]], [], false, 'a block entered in a raw text, which a quote alone does not close'],
+     ['(a)\n(b 2)\n(c)', '', 4, 9, 99, [[5, 6]], [[7, 8]], [], false, 'the second line of three alone'],
+     ['(a)\n(b 2)\n(c)', '', 4, 13, 99, [[5, 6], [11, 12]], [[7, 8]], [], false, 'the second line and the third'],
+     ['(a "b\nc\nd" e)', '', 6, 7, 99, [], [[6, 7]], [], false, 'a line inside a text begun on the line before, the line alone'],
+     ['(a "b\nc\nd" e)', '', 8, 13, 99, [], [[8, 10]], [], false, 'the line a text closes on, from the line\'s start'],
+     ['(a) (b) (c) 1 2 3', '', 0, -1, 4, [[1, 2], [5, 6], [9, 10]], [[12, 13]], [], true, 'four at most, where more stand'],
+     ['(a) (b) 1 2', '', 0, -1, 4, [[1, 2], [5, 6]], [[8, 9], [10, 11]], [], false, 'four at most, where four stand'],
+     ['; a\n; b', '', 0, -1, 99, [], [], [[0, 3], [4, 7]], false, 'two comments, a line each'],
+     ['("a" #"b"# "c', '', 0, -1, 99, [], [[1, 4], [5, 10], [11, 13]], [], false, 'a text, a raw text, and a text that never closes'],
+     ['', '', 0, -1, 99, [], [], [], false, 'an empty block']].forEach(function (x) {
+      var got = lexColors(x[0], x[1], x[2], x[3] < 0 ? x[0].length : x[3], x[4]), due = { heads: x[5], constants: x[6], comments: x[7], more: x[8] };
+      if (same(got, due)) k.colors++; else P.push('editor: a block ' + JSON.stringify(x[0]) + ' entered in the state ' + JSON.stringify(x[1]) + ' is colored ' + JSON.stringify(got) + ', where ' + JSON.stringify(due) + ' is due: ' + x[9]);
     });
-    // The colors held to the table the reader is held to: of each row of LEXED, every parenthesis the row writes and
-    // every word it writes directly after one, a comment aside, which is the list the crate's test requires of the
-    // reader's list_heads for the same row.
+    // The colors held to the table the reader is held to: of each row of LEXED, every word the row writes directly
+    // after a parenthesis, a comment aside, which is the list the crate's test requires of the reader's list_heads for
+    // the same row, less the numbers and the truth values, which head nothing; every text, number and truth value;
+    // and every comment.
     var colorsSaid = function (words) {
-      var toks = [], out = { parens: [], heads: [], more: false };
-      (words ? words.split(' ') : []).forEach(function (w) { var m = /^(.)\d+:(\d+)(?:-(\d+))?$/.exec(w); if (m && m[1] !== 'c') toks.push({ kind: m[1], from: +m[2], to: m[3] === undefined ? +m[2] + 1 : +m[3] }); });
-      toks.forEach(function (t, i) {
-        if (t.kind === '(' || t.kind === ')') out.parens.push(t.from);
-        else if (t.kind === 'w' && i > 0 && toks[i - 1].kind === '(') out.heads.push([t.from, t.to]);
+      var out = { heads: [], constants: [], comments: [], more: false }, before = '';
+      (words ? words.split(' ') : []).forEach(function (w) {
+        var m = /^(.)\d+:(\d+)(?:-(\d+))?$/.exec(w);
+        if (!m) return;
+        var kind = m[1], from = +m[2], to = m[3] === undefined ? from + 1 : +m[3];
+        if (kind === 'c') { out.comments.push([from, to]); return; }
+        if (kind === 'w' && before === '(') out.heads.push([from, to]);
+        else if ('squnt'.indexOf(kind) >= 0) out.constants.push([from, to]);
+        before = kind;
       });
       return out;
     };
     LEXED.forEach(function (x) {
       var got = lexColors(x[0], '', 0, x[0].length, 1e9), due = colorsSaid(x[1]);
-      if (same(got, due)) k.colorsHeld++; else P.push('editor: the colors of ' + JSON.stringify(x[0]) + ', ' + x[2] + ', are ' + JSON.stringify(got) + ', where its tokens say ' + JSON.stringify(due) + ': each parenthesis, and each word that follows one');
+      if (same(got, due)) k.colorsHeld++; else P.push('editor: the colors of ' + JSON.stringify(x[0]) + ', ' + x[2] + ', are ' + JSON.stringify(got) + ', where its tokens say ' + JSON.stringify(due) + ': each word that follows a parenthesis, each text, number and truth value, and each comment');
     });
     // A text colored block by block, as a box keeps it and as the editor colors it, against the same text colored
     // whole: one made for it, a text, a raw text and a list each open across the end of a block of a hundred lines, and
-    // every text the page holds, its cartridges, their sources and replays, and its libraries.
+    // every text the page holds, its cartridges, their sources and replays, and its libraries. A text over two blocks
+    // or more is a range in each, and one text walked whole.
     var colorsByBlock = function (text) {
-      var entry = '', at = 0, out = { parens: [], heads: [] };
+      var entry = '', at = 0, out = { heads: [], constants: [], comments: [] };
       boxBlocks(text).forEach(function (t) {
-        var got = lexColors(t, entry, 0, t.length, 1e9);
-        got.parens.forEach(function (p) { out.parens.push(at + p); });
+        var got = lexColors(t, entry, 0, t.length, 1e9), runsOn = entry !== '' && entry !== '(', open = out.constants.length - 1;
         got.heads.forEach(function (h) { out.heads.push([at + h[0], at + h[1]]); });
+        got.comments.forEach(function (c) { out.comments.push([at + c[0], at + c[1]]); });
+        got.constants.forEach(function (c, i) {
+          if (i === 0 && runsOn && c[0] === 0) out.constants[open][1] = at + c[1];   // the text that runs on from the block before, one text
+          else out.constants.push([at + c[0], at + c[1]]);
+        });
+        if (runsOn && !t.length) out.constants[open][1] = at;   // an empty block inside a text
         entry = lexLeft(t, entry); at += t.length + 1;
       });
       return out;
@@ -13211,12 +13254,12 @@
     LIBRARY_ORDER.forEach(function (n) { corpus.push(['the library ' + n, LIBRARIES[n].text]); });
     corpus.forEach(function (x) {
       var text = String(x[1]).replace(/\r\n?/g, '\n'), whole = lexColors(text, '', 0, text.length, 1e9), parts = colorsByBlock(text);
-      if (same(parts.parens, whole.parens) && same(parts.heads, whole.heads)) { corpusHeld++; corpusColors += whole.parens.length + whole.heads.length; }
-      else P.push('editor: ' + x[0] + ', colored block by block, holds ' + parts.parens.length + ' parentheses and ' + parts.heads.length + ' heads, where the same text walked whole holds ' + whole.parens.length + ' and ' + whole.heads.length + ', each at its place');
+      if (same(parts.heads, whole.heads) && same(parts.constants, whole.constants) && same(parts.comments, whole.comments)) { corpusHeld++; corpusColors += whole.heads.length + whole.constants.length + whole.comments.length; }
+      else P.push('editor: ' + x[0] + ', colored block by block, holds ' + parts.heads.length + ' heads, ' + parts.constants.length + ' constants, and ' + parts.comments.length + ' comments, where the same text walked whole holds ' + whole.heads.length + ', ' + whole.constants.length + ', and ' + whole.comments.length + ', each at its place');
     });
     var acrossWhole = lexColors(acrossText, '', 0, acrossText.length, 1e9);
-    if (corpusHeld === corpus.length && acrossWhole.parens.length === 1380 && acrossWhole.heads.length === 690) k.corpus++;
-    else if (corpusHeld === corpus.length) P.push('editor: the text made for the colors holds ' + acrossWhole.parens.length + ' parentheses and ' + acrossWhole.heads.length + ' heads walked whole, where 1,380 and 690 are due: the lines inside its text and its raw text hold none');
+    if (corpusHeld === corpus.length && acrossWhole.heads.length === 690 && acrossWhole.constants.length === 682 && acrossWhole.comments.length === 1) k.corpus++;
+    else if (corpusHeld === corpus.length) P.push('editor: the text made for the colors holds ' + acrossWhole.heads.length + ' heads, ' + acrossWhole.constants.length + ' constants, and ' + acrossWhole.comments.length + ' comment(s) walked whole, where 690, 682, and 1 are due: a text over three lines is one constant, and the lines inside it hold no head');
     // The lines colored for a view, the view and as many either side, and whether lines colored still serve a view:
     // half a view or more either side of it, or the text's own end there.
     [[1, 10, 1234, [1, 20]], [600, 610, 1234, [589, 621]], [1225, 1234, 1234, [1215, 1234]], [1, 10, 4, [1, 4]], [1, 1, 1, [1, 1]], [5, 5, 9, [4, 6]]].forEach(function (x) {
@@ -13557,31 +13600,39 @@
       var shownLines = function () { return (numbersEl.firstChild ? numbersEl.firstChild.data : '').split('\n').map(Number); };
       // the lines due colored for the view the gutter numbers: the view and as many lines either side
       var spanShown = function (name) { var shown = shownLines(), n = shown.length, total = ed.text(name).split('\n').length; return [Math.max(1, shown[0] - n), Math.min(total, shown[n - 1] + n)]; };
-      // The colors due of a buffer's lines, read a second way: by a pattern, each parenthesis and each word directly
-      // after one, in a text that holds no text and no comment; and of any text by the text walked whole, which
-      // knows no block.
+      // The colors due of a buffer's lines, read a second way: by a pattern, each word directly after a parenthesis
+      // and each number, in a text that holds no text and no comment; and of any text by the text walked whole, which
+      // knows no block, each range parted where the box parts its blocks.
       var dueByPattern = function (name, span) {
-        var whole = ed.text(name), out = { parens: [], heads: [] }, from = lineAt(whole, span[0]);
+        var whole = ed.text(name), out = { heads: [], constants: [], comments: [] }, from = lineAt(whole, span[0]);
         for (var n = span[0]; n <= span[1]; n++) {
-          var end = whole.indexOf('\n', from), text = whole.slice(from, end < 0 ? whole.length : end), m, paren = /[()]/g, head = /\(([^\s()]+)/g;
-          while ((m = paren.exec(text))) out.parens.push([from + m.index, m[0]]);
-          while ((m = head.exec(text))) out.heads.push([from + m.index + 1, m[1]]);
+          var end = whole.indexOf('\n', from), text = whole.slice(from, end < 0 ? whole.length : end), m, word = /[^\s()]+/g;
+          while ((m = word.exec(text))) {
+            if (/^[+-]?\d+(?:\.\d+)?$/.test(m[0])) out.constants.push([from + m.index, m[0]]);
+            else if (text.charAt(m.index - 1) === '(') out.heads.push([from + m.index, m[0]]);
+          }
           from = end < 0 ? whole.length : end + 1;
         }
         return out;
       };
       var dueByWalk = function (name, span) {
-        var whole = ed.text(name), from = lineAt(whole, span[0]), end = lineAt(whole, span[1] + 1), got = lexColors(whole, '', 0, whole.length, 1e9), out = { parens: [], heads: [] };
-        got.parens.forEach(function (p) { if (p >= from && p < end) out.parens.push([p, whole.charAt(p)]); });
-        got.heads.forEach(function (h) { if (h[0] >= from && h[0] < end) out.heads.push([h[0], whole.slice(h[0], h[1])]); });
+        var whole = ed.text(name), from = lineAt(whole, span[0]), next = whole.indexOf('\n', lineAt(whole, span[1])), end = next < 0 ? whole.length : next;
+        var got = lexColors(whole, '', from, end, 1e9), out = { heads: [], constants: [], comments: [] }, blocks = [], at = 0;
+        boxBlocks(whole).forEach(function (t) { blocks.push([at, at + t.length]); at += t.length + 1; });
+        ['heads', 'constants', 'comments'].forEach(function (kind) {
+          got[kind].forEach(function (r) {
+            blocks.forEach(function (b) { var a = Math.max(r[0], b[0]), z = Math.min(r[1], b[1]); if (a < z) out[kind].push([a, whole.slice(a, z)]); });
+          });
+        });
         return out;
       };
       var tintHeld = function (name, due, least, what) {
         if (!canLight) { k.tints++; return; }
-        var parens = tintOf(name, 'ed-paren'), heads = tintOf(name, 'ed-head');
-        if (same(parens, due.parens) && same(heads, due.heads) && parens.length >= least) { k.tints++; return; }
-        P.push('editor: ' + what + ' colored ' + parens.length + ' parentheses and ' + heads.length + ' heads, the first ' + JSON.stringify(parens.slice(0, 3)) + ' and ' + JSON.stringify(heads.slice(0, 3)) + ', where ' + due.parens.length + ' and ' + due.heads.length + ' are due, the first ' +
-          JSON.stringify(due.parens.slice(0, 3)) + ' and ' + JSON.stringify(due.heads.slice(0, 3)) + ', ' + least + ' parentheses or more: each parenthesis and each list\'s head of the lines colored, the view and as many lines either side');
+        var got = { heads: tintOf(name, 'ed-head'), constants: tintOf(name, 'ed-constant'), comments: tintOf(name, 'ed-comment') };
+        if (same(got, due) && got.heads.length + got.constants.length >= least) { k.tints++; return; }
+        P.push('editor: ' + what + ' colored ' + got.heads.length + ' heads, ' + got.constants.length + ' constants, and ' + got.comments.length + ' comments, the first ' + JSON.stringify(got.heads.slice(0, 2)) + ', ' + JSON.stringify(got.constants.slice(0, 2)) + ', and ' + JSON.stringify(got.comments.slice(0, 1)) +
+          ', where ' + due.heads.length + ', ' + due.constants.length + ', and ' + due.comments.length + ' are due, the first ' + JSON.stringify(due.heads.slice(0, 2)) + ', ' + JSON.stringify(due.constants.slice(0, 2)) + ', and ' + JSON.stringify(due.comments.slice(0, 1)) + ', ' + least +
+          ' heads and constants or more: each list\'s head, each constant, and each comment of the lines colored, the view and as many lines either side');
       };
       // the source at its top; two lines further, where the lines colored still serve and no range is made; and at
       // its line 600, far past them, where they are made again, once
@@ -13589,10 +13640,10 @@
       ed.show('source'); els[0].scrollTop = 0; els[0].scrollLeft = 0; ed.draw();
       var spanAtTop = spanShown('source'), dueAtTop = dueByPattern('source', spanAtTop), madeAtTop = ed.c.tints;
       tintHeld('source', dueAtTop, 40, 'the source at its top');
-      // the two lights stand under every other, so that the words found and the pair are drawn in their own colors
-      var orders = [-1, -1];
-      if (canLight) orders = ['ed-paren', 'ed-head'].map(function (light) { var h = window.CSS.highlights.get(light); return h ? h.priority : 0; });
-      if (orders[0] < 0 && orders[1] < 0) k.tints++; else P.push('editor: the colors\' lights stand at the priorities ' + orders[0] + ' and ' + orders[1] + ', where each stands under every other light, the words found\'s at 0 and 1 and the pair\'s at 2');
+      // the three lights stand under every other, so that the words found and the pair are drawn in their own colors
+      var orders = [-1, -1, -1];
+      if (canLight) orders = ['ed-head', 'ed-constant', 'ed-comment'].map(function (light) { var h = window.CSS.highlights.get(light); return h ? h.priority : 0; });
+      if (orders[0] < 0 && orders[1] < 0 && orders[2] < 0) k.tints++; else P.push('editor: the colors\' lights stand at the priorities ' + orders.join(', ') + ', where each stands under every other light, the words found\'s at 0 and 1 and the pair\'s at 2');
       els[0].scrollTop = 2 * ed.lh; ed.draw();
       if (!canLight || ed.c.tints === madeAtTop) tintHeld('source', dueAtTop, 40, 'the source scrolled two lines, the lines colored at its top still serving its view,');
       else P.push('editor: the source scrolled two lines made its colors again, ' + (ed.c.tints - madeAtTop) + ' time(s), where the lines colored at its top, ' + JSON.stringify(spanAtTop) + ', still serve the view and no range is made');
@@ -13610,7 +13661,7 @@
       ed.show('cartridge'); els[1].scrollTop = 0; els[1].scrollLeft = 0; ed.draw();
       tintHeld('cartridge', dueByPattern('cartridge', spanShown('cartridge')), 40, 'the cartridge shown after the source');
       // a text, a raw text and a list each open across the end of a block: the block after it is entered as the one
-      // before is left
+      // before is left, and a text over two blocks is a range in each
       els[1].value = acrossText;
       [[95, 'a text open across the end of a block'], [195, 'a raw text open across the end of a block'], [295, 'a list open across the end of a block, a comment before its head']].forEach(function (x) {
         els[1].scrollTop = ed.pad + (x[0] - 1) * ed.lh; ed.draw();
@@ -13618,33 +13669,40 @@
       });
       // The quote that closes the first text taken away, two blocks before the view: the text then closes at the raw
       // text's quote, and the quote that closed the raw text opens one that never closes, so the block in view, its
-      // own text as it was, is entered in a text and holds no color.
+      // own text as it was, is entered in a text and is a constant from end to end, no head and no comment in it.
       ed.box('cartridge').splice(ed.text('cartridge').indexOf('here" (after'), 5, 'here', 'deleteContentBackward');
       els[1].scrollTop = ed.pad + 294 * ed.lh; ed.draw();
       var afterQuote = dueByWalk('cartridge', spanShown('cartridge'));
-      if (!afterQuote.parens.length && !afterQuote.heads.length) tintHeld('cartridge', afterQuote, 0, 'the quote that closes a text taken away two blocks before the view, which then stands inside a text,');
-      else P.push('editor: with the quote that closes its first text taken away, the text made for the colors holds ' + afterQuote.parens.length + ' parentheses in view from line 295, walked whole, where it holds none: the view stands inside a text');
+      if (!afterQuote.heads.length && !afterQuote.comments.length && afterQuote.constants.length) tintHeld('cartridge', afterQuote, 1, 'the quote that closes a text taken away two blocks before the view, which then stands inside a text,');
+      else P.push('editor: with the quote that closes its first text taken away, the text made for the colors holds ' + afterQuote.heads.length + ' heads, ' + afterQuote.constants.length + ' constants, and ' + afterQuote.comments.length + ' comments in view from line 295, walked whole, where it holds a text alone: the view stands inside one');
       // A block that holds other characters than the page keeps of it, as a browser's composition leaves one until it
       // settles: no place of it is colored, the places being the page's text's and not its own.
       els[1].value = textOf(40); els[1].scrollTop = 0; els[1].scrollLeft = 0; ed.draw();
       var unsettled = els[1].firstChild.firstChild, settledText = unsettled.data;
       unsettled.data = 'x' + settledText;
       ed.tinted = null; ed.draw();
-      tintHeld('cartridge', { parens: [], heads: [] }, 0, 'a block that holds a character the page does not keep of it');
+      tintHeld('cartridge', { heads: [], constants: [], comments: [] }, 0, 'a block that holds a character the page does not keep of it');
       unsettled.data = settledText;
       ed.tinted = null; ed.draw();
       tintHeld('cartridge', dueByPattern('cartridge', spanShown('cartridge')), 40, 'the same block as the page keeps it again');
       // lines that hold more than the most: the view alone is colored; and a view that holds more, as far as the most
       var crowded = [];
-      for (var cr = 0; cr < 40; cr++) crowded.push(new Array(201).join('()'));   // 400 parentheses a line
+      for (var cr = 0; cr < 40; cr++) crowded.push(new Array(401).join('1 '));   // 400 numbers a line
       els[1].value = crowded.join('\n'); els[1].scrollTop = 0; els[1].scrollLeft = 0; ed.draw();
       var shownCrowded = shownLines(), viewCrowded = [shownCrowded[0], shownCrowded[shownCrowded.length - 1]];
-      if (!canLight || (ed.tinted && same(ed.tinted.span, viewCrowded))) tintHeld('cartridge', dueByPattern('cartridge', viewCrowded), 400, 'a text of 400 parentheses a line, its view alone,');
-      else P.push('editor: a text of 400 parentheses a line is colored over the lines ' + JSON.stringify(ed.tinted ? ed.tinted.span : null) + ', where the view and as many lines either side hold more than ' + ED_COLOR_MOST + ' and the view alone, ' + JSON.stringify(viewCrowded) + ', is colored');
-      els[1].value = new Array(3501).join('()'); els[1].scrollTop = 0; els[1].scrollLeft = 0; ed.draw();   // one line of 7,000
-      var capped = tintOf('cartridge', 'ed-paren');
-      if (!canLight || (capped.length === ED_COLOR_MOST && capped[0][0] === 0 && capped[capped.length - 1][0] === ED_COLOR_MOST - 1)) k.tints++;
-      else P.push('editor: one line of 7,000 parentheses is colored at ' + capped.length + ' of them, the last at ' + (capped.length ? capped[capped.length - 1][0] : -1) + ', where the first ' + ED_COLOR_MOST + ' are, the most');
+      if (!canLight || (ed.tinted && same(ed.tinted.span, viewCrowded))) tintHeld('cartridge', dueByPattern('cartridge', viewCrowded), 400, 'a text of 400 numbers a line, its view alone,');
+      else P.push('editor: a text of 400 numbers a line is colored over the lines ' + JSON.stringify(ed.tinted ? ed.tinted.span : null) + ', where the view and as many lines either side hold more than ' + ED_COLOR_MOST + ' and the view alone, ' + JSON.stringify(viewCrowded) + ', is colored');
+      els[1].value = new Array(7001).join('1 '); els[1].scrollTop = 0; els[1].scrollLeft = 0; ed.draw();   // one line of 7,000
+      var capped = tintOf('cartridge', 'ed-constant');
+      if (!canLight || (capped.length === ED_COLOR_MOST && capped[0][0] === 0 && capped[capped.length - 1][0] === 2 * (ED_COLOR_MOST - 1))) k.tints++;
+      else P.push('editor: one line of 7,000 numbers is colored at ' + capped.length + ' of them, the last at ' + (capped.length ? capped[capped.length - 1][0] : -1) + ', where the first ' + ED_COLOR_MOST + ' are, the most');
+      // a view over the end of a block that holds more than the most: as far as the most, counted across the blocks
+      var wide = [];
+      for (var wd = 0; wd < 150; wd++) wide.push(new Array(801).join('1 '));   // 800 numbers a line
+      els[1].value = wide.join('\n'); els[1].scrollTop = ed.pad + 96 * ed.lh; els[1].scrollLeft = 0; ed.draw();
+      var overEnd = tintOf('cartridge', 'ed-constant'), shownWide = shownLines();
+      if (!canLight || (shownWide[0] <= 100 && shownWide[shownWide.length - 1] > 100 && overEnd.length === ED_COLOR_MOST)) k.tints++;
+      else P.push('editor: a view of the lines ' + shownWide[0] + ' to ' + shownWide[shownWide.length - 1] + ', over the end of a block, of a text of 800 numbers a line is colored at ' + overEnd.length + ' of them, where ' + ED_COLOR_MOST + ' are, the most, counted across the two blocks');
       ed.unfind();
     } finally { stage.removeChild(wrap); }
     // ---- the text's keys over a buffer of the stage: Enter and a parenthesis typed, the three keys' edits, the pair lit ----

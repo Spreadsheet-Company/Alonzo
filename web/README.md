@@ -479,10 +479,11 @@ load takes; Replay; and Keys. Each keeps its caret, its scroll and its
 history while another shows, the lines are numbered beside the text, and
 Alt+PageDown and Alt+PageUp walk the tabs, as the sheets' own keys do,
 Ctrl+Alt+PageDown and Ctrl+Alt+PageUp, while the keys are in the editor
-(`IDE.1`'s fifth slice). A buffer's text stands on midnight plum, colored
-as the language reads it: a parenthesis white, the word that heads a list
-the logo's lavender, and every other word, a number, a text, and a
-comment gray (`IDE.2`'s first slice). A text the page writes into a
+(`IDE.1`'s fifth slice). A buffer's text stands white on midnight plum,
+colored as the language reads it: the word that heads a list the logo's
+lavender, a constant hot pink, which is a text, a number, or a truth
+value, and a comment gray; what you select there is midnight plum on
+white (`IDE.2`'s first slice). A text the page writes into a
 buffer, a cartridge's at a load, leaves the buffer's caret at the start of
 its first line, and the Keys buffer's at its end, where a line of a
 person's own goes; a caret a person placed stays where it was (`IDE.1`'s
@@ -522,10 +523,11 @@ found without case unless you type a capital, Enter or F3 the
 next place and Shift+Enter or Shift+F3 the one before, round the text's
 end, or a colon and a number, `:212`, a line to go to. The place found is
 marked while you step, since the find bar has the keys and the text draws
-no caret: its line a band, a spot beside its number, and its words lit,
-white on the logo's lavender; every other place of the words in view is
-lit too, white on a deeper lavender. Escape gives the keys back to the text
-there with the place found selected, and lets every mark of the find go.
+no caret: its line a band, a spot beside its number, and its words lit as
+a selection is, midnight plum on white; every other place of the words in
+view is lit too, white on a deeper lavender. Escape gives the keys back to
+the text there with the place found selected, and lets every mark of the
+find go.
 Every act of the editor is a key too, its button a
 convenience (`ENGINE.22`), Cmd for Ctrl on a Mac: in the source's box and a
 library's, Ctrl+Enter applies, Ctrl+Shift+Enter applies now and
