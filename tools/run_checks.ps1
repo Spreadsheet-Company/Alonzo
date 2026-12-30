@@ -394,6 +394,11 @@ $selfName = Split-Path -Leaf $PSCommandPath
 # each needing no module; its control six hundred and nine, three hundred and fifty-six without it.
 # 2026-12-30, that slice after its hand test: 13 still - a word white, a constant hot pink and a comment gray, AAC to
 # AAL; its control six hundred and nineteen, three hundred and sixty-six without it.
+# 2026-12-30, the owner's two notes at that hand test: 13 still - a refusal's line brought into view, AAM to AAQ, and
+# a button that says its key, AAR to AAY, each needing no module; its control six hundred and thirty-two, three
+# hundred and seventy-nine without it.
+# 2026-12-30, that build's own hand test: 13 still - a key between parentheses, Shift whole, and every act over a
+# buffer saying its key, AAZ; its control six hundred and thirty-three, three hundred and eighty without it.
 # 2026-12-30, the pin to vla-lang 0.16.0: 13 still, no check added - check_engine_deps.ps1's baseline 0.16.0;
 # check_frame_floors.ps1's twenty-second baseline, its heap ceilings raised by the 27 bytes 0.16.0's grid holds more
 # at a load; and Fragments' describe golden, a jack read by its name planned as its address (Frazaro's KERNEL.78).

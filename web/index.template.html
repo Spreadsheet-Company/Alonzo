@@ -324,8 +324,12 @@
   .editor-acts { flex: none; display: flex; gap: 4px; margin: 0 0 3px; }
   .ed-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; padding: 4px 6px; border: 1px solid #c8c8c0; border-bottom: 0; background: #fff; font-size: 12.5px; color: #6b6b66; }
   .ed-head code { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ed-acts { white-space: nowrap; }
+  .ed-acts { display: flex; flex-wrap: wrap; gap: 3px 4px; }
   .ed-acts[hidden] { display: none; }
+  /* A button that says its key (the owner's word, 2026-12-30: "their short-form keyboard shortcuts in their button
+     text"): the key after the button's name, smaller and paler, #6b6b66, 5.4 to 1 on the button's white, and never
+     broken across two lines. A group of acts wider than the editor wraps a button at a time. */
+  button .key { margin-left: 7px; font-size: 11.5px; color: #6b6b66; white-space: nowrap; }
   /* The editor's text is the page's one dark place (IDE.2's first slice; the owner's words, 2026-12-30: "Midnight Plum
      background, white parentheses, Lovelace Lavender functors, gray parameters", and at its hand test "white
      parameters and hot pink constants"). Its ground is the midnight plum, #2e2645, the gutter's with it; a text is
@@ -403,10 +407,10 @@
       <section id="buffers" class="buffers" aria-label="the editor's buffers">
         <div class="ed-top"><div id="ed-tabs" class="ed-tabs" role="tablist" aria-label="the editor's buffers"><button type="button" role="tab" id="ed-tab-source" data-command="source" aria-selected="true" aria-controls="eng-src">Source</button><button type="button" role="tab" id="ed-tab-cartridge" data-command="cartridge" aria-selected="false" aria-controls="eng-cart">Cartridge</button><button type="button" role="tab" id="ed-tab-replay" data-command="replay" aria-selected="false" aria-controls="eng-replay">Replay</button><button type="button" role="tab" id="ed-tab-keys" data-command="keys" aria-selected="false" aria-controls="eng-keys">Keys</button></div><span class="editor-acts"><button type="button" id="eng-editor-move" data-command="editor-move">To the bottom</button><button type="button" id="eng-editor-pin" data-command="editor-pin">Unpin</button></span></div>
         <p class="ed-head"><code id="ed-path">none: an empty sheet has no source</code>
-          <span class="ed-acts" data-for="source library"><button type="button" id="eng-apply" data-command="apply">Apply</button> <button type="button" id="eng-apply-now" data-command="apply-now">Apply now</button> <button type="button" id="eng-build" data-command="build">Build</button></span>
-          <span class="ed-acts" data-for="cartridge" hidden><button type="button" id="eng-apply-cart" data-command="apply-cartridge">Apply the cartridge</button></span>
-          <span class="ed-acts" data-for="replay" hidden><button type="button" id="eng-replay-play" data-command="play-replay">Play the replay</button> <button type="button" id="eng-replay-copy" data-command="copy-replay">Copy the replay</button></span>
-          <span class="ed-acts" data-for="keys" hidden><button type="button" id="eng-keys-apply" data-command="apply-keys">Apply the keys</button> <button type="button" id="eng-keys-defaults" data-command="default-keys">Back to the defaults</button> <button type="button" id="eng-keys-record" data-command="record-key">Record a key</button></span>
+          <span class="ed-acts" data-for="source library"><button type="button" id="eng-apply" data-command="apply" data-says-key>Apply</button> <button type="button" id="eng-apply-now" data-command="apply-now" data-says-key>Apply now</button> <button type="button" id="eng-build" data-command="build" data-says-key>Build</button></span>
+          <span class="ed-acts" data-for="cartridge" hidden><button type="button" id="eng-apply-cart" data-command="apply-cartridge" data-says-key>Apply the cartridge</button></span>
+          <span class="ed-acts" data-for="replay" hidden><button type="button" id="eng-replay-play" data-command="play-replay" data-says-key>Play the replay</button> <button type="button" id="eng-replay-copy" data-command="copy-replay" data-says-key>Copy the replay</button></span>
+          <span class="ed-acts" data-for="keys" hidden><button type="button" id="eng-keys-apply" data-command="apply-keys" data-says-key>Apply the keys</button> <button type="button" id="eng-keys-defaults" data-command="default-keys" data-says-key>Back to the defaults</button> <button type="button" id="eng-keys-record" data-command="record-key" data-says-key>Record a key</button></span>
         </p>
         <div id="ed-frame" class="ed-frame">
           <div id="ed-marks" class="ed-marks" aria-hidden="true"></div>
@@ -1540,6 +1544,44 @@
         (b.arg && arg === undefined ? ' (' + b.arg + ')' : '') + (b.args && arg === undefined ? ' (' + b.args.map(printForm).join(' ') + ')' : '') + (said ? ' [' + said + ']' : ''));
     });
     return out.join('; ');
+  }
+  // A key's short spelling, a button's text's (the owner's words, 2026-12-30: "short-form keyboard shortcuts in their
+  // button text (Ctrl, Shft, Enter, Esc", and at that build's hand test, "Shift is only one letter more so why not:
+  // spell it out in the shortcut"): the modifiers in the keymap's order, each said whole, Ctrl for Ctrl and for
+  // Control, Cmd, Alt, and Shift, then the key, a named key by a keyboard's own legend where it has a shorter one, a
+  // letter its capital, and a key's place by its words (codeWords). The keymap spells every key whole, as a person
+  // types one there.
+  var KEY_SHORT = { Escape: 'Esc', Backspace: 'Bksp', Delete: 'Del', Insert: 'Ins', PageUp: 'PgUp', PageDown: 'PgDn', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right' };
+  function keyShort(k) {
+    var mods = [];
+    if (k.mod) mods.push(k.mod === 'meta' ? 'Cmd' : 'Ctrl');
+    if (k.alt) mods.push('Alt');
+    if (k.shift) mods.push('Shift');
+    return mods.concat([k.kind === 'code' ? codeWords(k.value) : k.kind === 'letter' ? k.value.toUpperCase() : KEY_SHORT[k.value] || k.value]).join('+');
+  }
+  // The key a button's text says for its command in a place, short: the command's binding that a press there finds
+  // first, one written for the place before one written for anywhere, as keymapFind takes them; a binding on a sheet
+  // aside, which holds only while its sheet shows, and no sheet is named here. The empty text where no binding of the
+  // command holds in the place, the button then saying its name alone.
+  function buttonKey(map, name, place) {
+    var list = (map ? map.bindings : []).filter(function (b) { return b.command === name && holdsIn(b, place, null); });
+    var written = list.filter(function (b) { return !!b.places; }), first = written[0] || list[0];
+    return first ? keyShort(first.keys) : '';
+  }
+  // A button's text written as its name and its key: the name, then the key between parentheses (the owner's word at
+  // the hand test: "The shortcuts should have parentheses around them") in a part of its own, drawn smaller and paler
+  // and left out of the button's name for a reader of the page, whose aria-keyshortcuts says the key whole; the name
+  // alone where it has no key. True where the text was written, false where it stood so already.
+  function buttonSays(el, label, key) {
+    var part = el.querySelector('.key'), name = el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.data : '';
+    var said = key ? '(' + key + ')' : '';
+    if (name === label && (part ? part.textContent : '') === said && el.childNodes.length === (key ? 2 : 1)) return false;
+    el.textContent = label;
+    if (!key) return true;
+    part = document.createElement('span');
+    part.className = 'key'; part.setAttribute('aria-hidden', 'true'); part.textContent = said;
+    el.appendChild(part);
+    return true;
   }
   // What keeps a key from the page, said in the list and the binding applied (decision 7): a window's browser keeps
   // Ctrl with T, N, W or Tab, Shift or not, Ctrl+F4, Ctrl+PageDown and Ctrl+PageUp, handing them to the page in full
@@ -2764,6 +2806,13 @@
     first = Math.min(first, total);
     return { first: first, last: Math.max(first, Math.min(last, total)) };
   }
+  // Where a box's scroll goes to show a line that stands out of its view, the line y down its text and lh high, the
+  // box scrolled to top and height tall: the line a third of the way down the box, the text's start no further down
+  // than the box's top; null for a line that shows whole, whose box stays where it is.
+  function lineScroll(y, lh, top, height) {
+    if (y >= top && y + lh <= top + height) return null;
+    return Math.max(0, Math.round(y - height / 3));
+  }
   // What a find bar's text asks: a colon and a number a line to go to, :212; any other, words to find, without case unless
   // one of their letters is a capital, as a person types a name they know.
   function findQuery(text) {
@@ -3358,6 +3407,8 @@
     var b = this.has(this.at) ? this.buffers[this.at] : null, els = this.els;
     if (!b || b.el.hidden || !b.el.clientHeight) return false;
     this.measure(b);
+    if (b.unseen && this.marks[b.name]) this.bringLine(b, this.marks[b.name]);   // a refusal's line marked since the buffer was last drawn
+    b.unseen = false;
     var total = this.lines(b.name), top = b.el.scrollTop, height = b.el.clientHeight, v = gutterLines(top, height, this.pad, this.lh, total);
     var digits = Math.max(3, String(total).length), numbers = [];
     if (digits !== this.digits) { this.digits = digits; els.frame.style.setProperty('--gutter', Math.ceil(digits * this.ch + 14) + 'px'); }
@@ -3471,10 +3522,15 @@
   };
   // A refusal's line marked in a buffer, or the mark taken away for a line of 0: the band, the gutter's flag and the
   // tab's dot. It stands until the buffer's next answer, or until its text gains or loses a line.
+  // A line marked is brought into the buffer's view where it stands out of it (the owner's hand test of IDE.2's
+  // colors, 2026-12-30: "The view should jump to the error line. I had scrolled past the error line and clicked
+  // Build, but the highlighted error line was out of view."): at once in the buffer shown, and at its next draw in a
+  // buffer that does not show or in an editor shut, once a mark, so that a scroll after it is the person's.
   Editor.prototype.mark = function (name, line) {
     if (!this.has(name)) return;
     var b = this.buffers[name], total = this.lines(name);
     line = line > 0 ? Math.min(Math.floor(line), total) : 0;
+    b.unseen = line > 0;
     if (line) { this.marks[name] = line; b.markedAt = total; this.lastMark = { name: name, line: line }; }
     else {
       delete this.marks[name];
@@ -3488,6 +3544,17 @@
   };
   // the mark last made that still stands, { name, line }, or null
   Editor.prototype.marked = function () { return this.lastMark ? { name: this.lastMark.name, line: this.lastMark.line } : null; };
+  // A line of a buffer brought into its box's view where it stands out of it (lineScroll), and then shown from its
+  // start, the box no longer scrolled across; a line in view moves nothing, across either. The caret and the
+  // selection stay where they are: the view moves, and the keys' place is the person's. True where the box moved.
+  Editor.prototype.bringLine = function (b, line) {
+    var el = b.el, to = lineScroll(this.pad + (line - 1) * this.lh, this.lh, el.scrollTop, el.clientHeight);
+    if (to === null) return false;
+    el.scrollTop = to;
+    if (el.scrollLeft) el.scrollLeft = 0;
+    b.top = el.scrollTop; b.left = el.scrollLeft;
+    return true;
+  };
   // An offset of a buffer's text brought into its box's view where it is out of it, a third of the way down, and across
   // to its column, or back to the line's start where the column shows from there, so that a place found after one far
   // along a long line is not left with its line's first words cut off: by arithmetic, the lines all one height and the
@@ -4533,6 +4600,21 @@
       var b = bufferOf[ed.shown()];
       pathEl.textContent = b ? paths[b.name] || '' : ''; pathEl.title = pathEl.textContent;
       for (var i = 0; i < actsEls.length; i++) actsEls[i].hidden = !b || (' ' + actsEls[i].getAttribute('data-for') + ' ').indexOf(' ' + b.place + ' ') < 0;
+      sayButtonKeys();
+    }
+    // The buttons that say their keys in their text (the owner's words, 2026-12-30), the acts over a buffer, a
+    // source's and a library's three and, since their hand test, the cartridge's, the replay's and the keys': each
+    // its name and, short and between parentheses, the key the keymap in force gives its command in the buffer shown,
+    // where its group shows there, else in the first of its group's places; a command with no key there its name
+    // alone; written at every buffer shown and at every apply of the keys, so that a key bound anew moves its
+    // button's words. Before the keymap is read, the names alone.
+    var keyedBtns = Array.prototype.map.call(document.querySelectorAll('#buffers button[data-says-key]'), function (el) { return { el: el, label: el.textContent, places: (el.parentNode.getAttribute('data-for') || '').split(' ') }; });
+    function sayButtonKeys() {
+      var b = bufferOf[ed.shown()];
+      keyedBtns.forEach(function (x) {
+        var place = b && x.places.indexOf(b.place) >= 0 ? b.place : x.places[0];
+        buttonSays(x.el, x.label, keymap ? buttonKey(keymap, x.el.getAttribute('data-command'), place) : '');
+      });
     }
     // A buffer shown, the editor opened for it; keys, whether it is given the keys too.
     function showBuffer(name, keys) {
@@ -5474,6 +5556,7 @@
         buttons[i].title = c.words + '; ' + (keys || 'the palette, by its name');
         if (aria) buttons[i].setAttribute('aria-keyshortcuts', aria); else buttons[i].removeAttribute('aria-keyshortcuts');
       }
+      sayButtonKeys();   // and the buttons whose text says a key
     }
     function sayKeysLine(text, refused) { ed.say(text, refused); sayBar(text); if (refused) statusEl.className = 'status refused'; }
     // Apply the keys: the box read whole, refused whole by line and nothing changed, or applied and kept in this browser,
@@ -12912,7 +12995,7 @@
   // yet, one whose apply takes a row away, its cell emptied at the frame after the beat, one at rate 0, where an apply
   // is an act's step, one whose rate a person writes to 0 while an apply waits, and one that names no beat.
   function caseEditor() {
-    var P = [], k = { buffers: 0, markup: 0, gutter: 0, queries: 0, found: 0, counted: 0, places: 0, spans: 0, words: 0, named: 0, shown: 0, numbers: 0, widths: 0, kept: 0, marks: 0, view: 0, finds: 0, lit: 0, rest: 0, went: 0, stood: 0, across: 0, home: 0, said: 0,
+    var P = [], k = { buffers: 0, markup: 0, gutter: 0, queries: 0, found: 0, counted: 0, places: 0, spans: 0, words: 0, named: 0, shown: 0, numbers: 0, widths: 0, kept: 0, marks: 0, view: 0, finds: 0, lit: 0, rest: 0, went: 0, stood: 0, across: 0, home: 0, brought: 0, said: 0,
                       sourced: 0, caret: 0, touched: 0, stops: 0, enters: 0, indents: 0, outdents: 0, backs: 0, comments: 0, trims: 0, lexed: 0, lexHeld: 0, pairs: 0, parens: 0, tracked: 0, typing: 0, textKeys: 0, pairLit: 0, barKeys: 0,
                       states: 0, colors: 0, colorsHeld: 0, corpus: 0, windows: 0, tints: 0,
                       module: 0, built: 0, frames: 0, hand: 0, twin: 0, waited: 0, landed: 0, now: 0, letGo: 0, paused: 0, number: 0, stray: 0, unvalued: 0, taken: 0, atZero: 0, rateFell: 0, unnamed: 0 };
@@ -13567,6 +13650,48 @@
       els[0].scrollLeft = 0;
       if (alongLeft === 200 && startLeft === 0 && secondLeft === 0 && awayLeft === 8) k.home++;
       else P.push('editor: a selection\'s change left the box scrolled across by ' + alongLeft + ' from 200 with the caret 301 along its line, ' + startLeft + ' from 8 with the caret at the text\'s start, ' + secondLeft + ' from 8 at the second line\'s start, and ' + awayLeft + ' from 8 at that start with the keys elsewhere, where a caret at a line\'s start shows its line from the start in a box with the keys, and nothing else moves');
+      // A refusal's line brought into view (the owner's hand test of IDE.2's colors, 2026-12-30: "The view should jump to
+      // the error line"): a mark made on a line out of its box's view scrolls the box to it, a third of the way down, and
+      // back across to the line's start; a mark on a line in view moves nothing, across either; the view is a person's
+      // again at their next scroll; a mark made while another buffer shows is brought as its buffer shows; and one made
+      // while the frame is out of the page's layout, the editor shut, as the frame is drawn again.
+      [[100, 20, 0, 180, null, 'a line whole in the view'], [0, 20, 0, 180, null, 'the first line at the box\'s top'], [160, 20, 0, 180, null, 'a line that ends at the box\'s foot'],
+       [170, 20, 0, 180, 110, 'a line cut at the box\'s foot'], [90, 20, 100, 180, 30, 'a line cut at the box\'s top'], [20, 20, 400, 180, 0, 'a line near the text\'s start, above the view'],
+       [5000, 20, 0, 180, 4940, 'a line far below the view']].forEach(function (x) {
+        var got = lineScroll(x[0], x[1], x[2], x[3]);
+        if (got === x[4]) k.brought++; else P.push('editor: ' + x[5] + ', ' + x[0] + ' down its text in a box scrolled to ' + x[2] + ' and ' + x[3] + ' tall, sends the scroll to ' + got + ', where ' + x[4] + ' is due');
+      });
+      var dueTop = function (el, n) { return Math.min(Math.max(0, Math.round(ed.pad + (n - 1) * ed.lh - el.clientHeight / 3)), el.scrollHeight - el.clientHeight); };
+      var bandLine = function () { var b = marksEl.querySelector('.ed-band.refused'); return b ? +b.getAttribute('data-line') : 0; };
+      els[0].scrollTop = 0; els[0].scrollLeft = 60; ed.draw();
+      ed.mark('source', 700);
+      var jumped = els[0].scrollTop, jumpedLeft = els[0].scrollLeft, jumpBand = marksEl.querySelector('.ed-band.refused');
+      if (Math.abs(jumped - dueTop(els[0], 700)) < 1 && jumpedLeft === 0 && jumpBand && level(jumpBand, 700)) k.brought++;
+      else P.push('editor: a refusal marked at line 700 of the source, far out of its view, leaves the box scrolled to ' + Math.round(jumped) + ' and across by ' + jumpedLeft + ', where ' + dueTop(els[0], 700) + ' and 0 show the line a third of the way down, from its start');
+      els[0].scrollLeft = 60;
+      ed.mark('source', 702);
+      if (Math.abs(els[0].scrollTop - jumped) < 1 && els[0].scrollLeft === 60 && bandLine() === 702) k.brought++;
+      else P.push('editor: a refusal marked at line 702, in the view, moved the box from ' + Math.round(jumped) + ' and 60 across to ' + Math.round(els[0].scrollTop) + ' and ' + els[0].scrollLeft + ', where a line in view moves nothing');
+      els[0].scrollTop = 0; els[0].scrollLeft = 0; ed.draw();
+      var cartLine = ed.lines('cartridge') - 2;   // a line near the cartridge's end, out of its view from its top
+      ed.mark('cartridge', cartLine);
+      var awayTop = els[0].scrollTop, awayDot = tabs[1].classList.contains('refused');
+      ed.show('cartridge');
+      var shownTop = els[1].scrollTop, shownBand = bandLine();
+      if (awayTop === 0 && awayDot && Math.abs(shownTop - dueTop(els[1], cartLine)) < 1 && shownTop > 0 && shownBand === cartLine) k.brought++;
+      else P.push('editor: a refusal marked near the end of the cartridge, at its line ' + cartLine + ', while the source shows leaves the source scrolled to ' + awayTop + ' and, the cartridge shown, its box at ' + Math.round(shownTop) + ' with a band at line ' + shownBand + ', where the source stays and the cartridge shows its line, at ' + dueTop(els[1], cartLine));
+      els[1].scrollTop = 0; ed.draw(); ed.show('source'); ed.show('cartridge');
+      if (els[1].scrollTop === 0) k.brought++;
+      else P.push('editor: the cartridge shown a second time, scrolled back to its top since its mark, stands at ' + Math.round(els[1].scrollTop) + ', where a mark brings its line once and the view is a person\'s after');
+      ed.show('source');
+      frame.style.display = 'none';
+      ed.mark('source', 900);
+      frame.style.display = '';
+      var shutTop = els[0].scrollTop;
+      ed.draw();
+      if (shutTop === 0 && Math.abs(els[0].scrollTop - dueTop(els[0], 900)) < 1 && bandLine() === 900) k.brought++;
+      else P.push('editor: a refusal marked at line 900 while the frame is out of the layout leaves the box at ' + shutTop + ' and, the frame drawn again, at ' + Math.round(els[0].scrollTop) + ', where the line is brought as the frame is drawn, to ' + dueTop(els[0], 900));
+      ed.mark('cartridge', 0); ed.mark('source', 0);
       // the other places without case, lit whatever their capitals; and a place the count steps over, the two it stands
       // across lit beside it
       ed.box('source').splice(0, 0, 'Echo echo ECHO\necho aaaa\n', 'insertText');
@@ -14078,7 +14203,7 @@
   // key it spells; and the list's words, what keeps a key from the page and a game's button a binding shadows on the
   // Screen. It needs no file, so a game's page runs it, holding the vendored template there.
   function caseKeys() {
-    var P = [], k = { defaults: 0, refused: 0, places: 0, steps: 0, lines: 0, kept: 0, spelled: 0, said: 0, sheets: 0, last: 0, game: 0, text: 0, aside: 0, calls: 0 };
+    var P = [], k = { defaults: 0, refused: 0, places: 0, steps: 0, lines: 0, kept: 0, spelled: 0, said: 0, sheets: 0, last: 0, game: 0, text: 0, aside: 0, calls: 0, short: 0 };
     var map = readKeymap(KEYMAP_DEFAULTS, COMMANDS);
     if (map.ok && map.bindings.length === 42 && !map.order.length && ['palette', 'save', 'save-as', 'copy', 'cut', 'paste', 'undo', 'redo', 'apply', 'apply-now', 'build', 'find', 'find-next', 'find-previous', 'next-buffer', 'previous-buffer', 'to-refusal', 'editor-keys', 'indent', 'outdent', 'comment', 'editor-move', 'editor-larger', 'editor-smaller', 'editor-pin'].every(function (n) { return map.bindings.some(function (b) { return b.command === n; }); })) k.defaults++;
     else P.push('keys: the page\'s own keymap reads ' + (map.ok ? map.bindings.length + ' binding(s)' : 'refused: ' + map.problems.join('; ')) + ', where 42 bindings, the palette\'s, Save\'s and Open\'s, since ENGINE.39 the clipboard\'s three, since ENGINE.49 Save as\'s, since ENGINE.30 undo\'s and redo\'s three and since IDE.1 the editor\'s, Apply now\'s, the find\'s three, the buffers\' two, the refusal\'s, Alt+F11, the editor\'s own, the text\'s three, Tab, Shift+Tab and Ctrl+/, and since its fifth slice the editor\'s four on the sheets\' keys, and since IDE.4\'s second slice the editor\'s four, among them, are due');
@@ -14175,6 +14300,59 @@
       if (lf === 'F3 in the editor' && le === 'Ctrl+J in the edit row, in the editor' && commandKeys(m, 'find') === 'Ctrl+F') k.lines++; else P.push('keys: find-next\'s keys are said ' + JSON.stringify(lf) + ', a binding in the editor and the edit row ' + JSON.stringify(le) + ' and find\'s ' + JSON.stringify(commandKeys(m, 'find')) + ', where F3 in the editor, Ctrl+J in the edit row, in the editor and Ctrl+F are due');
       if (!lq || lq.key !== 'command:palette') k.lines++; else P.push('keys: the palette lists its own command, where it lists none');
     }
+    // A button that says its key (the owner's words, 2026-12-30: "short-form keyboard shortcuts in their button text
+    // (Ctrl, Shft, Enter, Esc", and at that build's hand test, "Shift is only one letter more so why not: spell it
+    // out"). A key's short spelling: the modifiers in the keymap's order, each whole, Control as Ctrl, a named key by
+    // its shorter legend, a letter its capital, a key's place by its words.
+    [['Ctrl+Enter', 'Ctrl+Enter'], ['Ctrl+Shift+Enter', 'Ctrl+Shift+Enter'], ['Ctrl+Alt+Enter', 'Ctrl+Alt+Enter'], ['Ctrl+Alt+Shift+Enter', 'Ctrl+Alt+Shift+Enter'], ['Control+Shift+[Backquote]', 'Ctrl+Shift+Backquote'],
+     ['Escape', 'Esc'], ['esc', 'Esc'], ['Cmd+K', 'Cmd+K'], ['Shift+F3', 'Shift+F3'], ['Ctrl+PageDown', 'Ctrl+PgDn'], ['Alt+PageUp', 'Alt+PgUp'], ['Alt+Left', 'Alt+Left'], ['Ctrl+/', 'Ctrl+/'], ['Shift+Delete', 'Shift+Del'],
+     ['Backspace', 'Bksp'], ['Insert', 'Ins'], ['ctrl+s', 'Ctrl+S'], ['Ctrl+[KeyB]', 'Ctrl+B'], ['Tab', 'Tab'], ['Space', 'Space'], ['7', '7']].forEach(function (x) {
+      var read = parseKeys(x[0]), got = read.error ? 'refused: ' + read.error : keyShort(read);
+      if (got === x[1]) k.short++; else P.push('keys: the key ' + JSON.stringify(x[0]) + ' is said short as ' + JSON.stringify(got) + ', where ' + JSON.stringify(x[1]) + ' is due');
+    });
+    // The key a button says for its command in a place: the binding a press there finds first, one written for the
+    // place before one written for anywhere, wherever each stands in the keymap; none where no binding of the command
+    // holds there, a bare letter in a box among them, and never a binding on a sheet.
+    var lateBuild = readKeymap(KEYMAP_DEFAULTS.replace('(bind "Ctrl+Alt+Enter" build source library)', '(bind "F9" build)\n(bind "Ctrl+Alt+Enter" build source library)'), COMMANDS);
+    var movedApply = readKeymap(KEYMAP_DEFAULTS.replace('(bind "Ctrl+Enter" apply' + ' source library)', '(bind "Ctrl+Shift+B" apply source)'), COMMANDS);   // the line written in two parts, a mutant of the control anchoring on it whole
+    var onSheet = readKeymap(base + '(bind "P" pause (on "Gigs"))\n(bind "J" run)\n', COMMANDS);
+    if (!lateBuild.ok || !movedApply.ok || !onSheet.ok) P.push('keys: a keymap of the buttons\' rows was refused: ' + [lateBuild, movedApply, onSheet].map(function (r) { return r.ok ? '' : r.problems.join('; '); }).filter(Boolean).join(' | '));
+    else [[map, 'apply', 'source', 'Ctrl+Enter', 'the page\'s own keymap'], [map, 'apply', 'library', 'Ctrl+Enter', 'the page\'s own keymap'], [map, 'apply-now', 'source', 'Ctrl+Shift+Enter', 'the page\'s own keymap'],
+          [map, 'play-replay', 'replay', 'Ctrl+Enter', 'the page\'s own keymap'], [map, 'copy-replay', 'replay', '', 'the page\'s own keymap'], [map, 'apply-keys', 'keys', 'Ctrl+Enter', 'the page\'s own keymap'],
+          [map, 'default-keys', 'keys', '', 'the page\'s own keymap'], [map, 'record-key', 'keys', '', 'the page\'s own keymap'],
+          [map, 'build', 'library', 'Ctrl+Alt+Enter', 'the page\'s own keymap'], [map, 'build', 'cartridge', '', 'the page\'s own keymap'], [map, 'apply', 'screen', '', 'the page\'s own keymap'],
+          [map, 'apply-cartridge', 'cartridge', 'Ctrl+Shift+Enter', 'the page\'s own keymap'], [map, 'find', 'source', 'Ctrl+F', 'the page\'s own keymap'], [map, 'find-next', 'keys', 'F3', 'the page\'s own keymap'],
+          [map, 'find-previous', 'find', 'Shift+F3', 'the page\'s own keymap'], [map, 'save', 'screen', 'Ctrl+S', 'the page\'s own keymap'], [map, 'run', 'source', '', 'the page\'s own keymap'],
+          [lateBuild, 'build', 'source', 'Ctrl+Alt+Enter', 'a keymap that binds F9 to build anywhere, before the source\'s own'], [lateBuild, 'build', 'screen', 'F9', 'a keymap that binds F9 to build anywhere, before the source\'s own'],
+          [lateBuild, 'build', 'cartridge', 'F9', 'a keymap that binds F9 to build anywhere, before the source\'s own'], [movedApply, 'apply', 'source', 'Ctrl+Shift+B', 'a keymap that binds Ctrl+Shift+B to apply in the source\'s box alone'],
+          [movedApply, 'apply', 'library', '', 'a keymap that binds Ctrl+Shift+B to apply in the source\'s box alone'], [onSheet, 'pause', 'screen', '', 'a keymap that binds P to pause while Gigs shows'],
+          [onSheet, 'run', 'screen', 'J', 'a keymap that binds J to run anywhere'], [onSheet, 'run', 'source', '', 'a keymap that binds J to run anywhere'], [null, 'apply', 'source', '', 'no keymap']].forEach(function (x) {
+      var got = buttonKey(x[0], x[1], x[2]);
+      if (got === x[3]) k.short++; else P.push('keys: under ' + x[4] + ', the button of ' + x[1] + ' says the key ' + JSON.stringify(got) + ' in the place ' + x[2] + ', where ' + JSON.stringify(x[3]) + ' is due');
+    });
+    // The button's text written: its name, then the key between parentheses in a part of its own that a reader of the
+    // page is not read, one part whatever is written after it, nothing written where the text stands already, the name
+    // alone for no key.
+    var keyed = document.createElement('button');
+    keyed.textContent = 'Apply now';
+    var wrote1 = buttonSays(keyed, 'Apply now', 'Ctrl+Shift+Enter'), part1 = keyed.querySelector('.key'), text1 = keyed.textContent, name1 = keyed.firstChild.nodeType === 3 ? keyed.firstChild.data : null;
+    if (wrote1 && part1 && keyed.childNodes.length === 2 && name1 === 'Apply now' && part1.textContent === '(Ctrl+Shift+Enter)' && part1.getAttribute('aria-hidden') === 'true' && text1 === 'Apply now(Ctrl+Shift+Enter)') k.short++;
+    else P.push('keys: a button written with its key holds ' + JSON.stringify(keyed.innerHTML) + ', where its name stands first and its key after it between parentheses, in a part of its own kept from a reader of the page');
+    var wrote2 = buttonSays(keyed, 'Apply now', 'Ctrl+Shift+Enter');
+    if (!wrote2 && keyed.querySelector('.key') === part1) k.short++; else P.push('keys: a button written a second time with the same key was written again, where its text stands');
+    var wrote3 = buttonSays(keyed, 'Apply now', 'F9');
+    if (wrote3 && keyed.querySelectorAll('.key').length === 1 && keyed.childNodes.length === 2 && keyed.textContent === 'Apply now(F9)') k.short++; else P.push('keys: a button written with another key holds ' + JSON.stringify(keyed.innerHTML) + ', where its name and the new key alone stand');
+    var wrote4 = buttonSays(keyed, 'Apply now', ''), wrote5 = buttonSays(keyed, 'Apply now', '');
+    if (wrote4 && !wrote5 && keyed.childNodes.length === 1 && keyed.textContent === 'Apply now') k.short++; else P.push('keys: a button written with no key holds ' + JSON.stringify(keyed.innerHTML) + ', written ' + wrote4 + ' and then ' + wrote5 + ', where its name alone stands, written once');
+    // and the page's own buttons that say theirs, every act over a buffer: a source's and a library's three, each a
+    // command the page's own keymap gives a key in both places, and the cartridge's, the replay's and the keys', three
+    // of them with a key of the page's own there and three with none, which say their names alone until a keymap
+    // binds them
+    var saying = Array.prototype.map.call(document.querySelectorAll('#buffers button[data-says-key]'), function (el) { return el.getAttribute('data-command') + ' ' + (el.parentNode.getAttribute('data-for') || ''); });
+    var sayingDue = 'apply source library | apply-now source library | build source library | apply-cartridge cartridge | play-replay replay | copy-replay replay | apply-keys keys | default-keys keys | record-key keys';
+    var keyless = { 'copy-replay': true, 'default-keys': true, 'record-key': true };
+    if (saying.join(' | ') === sayingDue && saying.every(function (s) { var w = s.split(' '); return w.slice(1).every(function (place) { return (buttonKey(map, w[0], place) === '') === !!keyless[w[0]]; }); })) k.short++;
+    else P.push('keys: the buttons that say their keys are ' + JSON.stringify(saying) + ', where every act over a buffer is, nine of them, each with a key of the page\'s own in each of its places but Copy the replay, Back to the defaults, and Record a key, which have none');
     // IDE.1's third slice. Alt+F11, the editor's key, a function key and so anywhere, a box among it, with exactly Alt;
     // and a command that takes a name after its own, a sheet's or a buffer's: bound with it, a step with it, its keys
     // said with it

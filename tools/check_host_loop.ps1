@@ -297,7 +297,7 @@ SKIPPED with exit 0
 without a built page or without a browser: CI builds the page before the
 runner and has the browser.
 
--Control builds six hundred and nineteen mutant pages through tools/build_web.ps1 and runs
+-Control builds six hundred and thirty-three mutant pages through tools/build_web.ps1 and runs
 each: a host whose accumulator cap is 2,500 ms and not 250, whose header
 proves the mutant applied by printing cap=2500 and whose stall must fail;
 a host that issues the derived writes after the inputs, whose edit of
@@ -1035,7 +1035,17 @@ $continueFloors = @{ built = 17; compared = 10; frames = 20; hand = 20; twin = 2
 # 2026-12-28, ENGINE.32's note (docs/SPEC.md's decision 227): each of the seven refusals of a call that name a piece of
 # the command sets it apart, its name and the values named, the runs joined the sentence whole, and a list's parts are
 # the list's words, an item a piece, at none to four (calls 39).
-$keysFloors = @{ defaults = 1; refused = 22; places = 88; steps = 4; lines = 5; kept = 5; spelled = 6; said = 21; sheets = 14; last = 9; game = 5; offered = 11; text = 2; aside = 5; calls = 39 }
+# 2026-12-30, the owner's note at the colors' hand test ("The Apply, Apply Now, and Build buttons should have their
+# short-form keyboard shortcuts in their button text (Ctrl, Shft, Enter, Esc"): a key's short spelling, twenty-one keys;
+# the key a button says for its command in a place, twenty-one, the page's own keymap's, a key written for anywhere
+# before the place's own, a key bound anew, a bare letter in a box, a binding on a sheet and no keymap among them; the
+# button's text written, its name and its key in a part of its own, once while it stands, four; and the page's three
+# buttons that say theirs (short 47). And at that build's hand test, the same day ("The shortcuts should have
+# parentheses around them, and Shift is only one letter more so why not: spell it out in the shortcut", and
+# "Cartridge, Replay, and Keys buttons should also show the shortcuts"): the key between parentheses, Shift whole, and
+# five rows more of the key a button says, the replay's and the keys' acts, two with a key of the page's own and three
+# with none, the page's buttons that say theirs nine (short 52).
+$keysFloors = @{ defaults = 1; refused = 22; places = 88; steps = 4; lines = 5; kept = 5; spelled = 6; said = 21; sheets = 14; last = 9; game = 5; offered = 11; text = 2; aside = 5; calls = 39; short = 52 }
 # 2026-10-20, CART.9's second slice: the palette case's cell edits, needing no module: 12 rows a cell opens, typed or
 # opened, each with its caret; 6 of where the palette opens, fixed or floating; 7 of a cell's edit in the palette, its
 # prompt and caret, Enter, Tab, Shift+Enter and Shift+Tab each moving the selection once, a refused row, Escape and a
@@ -1119,7 +1129,7 @@ $paneFloors = @{ contained = 1; buttons = 33; summaries = 2; boxes = 9; pressed 
 # the gutter numbers, at the text's top, scrolled with the place found out of view and at the next place, let go by
 # words that stand nowhere, by an edit, by the find bar shut and by a text the page writes, each at once, lit again by a
 # find, whatever their capitals, and beside a place the count steps over).
-$editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; places = 13; spans = 7; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; rest = 9; went = 3; stood = 3; across = 1; home = 1; said = 2; caret = 3;
+$editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found = 16; counted = 4; places = 13; spans = 7; words = 6; named = 5; sourced = 7; shown = 1; numbers = 4; widths = 2; kept = 1; marks = 4; view = 1; finds = 8; lit = 1; rest = 9; went = 3; stood = 3; across = 1; home = 1; brought = 12; said = 2; caret = 3;
                        touched = 7; stops = 10; enters = 25; indents = 14; outdents = 10; backs = 12; comments = 16; trims = 5; lexed = 24; lexHeld = 44; pairs = 31; parens = 35; tracked = 16; typing = 24; textKeys = 8; pairLit = 11; barKeys = 9;
                        states = 21; colors = 20; colorsHeld = 44; corpus = 1; windows = 17; tints = 16 }
 # 2026-12-26, the owner's word at IDE.1's third slice's hand test: a text the page writes into a buffer leaves its
@@ -1191,6 +1201,12 @@ $editorPageFloors = @{ buffers = 4; markup = 1; gutter = 7; queries = 8; found =
 # drawn steps are sixteen (tints 16 where 15): three lights under every other, a view inside a text one constant from
 # end to end, 400 numbers a line and one line of 7,000 where parentheses stood, and a view over a block's end that
 # holds more than the most colored as far as the most, counted across the two blocks.
+# 2026-12-30, the owner's note at the colors' hand test ("The view should jump to the error line"), needing no module:
+# where a box's scroll goes for a line, null for one that shows whole, a line cut at the box's foot or its top and one
+# near the text's start among them (seven rows); and a buffer of the stage marked: a line far out of the view brought a
+# third of the way down and back across to its start, a line in view moving nothing, a mark made while the other
+# buffer shows brought as its buffer shows and once, the view a person's after, and a mark made while the frame is out
+# of the layout brought as the frame is drawn again (brought 12).
 # 2026-12-23, IDE.1's second slice: a fifth card of its own, built 15, whose apply takes a row away, said at once with
 # its cell to empty, the cell standing to the beat and given back at the frame after it (taken 1).
 $editorFloors = @{ built = 15; frames = 20; hand = 20; twin = 20; waited = 2; landed = 2; now = 1; letGo = 1; paused = 1; number = 1; stray = 1; unvalued = 1; taken = 1; atZero = 1; rateFell = 1; unnamed = 1 }
@@ -1595,6 +1611,15 @@ $settleDoubleFloors = @{ fakeWords = 8; fakeLoad = 1; fakeActs = 1; fakePress = 
 # 2026-12-30, the same slice after its hand test: the nineteen anchored again on the three lights, and AAC to AAL, a
 # word's kind, a number at a list's head, a text and a comment each left a word's color, a text begun before the lines
 # asked, a text colored past them, and the most counted anew in every block, take it to six hundred and nineteen (366
+# applicable without).
+# 2026-12-30, the owner's two notes at the colors' hand test: AAM to AAQ, the editor case's, a refusal's line brought
+# into view (never brought, a line in view sent for, the view taken back at every draw, a mark in a buffer that does
+# not show never brought, and the box left scrolled across), and AAR to AAY, the keys case's, a button that says its
+# key (Shift and a named key said whole, a key of another place, anywhere's key before the place's own, the key before
+# left standing, the key read to a reader of the page, a button written again, and Build's button saying none), each
+# needing no module, take it to six hundred and thirty-two (379 applicable without). And at that build's hand test,
+# the same day: AAR is Shift cut short, where the buttons now say it whole, AAX and AAY moved with their lines, and
+# AAZ, a button's key written bare, with no parentheses around it, takes it to six hundred and thirty-three (380
 # applicable without).
 # 2026-11-18, CART.3's third slice: MO to MR, version 7's: pass's sources and same 11; empty's cartridges,
 # ordered and titled 11, and mutant AP's words moved, the picker in reverse offering Naught second, after the empty
@@ -4215,7 +4240,47 @@ if ($Control) {
             @{ L = 'aak'; Name = 'a number written by sixteens read as a word'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '&[hH][0-9a-fA-F]+|'; With = ''
                Want = 'case editor.*editor: the tokens of .*, numbers, each a word the language reads as one, are walked as .* n1:43-47 w1:48-52 n1:53-57 w1:58-63' },
             @{ L = 'aal'; Name = 'the most counted anew in every block'; Module = $false; File = 'template'; Case = 'editor'; Anchor = 'lexColors(t, entry, span[0], span[1], most - made)'; With = 'lexColors(t, entry, span[0], span[1], most)'
-               Want = 'case editor.*editor: a view of the lines \d+ to \d+, over the end of a block, of a text of 800 numbers a line is colored at \d+ of them, where 6000 are' }
+               Want = 'case editor.*editor: a view of the lines \d+ to \d+, over the end of a block, of a text of 800 numbers a line is colored at \d+ of them, where 6000 are' },
+            # AAM to AAQ (the owner's hand test of IDE.2's colors, 2026-12-30: "The view should jump to the error line"),
+            # the editor case's, needing no module: a refusal's line left out of the view; a line in view sent for all
+            # the same, the box moved under a person; the view taken back at every draw, a scroll after the mark never
+            # the person's; a mark made in a buffer that does not show never brought as it shows; and the box left
+            # scrolled across at a jump, the line shown from its middle.
+            @{ L = 'aam'; Name = 'a refusal''s line left out of view'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (b.unseen && this.marks[b.name]) this.bringLine(b, this.marks[b.name]);   // a refusal''s line marked since the buffer was last drawn'; With = '    // a refusal''s line left out of view, by the control'
+               Want = 'case editor.*editor: a refusal marked at line 700 of the source, far out of its view, leaves the box scrolled to 0 and across by 60' },
+            @{ L = 'aan'; Name = 'a line in view sent for all the same'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (y >= top && y + lh <= top + height) return null;'; With = '    // a line in view sent for all the same, by the control'
+               Want = 'case editor.*editor: a line whole in the view, 100 down its text in a box scrolled to 0 and 180 tall, sends the scroll to 40, where null is due' },
+            @{ L = 'aao'; Name = 'the view taken back at every draw'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    b.unseen = false;'; With = '    // the view taken back at every draw, by the control'
+               Want = 'case editor.*editor: with line 60 out of the view its band or its flag is still drawn' },
+            @{ L = 'aap'; Name = 'a mark in a buffer that does not show never brought'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    b.unseen = line > 0;'; With = '    b.unseen = line > 0 && this.at === name;   // a mark in a buffer that does not show never brought, by the control'
+               Want = 'case editor.*editor: a refusal marked near the end of the cartridge, at its line \d+, while the source shows leaves the source scrolled to 0 and, the cartridge shown, its box at 0 ' },
+            @{ L = 'aaq'; Name = 'the box left scrolled across at a jump'; Module = $false; File = 'template'; Case = 'editor'; Anchor = '    if (el.scrollLeft) el.scrollLeft = 0;'; With = '    // the box left scrolled across at a jump, by the control'
+               Want = 'case editor.*editor: a refusal marked at line 700 of the source, far out of its view, leaves the box scrolled to [1-9]\d* and across by 60' },
+            # AAR to AAZ (the same hand test: "The Apply, Apply Now, and Build buttons should have their short-form
+            # keyboard shortcuts in their button text"; and that build's own, "The shortcuts should have parentheses
+            # around them, and Shift is only one letter more so why not: spell it out"), the keys case's, needing no
+            # module: Shift cut short, and a named key said whole; a key of another place said on a button; a key
+            # written for anywhere said before the place's own; the key before left standing beside the new one; the
+            # key read to a reader of the page; a button written again though its text stands; Build's button saying
+            # no key; and a key written bare, with no parentheses.
+            @{ L = 'aar'; Name = 'Shift cut short on a button'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    if (k.shift) mods.push(''Shift'');'; With = '    if (k.shift) mods.push(''Shft'');   // Shift cut short, by the control'
+               Want = 'case keys.*keys: the key "Ctrl\+Shift\+Enter" is said short as "Ctrl\+Shft\+Enter", where "Ctrl\+Shift\+Enter" is due' },
+            @{ L = 'aas'; Name = 'a named key said whole on a button'; Module = $false; File = 'template'; Case = 'keys'; Anchor = ': KEY_SHORT[k.value] || k.value]).join(''+'');'; With = ': k.value]).join(''+'');   // a named key said whole, by the control'
+               Want = 'case keys.*keys: the key "Escape" is said short as "Escape", where "Esc" is due' },
+            @{ L = 'aat'; Name = 'a key of another place said on a button'; Module = $false; File = 'template'; Case = 'keys'; Anchor = 'return b.command === name && holdsIn(b, place, null); });'; With = 'return b.command === name; });   // a key of another place said, by the control'
+               Want = 'case keys.*keys: under the page.s own keymap, the button of build says the key "Ctrl\+Alt\+Enter" in the place cartridge, where "" is due' },
+            @{ L = 'aau'; Name = 'a key written for anywhere said before the place''s own'; Module = $false; File = 'template'; Case = 'keys'; Anchor = 'first = written[0] || list[0];'; With = 'first = list[0];   // anywhere''s key before the place''s own, by the control'
+               Want = 'case keys.*keys: under a keymap that binds F9 to build anywhere, before the source.s own, the button of build says the key "F9" in the place source, where "Ctrl\+Alt\+Enter" is due' },
+            @{ L = 'aav'; Name = 'the key before left standing on a button'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    el.textContent = label;'; With = '    if (!el.firstChild) el.textContent = label;   // the key before left standing, by the control'
+               Want = 'case keys.*keys: a button written with another key holds' },
+            @{ L = 'aaw'; Name = 'a button''s key read to a reader of the page'; Module = $false; File = 'template'; Case = 'keys'; Anchor = 'part.className = ''key''; part.setAttribute(''aria-hidden'', ''true''); '; With = 'part.className = ''key''; '
+               Want = 'case keys.*keys: a button written with its key holds' },
+            @{ L = 'aax'; Name = 'a button written again though its text stands'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    if (name === label && (part ? part.textContent : '''') === said && el.childNodes.length === (key ? 2 : 1)) return false;'; With = '    // a button written again though its text stands, by the control'
+               Want = 'case keys.*keys: a button written a second time with the same key was written again' },
+            @{ L = 'aay'; Name = 'Build''s button saying no key'; Module = $false; File = 'template'; Case = 'keys'; Anchor = 'id="eng-build" data-command="build" data-says-key>'; With = 'id="eng-build" data-command="build">'
+               Want = 'case keys.*keys: the buttons that say their keys are \["apply source library","apply-now source library","apply-cartridge cartridge"' },
+            @{ L = 'aaz'; Name = 'a button''s key written bare, with no parentheses'; Module = $false; File = 'template'; Case = 'keys'; Anchor = '    var said = key ? ''('' + key + '')'' : '''';'; With = '    var said = key;   // a key written bare, by the control'
+               Want = 'case keys.*keys: a button written with its key holds "Apply now<span class=..key.. aria-hidden=..true..>Ctrl\+Shift\+Enter</span>"' }
         )
         $changesNotes = New-Object System.Collections.Generic.List[string]
         $changesJudged = New-Object System.Collections.Generic.List[object]
@@ -5147,7 +5212,7 @@ if ($Control) {
         $saidOfAll = ("control: the real page has {0} problem(s); the raised cap applied ({1}) and failed the stall ({2}); the swapped writes applied ({3}) and lost the edit ({4}); the cut element left no block ({5}); the survival rule changed: {6}; the frame-0 draw cut applied ({7}) and failed the reload ({8}); the clear cut applied ({9}) and failed the refused load ({10}); the refusal's mark cut applied ({11}) and failed rate30 ({12}); the Camera read late applied ({13}) and failed the plane ({14}); the masked blit applied ({15}) and failed the pixels ({16}); the double's old 255 applied ({17}) and failed the plane ({18}); the library changed: {19}; the pointer without the Camera applied ({20}) and failed rate30 ({21}) and the input case ({22}); {23}; {24}; {25}; {26}; {27}; {28}; {29}; {30}; {31}; {32}; {33}; {34}; {35}; {36}; {37}; {38}; {39}; {40}; {41}; {42}; {43}; {44}; {45}; {46}; {47}; {48}; {49}; {50}; {51}; {52}; {53}; {54}; {55}" -f @($j0.Problems).Count, $aApplied, $aStall, $bApplied, $bLost, $cNoBlock, $dNote, $eApplied, $eFailed, $fApplied, $fFailed, $gApplied, $gFailed, $hApplied, $hFailed, $iApplied, $iFailed, $jApplied, $jFailed, $kNote, $lApplied, $lFailed, $lInput, $mnNote, $pqrNote, $sndNote, $xNote, $yNote, $zNote, $aaNote, $abNote, $gridNote, $aiNote, $tabsNote, $emptyNote, $stillNote, $viewsNote, $changesNote, $continueNote, $paletteNote, $keysNote, $commandsNote, $pageNote, $settleNote, $gameNote, $egNote, $ehNote, $elNote, $widthsNote, $etNote, $ezNote, $fhNote, $modesNote, $naughtNote, $brickworkNote, $fragmentsNote)
         Write-Output $saidOfAll
         if (@($j0.Problems).Count -eq 0 -and $aApplied -and $aStall -ge 1 -and $bApplied -and $bLost -ge 1 -and $cNoBlock -and $dOk -and $eApplied -and $eFailed -ge 1 -and $fApplied -and $fFailed -ge 1 -and $gApplied -and $gFailed -ge 1 -and $hApplied -and $hFailed -ge 1 -and $iApplied -and $iFailed -ge 1 -and $jApplied -and $jFailed -ge 1 -and $kOk -and $lOk -and $mnOk -and $pqrOk -and $sndOk -and $xOk -and $yOk -and $zOk -and $aaOk -and $abOk -and $gridOk -and $aiOk -and $tabsOk -and $emptyOk -and $stillOk -and $viewsOk -and $changesOk -and $continueOk -and $paletteOk -and $keysOk -and $commandsOk -and $pageOk -and $settleOk -and $gameOk -and $egOk -and $ehOk -and $elOk -and $widthsOk -and $etOk -and $ladderOk -and $ezOk -and $fhOk -and $modesOk -and $naughtOk -and $brickworkOk -and $fragmentsOk) {
-            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'six hundred and nineteen' } else { 'three hundred and sixty-six applicable' }) + ' mutants for its own reason, each proving it applied')
+            Write-Output ('OK: the check passes the real page and the game''s page, and fails each of the ' + $(if ($moduleReal -gt 0) { 'six hundred and thirty-three' } else { 'three hundred and eighty applicable' }) + ' mutants for its own reason, each proving it applied')
             exit 0
         }
         Write-Output 'FAIL: the control did not behave as the header says'

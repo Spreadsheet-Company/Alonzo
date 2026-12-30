@@ -514,10 +514,16 @@ frame falls by the new rule, every grain where it was (`ENGINE.7`). A
 cartridge written to version 13 that names a beat has an apply wait for it:
 change a knob's piece of Fragments' source while it plays and press Apply,
 and the editor says the change waits for the beat, and at the next downbeat
-that it was written; Apply now writes it at the next frame. A refusal is
+that it was written; Apply now writes it at the next frame. The buttons
+over a buffer say their keys after their names, between parentheses,
+`Apply (Ctrl+Enter)`, `Apply now (Ctrl+Shift+Enter)`, and
+`Build (Ctrl+Alt+Enter)`, or the keys the keymap in force binds them to;
+a button whose command has no key says its name alone. A refusal is
 said under the text, in red, and its line is marked, a band, a flag beside
 its number and a dot on its tab: the pass's in the source, a load's in the
-cartridge, a keymap's in the keys, and F8 goes to it. Ctrl+F opens the find
+cartridge, a keymap's in the keys. The text scrolls to show the line, a
+third of the way down, the caret staying where it was, and F8 puts the
+caret there. Ctrl+F opens the find
 bar from anywhere on the page, the editor opened where it was shut: words,
 found without case unless you type a capital, Enter or F3 the
 next place and Shift+Enter or Shift+F3 the one before, round the text's
